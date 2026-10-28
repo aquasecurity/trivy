@@ -3,6 +3,7 @@ package vex
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	openvex "github.com/openvex/go-vex/pkg/vex"
 	"golang.org/x/xerrors"
@@ -69,6 +70,7 @@ func (v *OpenVEX) NotAffected(vuln types.DetectedVulnerability, product, subComp
 	stmt := stmts[len(stmts)-1]
 	if stmt.Status == openvex.StatusNotAffected || stmt.Status == openvex.StatusFixed {
 		modifiedFindings := types.NewModifiedFinding(vuln, findingStatus(stmt.Status), string(stmt.Justification), v.source)
+		modifiedFindings.ImpactStatement = impactStatement(stmt)
 		return modifiedFindings, true
 	}
 	return types.ModifiedFinding{}, false
@@ -84,6 +86,14 @@ func (v *OpenVEX) Matches(vuln types.DetectedVulnerability, product, subComponen
 		subComponentPURL = subComponent.PkgIdentifier.PURL.String()
 	}
 	return v.vex.Matches(vuln.VulnerabilityID, product.PkgIdentifier.PURL.String(), []string{subComponentPURL})
+}
+
+// impactStatement returns the impact statement of stmt, falling back to its status notes.
+func impactStatement(stmt openvex.Statement) string {
+	if s := strings.TrimSpace(stmt.ImpactStatement); s != "" {
+		return s
+	}
+	return strings.TrimSpace(stmt.StatusNotes)
 }
 
 func findingStatus(status openvex.Status) types.FindingStatus {
