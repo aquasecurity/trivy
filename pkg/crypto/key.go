@@ -37,21 +37,21 @@ func DescribeKey(
 
 // DescribeRawPublicKey describes a key from its SubjectPublicKeyInfo DER. The algorithm
 // comes from the OID and the curve stays unset. The size is set when the OID fixes it, and
-// for an RSASSA-PSS key it is the size of the modulus. The key is identified by the digest
-// of the SubjectPublicKeyInfo.
+// for an RSASSA-PSS key it is the size of the modulus. The algorithm of an RSASSA-PSS key
+// also carries the parameters that restrict the key, unless they are absent or cannot be
+// read. The key is identified by the digest of the SubjectPublicKeyInfo.
 func DescribeRawPublicKey(
 	spki []byte,
 	keyType ftypes.CryptoKeyType,
 ) (key, keyAlgorithm ftypes.CryptoAssetInfo, err error) {
-	oid, size, err := parseSubjectPublicKeyInfo(spki)
+	oid, parameters, err := parseSubjectPublicKeyInfo(spki)
 	if err != nil {
 		return ftypes.CryptoAssetInfo{}, ftypes.CryptoAssetInfo{}, err
 	}
 
-	algorithmOID := oid.String()
 	identity := ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, spki)
-	keyAlgorithm = DescribeAlgorithm(algorithmOID, size, 0, "")
-	return describeKeyAsset(identity, keyAlgorithm, keyType, size, ""), keyAlgorithm, nil
+	keyAlgorithm = describeAlgorithm(oid.String(), parameters)
+	return describeKeyAsset(identity, keyAlgorithm, keyType, parameters.KeySize, ""), keyAlgorithm, nil
 }
 
 // fixedKeySizes holds the key size in bits for the algorithms whose OID fixes it. The size
@@ -249,20 +249,21 @@ func ParseSubjectPublicKeyInfo(der []byte) (asn1.ObjectIdentifier, error) {
 	return oid, err
 }
 
-// parseSubjectPublicKeyInfo reads the algorithm OID and the key size in bits out of
-// SubjectPublicKeyInfo DER. The size is zero for a key whose size is not known without
-// decoding it.
-func parseSubjectPublicKeyInfo(der []byte) (asn1.ObjectIdentifier, int, error) {
+// parseSubjectPublicKeyInfo reads the algorithm OID and the parameters of the algorithm out
+// of SubjectPublicKeyInfo DER. The parameters hold the key size in bits, which is zero for a
+// key whose size is not known without decoding it, and the RSASSA-PSS parameters of a key
+// that states them in a form that can be read.
+func parseSubjectPublicKeyInfo(der []byte) (asn1.ObjectIdentifier, ftypes.CryptoAlgorithmParameters, error) {
 	var info struct {
 		Algorithm        pkix.AlgorithmIdentifier
 		SubjectPublicKey asn1.BitString
 	}
 	rest, err := asn1.Unmarshal(der, &info)
 	if err != nil {
-		return nil, 0, xerrors.Errorf("unmarshal subject public key info: %w", err)
+		return nil, ftypes.CryptoAlgorithmParameters{}, xerrors.Errorf("unmarshal subject public key info: %w", err)
 	}
 	if len(rest) > 0 {
-		return nil, 0, xerrors.Errorf("subject public key info is followed by %d bytes", len(rest))
+		return nil, ftypes.CryptoAlgorithmParameters{}, xerrors.Errorf("subject public key info is followed by %d bytes", len(rest))
 	}
 
 	// The identity is the digest of these bytes, so a key written with extra elements would
@@ -270,23 +271,29 @@ func parseSubjectPublicKeyInfo(der []byte) (asn1.ObjectIdentifier, int, error) {
 	// target struct does not declare, and re-encoding detects them.
 	encoded, err := asn1.Marshal(info)
 	if err != nil {
-		return nil, 0, xerrors.Errorf("marshal subject public key info: %w", err)
+		return nil, ftypes.CryptoAlgorithmParameters{}, xerrors.Errorf("marshal subject public key info: %w", err)
 	}
 	if !bytes.Equal(encoded, der) {
-		return nil, 0, xerrors.New("subject public key info does not round-trip")
+		return nil, ftypes.CryptoAlgorithmParameters{}, xerrors.New("subject public key info does not round-trip")
 	}
 
 	oid := info.Algorithm.Algorithm
 	if oid.Equal(oidRSASSAPSS) {
 		pub, err := x509.ParsePKCS1PublicKey(info.SubjectPublicKey.RightAlign())
 		if err != nil {
-			return nil, 0, xerrors.Errorf("parse RSASSA-PSS public key: %w", err)
+			return nil, ftypes.CryptoAlgorithmParameters{}, xerrors.Errorf("parse RSASSA-PSS public key: %w", err)
 		}
-		return oid, pub.N.BitLen(), nil
+		parameters := ftypes.CryptoAlgorithmParameters{KeySize: pub.N.BitLen()}
+		// A key without parameters may sign with any of them. Parameters that cannot be read
+		// are left out the same way and do not reject the key.
+		if pss, err := parsePSSParameters(info.Algorithm.Parameters.FullBytes); err == nil {
+			parameters.PSS = pss
+		}
+		return oid, parameters, nil
 	}
 	size, ok := fixedKeySizes[oid.String()]
 	if ok && info.SubjectPublicKey.BitLength != size {
-		return nil, 0, xerrors.Errorf("%s key is %d bits instead of %d", oid, info.SubjectPublicKey.BitLength, size)
+		return nil, ftypes.CryptoAlgorithmParameters{}, xerrors.Errorf("%s key is %d bits instead of %d", oid, info.SubjectPublicKey.BitLength, size)
 	}
-	return oid, size, nil
+	return oid, ftypes.CryptoAlgorithmParameters{KeySize: size}, nil
 }

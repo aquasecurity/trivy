@@ -279,6 +279,16 @@ func TestDescribeRawPublicKey(t *testing.T) {
 	mlkem768 := marshalSPKI(t, asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 2}, make([]byte, 1184))
 	slhdsaSHAKE256f := marshalSPKI(t, asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 31}, make([]byte, 64))
 	hashSLHDSASHA2128s := marshalSPKI(t, asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 35}, make([]byte, 32))
+	sha256 := hashAlgorithmDER(t, oidSHA256, true)
+	restrictedRSAPSS := marshalPSSSPKI(t, stdx509.MarshalPKCS1PublicKey(fixtures.rsaPublic), derSequence(t,
+		derExplicit(t, 0, sha256),
+		derExplicit(t, 1, mgf1DER(t, sha256)),
+		derExplicit(t, 2, derValue(t, 32)),
+	))
+	defaultRSAPSS := marshalPSSSPKI(t, stdx509.MarshalPKCS1PublicKey(fixtures.rsaPublic), derSequence(t))
+	md5RSAPSS := marshalPSSSPKI(t, stdx509.MarshalPKCS1PublicKey(fixtures.rsaPublic), derSequence(t,
+		derExplicit(t, 0, hashAlgorithmDER(t, oidMD5, true)),
+	))
 
 	ed448Algorithm := ftypes.CryptoAssetInfo{
 		Kind: ftypes.CryptoKindAlgorithm,
@@ -312,6 +322,32 @@ func TestDescribeRawPublicKey(t *testing.T) {
 			Parameters: "key-size=2048",
 		},
 		Name: "RSA-PSS-2048",
+		Algorithm: &ftypes.CryptoAlgorithm{
+			Family:    "RSASSA-PSS",
+			Primitive: ftypes.CryptoPrimitiveSignature,
+		},
+	}
+	restrictedRSAPSSAlgorithm := ftypes.CryptoAssetInfo{
+		Kind: ftypes.CryptoKindAlgorithm,
+		Identity: ftypes.CryptoIdentity{
+			Method:     ftypes.CryptoMethodOID,
+			Value:      "1.2.840.113549.1.1.10",
+			Parameters: "key-size=2048,hash=SHA-256,mgf1-hash=SHA-256,salt-length=32",
+		},
+		Name: "RSA-PSS-SHA-256-MGF1-32-2048",
+		Algorithm: &ftypes.CryptoAlgorithm{
+			Family:    "RSASSA-PSS",
+			Primitive: ftypes.CryptoPrimitiveSignature,
+		},
+	}
+	defaultRSAPSSAlgorithm := ftypes.CryptoAssetInfo{
+		Kind: ftypes.CryptoKindAlgorithm,
+		Identity: ftypes.CryptoIdentity{
+			Method:     ftypes.CryptoMethodOID,
+			Value:      "1.2.840.113549.1.1.10",
+			Parameters: "key-size=2048,hash=SHA-1,mgf1-hash=SHA-1,salt-length=20",
+		},
+		Name: "RSA-PSS-SHA-1-MGF1-20-2048",
 		Algorithm: &ftypes.CryptoAlgorithm{
 			Family:    "RSASSA-PSS",
 			Primitive: ftypes.CryptoPrimitiveSignature,
@@ -476,6 +512,58 @@ func TestDescribeRawPublicKey(t *testing.T) {
 			spki:    marshalSPKI(t, asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 20}, make([]byte, 64)),
 			keyType: ftypes.CryptoKeyTypePublic,
 			wantErr: "512 bits instead of 256",
+		},
+		{
+			name:    "RSA-PSS public key with parameters",
+			spki:    restrictedRSAPSS,
+			keyType: ftypes.CryptoKeyTypePublic,
+			wantKey: ftypes.CryptoAssetInfo{
+				Kind:     ftypes.CryptoKindKey,
+				KeyType:  ftypes.CryptoKeyTypePublic,
+				Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, restrictedRSAPSS),
+				Name:     "RSA-PSS-SHA-256-MGF1-32-2048 public key",
+				Key:      &ftypes.CryptoKey{Size: 2048},
+				Relationships: []ftypes.CryptoRelationship{{
+					Type:         ftypes.CryptoRelationshipUsedWith,
+					RelatedAsset: restrictedRSAPSSAlgorithm.Descriptor(),
+				}},
+			},
+			wantAlgorithm: restrictedRSAPSSAlgorithm,
+		},
+		{
+			// Empty parameters restrict the key to the defaults, unlike absent ones.
+			name:    "RSA-PSS public key with empty parameters",
+			spki:    defaultRSAPSS,
+			keyType: ftypes.CryptoKeyTypePublic,
+			wantKey: ftypes.CryptoAssetInfo{
+				Kind:     ftypes.CryptoKindKey,
+				KeyType:  ftypes.CryptoKeyTypePublic,
+				Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, defaultRSAPSS),
+				Name:     "RSA-PSS-SHA-1-MGF1-20-2048 public key",
+				Key:      &ftypes.CryptoKey{Size: 2048},
+				Relationships: []ftypes.CryptoRelationship{{
+					Type:         ftypes.CryptoRelationshipUsedWith,
+					RelatedAsset: defaultRSAPSSAlgorithm.Descriptor(),
+				}},
+			},
+			wantAlgorithm: defaultRSAPSSAlgorithm,
+		},
+		{
+			name:    "RSA-PSS public key with parameters that cannot be read",
+			spki:    md5RSAPSS,
+			keyType: ftypes.CryptoKeyTypePublic,
+			wantKey: ftypes.CryptoAssetInfo{
+				Kind:     ftypes.CryptoKindKey,
+				KeyType:  ftypes.CryptoKeyTypePublic,
+				Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, md5RSAPSS),
+				Name:     "RSA-PSS-2048 public key",
+				Key:      &ftypes.CryptoKey{Size: 2048},
+				Relationships: []ftypes.CryptoRelationship{{
+					Type:         ftypes.CryptoRelationshipUsedWith,
+					RelatedAsset: rsaPSSAlgorithm.Descriptor(),
+				}},
+			},
+			wantAlgorithm: rsaPSSAlgorithm,
 		},
 		{
 			name:    "Ed448 key of the wrong length",
@@ -789,6 +877,21 @@ func marshalSPKI(t *testing.T, oid asn1.ObjectIdentifier, publicKey []byte) []by
 		SubjectPublicKey asn1.BitString
 	}{
 		Algorithm:        pkix.AlgorithmIdentifier{Algorithm: oid},
+		SubjectPublicKey: asn1.BitString{Bytes: publicKey, BitLength: len(publicKey) * 8},
+	})
+	require.NoError(t, err)
+	return der
+}
+
+// marshalPSSSPKI encodes an RSASSA-PSS SubjectPublicKeyInfo with the given DER parameters.
+func marshalPSSSPKI(t *testing.T, publicKey, parameters []byte) []byte {
+	t.Helper()
+
+	der, err := asn1.Marshal(struct {
+		Algorithm        pkix.AlgorithmIdentifier
+		SubjectPublicKey asn1.BitString
+	}{
+		Algorithm:        pssAlgorithm(parameters),
 		SubjectPublicKey: asn1.BitString{Bytes: publicKey, BitLength: len(publicKey) * 8},
 	})
 	require.NoError(t, err)

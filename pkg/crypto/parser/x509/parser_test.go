@@ -1697,26 +1697,92 @@ func TestParseCertificatePathLength(t *testing.T) {
 func TestParseRSAPSSSignature(t *testing.T) {
 	fixtures := newFixtures(t)
 
-	assets := parse(t, certificatePEM(fixtures.pssCertificate))
-	require.Len(t, assets, 4)
-
-	signature := ftypes.CryptoAssetInfo{
-		Kind: ftypes.CryptoKindAlgorithm,
-		Identity: ftypes.CryptoIdentity{
-			Method: ftypes.CryptoMethodOID,
-			Value:  "1.2.840.113549.1.1.10",
+	tests := []struct {
+		name           string
+		certificate    *stdx509.Certificate
+		wantName       string
+		wantParameters string
+	}{
+		{
+			name:           "SHA-256",
+			certificate:    fixtures.pssCertificate,
+			wantName:       "RSA-PSS-SHA-256-MGF1-32",
+			wantParameters: "hash=SHA-256,mgf1-hash=SHA-256,salt-length=32",
 		},
-		Name: "RSA-PSS",
-		Algorithm: &ftypes.CryptoAlgorithm{
-			Family:    "RSASSA-PSS",
-			Primitive: ftypes.CryptoPrimitiveSignature,
+		{
+			name: "empty parameters",
+			certificate: withSignatureAlgorithm(t, fixtures.pssCertificate, pkix.AlgorithmIdentifier{
+				Algorithm:  cryptox509.OIDRSASSAPSS,
+				Parameters: asn1.RawValue{FullBytes: []byte{0x30, 0x00}},
+			}),
+			wantName:       "RSA-PSS-SHA-1-MGF1-20",
+			wantParameters: "hash=SHA-1,mgf1-hash=SHA-1,salt-length=20",
+		},
+		{
+			// RFC 4055 requires the parameters of a signature, and the certificate is still
+			// reported without them.
+			name: "no parameters",
+			certificate: withSignatureAlgorithm(t, fixtures.pssCertificate, pkix.AlgorithmIdentifier{
+				Algorithm: cryptox509.OIDRSASSAPSS,
+			}),
+			wantName: "RSA-PSS",
 		},
 	}
-	assert.Equal(t, signature, assets[1].CryptoAssetInfo)
-	assert.Contains(t, assets[0].Relationships, ftypes.CryptoRelationship{
-		Type:         ftypes.CryptoRelationshipSignedWith,
-		RelatedAsset: signature.Descriptor(),
-	})
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assets := parse(t, certificatePEM(tt.certificate))
+			require.Len(t, assets, 4)
+
+			signature := ftypes.CryptoAssetInfo{
+				Kind: ftypes.CryptoKindAlgorithm,
+				Identity: ftypes.CryptoIdentity{
+					Method:     ftypes.CryptoMethodOID,
+					Value:      "1.2.840.113549.1.1.10",
+					Parameters: tt.wantParameters,
+				},
+				Name: tt.wantName,
+				Algorithm: &ftypes.CryptoAlgorithm{
+					Family:    "RSASSA-PSS",
+					Primitive: ftypes.CryptoPrimitiveSignature,
+				},
+			}
+			assert.Equal(t, signature, assets[1].CryptoAssetInfo)
+			assert.Contains(t, assets[0].Relationships, ftypes.CryptoRelationship{
+				Type:         ftypes.CryptoRelationshipSignedWith,
+				RelatedAsset: signature.Descriptor(),
+			})
+		})
+	}
+}
+
+func TestParseRSAPSSKeyParameters(t *testing.T) {
+	fixtures := newFixtures(t)
+
+	tests := []struct {
+		name  string
+		input []byte
+	}{
+		{
+			name:  "public key",
+			input: fixtures.pssRestrictedPKIXDER,
+		},
+		{
+			name:  "private key",
+			input: fixtures.pssRestrictedPKCS8DER,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assets := parse(t, tt.input)
+			require.Len(t, assets, 2)
+
+			// The key states only the hash, and MGF1 and the salt take their defaults.
+			assert.Equal(t, "RSA-PSS-SHA-256-MGF1-SHA-1-20-2048", assets[1].Name)
+			assert.Equal(t, "key-size=2048,hash=SHA-256,mgf1-hash=SHA-1,salt-length=20", assets[1].Identity.Parameters)
+		})
+	}
 }
 
 // TestParseIdentity states what identity has to hold across files.
@@ -2584,6 +2650,21 @@ func withSubjectPublicKeyInfo(t *testing.T, certificate *stdx509.Certificate, sp
 
 	tbs := replaceInSequence(t, certificate.RawTBSCertificate, certificate.RawSubjectPublicKeyInfo, spki)
 	parsed, err := stdx509.ParseCertificate(replaceInSequence(t, certificate.Raw, certificate.RawTBSCertificate, tbs))
+	require.NoError(t, err)
+	return parsed
+}
+
+// withSignatureAlgorithm re-encodes a certificate with algorithm in place of its signature
+// algorithm, both in the TBSCertificate and outside it, and parses it back.
+func withSignatureAlgorithm(t *testing.T, certificate *stdx509.Certificate, algorithm pkix.AlgorithmIdentifier) *stdx509.Certificate {
+	t.Helper()
+
+	der, err := asn1.Marshal(algorithm)
+	require.NoError(t, err)
+	tbs := replaceInSequence(t, certificate.RawTBSCertificate, certificate.RawSignatureAlgorithm, der)
+	raw := replaceInSequence(t, certificate.Raw, certificate.RawTBSCertificate, tbs)
+	raw = replaceInSequence(t, raw, certificate.RawSignatureAlgorithm, der)
+	parsed, err := stdx509.ParseCertificate(raw)
 	require.NoError(t, err)
 	return parsed
 }

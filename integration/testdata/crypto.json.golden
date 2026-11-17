@@ -764,13 +764,14 @@
           }
         },
         {
-          "AssetID": "438bf672534103b8",
+          "AssetID": "946d0a0ad9cb0809",
           "Kind": "algorithm",
           "Identity": {
             "Method": "oid",
-            "Value": "1.2.840.113549.1.1.10"
+            "Value": "1.2.840.113549.1.1.10",
+            "Parameters": "hash=SHA-1,mgf1-hash=SHA-1,salt-length=20"
           },
-          "Name": "RSA-PSS",
+          "Name": "RSA-PSS-SHA-1-MGF1-20",
           "Algorithm": {
             "Family": "RSASSA-PSS",
             "Primitive": "signature",
@@ -783,32 +784,14 @@
           }
         },
         {
-          "AssetID": "e3e79959a84da894",
+          "AssetID": "ebee1282307d9246",
           "Kind": "algorithm",
           "Identity": {
             "Method": "oid",
-            "Value": "1.2.840.113549.1.1.10"
+            "Value": "1.2.840.113549.1.1.10",
+            "Parameters": "hash=SHA-256,mgf1-hash=SHA-1,salt-length=20"
           },
-          "Name": "RSA-PSS",
-          "Algorithm": {
-            "Family": "RSASSA-PSS",
-            "Primitive": "signature",
-            "NISTQuantumSecurityLevel": 0
-          },
-          "FilePath": "etc/ssl/certs/rsa-pss-sha256.pem",
-          "Layer": {
-            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
-            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
-          }
-        },
-        {
-          "AssetID": "2eb742047d47de7b",
-          "Kind": "algorithm",
-          "Identity": {
-            "Method": "oid",
-            "Value": "1.2.840.113549.1.1.10"
-          },
-          "Name": "RSA-PSS",
+          "Name": "RSA-PSS-SHA-256-MGF1-SHA-1-20",
           "Algorithm": {
             "Family": "RSASSA-PSS",
             "Primitive": "signature",
@@ -821,14 +804,34 @@
           }
         },
         {
-          "AssetID": "dc324f48fc653ce",
+          "AssetID": "2a76c0cfb24d2977",
           "Kind": "algorithm",
           "Identity": {
             "Method": "oid",
             "Value": "1.2.840.113549.1.1.10",
-            "Parameters": "key-size=1024"
+            "Parameters": "hash=SHA-256,mgf1-hash=SHA-256,salt-length=32"
           },
-          "Name": "RSA-PSS-1024",
+          "Name": "RSA-PSS-SHA-256-MGF1-32",
+          "Algorithm": {
+            "Family": "RSASSA-PSS",
+            "Primitive": "signature",
+            "NISTQuantumSecurityLevel": 0
+          },
+          "FilePath": "etc/ssl/certs/rsa-pss-sha256.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "1d7c0f204a6bea77",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.2.840.113549.1.1.10",
+            "Parameters": "key-size=1024,hash=SHA-256,mgf1-hash=SHA-1,salt-length=20"
+          },
+          "Name": "RSA-PSS-SHA-256-MGF1-SHA-1-20-1024",
           "Algorithm": {
             "Family": "RSASSA-PSS",
             "Primitive": "signature",
@@ -842,14 +845,14 @@
           }
         },
         {
-          "AssetID": "22b177f3367473b8",
+          "AssetID": "3c7124e261e056ed",
           "Kind": "algorithm",
           "Identity": {
             "Method": "oid",
             "Value": "1.2.840.113549.1.1.10",
-            "Parameters": "key-size=1024"
+            "Parameters": "key-size=1024,hash=SHA-256,mgf1-hash=SHA-1,salt-length=20"
           },
-          "Name": "RSA-PSS-1024",
+          "Name": "RSA-PSS-SHA-256-MGF1-SHA-1-20-1024",
           "Algorithm": {
             "Family": "RSASSA-PSS",
             "Primitive": "signature",
@@ -1534,7 +1537,7 @@
           "Relationships": [
             {
               "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10"
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-1%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20"
             },
             {
               "Type": "contains",
@@ -1932,7 +1935,7 @@
           "Relationships": [
             {
               "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10"
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-256%2Cmgf1-hash%3DSHA-256%2Csalt-length%3D32"
             },
             {
               "Type": "contains",
@@ -2107,7 +2110,7 @@
           "Relationships": [
             {
               "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10"
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20"
             },
             {
               "Type": "contains",
@@ -2763,14 +2766,14 @@
             "Method": "spki-sha256",
             "Value": "3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
           },
-          "Name": "RSA-PSS-1024 private key",
+          "Name": "RSA-PSS-SHA-256-MGF1-SHA-1-20-1024 private key",
           "Key": {
             "Size": 1024
           },
           "Relationships": [
             {
               "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024"
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024%2Chash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20"
             },
             {
               "Type": "corresponds_to",
@@ -3299,14 +3302,14 @@
             "Method": "spki-sha256",
             "Value": "3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
           },
-          "Name": "RSA-PSS-1024 public key",
+          "Name": "RSA-PSS-SHA-256-MGF1-SHA-1-20-1024 public key",
           "Key": {
             "Size": 1024
           },
           "Relationships": [
             {
               "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024"
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024%2Chash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20"
             }
           ],
           "FilePath": "etc/ssl/certs/rsa-pss.pem",
@@ -4082,6 +4085,16 @@
           "Evidence": {
             "Curve": "P-192",
             "ClassicalSecurityLevel": 80
+          }
+        },
+        {
+          "RuleID": "CRYPTO-0001",
+          "Title": "SHA-1 certificate signature",
+          "Severity": "MEDIUM",
+          "AssetID": "a0dc358c9560a90d",
+          "Evidence": {
+            "SignatureAlgorithm": "RSA-PSS-SHA-1-MGF1-20",
+            "SignatureAlgorithmOID": "1.2.840.113549.1.1.10"
           }
         },
         {
