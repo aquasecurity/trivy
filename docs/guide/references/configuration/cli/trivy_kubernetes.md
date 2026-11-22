@@ -139,7 +139,7 @@ trivy kubernetes [flags] [CONTEXT]
       --show-suppressed[=true|false]                 [EXPERIMENTAL] show suppressed vulnerabilities
       --skip-check-update[=true|false]               skip fetching rego check updates
       --skip-db-update[=true|false]                  skip updating vulnerability database
-      --skip-dirs strings                            specify the directories or glob patterns to skip
+      --skip-dirs strings                            specify the directories or glob patterns to skip (default [/sysroot/ostree])
       --skip-files strings                           specify the files or glob patterns to skip
       --skip-images[=true|false]                     skip the downloading and scanning of images (vulnerabilities and secrets) in the cluster resources
       --skip-java-db-update[=true|false]             skip updating Java index database

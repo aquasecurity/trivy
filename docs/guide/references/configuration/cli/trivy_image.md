@@ -158,7 +158,7 @@ trivy image [flags] IMAGE_NAME
       --show-suppressed[=true|false]                 [EXPERIMENTAL] show suppressed vulnerabilities
       --skip-check-update[=true|false]               skip fetching rego check updates
       --skip-db-update[=true|false]                  skip updating vulnerability database
-      --skip-dirs strings                            specify the directories or glob patterns to skip
+      --skip-dirs strings                            specify the directories or glob patterns to skip (default [/sysroot/ostree])
       --skip-files strings                           specify the files or glob patterns to skip
       --skip-java-db-update[=true|false]             skip updating Java index database
       --skip-version-check[=true|false]              suppress notices about version updates and Trivy announcements
