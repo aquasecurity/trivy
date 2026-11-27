@@ -570,7 +570,7 @@ func disabledMisconfigAnalyzers(included []analyzer.Type) []analyzer.Type {
 	return lo.Without(analyzer.TypeConfigFiles, included...)
 }
 
-func (r *runner) initScannerConfig(ctx context.Context, opts flag.Options) (ScannerConfig, types.ScanOptions, error) {
+func (r *runner) initScannerConfig(ctx context.Context, opts *flag.Options) (ScannerConfig, types.ScanOptions, error) {
 	target := opts.Target
 	if opts.Input != "" {
 		target = opts.Input
@@ -600,6 +600,7 @@ func (r *runner) initScannerConfig(ctx context.Context, opts flag.Options) (Scan
 		if err != nil {
 			return ScannerConfig{}, types.ScanOptions{}, err
 		}
+
 	}
 
 	// Do not load config file for secret scanning
@@ -642,7 +643,7 @@ func (r *runner) initScannerConfig(ctx context.Context, opts flag.Options) (Scan
 		RemoteCacheOptions: opts.RemoteCacheOpts(),
 		ServerOption:       opts.ClientScannerOpts(),
 		ArtifactOption: artifact.Option{
-			DisabledAnalyzers: disabledAnalyzers(opts),
+			DisabledAnalyzers: disabledAnalyzers(*opts),
 			DisabledHandlers:  disabledHandlers,
 			FilePatterns:      opts.FilePatterns,
 			Parallel:          opts.Parallel,
@@ -697,7 +698,7 @@ func (r *runner) initScannerConfig(ctx context.Context, opts flag.Options) (Scan
 }
 
 func (r *runner) scan(ctx context.Context, opts flag.Options, initializeService InitializeScanService) (types.Report, error) {
-	scannerConfig, scanOptions, err := r.initScannerConfig(ctx, opts)
+	scannerConfig, scanOptions, err := r.initScannerConfig(ctx, &opts)
 	if err != nil {
 		return types.Report{}, err
 	}
@@ -714,7 +715,7 @@ func (r *runner) scan(ctx context.Context, opts flag.Options, initializeService 
 	return report, nil
 }
 
-func initMisconfScannerOption(ctx context.Context, opts flag.Options) (misconf.ScannerOption, error) {
+func initMisconfScannerOption(ctx context.Context, opts *flag.Options) (misconf.ScannerOption, error) {
 	ctx = log.WithContextPrefix(ctx, log.PrefixMisconfiguration)
 	log.InfoContext(ctx, "Misconfiguration scanning is enabled")
 
@@ -732,6 +733,9 @@ func initMisconfScannerOption(ctx context.Context, opts flag.Options) (misconf.S
 	} else {
 		log.DebugContext(ctx, "Checks successfully loaded from disk")
 		disableEmbedded = true
+		if err = opts.Compliance.Reload(opts.CacheDir); err != nil {
+			return misconf.ScannerOption{}, xerrors.Errorf("compliance spec reload error: %w", err)
+		}
 	}
 
 	policyPaths := slices.Clone(opts.CheckPaths)
