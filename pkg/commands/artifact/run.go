@@ -19,6 +19,7 @@ import (
 
 	"github.com/aquasecurity/trivy/pkg/cache"
 	"github.com/aquasecurity/trivy/pkg/commands/operation"
+	"github.com/aquasecurity/trivy/pkg/compliance/spec"
 	"github.com/aquasecurity/trivy/pkg/db"
 	"github.com/aquasecurity/trivy/pkg/extension"
 	"github.com/aquasecurity/trivy/pkg/fanal/analyzer"
@@ -101,6 +102,7 @@ type runner struct {
 	initializeScanService InitializeScanService
 	versionChecker        *notification.VersionChecker
 	dbOpen                bool
+	compliance            *spec.ComplianceSpec
 
 	// WASM modules
 	module *module.Manager
@@ -316,6 +318,9 @@ func (r *runner) Filter(ctx context.Context, opts flag.Options, report types.Rep
 }
 
 func (r *runner) Report(ctx context.Context, opts flag.Options, report types.Report) error {
+	if r.compliance != nil {
+		opts.Compliance = *r.compliance
+	}
 	if err := pkgReport.Write(ctx, report, opts); err != nil {
 		return xerrors.Errorf("unable to write results: %w", err)
 	}
@@ -600,6 +605,8 @@ func (r *runner) initScannerConfig(ctx context.Context, opts *flag.Options) (Sca
 		if err != nil {
 			return ScannerConfig{}, types.ScanOptions{}, err
 		}
+		compliance := opts.Compliance
+		r.compliance = &compliance
 
 	}
 
