@@ -89,6 +89,68 @@ func TestFS_Walk(t *testing.T) {
 	}
 }
 
+// TestFS_Walk_SkipOSTree walks a root laid out like an rpm-ostree host (e.g. RHCOS).
+func TestFS_Walk_SkipOSTree(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks are not available on Windows by default")
+	}
+
+	root := t.TempDir()
+	files := []string{
+		"usr/bin/skopeo",
+		"sysroot/config",
+		"sysroot/ostree/deploy/rhcos/deploy/0123abcd.0/usr/bin/skopeo",
+		"sysroot/ostree/repo/objects/ab/cdef0123.file",
+	}
+	for _, file := range files {
+		path := filepath.Join(root, filepath.FromSlash(file))
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+		require.NoError(t, os.WriteFile(path, []byte("test"), 0o644))
+	}
+	// /ostree is a symlink to sysroot/ostree on these hosts.
+	require.NoError(t, os.Symlink(filepath.Join("sysroot", "ostree"), filepath.Join(root, "ostree")))
+
+	tests := []struct {
+		name   string
+		option walker.Option
+		want   []string
+	}{
+		{
+			name: "without skip dirs every copy is walked",
+			want: []string{
+				"sysroot/config",
+				"sysroot/ostree/deploy/rhcos/deploy/0123abcd.0/usr/bin/skopeo",
+				"sysroot/ostree/repo/objects/ab/cdef0123.file",
+				"usr/bin/skopeo",
+			},
+		},
+		{
+			// The same form the default takes when the root is "/".
+			name: "absolute skip dir",
+			option: walker.Option{
+				SkipDirs: []string{filepath.Join(root, "sysroot", "ostree")},
+			},
+			want: []string{
+				"sysroot/config",
+				"usr/bin/skopeo",
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var got []string
+			err := walker.NewFS().Walk(root, tt.option, func(filePath string, _ os.FileInfo, _ analyzer.Opener) error {
+				got = append(got, filePath)
+				return nil
+			})
+			require.NoError(t, err)
+
+			slices.Sort(got)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
 func TestFS_BuildSkipPaths(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -161,6 +223,16 @@ func TestFS_BuildSkipPaths(t *testing.T) {
 			base:  ".",
 			paths: []string{"foo/bar"},
 			want:  []string{"foo/bar"},
+		},
+		{
+			name: "path - abs, base - filesystem root",
+			oses: []string{
+				"linux",
+				"darwin",
+			},
+			base:  "/",
+			paths: []string{"/sysroot/ostree"},
+			want:  []string{"sysroot/ostree"},
 		},
 		// Windows
 		{
