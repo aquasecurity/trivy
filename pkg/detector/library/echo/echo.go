@@ -8,11 +8,15 @@ import (
 	"golang.org/x/mod/semver"
 
 	"github.com/aquasecurity/go-version/pkg/version"
+	"github.com/aquasecurity/trivy-db/pkg/db"
 	"github.com/aquasecurity/trivy-db/pkg/ecosystem"
+	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
+	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/vulnerability"
 	"github.com/aquasecurity/trivy/pkg/detector/library"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare/npm"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare/pep440"
+	"github.com/aquasecurity/trivy/pkg/set"
 )
 
 var (
@@ -59,7 +63,7 @@ func (echoSupplier) Match(eco ecosystem.Type, _, pkgVer string) library.MatchRes
 		if strings.Contains(pkgVer, "+echo.") &&
 			echoSemverSegmentRe.MatchString(pkgVer) &&
 			isValidGoSemVer(pkgVer) {
-			return library.MatchedWithUpstream
+			return library.Matched
 		}
 		return library.NoMatch
 	case ecosystem.Pip, ecosystem.Maven, ecosystem.Npm, ecosystem.NuGet:
@@ -67,7 +71,7 @@ func (echoSupplier) Match(eco ecosystem.Type, _, pkgVer string) library.MatchRes
 		return library.NoMatch
 	}
 	if strings.Contains(pkgVer, "+echo.") && echoLocalSegmentRe.MatchString(pkgVer) {
-		return library.MatchedWithUpstream
+		return library.Matched
 	}
 	return library.NoMatch
 }
@@ -79,33 +83,75 @@ func isValidGoSemVer(ver string) bool {
 	return semver.IsValid(ver) || semver.IsValid("v"+ver)
 }
 
-// BucketPrefix returns the supplier-specific advisory bucket prefix.
-func (e echoSupplier) BucketPrefix(eco ecosystem.Type) string {
+func (e echoSupplier) bucketPrefix(eco ecosystem.Type) string {
 	return fmt.Sprintf("%s %s::", e.Name(), eco)
 }
 
-// UpstreamVersion removes Echo's local/build metadata so upstream advisories
-// are evaluated against the upstream version from which the Echo build derives.
-func (echoSupplier) UpstreamVersion(pkgVer string) string {
-	upstreamVersion, _, _ := strings.Cut(pkgVer, "+echo.")
-	return upstreamVersion
+// Advisories combines upstream and Echo advisories, preferring Echo when the
+// primary vulnerability IDs match.
+func (e echoSupplier) Advisories(dbc db.Config, eco ecosystem.Type, pkgName string) ([]dbTypes.Advisory, error) {
+	echoAdvisories, err := dbc.GetAdvisories(e.bucketPrefix(eco), pkgName)
+	if err != nil {
+		return nil, err
+	}
+	upstreamAdvisories, err := dbc.GetAdvisories(string(eco)+"::", pkgName)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get upstream advisories: %w", err)
+	}
+
+	echoIDs := set.New[string]()
+	for _, adv := range echoAdvisories {
+		echoIDs.Append(adv.VulnerabilityID)
+	}
+
+	merged := make([]dbTypes.Advisory, 0, len(upstreamAdvisories)+len(echoAdvisories))
+	for _, adv := range upstreamAdvisories {
+		if !echoIDs.Contains(adv.VulnerabilityID) {
+			merged = append(merged, adv)
+		}
+	}
+	return append(merged, echoAdvisories...), nil
 }
 
 // Comparer returns a version comparer for the given ecosystem.
 // pip, npm, NuGet, and Go get comparers that keep the "+echo.N" suffix significant,
 // PEP 440 local versions and SemVer build metadata are otherwise ignored;
-// Maven's default comparer already orders Echo revisions correctly.
+// Maven's default comparer already orders Echo revisions correctly. Upstream
+// advisories are evaluated with the ecosystem comparer.
 func (e echoSupplier) Comparer(eco ecosystem.Type, defaultComparer compare.Comparer) compare.Comparer {
+	specialComparer := defaultComparer
 	switch eco {
 	case ecosystem.Pip:
-		return e.pipComparer
+		specialComparer = e.pipComparer
 	case ecosystem.Npm:
-		return e.npmComparer
+		specialComparer = e.npmComparer
 	case ecosystem.NuGet:
-		return e.nugetComparer
+		specialComparer = e.nugetComparer
 	case ecosystem.Go:
-		return e.goComparer
-	default:
-		return defaultComparer
+		specialComparer = e.goComparer
 	}
+	return echoComparer{
+		ecosystem:       eco,
+		defaultComparer: defaultComparer,
+		specialComparer: specialComparer,
+	}
+}
+
+// echoComparer selects the comparison rules according to the advisory source.
+// Echo advisories compare the complete Echo version, while upstream Maven
+// advisories compare the base version because Maven orders X+echo.N above X.
+type echoComparer struct {
+	ecosystem       ecosystem.Type
+	defaultComparer compare.Comparer
+	specialComparer compare.Comparer
+}
+
+func (c echoComparer) IsVulnerable(ver string, adv dbTypes.Advisory) bool {
+	if adv.DataSource != nil && adv.DataSource.ID == vulnerability.EchoOSV {
+		return c.specialComparer.IsVulnerable(ver, adv)
+	}
+	if c.ecosystem == ecosystem.Maven {
+		ver, _, _ = strings.Cut(ver, "+echo.")
+	}
+	return c.defaultComparer.IsVulnerable(ver, adv)
 }

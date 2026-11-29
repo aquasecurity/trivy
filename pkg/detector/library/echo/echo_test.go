@@ -6,7 +6,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/aquasecurity/trivy-db/pkg/ecosystem"
+	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
+	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/vulnerability"
 	"github.com/aquasecurity/trivy/pkg/detector/library"
+	"github.com/aquasecurity/trivy/pkg/detector/library/compare/maven"
 )
 
 func TestEchoSupplier_Match(t *testing.T) {
@@ -22,7 +25,7 @@ func TestEchoSupplier_Match(t *testing.T) {
 			eco:     ecosystem.Pip,
 			pkgName: "requests",
 			pkgVer:  "2.14.2+echo.1",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "pip package without echo suffix",
@@ -43,35 +46,35 @@ func TestEchoSupplier_Match(t *testing.T) {
 			eco:     ecosystem.Npm,
 			pkgName: "nanoid",
 			pkgVer:  "3.3.6+echo.1",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "nuget package with +echo.1 suffix",
 			eco:     ecosystem.NuGet,
 			pkgName: "system.security.cryptography.xml",
 			pkgVer:  "8.0.0+echo.1",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "go package with +echo.1 suffix",
 			eco:     ecosystem.Go,
 			pkgName: "golang.org/x/crypto",
 			pkgVer:  "v0.26.0+echo.1",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "go package without v prefix",
 			eco:     ecosystem.Go,
 			pkgName: "golang.org/x/crypto",
 			pkgVer:  "0.26.0+echo.1",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "go package with later metadata identifiers",
 			eco:     ecosystem.Go,
 			pkgName: "golang.org/x/crypto",
 			pkgVer:  "v0.26.0+echo.1.extra.1",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "go package with joined Echo revision",
@@ -106,7 +109,7 @@ func TestEchoSupplier_Match(t *testing.T) {
 			eco:     ecosystem.Maven,
 			pkgName: "org.springframework:spring-core",
 			pkgVer:  "6.1.21+echo.1",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "empty version",
@@ -148,28 +151,28 @@ func TestEchoSupplier_Match(t *testing.T) {
 			eco:     ecosystem.Pip,
 			pkgName: "requests",
 			pkgVer:  "2.14.2+echo.1.2",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "pip package with a named segment after the echo number",
 			eco:     ecosystem.Pip,
 			pkgName: "requests",
 			pkgVer:  "2.14.2+echo.1.post1",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "pip package with a dash-separated segment after the echo number",
 			eco:     ecosystem.Pip,
 			pkgName: "requests",
 			pkgVer:  "2.14.2+echo.1-cu118",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "pip package with an underscore-separated segment after the echo number",
 			eco:     ecosystem.Pip,
 			pkgName: "requests",
 			pkgVer:  "2.14.2+echo.1_cu118",
-			want:    library.MatchedWithUpstream,
+			want:    library.Matched,
 		},
 		{
 			name:    "pip package with echo segment not at the start of the local version",
@@ -189,32 +192,44 @@ func TestEchoSupplier_Match(t *testing.T) {
 	}
 }
 
-func TestEchoSupplier_UpstreamVersion(t *testing.T) {
+func TestEchoComparer_DataSource(t *testing.T) {
 	tests := []struct {
-		name    string
-		version string
-		want    string
+		name       string
+		dataSource *dbTypes.DataSource
+		want       bool
 	}{
 		{
-			name:    "Echo revision",
-			version: "5.3.39+echo.1",
-			want:    "5.3.39",
+			name: "Echo advisory uses the complete version",
+			dataSource: &dbTypes.DataSource{
+				ID: vulnerability.EchoOSV,
+			},
+			want: false,
 		},
 		{
-			name:    "later metadata segments",
-			version: "v0.22.0+echo.1.frontier.1",
-			want:    "v0.22.0",
+			name: "upstream advisory uses the base version",
+			dataSource: &dbTypes.DataSource{
+				ID: vulnerability.GHSA,
+			},
+			want: true,
 		},
 		{
-			name:    "plain upstream version",
-			version: "5.3.39",
-			want:    "5.3.39",
+			name: "advisory without a data source is treated as upstream",
+			want: true,
 		},
 	}
 
+	comparer := echoComparer{
+		ecosystem:       ecosystem.Maven,
+		defaultComparer: maven.Comparer{},
+		specialComparer: maven.Comparer{},
+	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			require.Equal(t, tt.want, (echoSupplier{}).UpstreamVersion(tt.version))
+			advisory := dbTypes.Advisory{
+				VulnerableVersions: []string{"<=1.2.3"},
+				DataSource:         tt.dataSource,
+			}
+			require.Equal(t, tt.want, comparer.IsVulnerable("1.2.3+echo.1", advisory))
 		})
 	}
 }

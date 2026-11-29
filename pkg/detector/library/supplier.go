@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/aquasecurity/trivy-db/pkg/db"
 	"github.com/aquasecurity/trivy-db/pkg/ecosystem"
+	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare"
 )
 
@@ -23,12 +25,6 @@ const (
 	// Callers should confirm a Candidate before relying on it, and otherwise fall
 	// back to default (non-supplier) handling.
 	Candidate
-
-	// MatchedWithUpstream indicates the package definitely belongs to the
-	// supplier, but advisories from the default ecosystem bucket are also
-	// required. Supplier advisories override default advisories for the same
-	// primary vulnerability ID.
-	MatchedWithUpstream
 )
 
 // Supplier represents a third-party security supplier that provides patched packages
@@ -36,9 +32,8 @@ const (
 // offer patched versions of open source packages and maintain separate advisory
 // databases that can replace or augment the standard ecosystem advisories.
 //
-// MatchResult determines whether Trivy queries only the supplier-specific
-// advisory bucket (e.g., "seal pip::") or merges it with the standard ecosystem
-// bucket (e.g., "pip::").
+// Each supplier decides which advisory sources to query and what precedence
+// rules to apply.
 type Supplier interface {
 	// Name returns the supplier identifier used in the advisory bucket prefix.
 	// For example, "seal" results in advisory queries to "seal pip::", "seal npm::", etc.
@@ -49,20 +44,15 @@ type Supplier interface {
 	// (see vulnerability.NormalizePkgName), and version to make the determination.
 	Match(eco ecosystem.Type, pkgName, pkgVer string) MatchResult
 
-	// BucketPrefix returns the advisory bucket prefix for the given ecosystem.
-	// For example, "seal pip::" for Seal Security pip packages.
-	BucketPrefix(eco ecosystem.Type) string
+	// Advisories returns the advisories to evaluate for the matched package.
+	// pkgName is the normalized package name used for database lookups.
+	// A Candidate must return an empty list if supplier ownership cannot be confirmed.
+	Advisories(dbc db.Config, eco ecosystem.Type, pkgName string) ([]dbTypes.Advisory, error)
 
 	// Comparer returns a version comparer for the given ecosystem.
 	// The defaultComparer is provided so the supplier can return it unchanged
 	// when no custom comparison logic is needed.
 	Comparer(eco ecosystem.Type, defaultComparer compare.Comparer) compare.Comparer
-}
-
-// upstreamVersioner optionally maps a supplier version to the corresponding
-// upstream version used to evaluate default ecosystem advisories.
-type upstreamVersioner interface {
-	UpstreamVersion(pkgVer string) string
 }
 
 // suppliers is the list of registered suppliers. The first matching supplier wins.
@@ -86,8 +76,7 @@ func DeregisterSupplier(name string) {
 
 // lookupSupplier finds the matching supplier for the given package.
 // If a supplier matches, it is returned together with its match result
-// (Matched, MatchedWithUpstream, or Candidate). If no supplier matches, it
-// returns nil and NoMatch.
+// (Matched or Candidate). If no supplier matches, it returns nil and NoMatch.
 func lookupSupplier(eco ecosystem.Type, pkgName, pkgVer string) (Supplier, MatchResult) {
 	for _, v := range suppliers {
 		if res := v.Match(eco, pkgName, pkgVer); res != NoMatch {

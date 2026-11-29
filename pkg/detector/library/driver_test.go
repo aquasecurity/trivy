@@ -382,7 +382,8 @@ func TestDriver_Detect(t *testing.T) {
 		{
 			// No-prefix name (no seal- prefix) detected by the "+spN" version
 			// suffix. Also exercises the pip AllowLocalSpecifier comparer on the
-			// Matched-by-suffix path.
+			// Matched-by-suffix path and confirms a definitive Seal match does not
+			// include the upstream advisory stored in the same fixture.
 			name: "seal security pip no-prefix package",
 			fixtures: []string{
 				"testdata/fixtures/seal.yaml",
