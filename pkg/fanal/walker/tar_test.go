@@ -1,6 +1,8 @@
 package walker_test
 
 import (
+	"archive/tar"
+	"bytes"
 	"errors"
 	"os"
 	"path/filepath"
@@ -86,6 +88,76 @@ func TestLayerTar_Walk(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, tt.wantOpqDirs, gotOpqDirs)
 			assert.Equal(t, tt.wantWhFiles, gotWhFiles)
+		})
+	}
+}
+
+// TestLayerTar_Walk_SkipOSTree walks a layer laid out like an rpm-ostree image (e.g. RHCOS).
+func TestLayerTar_Walk_SkipOSTree(t *testing.T) {
+	entries := []tar.Header{
+		{Name: "usr/", Typeflag: tar.TypeDir},
+		{Name: "usr/bin/", Typeflag: tar.TypeDir},
+		{Name: "usr/bin/skopeo", Typeflag: tar.TypeReg},
+		{Name: "sysroot/", Typeflag: tar.TypeDir},
+		{Name: "sysroot/config", Typeflag: tar.TypeReg},
+		{Name: "sysroot/ostree/", Typeflag: tar.TypeDir},
+		{Name: "sysroot/ostree/deploy/", Typeflag: tar.TypeDir},
+		{Name: "sysroot/ostree/deploy/rhcos/deploy/0123abcd.0/usr/bin/skopeo", Typeflag: tar.TypeReg},
+		{Name: "sysroot/ostree/repo/", Typeflag: tar.TypeDir},
+		{Name: "sysroot/ostree/repo/objects/ab/cdef0123.file", Typeflag: tar.TypeReg},
+		// /ostree is a symlink to sysroot/ostree in these images.
+		{Name: "ostree", Typeflag: tar.TypeSymlink, Linkname: "sysroot/ostree"},
+	}
+
+	tests := []struct {
+		name   string
+		option walker.Option
+		want   []string
+	}{
+		{
+			name: "without skip dirs every copy is walked",
+			want: []string{
+				"usr/bin/skopeo",
+				"sysroot/config",
+				"sysroot/ostree/deploy/rhcos/deploy/0123abcd.0/usr/bin/skopeo",
+				"sysroot/ostree/repo/objects/ab/cdef0123.file",
+			},
+		},
+		{
+			name: "default skip dir",
+			option: walker.Option{
+				SkipDirs: []string{"/sysroot/ostree"},
+			},
+			want: []string{
+				"usr/bin/skopeo",
+				"sysroot/config",
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var layer bytes.Buffer
+			tw := tar.NewWriter(&layer)
+			for _, hdr := range entries {
+				hdr.Mode = 0o644
+				if hdr.Typeflag == tar.TypeDir {
+					hdr.Mode = 0o755
+				}
+				require.NoError(t, tw.WriteHeader(&hdr))
+			}
+			require.NoError(t, tw.Close())
+
+			var got []string
+			w := walker.NewLayerTar(tt.option)
+			_, _, err := w.Walk(&layer, func(filePath string, info os.FileInfo, _ analyzer.Opener) error {
+				// The layer walker also passes directories.
+				if !info.IsDir() {
+					got = append(got, filePath)
+				}
+				return nil
+			})
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }
