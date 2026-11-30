@@ -79,6 +79,78 @@ func TestFunctions_File_UnknownFSType(t *testing.T) {
 	assert.ErrorContains(t, err, "no file exists at")
 }
 
+func TestFunctions_TemplateFile(t *testing.T) {
+	tests := []struct {
+		name     string
+		baseDir  string
+		path     string
+		template string
+		vars     cty.Value
+		want     string
+		wantErr  string
+	}{
+		{
+			name:     "template in scan root",
+			baseDir:  ".",
+			path:     "greeting.tftpl",
+			template: "Hello, ${name}!",
+			vars:     cty.ObjectVal(map[string]cty.Value{"name": cty.StringVal("world")}),
+			want:     "Hello, world!",
+		},
+		{
+			name:     "template read from child module",
+			baseDir:  "modules/vpc",
+			path:     "greeting.tftpl",
+			template: "Hello, ${name}!",
+			vars:     cty.ObjectVal(map[string]cty.Value{"name": cty.StringVal("world")}),
+			want:     "Hello, world!",
+		},
+		{
+			name:     "template calls a function",
+			baseDir:  ".",
+			path:     "greeting.tftpl",
+			template: "Hello, ${upper(name)}!",
+			vars:     cty.ObjectVal(map[string]cty.Value{"name": cty.StringVal("world")}),
+			want:     "Hello, WORLD!",
+		},
+		{
+			name:     "recursive call",
+			baseDir:  ".",
+			path:     "greeting.tftpl",
+			template: `${templatefile("greeting.tftpl", {})}`,
+			vars:     cty.EmptyObjectVal,
+			wantErr:  "cannot recursively call templatefile",
+		},
+		{
+			name:    "traversal one level up",
+			baseDir: ".",
+			path:    "../secret.txt",
+			vars:    cty.EmptyObjectVal,
+			wantErr: "no file exists at",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fsys := newTestFS(t)
+			if tt.template != "" {
+				require.NoError(t, fsys.WriteVirtualFile(filepath.Join(tt.baseDir, tt.path), []byte(tt.template), 0o644))
+			}
+
+			fns := Functions(fsys, tt.baseDir)
+			require.Contains(t, fns, "templatefile")
+			val, err := fns["templatefile"].Call([]cty.Value{cty.StringVal(tt.path), tt.vars})
+			if tt.wantErr != "" {
+				assert.ErrorContains(t, err, tt.wantErr)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, val.AsString())
+		})
+	}
+}
+
 func TestFunctions_FileExists(t *testing.T) {
 	tests := []struct {
 		name string

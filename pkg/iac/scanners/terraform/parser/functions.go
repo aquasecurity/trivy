@@ -23,7 +23,8 @@ func Functions(target fs.FS, baseDir string) map[string]function.Function {
 	} else {
 		target = mapfs.New()
 	}
-	return map[string]function.Function{
+	var fns map[string]function.Function
+	fns = map[string]function.Function{
 		"abs":              stdlib.AbsoluteFunc,
 		"abspath":          funcs.AbsPathFunc,
 		"alltrue":          funcs.AllTrueFunc,
@@ -54,6 +55,7 @@ func Functions(target fs.FS, baseDir string) map[string]function.Function {
 		"endswith":         funcs.EndsWithFunc,
 		"chunklist":        stdlib.ChunklistFunc,
 		"file":             funcs.MakeFileFunc(target, baseDir, false),
+		"templatefile":     funcs.MakeTemplateFileFunc(target, baseDir, func() map[string]function.Function { return fns }),
 		"fileexists":       funcs.MakeFileExistsFunc(target, baseDir),
 		"fileset":          funcs.MakeFileSetFunc(target, baseDir),
 		"filebase64":       funcs.MakeFileFunc(target, baseDir, true),
@@ -141,5 +143,5 @@ func Functions(target fs.FS, baseDir string) map[string]function.Function {
 		"yamlencode":       ctyyaml.YAMLEncodeFunc,
 		"zipmap":           stdlib.ZipmapFunc,
 	}
-
+	return fns
 }

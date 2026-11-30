@@ -2320,6 +2320,37 @@ resource "test" "fileset-func" {
 	assert.Equal(t, []string{"a.py", "path/b.py"}, attr.GetRawValue())
 }
 
+func TestFunc_templatefile(t *testing.T) {
+	files := map[string]string{
+		"main.tf": `
+variable "name" {
+	default = "world"
+}
+
+resource "test" "templatefile-func" {
+	value = templatefile("${path.module}/greeting.tftpl", { name = var.name, items = ["a", "b"] })
+}
+`,
+		"greeting.tftpl": `Hello, ${upper(name)}! %{ for i in items }${i};%{ endfor }`,
+	}
+
+	fsys := mapfs.New()
+	for name, content := range files {
+		fsys.MkdirAll(filepath.Dir(name), 0o755)
+		fsys.WriteVirtualFile(name, []byte(content), 0o644)
+	}
+
+	parser := New(fsys, "", OptionStopOnHCLError(true))
+	require.NoError(t, parser.ParseFS(t.Context(), "."))
+	modules, err := parser.EvaluateAll(t.Context())
+	require.NoError(t, err)
+	resources := modules.GetResourcesByType("test")
+	require.Len(t, resources, 1)
+	attr := resources[0].GetAttribute("value")
+	require.NotNil(t, attr)
+	assert.Equal(t, "Hello, WORLD! a;b;", attr.GetRawValue())
+}
+
 func TestExprWithMissingVar(t *testing.T) {
 	files := map[string]string{
 		"main.tf": `
