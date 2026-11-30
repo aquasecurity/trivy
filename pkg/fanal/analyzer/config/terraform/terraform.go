@@ -32,6 +32,7 @@ func newTerraformConfigAnalyzer(opts analyzer.AnalyzerOptions) (analyzer.PostAna
 }
 
 // Required overrides config.Analyzer.Required() and checks if the given file is a Terraform file.
+// Terraform template files are also collected so that templatefile() can read them.
 func (*terraformConfigAnalyzer) Required(filePath string, _ os.FileInfo) bool {
-	return detection.IsTerraformFile(filePath)
+	return detection.IsTerraformFile(filePath) || detection.IsTerraformTemplateFile(filePath)
 }

@@ -2320,6 +2320,33 @@ resource "test" "fileset-func" {
 	assert.Equal(t, []string{"a.py", "path/b.py"}, attr.GetRawValue())
 }
 
+func TestFunc_templatefile(t *testing.T) {
+	files := map[string]string{
+		"main.tf": `
+resource "test" "templatefile-func" {
+	value = templatefile("${path.module}/containers.json.tftpl", { image = "nginx:1.27" })
+}
+`,
+		"containers.json.tftpl": `[{"name": "app", "image": "${image}"}]`,
+	}
+
+	fsys := mapfs.New()
+	for name, content := range files {
+		fsys.MkdirAll(filepath.Dir(name), 0o755)
+		fsys.WriteVirtualFile(name, []byte(content), 0o644)
+	}
+
+	parser := New(fsys, "", OptionStopOnHCLError(true))
+	require.NoError(t, parser.ParseFS(t.Context(), "."))
+	modules, err := parser.EvaluateAll(t.Context())
+	require.NoError(t, err)
+	resources := modules.GetResourcesByType("test")
+	require.Len(t, resources, 1)
+	attr := resources[0].GetAttribute("value")
+	require.NotNil(t, attr)
+	assert.JSONEq(t, `[{"name": "app", "image": "nginx:1.27"}]`, attr.Value().AsString())
+}
+
 func TestExprWithMissingVar(t *testing.T) {
 	files := map[string]string{
 		"main.tf": `

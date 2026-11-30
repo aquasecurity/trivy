@@ -169,6 +169,54 @@ func TestScanner_Scan(t *testing.T) {
 	}
 }
 
+func TestScanner_Scan_TerraformTemplateFile(t *testing.T) {
+	fsys := mapfs.New()
+	require.NoError(t, fsys.WriteVirtualFile("main.tf", []byte(`
+resource "aws_ecs_task_definition" "app" {
+  family                = "app"
+  container_definitions = templatefile("${path.module}/containers.json.tftpl", { image = "nginx:1.27" })
+}
+`), 0o666))
+	require.NoError(t, fsys.WriteVirtualFile("containers.json.tftpl", []byte(`[
+  {
+    "name": "app",
+    "image": "${image}",
+    "environment": [{ "name": "DATABASE_PASSWORD", "value": "password123" }]
+  }
+]`), 0o666))
+
+	s, err := NewScanner(detection.FileTypeTerraform, ScannerOption{})
+	require.NoError(t, err)
+
+	misconfs, err := s.Scan(t.Context(), fsys)
+	require.NoError(t, err)
+
+	var ids []string
+	for _, misconf := range misconfs {
+		assert.NotEqual(t, "containers.json.tftpl", misconf.FilePath, "template files must not be reported on their own")
+		if misconf.FilePath != "main.tf" {
+			continue
+		}
+		for _, f := range misconf.Failures {
+			ids = append(ids, f.ID)
+		}
+	}
+	assert.Contains(t, ids, "AWS-0036")
+}
+
+func TestScanner_Scan_TerraformTemplateFileOnly(t *testing.T) {
+	// A directory that contains only templates has nothing to scan.
+	fsys := mapfs.New()
+	require.NoError(t, fsys.WriteVirtualFile("containers.json.tftpl", []byte(`[]`), 0o666))
+
+	s, err := NewScanner(detection.FileTypeTerraform, ScannerOption{})
+	require.NoError(t, err)
+
+	misconfs, err := s.Scan(t.Context(), fsys)
+	require.NoError(t, err)
+	assert.Empty(t, misconfs)
+}
+
 func Test_createPolicyFS(t *testing.T) {
 	t.Run("outside pwd", func(t *testing.T) {
 		tmpDir := t.TempDir()

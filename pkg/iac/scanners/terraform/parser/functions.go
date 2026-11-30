@@ -23,7 +23,7 @@ func Functions(target fs.FS, baseDir string) map[string]function.Function {
 	} else {
 		target = mapfs.New()
 	}
-	return map[string]function.Function{
+	fns := map[string]function.Function{
 		"abs":              stdlib.AbsoluteFunc,
 		"abspath":          funcs.AbsPathFunc,
 		"alltrue":          funcs.AllTrueFunc,
@@ -142,4 +142,11 @@ func Functions(target fs.FS, baseDir string) map[string]function.Function {
 		"zipmap":           stdlib.ZipmapFunc,
 	}
 
+	fns["templatefile"] = funcs.MakeTemplateFileFunc(target, baseDir, func() map[string]function.Function {
+		// The templatefile function prevents recursive calls to itself
+		// by copying this map and overwriting the "templatefile" entry.
+		return fns
+	})
+
+	return fns
 }

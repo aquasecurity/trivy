@@ -207,6 +207,11 @@ func (s *Scanner) filterFS(fsys fs.FS) (fs.FS, error) {
 			!detection.IsFileMatchesSchemas(schemas, s.fileType, path, rs) {
 			return true, nil
 		} else if !s.hasFilePattern && !detection.IsType(path, rs, s.fileType) {
+			// Keep Terraform templates so that templatefile() can read them,
+			// but do not treat them as relevant files on their own.
+			if s.fileType == detection.FileTypeTerraform && detection.IsTerraformTemplateFile(path) {
+				return false, nil
+			}
 			return true, nil
 		}
 

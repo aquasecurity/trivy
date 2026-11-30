@@ -295,6 +295,13 @@ func IsTerraformFile(path string) bool {
 	return false
 }
 
+// IsTerraformTemplateFile reports whether the path has the extension that Terraform
+// recommends for templates rendered by the templatefile() function.
+// Template files are not Terraform configuration and are not parsed as such.
+func IsTerraformTemplateFile(path string) bool {
+	return strings.HasSuffix(path, ".tftpl")
+}
+
 func IsType(name string, r io.ReadSeeker, t FileType) bool {
 	r = ensureSeeker(r)
 	f, ok := matchers[t]

@@ -98,3 +98,81 @@ func TestFunctions_FileExists(t *testing.T) {
 		})
 	}
 }
+
+func TestFunctions_TemplateFile(t *testing.T) {
+	newFS := func(t *testing.T) *mapfs.FS {
+		t.Helper()
+		mfs := newTestFS(t)
+		require.NoError(t, mfs.WriteVirtualFile("greeting.tftpl", []byte("Hello, ${name}!"), 0o644))
+		require.NoError(t, mfs.WriteVirtualFile("upper.tftpl", []byte("${upper(name)}"), 0o644))
+		require.NoError(t, mfs.WriteVirtualFile("modules/vpc/port.tftpl", []byte("port=${port}"), 0o644))
+		require.NoError(t, mfs.WriteVirtualFile("recursive.tftpl", []byte(`${templatefile("greeting.tftpl", {name = "x"})}`), 0o644))
+		return mfs
+	}
+
+	tests := []struct {
+		name    string
+		baseDir string
+		path    string
+		vars    cty.Value
+		want    string
+		wantErr string
+	}{
+		{
+			name:    "render template in scan root",
+			baseDir: ".",
+			path:    "greeting.tftpl",
+			vars:    cty.ObjectVal(map[string]cty.Value{"name": cty.StringVal("Trivy")}),
+			want:    "Hello, Trivy!",
+		},
+		{
+			name:    "template can call other functions",
+			baseDir: ".",
+			path:    "upper.tftpl",
+			vars:    cty.ObjectVal(map[string]cty.Value{"name": cty.StringVal("trivy")}),
+			want:    "TRIVY",
+		},
+		{
+			name:    "template read from child module",
+			baseDir: "modules/vpc",
+			path:    "port.tftpl",
+			vars:    cty.ObjectVal(map[string]cty.Value{"port": cty.NumberIntVal(443)}),
+			want:    "port=443",
+		},
+		{
+			name:    "missing template variable",
+			baseDir: ".",
+			path:    "greeting.tftpl",
+			vars:    cty.EmptyObjectVal,
+			wantErr: `vars map does not contain key "name"`,
+		},
+		{
+			name:    "recursive call is rejected",
+			baseDir: ".",
+			path:    "recursive.tftpl",
+			vars:    cty.EmptyObjectVal,
+			wantErr: "cannot recursively call templatefile",
+		},
+		{
+			name:    "traversal one level up",
+			baseDir: ".",
+			path:    "../secret.txt",
+			vars:    cty.EmptyObjectVal,
+			wantErr: "no file exists at",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fns := Functions(newFS(t), tt.baseDir)
+			val, err := fns["templatefile"].Call([]cty.Value{cty.StringVal(tt.path), tt.vars})
+			if tt.wantErr != "" {
+				assert.ErrorContains(t, err, tt.wantErr)
+				return
+			}
+
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, val.AsString())
+		})
+	}
+}
