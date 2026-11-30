@@ -59,7 +59,7 @@ func resolvePomRepos(servers []Server, pomRepos []pomRepository) []repository {
 			continue
 		}
 		if !repoURL.IsAbs() {
-			logger.Debug("Remote repository url must be absolute", log.String("id", rep.ID), log.String("url", rep.URL))
+			logger.Debug("Remote repository url must be absolute", log.String("id", rep.ID))
 			continue
 		}
 
