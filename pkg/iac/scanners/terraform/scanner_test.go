@@ -220,15 +220,26 @@ deny[res] {
 }
 
 func Test_ContainerDefinitionRego(t *testing.T) {
-	fs := testutil.CreateFS(map[string]string{
-		"/code/main.tf": `
+	tests := []struct {
+		name   string
+		cpu    string
+		memory string
+	}{
+		{name: "numeric cpu and memory", cpu: `10`, memory: `128`},
+		{name: "string cpu and memory", cpu: `"10"`, memory: `"128"`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fs := testutil.CreateFS(map[string]string{
+				"/code/main.tf": `
 resource "aws_ecs_task_definition" "test" {
   family                = "test"
   container_definitions = <<TASK_DEFINITION
 [
   {
 	"privileged": true,
-    "cpu": "10",
+    "cpu": ` + tt.cpu + `,
     "command": ["sleep", "10"],
     "entryPoint": ["/"],
     "environment": [
@@ -236,7 +247,7 @@ resource "aws_ecs_task_definition" "test" {
     ],
     "essential": true,
     "image": "jenkins",
-    "memory": "128",
+    "memory": ` + tt.memory + `,
     "name": "jenkins",
     "portMappings": [
       {
@@ -259,7 +270,7 @@ TASK_DEFINITION
     device_type = "eia1.medium"
   }
 }`,
-		"/rules/test.rego": `
+				"/rules/test.rego": `
 package defsec.abcdefg
 
 
@@ -285,17 +296,18 @@ deny[res] {
 	res := result.new("Privileged container detected", definition.privileged)
 }
 `,
-	})
+			})
 
-	results := scanFS(t, fs, "code",
-		rego.WithPolicyDirs("rules"),
-		rego.WithEmbeddedLibraries(true),
-	)
+			results := scanFS(t, fs, "code",
+				rego.WithPolicyDirs("rules"),
+				rego.WithEmbeddedLibraries(true),
+			)
 
-	require.Len(t, results.GetFailed(), 1)
-	assert.Equal(t, "TEST-0123", results[0].Rule().ID)
-	assert.NotNil(t, results[0].Metadata().Range().GetFS())
-
+			require.Len(t, results.GetFailed(), 1)
+			assert.Equal(t, "TEST-0123", results[0].Rule().ID)
+			assert.NotNil(t, results[0].Metadata().Range().GetFS())
+		})
+	}
 }
 
 // PoC for replacing Go with Rego: AVD-AWS-0001

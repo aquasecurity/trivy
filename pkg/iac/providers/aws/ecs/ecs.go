@@ -43,8 +43,8 @@ func CreateDefinitionsFromString(metadata iacTypes.Metadata, str string) ([]Cont
 type containerDefinitionJSON struct {
 	Name         string            `json:"name"`
 	Image        string            `json:"image"`
-	CPU          string            `json:"cpu"`
-	Memory       string            `json:"memory"`
+	CPU          json.Number       `json:"cpu"`
+	Memory       json.Number       `json:"memory"`
 	Essential    bool              `json:"essential"`
 	PortMappings []portMappingJSON `json:"portMappings"`
 	EnvVars      []envVarJSON      `json:"environment"`
@@ -82,8 +82,8 @@ func (j containerDefinitionJSON) convert(metadata iacTypes.Metadata) ContainerDe
 		Metadata:     metadata,
 		Name:         iacTypes.String(j.Name, metadata),
 		Image:        iacTypes.String(j.Image, metadata),
-		CPU:          iacTypes.String(j.CPU, metadata),
-		Memory:       iacTypes.String(j.Memory, metadata),
+		CPU:          iacTypes.String(j.CPU.String(), metadata),
+		Memory:       iacTypes.String(j.Memory.String(), metadata),
 		Essential:    iacTypes.Bool(j.Essential, metadata),
 		PortMappings: mappings,
 		Environment:  envVars,

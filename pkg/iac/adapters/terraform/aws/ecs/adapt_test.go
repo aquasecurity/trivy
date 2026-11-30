@@ -100,8 +100,8 @@ func Test_adaptTaskDefinitionResource(t *testing.T) {
 	"name": "my_service",
 	"image": "my_image",
 	"essential": true,
-	"memory": "256",
-	"cpu": "2",
+	"memory": 256,
+	"cpu": 2,
 	"environment": [
 		{ "name": "ENVIRONMENT", "value": "development" }
 	]
@@ -139,6 +139,69 @@ func Test_adaptTaskDefinitionResource(t *testing.T) {
 								Value: iacTypes.StringTest("development"),
 							},
 						},
+					},
+				},
+			},
+		},
+		{
+			name: "string cpu and memory",
+			terraform: `
+			resource "aws_ecs_task_definition" "example" {
+				family                = "service"
+				container_definitions = <<EOF
+[
+	{
+	"name": "my_service",
+	"image": "my_image",
+	"cpu": "256",
+	"memory": "512",
+	"environment": [
+		{ "name": "ENVIRONMENT", "value": "development" }
+	]
+	}
+]
+				EOF
+			  }
+`,
+			expected: ecs.TaskDefinition{
+				Volumes: []ecs.Volume{},
+				ContainerDefinitions: []ecs.ContainerDefinition{
+					{
+						Name:   iacTypes.StringTest("my_service"),
+						Image:  iacTypes.StringTest("my_image"),
+						CPU:    iacTypes.StringTest("256"),
+						Memory: iacTypes.StringTest("512"),
+						Environment: []ecs.EnvVar{
+							{
+								Name:  iacTypes.StringTest("ENVIRONMENT"),
+								Value: iacTypes.StringTest("development"),
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "numeric cpu and memory with jsonencode",
+			terraform: `
+			resource "aws_ecs_task_definition" "example" {
+				family                = "service"
+				container_definitions = jsonencode([{
+					name   = "my_service"
+					image  = "my_image"
+					cpu    = 256
+					memory = 512
+				}])
+			  }
+`,
+			expected: ecs.TaskDefinition{
+				Volumes: []ecs.Volume{},
+				ContainerDefinitions: []ecs.ContainerDefinition{
+					{
+						Name:   iacTypes.StringTest("my_service"),
+						Image:  iacTypes.StringTest("my_image"),
+						CPU:    iacTypes.StringTest("256"),
+						Memory: iacTypes.StringTest("512"),
 					},
 				},
 			},
@@ -226,6 +289,8 @@ func TestLines(t *testing.T) {
 
 	assert.Equal(t, 7, cluster.Settings.ContainerInsightsEnabled.GetMetadata().Range().GetStartLine())
 	assert.Equal(t, 7, cluster.Settings.ContainerInsightsEnabled.GetMetadata().Range().GetEndLine())
+
+	require.Len(t, taskDefinition.ContainerDefinitions, 1)
 
 	assert.Equal(t, 11, taskDefinition.Metadata.Range().GetStartLine())
 	assert.Equal(t, 33, taskDefinition.Metadata.Range().GetEndLine())
