@@ -228,7 +228,7 @@ resource "aws_ecs_task_definition" "test" {
 [
   {
 	"privileged": true,
-    "cpu": "10",
+    "cpu": 10,
     "command": ["sleep", "10"],
     "entryPoint": ["/"],
     "environment": [
@@ -236,7 +236,7 @@ resource "aws_ecs_task_definition" "test" {
     ],
     "essential": true,
     "image": "jenkins",
-    "memory": "128",
+    "memory": 128,
     "name": "jenkins",
     "portMappings": [
       {
@@ -258,6 +258,22 @@ TASK_DEFINITION
     device_name = "device_1"
     device_type = "eia1.medium"
   }
+}`,
+		"/code/string.tf": `
+resource "aws_ecs_task_definition" "string_test" {
+  family                = "string-test"
+  container_definitions = <<TASK_DEFINITION
+[
+  {
+    "privileged": true,
+    "cpu": "10",
+    "memory": "128",
+    "essential": true,
+    "image": "jenkins",
+    "name": "jenkins"
+  }
+]
+TASK_DEFINITION
 }`,
 		"/rules/test.rego": `
 package defsec.abcdefg
@@ -292,9 +308,11 @@ deny[res] {
 		rego.WithEmbeddedLibraries(true),
 	)
 
-	require.Len(t, results.GetFailed(), 1)
+	require.Len(t, results.GetFailed(), 2)
 	assert.Equal(t, "TEST-0123", results[0].Rule().ID)
 	assert.NotNil(t, results[0].Metadata().Range().GetFS())
+	assert.Equal(t, "TEST-0123", results[1].Rule().ID)
+	assert.NotNil(t, results[1].Metadata().Range().GetFS())
 
 }
 
