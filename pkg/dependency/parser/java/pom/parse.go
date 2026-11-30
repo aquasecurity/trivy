@@ -97,7 +97,7 @@ type Parser struct {
 	rootPath        string
 	cache           pomCache
 	importCache     pomCache        // POMs imported into dependencyManagement are resolved without dependencies, so they are cached separately
-	notFoundPOMs    set.Set[string] // POMs not fetched from remote repositories (not found or failed), keyed by repository URL and POM path
+	notFoundPOMs    set.Set[string] // POMs that remote repositories answered with a 4xx response for, keyed by repository URL and POM path
 	localRepository string
 	remoteRepos     repositories
 	offline         bool
@@ -948,9 +948,12 @@ func (p *Parser) fetchPOMFromRemoteRepositories(ctx context.Context, paths []str
 			}
 			seen.Append(candidate.url.String())
 
-			// As in Maven Resolver, a POM that was not found in a repository or failed to be fetched from it
-			// is not requested from it again.
+			// As in Maven Resolver, a POM that a repository answered with a 4xx response for is not requested
+			// from it again.
 			// cf. https://github.com/apache/maven-resolver/blob/maven-resolver-1.9.22/maven-resolver-impl/src/main/java/org/eclipse/aether/internal/impl/DefaultUpdateCheckManager.java#L183
+			// Unlike Maven, which fails the build on a transfer error, Trivy continues resolution without the POM,
+			// so 5xx responses and network errors are not remembered and a later lookup can succeed once the
+			// repository recovers.
 			notFoundKey := candidate.url.String() + "|" + path.Join(paths...)
 			if p.notFoundPOMs.Contains(notFoundKey) {
 				continue
@@ -972,14 +975,17 @@ func (p *Parser) fetchPOMFromRemoteRepositories(ctx context.Context, paths []str
 				}
 			}
 			fetched, err := p.fetchPOMFromRemoteRepository(ctx, candidate, repoPaths)
-			if err != nil {
+			switch {
+			case errors.Is(err, errPOMNotFound):
+				p.notFoundPOMs.Append(notFoundKey)
+				continue
+			case err != nil:
 				if target, ok := errors.AsType[*rateLimitTarget](err); ok {
 					rateLimitTargets = append(rateLimitTargets, *target)
 					continue
 				}
 				return nil, wrapWithRateLimitTargets(xerrors.Errorf("fetch repository error: %w", err), rateLimitTargets)
-			} else if fetched == nil {
-				p.notFoundPOMs.Append(notFoundKey)
+			case fetched == nil:
 				continue
 			}
 			return fetched, nil
@@ -1079,6 +1085,13 @@ func (p *Parser) fetchPomFileNameFromMavenMetadata(ctx context.Context, repo rep
 	return pomFileName, nil
 }
 
+// errPOMNotFound is returned when a repository answers with a 4xx response for the POM,
+// which is not expected to change on a later request, unlike a 5xx response or a network error.
+var errPOMNotFound = xerrors.New("the POM was not found in the repository")
+
+// fetchPOMFromRemoteRepository fetches the POM from the repository.
+// It returns errPOMNotFound for a 4xx response, and a nil POM without an error for other failures
+// that a later request may not hit, such as a 5xx response or a network error.
 func (p *Parser) fetchPOMFromRemoteRepository(ctx context.Context, repo repository, paths []string) (*pom, error) {
 	req, err := p.remoteRepoRequest(ctx, repo.url, paths)
 	if err != nil {
@@ -1101,6 +1114,9 @@ func (p *Parser) fetchPOMFromRemoteRepository(ctx context.Context, repo reposito
 	}
 	if resp.StatusCode != http.StatusOK {
 		p.logUnexpectedStatus(repo, req.URL, resp.StatusCode)
+		if resp.StatusCode >= 400 && resp.StatusCode < 500 {
+			return nil, errPOMNotFound
+		}
 		return nil, nil
 	}
 

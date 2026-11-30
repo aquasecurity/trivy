@@ -849,7 +849,7 @@ func Test_fetchPOMFromRemoteRepositories_mirror(t *testing.T) {
 	// a settings.xml -> trivy.yaml chain routes the fetch through to the final mirror,
 	// that the fetch falls back to the next trivy.yaml mirror on 404 or 429, that a
 	// 429 is returned only when every mirror is rate-limited, and that a POM not found
-	// in a mirror is not requested from it again.
+	// in a mirror is not requested from it again, while a 503 is retried.
 	tests := []struct {
 		name            string
 		mirrorPatterns  []string
@@ -891,6 +891,15 @@ func Test_fetchPOMFromRemoteRepositories_mirror(t *testing.T) {
 			configMirrors:  map[string][]string{"mirror": {"dead", "chain"}},
 			refetch:        true,
 			wantHits:       map[string]int{"dead": 1, "chain": 2},
+		},
+		{
+			// The POM is fetched twice; the mirror that returned 503 is requested again,
+			// since it may have recovered.
+			name:           "trivy.yaml fallback: POM failed with 503 is requested again",
+			mirrorPatterns: []string{"*"},
+			configMirrors:  map[string][]string{"mirror": {"unavailable", "chain"}},
+			refetch:        true,
+			wantHits:       map[string]int{"unavailable": 2, "chain": 2},
 		},
 		{
 			// A POM that fails to parse is not retried against another repository: the
@@ -963,13 +972,14 @@ func Test_fetchPOMFromRemoteRepositories_mirror(t *testing.T) {
 			// repo1: original repository; mirror: settings.xml target; chain/dead:
 			// trivy.yaml targets (dead always 404s).
 			servers := map[string]*httptest.Server{
-				"repo1":   newServer("repo1", http.StatusOK, ""),
-				"mirror":  newServer("mirror", http.StatusOK, ""),
-				"chain":   newServer("chain", http.StatusOK, ""),
-				"dead":    newServer("dead", http.StatusNotFound, ""),
-				"limited": newServer("limited", http.StatusTooManyRequests, ""),
-				"broken":  newServer("broken", http.StatusOK, "not a pom"),
-				"limit2":  newServer("limit2", http.StatusTooManyRequests, ""),
+				"repo1":       newServer("repo1", http.StatusOK, ""),
+				"mirror":      newServer("mirror", http.StatusOK, ""),
+				"chain":       newServer("chain", http.StatusOK, ""),
+				"dead":        newServer("dead", http.StatusNotFound, ""),
+				"limited":     newServer("limited", http.StatusTooManyRequests, ""),
+				"broken":      newServer("broken", http.StatusOK, "not a pom"),
+				"limit2":      newServer("limit2", http.StatusTooManyRequests, ""),
+				"unavailable": newServer("unavailable", http.StatusServiceUnavailable, ""),
 			}
 
 			// trivy.yaml mirrors: resolve role names to server URLs.
