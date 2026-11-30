@@ -100,8 +100,8 @@ func Test_adaptTaskDefinitionResource(t *testing.T) {
 	"name": "my_service",
 	"image": "my_image",
 	"essential": true,
-	"memory": "256",
-	"cpu": "2",
+	"memory": 256,
+	"cpu": 2,
 	"environment": [
 		{ "name": "ENVIRONMENT", "value": "development" }
 	]
@@ -126,6 +126,46 @@ func Test_adaptTaskDefinitionResource(t *testing.T) {
 						},
 					},
 				},
+				ContainerDefinitions: []ecs.ContainerDefinition{
+					{
+						Name:      iacTypes.StringTest("my_service"),
+						Image:     iacTypes.StringTest("my_image"),
+						CPU:       iacTypes.StringTest("2"),
+						Memory:    iacTypes.StringTest("256"),
+						Essential: iacTypes.BoolTest(true),
+						Environment: []ecs.EnvVar{
+							{
+								Name:  iacTypes.StringTest("ENVIRONMENT"),
+								Value: iacTypes.StringTest("development"),
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "string cpu and memory",
+			terraform: `
+			resource "aws_ecs_task_definition" "example" {
+				family                = "service"
+				container_definitions = <<EOF
+[
+	{
+	"name": "my_service",
+	"image": "my_image",
+	"essential": true,
+	"memory": "256",
+	"cpu": "2",
+	"environment": [
+		{ "name": "ENVIRONMENT", "value": "development" }
+	]
+	}
+]
+				EOF
+			}
+`,
+			expected: ecs.TaskDefinition{
+				Volumes: []ecs.Volume{},
 				ContainerDefinitions: []ecs.ContainerDefinition{
 					{
 						Name:      iacTypes.StringTest("my_service"),
