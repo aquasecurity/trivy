@@ -1,5 +1,11 @@
 # Reporting
 
+## Depquiet (Community)
+
+Depquiet reads language-package findings from Trivy JSON reports. For projects with a `uv.lock`, it uses uv on a temporary copy to check which dependency updates can be installed together.
+
+👉 Get it at: <https://github.com/samuelrojas-dev/depquiet>
+
 ## DefectDojo (Community)
 DefectDojo can parse Trivy JSON reports. The parser supports deduplication and auto-close features.
 
