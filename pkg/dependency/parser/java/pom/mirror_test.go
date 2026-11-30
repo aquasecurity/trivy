@@ -849,7 +849,7 @@ func Test_fetchPOMFromRemoteRepositories_mirror(t *testing.T) {
 	// a settings.xml -> trivy.yaml chain routes the fetch through to the final mirror,
 	// that the fetch falls back to the next trivy.yaml mirror on 404 or 429, that a
 	// 429 is returned only when every mirror is rate-limited, and that a POM not found
-	// in a mirror is not requested from it again, while a 503 is retried.
+	// or denied with a 403 in a mirror is not requested from it again, while a 503 is retried.
 	tests := []struct {
 		name            string
 		mirrorPatterns  []string
@@ -900,6 +900,15 @@ func Test_fetchPOMFromRemoteRepositories_mirror(t *testing.T) {
 			configMirrors:  map[string][]string{"mirror": {"unavailable", "chain"}},
 			refetch:        true,
 			wantHits:       map[string]int{"unavailable": 2, "chain": 2},
+		},
+		{
+			// The POM is fetched twice; a 403 is not expected to change, so the mirror that
+			// returned it is not requested again.
+			name:           "trivy.yaml fallback: POM denied with 403 is not requested again",
+			mirrorPatterns: []string{"*"},
+			configMirrors:  map[string][]string{"mirror": {"forbidden", "chain"}},
+			refetch:        true,
+			wantHits:       map[string]int{"forbidden": 1, "chain": 2},
 		},
 		{
 			// A POM that fails to parse is not retried against another repository: the
@@ -980,6 +989,7 @@ func Test_fetchPOMFromRemoteRepositories_mirror(t *testing.T) {
 				"broken":      newServer("broken", http.StatusOK, "not a pom"),
 				"limit2":      newServer("limit2", http.StatusTooManyRequests, ""),
 				"unavailable": newServer("unavailable", http.StatusServiceUnavailable, ""),
+				"forbidden":   newServer("forbidden", http.StatusForbidden, ""),
 			}
 
 			// trivy.yaml mirrors: resolve role names to server URLs.
