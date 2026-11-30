@@ -169,6 +169,37 @@ func TestScanner_Scan(t *testing.T) {
 	}
 }
 
+func TestScanner_Scan_TerraformTemplateFile(t *testing.T) {
+	fsys := mapfs.New()
+	require.NoError(t, fsys.WriteVirtualFile("main.tf", []byte(`
+resource "aws_ecs_task_definition" "app" {
+  family                = "app"
+  container_definitions = templatefile("${path.module}/containers.json.tftpl", { image = "nginx:1.27" })
+}
+`), 0o666))
+	require.NoError(t, fsys.WriteVirtualFile("containers.json.tftpl", []byte(`[
+  {
+    "name": "app",
+    "image": "${image}",
+    "environment": [{ "name": "DATABASE_PASSWORD", "value": "password123" }]
+  }
+]`), 0o666))
+
+	s, err := NewScanner(detection.FileTypeTerraform, ScannerOption{})
+	require.NoError(t, err)
+
+	misconfs, err := s.Scan(t.Context(), fsys)
+	require.NoError(t, err)
+
+	var failed []string
+	for _, m := range misconfs {
+		for _, f := range m.Failures {
+			failed = append(failed, f.ID)
+		}
+	}
+	assert.Contains(t, failed, "AWS-0036")
+}
+
 func Test_createPolicyFS(t *testing.T) {
 	t.Run("outside pwd", func(t *testing.T) {
 		tmpDir := t.TempDir()
