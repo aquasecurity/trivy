@@ -12,8 +12,8 @@ import (
 	"github.com/mitchellh/hashstructure/v2"
 	"github.com/package-url/packageurl-go"
 	"github.com/samber/lo"
-	"github.com/spdx/tools-golang/spdx"
 	"github.com/spdx/tools-golang/spdx/v2/common"
+	"github.com/spdx/tools-golang/spdx/v2/v2_3"
 	spdxutils "github.com/spdx/tools-golang/utils"
 	"golang.org/x/xerrors"
 
@@ -84,7 +84,6 @@ var duplicateProperties = []string{
 }
 
 type Marshaler struct {
-	format     spdx.Document
 	hasher     Hash
 	appVersion string // Trivy version. It needed for `creator` field
 	logger     *log.Logger
@@ -102,7 +101,6 @@ func WithHasher(hasher Hash) marshalOption {
 
 func NewMarshaler(version string, opts ...marshalOption) *Marshaler {
 	m := &Marshaler{
-		format:     spdx.Document{},
 		hasher:     hashstructure.Hash,
 		appVersion: version,
 		logger:     log.WithPrefix(log.PrefixSPDX),
@@ -115,7 +113,7 @@ func NewMarshaler(version string, opts ...marshalOption) *Marshaler {
 	return m
 }
 
-func (m *Marshaler) MarshalReport(ctx context.Context, report types.Report) (*spdx.Document, error) {
+func (m *Marshaler) MarshalReport(ctx context.Context, report types.Report) (*v2_3.Document, error) {
 	// Convert into an intermediate representation
 	bom, err := sbomio.NewEncoder().Encode(report)
 	if err != nil {
@@ -125,10 +123,10 @@ func (m *Marshaler) MarshalReport(ctx context.Context, report types.Report) (*sp
 	return m.Marshal(ctx, bom)
 }
 
-func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*spdx.Document, error) {
+func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v2_3.Document, error) {
 	var (
-		relationShips []*spdx.Relationship
-		packages      []*spdx.Package
+		relationShips []*v2_3.Relationship
+		packages      []*v2_3.Package
 	)
 
 	// Lock time to use same time for all spdx fields
@@ -137,7 +135,7 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*spdx.Document,
 	root := bom.Root()
 
 	// Component ID => SPDX ID
-	packageIDs := make(map[uuid.UUID]spdx.ElementID)
+	packageIDs := make(map[uuid.UUID]common.ElementID)
 
 	// pkgDownloadLocation defaults to NONE when there is no root component.
 	pkgDownloadLocation := noneField
@@ -161,8 +159,8 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*spdx.Document,
 		m.logger.Debug("Root component not found")
 	}
 
-	var files []*spdx.File
-	var otherLicenses []*spdx.OtherLicense
+	var files []*v2_3.File
+	var otherLicenses []*v2_3.OtherLicense
 	for _, c := range bom.Components() {
 		if c.Root {
 			continue
@@ -231,13 +229,13 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*spdx.Document,
 	sortFiles(files)
 	otherLicenses = sortOtherLicenses(otherLicenses)
 
-	return &spdx.Document{
-		SPDXVersion:       spdx.Version,
-		DataLicense:       spdx.DataLicense,
+	return &v2_3.Document{
+		SPDXVersion:       v2_3.Version,
+		DataLicense:       v2_3.DataLicense,
 		SPDXIdentifier:    DocumentSPDXIdentifier,
 		DocumentName:      rootDocumentName,
 		DocumentNamespace: rootDocumentNamespace(root),
-		CreationInfo: &spdx.CreationInfo{
+		CreationInfo: &v2_3.CreationInfo{
 			Creators: []common.Creator{
 				{
 					Creator:     CreatorOrganization,
@@ -270,8 +268,8 @@ func (m *Marshaler) packageDownloadLocation(root *core.Component) string {
 	return location
 }
 
-func (m *Marshaler) rootSPDXPackage(root *core.Component, timeNow, pkgDownloadLocation string) (*spdx.Package, error) {
-	var externalReferences []*spdx.PackageExternalReference
+func (m *Marshaler) rootSPDXPackage(root *core.Component, timeNow, pkgDownloadLocation string) (*v2_3.Package, error) {
+	var externalReferences []*v2_3.PackageExternalReference
 	// When the target is a container image, add PURL to the external references of the root package.
 	if root.PkgIdentifier.PURL != nil {
 		externalReferences = append(externalReferences, m.purlExternalReference(root.PkgIdentifier.PURL.String()))
@@ -287,7 +285,7 @@ func (m *Marshaler) rootSPDXPackage(root *core.Component, timeNow, pkgDownloadLo
 		pkgPurpose = PackagePurposeContainer
 	}
 
-	return &spdx.Package{
+	return &v2_3.Package{
 		PackageName:             root.Name,
 		PackageSPDXIdentifier:   elementID(camelCase(string(root.Type)), pkgID),
 		PackageDownloadLocation: pkgDownloadLocation,
@@ -300,14 +298,14 @@ func (m *Marshaler) rootSPDXPackage(root *core.Component, timeNow, pkgDownloadLo
 	}, nil
 }
 
-func (m *Marshaler) appendAnnotation(annotations []spdx.Annotation, timeNow, key, value string) []spdx.Annotation {
+func (m *Marshaler) appendAnnotation(annotations []v2_3.Annotation, timeNow, key, value string) []v2_3.Annotation {
 	if value == "" {
 		return annotations
 	}
-	return append(annotations, spdx.Annotation{
+	return append(annotations, v2_3.Annotation{
 		AnnotationDate: timeNow,
-		AnnotationType: spdx.CategoryOther,
-		Annotator: spdx.Annotator{
+		AnnotationType: common.CategoryOther,
+		Annotator: common.Annotator{
 			Annotator:     fmt.Sprintf("%s-%s", CreatorTool, m.appVersion),
 			AnnotatorType: PackageAnnotatorToolField,
 		},
@@ -315,30 +313,30 @@ func (m *Marshaler) appendAnnotation(annotations []spdx.Annotation, timeNow, key
 	})
 }
 
-func (m *Marshaler) purlExternalReference(packageURL string) *spdx.PackageExternalReference {
-	return &spdx.PackageExternalReference{
+func (m *Marshaler) purlExternalReference(packageURL string) *v2_3.PackageExternalReference {
+	return &v2_3.PackageExternalReference{
 		Category: CategoryPackageManager,
 		RefType:  RefTypePurl,
 		Locator:  packageURL,
 	}
 }
 
-func (m *Marshaler) advisoryExternalReference(primaryURL string) *spdx.PackageExternalReference {
-	return &spdx.PackageExternalReference{
+func (m *Marshaler) advisoryExternalReference(primaryURL string) *v2_3.PackageExternalReference {
+	return &v2_3.PackageExternalReference{
 		Category: common.CategorySecurity,
 		RefType:  common.TypeSecurityAdvisory,
 		Locator:  primaryURL,
 	}
 }
 
-func (m *Marshaler) spdxPackage(c *core.Component, timeNow, pkgDownloadLocation string) (spdx.Package, error) {
+func (m *Marshaler) spdxPackage(c *core.Component, timeNow, pkgDownloadLocation string) (v2_3.Package, error) {
 	pkgID, err := calcSPDXID(m.hasher, withoutSourcedDigests(c))
 	if err != nil {
-		return spdx.Package{}, xerrors.Errorf("failed to get os metadata package ID: %w", err)
+		return v2_3.Package{}, xerrors.Errorf("failed to get os metadata package ID: %w", err)
 	}
 
 	var elementType, purpose, sourceInfo string
-	var supplier *spdx.Supplier
+	var supplier *common.Supplier
 	switch c.Type {
 	case core.TypeOS:
 		elementType = ElementOperatingSystem
@@ -359,18 +357,18 @@ func (m *Marshaler) spdxPackage(c *core.Component, timeNow, pkgDownloadLocation 
 			sourceInfo = fmt.Sprintf("%s: %s", SourceFilePrefix, c.SrcFile)
 		}
 
-		supplier = &spdx.Supplier{Supplier: PackageSupplierNoAssertion}
+		supplier = &common.Supplier{Supplier: PackageSupplierNoAssertion}
 		if c.Supplier != "" {
-			supplier = &spdx.Supplier{
+			supplier = &common.Supplier{
 				SupplierType: PackageSupplierOrganization, // Always use "Organization" at the moment as it is difficult to distinguish between "Person" or "Organization".
 				Supplier:     c.Supplier,
 			}
 		}
 	}
 
-	var pkgExtRefs []*spdx.PackageExternalReference
+	var pkgExtRefs []*v2_3.PackageExternalReference
 	if c.PkgIdentifier.PURL != nil {
-		pkgExtRefs = []*spdx.PackageExternalReference{m.purlExternalReference(c.PkgIdentifier.PURL.String())}
+		pkgExtRefs = []*v2_3.PackageExternalReference{m.purlExternalReference(c.PkgIdentifier.PURL.String())}
 	}
 
 	var digests []digest.SourcedDigest
@@ -382,7 +380,7 @@ func (m *Marshaler) spdxPackage(c *core.Component, timeNow, pkgDownloadLocation 
 		digests = append(digests, f.Digests...)
 	}
 
-	return spdx.Package{
+	return v2_3.Package{
 		PackageSPDXIdentifier:     elementID(elementType, pkgID),
 		PackageName:               spdxPkgName(c),
 		PackageVersion:            c.Version,
@@ -405,8 +403,8 @@ func spdxPkgName(component *core.Component) string {
 	}
 	return component.Name
 }
-func (m *Marshaler) spdxAnnotations(c *core.Component, timeNow string) []spdx.Annotation {
-	var annotations []spdx.Annotation
+func (m *Marshaler) spdxAnnotations(c *core.Component, timeNow string) []v2_3.Annotation {
+	var annotations []v2_3.Annotation
 	for _, p := range c.Properties {
 		// Add properties that are not in other fields.
 		if !slices.Contains(duplicateProperties, p.Name) {
@@ -416,7 +414,7 @@ func (m *Marshaler) spdxAnnotations(c *core.Component, timeNow string) []spdx.An
 	return annotations
 }
 
-func (m *Marshaler) spdxLicense(c *core.Component) (string, []*spdx.OtherLicense) {
+func (m *Marshaler) spdxLicense(c *core.Component) (string, []*v2_3.OtherLicense) {
 	// Only library components contain licenses
 	if c.Type != core.TypeLibrary {
 		return noAssertionField, nil
@@ -427,8 +425,8 @@ func (m *Marshaler) spdxLicense(c *core.Component) (string, []*spdx.OtherLicense
 	return m.normalizeLicenses(c.Licenses)
 }
 
-func (m *Marshaler) normalizeLicenses(licenses []string) (string, []*spdx.OtherLicense) {
-	var otherLicenses = make(map[string]*spdx.OtherLicense) // licenseID -> OtherLicense
+func (m *Marshaler) normalizeLicenses(licenses []string) (string, []*v2_3.OtherLicense) {
+	var otherLicenses = make(map[string]*v2_3.OtherLicense) // licenseID -> OtherLicense
 
 	license := strings.Join(xslices.Map(licenses, func(license string) string {
 		// We need to save text licenses before normalization,
@@ -488,8 +486,8 @@ func (m *Marshaler) normalizeLicenses(licenses []string) (string, []*spdx.OtherL
 }
 
 // newOtherLicense create new OtherLicense for license not included in the SPDX license list
-func (m *Marshaler) newOtherLicense(license string, text bool) *spdx.OtherLicense {
-	otherLicense := spdx.OtherLicense{}
+func (m *Marshaler) newOtherLicense(license string, text bool) *v2_3.OtherLicense {
+	otherLicense := v2_3.OtherLicense{}
 	if text {
 		otherLicense.LicenseName = noAssertionField
 		otherLicense.ExtractedText = license
@@ -512,21 +510,21 @@ func (m *Marshaler) newOtherLicense(license string, text bool) *spdx.OtherLicens
 func (m *Marshaler) spdxChecksums(digests []digest.SourcedDigest) []common.Checksum {
 	var checksums []common.Checksum
 	for _, d := range digests {
-		var alg spdx.ChecksumAlgorithm
+		var alg common.ChecksumAlgorithm
 		switch d.Algorithm() {
 		case digest.SHA1:
-			alg = spdx.SHA1
+			alg = common.SHA1
 		case digest.SHA256:
-			alg = spdx.SHA256
+			alg = common.SHA256
 		case digest.SHA512:
-			alg = spdx.SHA512
+			alg = common.SHA512
 		case digest.MD5:
-			alg = spdx.MD5
+			alg = common.MD5
 		default:
 			m.logger.Warn("Unsupported hash algorithm", log.String("algorithm", d.Algorithm().String()))
 			continue
 		}
-		checksums = append(checksums, spdx.Checksum{
+		checksums = append(checksums, common.Checksum{
 			Algorithm: alg,
 			Value:     d.Value(),
 		})
@@ -535,8 +533,8 @@ func (m *Marshaler) spdxChecksums(digests []digest.SourcedDigest) []common.Check
 	return checksums
 }
 
-func (m *Marshaler) spdxFiles(c *core.Component) ([]*spdx.File, error) {
-	var files []*spdx.File
+func (m *Marshaler) spdxFiles(c *core.Component) ([]*v2_3.File, error) {
+	var files []*v2_3.File
 	for _, file := range c.Files {
 		if file.Path == "" || len(file.Digests) == 0 {
 			continue
@@ -550,20 +548,20 @@ func (m *Marshaler) spdxFiles(c *core.Component) ([]*spdx.File, error) {
 	return files, nil
 }
 
-func (m *Marshaler) spdxFile(filePath string, digests []digest.SourcedDigest) (*spdx.File, error) {
+func (m *Marshaler) spdxFile(filePath string, digests []digest.SourcedDigest) (*v2_3.File, error) {
 	pkgID, err := calcSPDXID(m.hasher, filePath)
 	if err != nil {
 		return nil, xerrors.Errorf("failed to get %s package ID: %w", filePath, err)
 	}
-	return &spdx.File{
-		FileSPDXIdentifier: spdx.ElementID(fmt.Sprintf("File-%s", pkgID)),
+	return &v2_3.File{
+		FileSPDXIdentifier: common.ElementID(fmt.Sprintf("File-%s", pkgID)),
 		FileName:           filePath,
 		Checksums:          m.spdxChecksums(digests),
 	}, nil
 }
 
-func (m *Marshaler) spdxRelationShip(refA, refB spdx.ElementID, operator string) *spdx.Relationship {
-	ref := spdx.Relationship{
+func (m *Marshaler) spdxRelationShip(refA, refB common.ElementID, operator string) *v2_3.Relationship {
+	ref := v2_3.Relationship{
 		RefA:         common.MakeDocElementID("", string(refA)),
 		RefB:         common.MakeDocElementID("", string(refB)),
 		Relationship: operator,
@@ -584,7 +582,7 @@ func (m *Marshaler) spdxRelationshipType(relType core.RelationshipType) string {
 	}
 }
 
-func sortPackages(pkgs []*spdx.Package) {
+func sortPackages(pkgs []*v2_3.Package) {
 	sort.Slice(pkgs, func(i, j int) bool {
 		switch {
 		case pkgs[i].PrimaryPackagePurpose != pkgs[j].PrimaryPackagePurpose:
@@ -597,7 +595,7 @@ func sortPackages(pkgs []*spdx.Package) {
 	})
 }
 
-func sortRelationships(rels []*spdx.Relationship) {
+func sortRelationships(rels []*v2_3.Relationship) {
 	sort.Slice(rels, func(i, j int) bool {
 		switch {
 		case rels[i].RefA.ElementRefID != rels[j].RefA.ElementRefID:
@@ -610,7 +608,7 @@ func sortRelationships(rels []*spdx.Relationship) {
 	})
 }
 
-func sortFiles(files []*spdx.File) {
+func sortFiles(files []*v2_3.File) {
 	sort.Slice(files, func(i, j int) bool {
 		switch {
 		case files[i].FileName != files[j].FileName:
@@ -622,11 +620,11 @@ func sortFiles(files []*spdx.File) {
 }
 
 // sortOtherLicenses removes duplicates and sorts result slice
-func sortOtherLicenses(licenses []*spdx.OtherLicense) []*spdx.OtherLicense {
+func sortOtherLicenses(licenses []*v2_3.OtherLicense) []*v2_3.OtherLicense {
 	if len(licenses) == 0 {
 		return nil
 	}
-	licenses = lo.UniqBy(licenses, func(license *spdx.OtherLicense) string {
+	licenses = lo.UniqBy(licenses, func(license *v2_3.OtherLicense) string {
 		return license.LicenseIdentifier
 	})
 	sort.Slice(licenses, func(i, j int) bool {
@@ -635,8 +633,8 @@ func sortOtherLicenses(licenses []*spdx.OtherLicense) []*spdx.OtherLicense {
 	return licenses
 }
 
-func elementID(elementType, pkgID string) spdx.ElementID {
-	return spdx.ElementID(fmt.Sprintf("%s-%s", elementType, pkgID))
+func elementID(elementType, pkgID string) common.ElementID {
+	return common.ElementID(fmt.Sprintf("%s-%s", elementType, pkgID))
 }
 
 func rootDocumentNamespace(root *core.Component) string {

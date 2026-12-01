@@ -21,7 +21,7 @@ import (
 	cdx "github.com/CycloneDX/cyclonedx-go"
 	"github.com/google/jsonschema-go/jsonschema"
 	spdxjson "github.com/spdx/tools-golang/json"
-	"github.com/spdx/tools-golang/spdx"
+	"github.com/spdx/tools-golang/spdx/v2/v2_3"
 	"github.com/spdx/tools-golang/spdxlib"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
@@ -331,7 +331,7 @@ func readCycloneDX(t *testing.T, filePath string) *cdx.BOM {
 	return bom
 }
 
-func readSpdxJson(t *testing.T, filePath string) *spdx.Document {
+func readSpdxJson(t *testing.T, filePath string) *v2_3.Document {
 	f, err := os.Open(filePath)
 	require.NoError(t, err)
 	defer f.Close()

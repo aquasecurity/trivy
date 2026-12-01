@@ -9,8 +9,8 @@ import (
 	"github.com/package-url/packageurl-go"
 	"github.com/samber/lo"
 	"github.com/spdx/tools-golang/json"
-	"github.com/spdx/tools-golang/spdx"
 	"github.com/spdx/tools-golang/spdx/v2/common"
+	"github.com/spdx/tools-golang/spdx/v2/v2_3"
 	"github.com/spdx/tools-golang/tagvalue"
 	"golang.org/x/xerrors"
 
@@ -67,7 +67,7 @@ func (s *SPDX) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-func (s *SPDX) unmarshal(spdxDocument *spdx.Document) error {
+func (s *SPDX) unmarshal(spdxDocument *v2_3.Document) error {
 	s.trivySBOM = s.isTrivySBOM(spdxDocument)
 
 	if s.pkgFiles == nil {
@@ -107,11 +107,11 @@ func (s *SPDX) unmarshal(spdxDocument *spdx.Document) error {
 }
 
 // parseFiles parses Relationships and finds filepaths for packages
-func (s *SPDX) parseFiles(spdxDocument *spdx.Document) {
+func (s *SPDX) parseFiles(spdxDocument *v2_3.Document) {
 	// A null element in the files array decodes to a nil pointer.
 	fileSPDXIdentifierMap := lo.SliceToMap(
-		lo.Filter(spdxDocument.Files, func(file *spdx.File, _ int) bool { return file != nil }),
-		func(file *spdx.File) (common.ElementID, *spdx.File) {
+		lo.Filter(spdxDocument.Files, func(file *v2_3.File, _ int) bool { return file != nil }),
+		func(file *v2_3.File) (common.ElementID, *v2_3.File) {
 			return file.FileSPDXIdentifier, file
 		})
 
@@ -140,7 +140,7 @@ func (s *SPDX) parseFiles(spdxDocument *spdx.Document) {
 	}
 }
 
-func (s *SPDX) parsePackages(spdxDocument *spdx.Document) (map[common.ElementID]*core.Component, error) {
+func (s *SPDX) parsePackages(spdxDocument *v2_3.Document) (map[common.ElementID]*core.Component, error) {
 	// Find a root package
 	var rootID common.ElementID
 	for _, rel := range spdxDocument.Relationships {
@@ -171,7 +171,7 @@ func (s *SPDX) parsePackages(spdxDocument *spdx.Document) (map[common.ElementID]
 	return components, nil
 }
 
-func (s *SPDX) parsePackage(spdxPkg spdx.Package) (*core.Component, error) {
+func (s *SPDX) parsePackage(spdxPkg v2_3.Package) (*core.Component, error) {
 	var err error
 	component := &core.Component{
 		Type:    s.parseType(spdxPkg),
@@ -253,7 +253,7 @@ func (s *SPDX) parsePackage(spdxPkg spdx.Package) (*core.Component, error) {
 	return component, nil
 }
 
-func (s *SPDX) unmarshalChecksums(checksums []spdx.Checksum) []digest.SourcedDigest {
+func (s *SPDX) unmarshalChecksums(checksums []common.Checksum) []digest.SourcedDigest {
 	if checksums == nil {
 		return nil
 	}
@@ -281,7 +281,7 @@ func (s *SPDX) unmarshalChecksums(checksums []spdx.Checksum) []digest.SourcedDig
 	return digests
 }
 
-func (s *SPDX) parseType(pkg spdx.Package) core.ComponentType {
+func (s *SPDX) parseType(pkg v2_3.Package) core.ComponentType {
 	id := string(pkg.PackageSPDXIdentifier)
 	switch {
 	case strings.HasPrefix(id, ElementOperatingSystem):
@@ -308,7 +308,7 @@ func (s *SPDX) parseRelationshipType(rel string) core.RelationshipType {
 	}
 }
 
-func (s *SPDX) parseExternalReferences(refs []*spdx.PackageExternalReference) (*packageurl.PackageURL, error) {
+func (s *SPDX) parseExternalReferences(refs []*v2_3.PackageExternalReference) (*packageurl.PackageURL, error) {
 	for _, ref := range refs {
 		// Extract the package information from PURL
 		if ref.RefType != RefTypePurl || ref.Category != CategoryPackageManager {
@@ -324,7 +324,7 @@ func (s *SPDX) parseExternalReferences(refs []*spdx.PackageExternalReference) (*
 	return nil, nil
 }
 
-func (s *SPDX) isTrivySBOM(spdxDocument *spdx.Document) bool {
+func (s *SPDX) isTrivySBOM(spdxDocument *v2_3.Document) bool {
 	if spdxDocument == nil || spdxDocument.CreationInfo == nil || spdxDocument.CreationInfo.Creators == nil {
 		return false
 	}
@@ -337,6 +337,6 @@ func (s *SPDX) isTrivySBOM(spdxDocument *spdx.Document) bool {
 	return false
 }
 
-func isFile(elementID spdx.ElementID) bool {
+func isFile(elementID common.ElementID) bool {
 	return strings.HasPrefix(string(elementID), ElementFile)
 }
