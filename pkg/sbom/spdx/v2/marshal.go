@@ -3,14 +3,10 @@ package v2
 import (
 	"context"
 	"fmt"
-	"slices"
 	"sort"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/mitchellh/hashstructure/v2"
-	"github.com/package-url/packageurl-go"
 	"github.com/samber/lo"
 	"github.com/spdx/tools-golang/spdx/v2/common"
 	"github.com/spdx/tools-golang/spdx/v2/v2_3"
@@ -19,24 +15,18 @@ import (
 
 	"github.com/aquasecurity/trivy/pkg/clock"
 	"github.com/aquasecurity/trivy/pkg/digest"
-	"github.com/aquasecurity/trivy/pkg/licensing"
-	"github.com/aquasecurity/trivy/pkg/licensing/expression"
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
 	sbomio "github.com/aquasecurity/trivy/pkg/sbom/io"
+	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
 	"github.com/aquasecurity/trivy/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/uuid"
-	xslices "github.com/aquasecurity/trivy/pkg/x/slices"
 )
 
 const (
 	DocumentSPDXIdentifier = "DOCUMENT"
-	DocumentNamespace      = "http://trivy.dev"
 	CreatorOrganization    = "aquasecurity"
 	CreatorTool            = "trivy"
-	noneField              = "NONE"
-	noAssertionField       = "NOASSERTION"
-	noRoot                 = "unknown"
 )
 
 const (
@@ -58,42 +48,17 @@ const (
 	RelationShipContains  = common.TypeRelationshipContains
 	RelationShipDescribe  = common.TypeRelationshipDescribe
 	RelationShipDependsOn = common.TypeRelationshipDependsOn
-
-	ElementOperatingSystem = "OperatingSystem"
-	ElementApplication     = "Application"
-	ElementPackage         = "Package"
-	ElementFile            = "File"
-
-	LicenseRefPrefix = "LicenseRef"
 )
-
-var (
-	SourcePackagePrefix = "built package from"
-	SourceFilePrefix    = "package found in"
-)
-
-// duplicateProperties contains a list of properties contained in other fields.
-var duplicateProperties = []string{
-	// `SourceInfo` contains SrcName and SrcVersion (it contains PropertySrcRelease and PropertySrcEpoch)
-	core.PropertySrcName,
-	core.PropertySrcRelease,
-	core.PropertySrcEpoch,
-	core.PropertySrcVersion,
-	// `File` contains filePath.
-	core.PropertyFilePath,
-}
 
 type Marshaler struct {
-	hasher     Hash
+	hasher     spdx.Hash
 	appVersion string // Trivy version. It needed for `creator` field
 	logger     *log.Logger
 }
 
-type Hash func(v any, format hashstructure.Format, opts *hashstructure.HashOptions) (uint64, error)
-
 type marshalOption func(*Marshaler)
 
-func WithHasher(hasher Hash) marshalOption {
+func WithHasher(hasher spdx.Hash) marshalOption {
 	return func(opts *Marshaler) {
 		opts.hasher = hasher
 	}
@@ -138,11 +103,11 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v2_3.Document,
 	packageIDs := make(map[uuid.UUID]common.ElementID)
 
 	// pkgDownloadLocation defaults to NONE when there is no root component.
-	pkgDownloadLocation := noneField
-	rootDocumentName := noRoot
+	pkgDownloadLocation := spdx.NoneField
+	rootDocumentName := spdx.NoRoot
 	if root != nil {
 		rootDocumentName = root.Name
-		pkgDownloadLocation = m.packageDownloadLocation(root)
+		pkgDownloadLocation = spdx.PackageDownloadLocation(root)
 
 		// Root package contains OS, OS packages, language-specific packages and so on.
 		rootPkg, err := m.rootSPDXPackage(root, timeNow, pkgDownloadLocation)
@@ -234,7 +199,7 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v2_3.Document,
 		DataLicense:       v2_3.DataLicense,
 		SPDXIdentifier:    DocumentSPDXIdentifier,
 		DocumentName:      rootDocumentName,
-		DocumentNamespace: rootDocumentNamespace(root),
+		DocumentNamespace: spdx.RootDocumentNamespace(root),
 		CreationInfo: &v2_3.CreationInfo{
 			Creators: []common.Creator{
 				{
@@ -255,19 +220,6 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v2_3.Document,
 	}, nil
 }
 
-func (m *Marshaler) packageDownloadLocation(root *core.Component) string {
-	location := noneField
-	// this field is used for git/mercurial/subversion/bazaar:
-	// https://spdx.github.io/spdx-spec/v2.2.2/package-information/#77-package-download-location-field
-	if root.Type == core.TypeRepository {
-		// Trivy currently only supports git repositories. Format examples:
-		// git+https://git.myproject.org/MyProject.git
-		// git+http://git.myproject.org/MyProject
-		location = fmt.Sprintf("git+%s", root.Name)
-	}
-	return location
-}
-
 func (m *Marshaler) rootSPDXPackage(root *core.Component, timeNow, pkgDownloadLocation string) (*v2_3.Package, error) {
 	var externalReferences []*v2_3.PackageExternalReference
 	// When the target is a container image, add PURL to the external references of the root package.
@@ -275,7 +227,7 @@ func (m *Marshaler) rootSPDXPackage(root *core.Component, timeNow, pkgDownloadLo
 		externalReferences = append(externalReferences, m.purlExternalReference(root.PkgIdentifier.PURL.String()))
 	}
 
-	pkgID, err := calcSPDXID(m.hasher, fmt.Sprintf("%s-%s", root.Name, root.Type))
+	pkgID, err := spdx.RootID(m.hasher, root)
 	if err != nil {
 		return nil, xerrors.Errorf("failed to get %s package ID: %w", pkgID, err)
 	}
@@ -287,21 +239,18 @@ func (m *Marshaler) rootSPDXPackage(root *core.Component, timeNow, pkgDownloadLo
 
 	return &v2_3.Package{
 		PackageName:             root.Name,
-		PackageSPDXIdentifier:   elementID(camelCase(string(root.Type)), pkgID),
+		PackageSPDXIdentifier:   common.ElementID(pkgID),
 		PackageDownloadLocation: pkgDownloadLocation,
 		// Licenses are only available for library packages, not for root packages.
-		PackageLicenseConcluded:   noAssertionField,
-		PackageLicenseDeclared:    noAssertionField,
+		PackageLicenseConcluded:   spdx.NoAssertionField,
+		PackageLicenseDeclared:    spdx.NoAssertionField,
 		Annotations:               m.spdxAnnotations(root, timeNow),
 		PackageExternalReferences: externalReferences,
 		PrimaryPackagePurpose:     pkgPurpose,
 	}, nil
 }
 
-func (m *Marshaler) appendAnnotation(annotations []v2_3.Annotation, timeNow, key, value string) []v2_3.Annotation {
-	if value == "" {
-		return annotations
-	}
+func (m *Marshaler) appendAnnotation(annotations []v2_3.Annotation, timeNow, statement string) []v2_3.Annotation {
 	return append(annotations, v2_3.Annotation{
 		AnnotationDate: timeNow,
 		AnnotationType: common.CategoryOther,
@@ -309,7 +258,7 @@ func (m *Marshaler) appendAnnotation(annotations []v2_3.Annotation, timeNow, key
 			Annotator:     fmt.Sprintf("%s-%s", CreatorTool, m.appVersion),
 			AnnotatorType: PackageAnnotatorToolField,
 		},
-		AnnotationComment: fmt.Sprintf("%s: %s", key, value),
+		AnnotationComment: statement,
 	})
 }
 
@@ -330,32 +279,25 @@ func (m *Marshaler) advisoryExternalReference(primaryURL string) *v2_3.PackageEx
 }
 
 func (m *Marshaler) spdxPackage(c *core.Component, timeNow, pkgDownloadLocation string) (v2_3.Package, error) {
-	pkgID, err := calcSPDXID(m.hasher, withoutSourcedDigests(c))
+	pkgID, err := spdx.PackageID(m.hasher, c)
 	if err != nil {
 		return v2_3.Package{}, xerrors.Errorf("failed to get os metadata package ID: %w", err)
 	}
 
-	var elementType, purpose, sourceInfo string
+	var purpose, sourceInfo string
 	var supplier *common.Supplier
 	switch c.Type {
 	case core.TypeOS:
-		elementType = ElementOperatingSystem
 		purpose = PackagePurposeOS
 	case core.TypeApplication:
-		elementType = ElementApplication
 		purpose = PackagePurposeApplication
 	case core.TypeLibrary:
-		elementType = ElementPackage
 		purpose = PackagePurposeLibrary
 
 		// We need to create a new `LicesenRef-*` component for licenses that are not in the SPDX license list
 		// So we will fill licenses later
 
-		if c.SrcName != "" {
-			sourceInfo = fmt.Sprintf("%s: %s %s", SourcePackagePrefix, c.SrcName, c.SrcVersion)
-		} else if c.SrcFile != "" {
-			sourceInfo = fmt.Sprintf("%s: %s", SourceFilePrefix, c.SrcFile)
-		}
+		sourceInfo = spdx.SourceInfo(c)
 
 		supplier = &common.Supplier{Supplier: PackageSupplierNoAssertion}
 		if c.Supplier != "" {
@@ -381,8 +323,8 @@ func (m *Marshaler) spdxPackage(c *core.Component, timeNow, pkgDownloadLocation 
 	}
 
 	return v2_3.Package{
-		PackageSPDXIdentifier:     elementID(elementType, pkgID),
-		PackageName:               spdxPkgName(c),
+		PackageSPDXIdentifier:     common.ElementID(pkgID),
+		PackageName:               spdx.PackageName(c),
 		PackageVersion:            c.Version,
 		PrimaryPackagePurpose:     purpose,
 		PackageDownloadLocation:   pkgDownloadLocation,
@@ -394,22 +336,10 @@ func (m *Marshaler) spdxPackage(c *core.Component, timeNow, pkgDownloadLocation 
 	}, nil
 }
 
-func spdxPkgName(component *core.Component) string {
-	if p := component.PkgIdentifier.PURL; p != nil && component.Group != "" {
-		if p.Type == packageurl.TypeMaven || p.Type == packageurl.TypeGradle {
-			return component.Group + ":" + component.Name
-		}
-		return component.Group + "/" + component.Name
-	}
-	return component.Name
-}
 func (m *Marshaler) spdxAnnotations(c *core.Component, timeNow string) []v2_3.Annotation {
 	var annotations []v2_3.Annotation
-	for _, p := range c.Properties {
-		// Add properties that are not in other fields.
-		if !slices.Contains(duplicateProperties, p.Name) {
-			annotations = m.appendAnnotation(annotations, timeNow, p.Name, p.Value)
-		}
+	for _, statement := range spdx.PropertyStatements(c) {
+		annotations = m.appendAnnotation(annotations, timeNow, statement)
 	}
 	return annotations
 }
@@ -417,10 +347,10 @@ func (m *Marshaler) spdxAnnotations(c *core.Component, timeNow string) []v2_3.An
 func (m *Marshaler) spdxLicense(c *core.Component) (string, []*v2_3.OtherLicense) {
 	// Only library components contain licenses
 	if c.Type != core.TypeLibrary {
-		return noAssertionField, nil
+		return spdx.NoAssertionField, nil
 	}
 	if len(c.Licenses) == 0 {
-		return noAssertionField, nil
+		return spdx.NoAssertionField, nil
 	}
 	return m.normalizeLicenses(c.Licenses)
 }
@@ -428,81 +358,41 @@ func (m *Marshaler) spdxLicense(c *core.Component) (string, []*v2_3.OtherLicense
 func (m *Marshaler) normalizeLicenses(licenses []string) (string, []*v2_3.OtherLicense) {
 	var otherLicenses = make(map[string]*v2_3.OtherLicense) // licenseID -> OtherLicense
 
-	license := strings.Join(xslices.Map(licenses, func(license string) string {
-		// We need to save text licenses before normalization,
-		// because it is impossible to handle all cases possible in the text.
-		// as an example, parse a license with 2 consecutive tokens (see https://github.com/aquasecurity/trivy/issues/8465)
-		if after, ok := strings.CutPrefix(license, licensing.LicenseTextPrefix); ok {
-			license = after
-			otherLicense := m.newOtherLicense(license, true)
-			otherLicenses[otherLicense.LicenseIdentifier] = otherLicense
-			return otherLicense.LicenseIdentifier
-		}
-
-		// e.g. GPL-3.0-with-autoconf-exception
-		license = strings.ReplaceAll(license, "-with-", " WITH ")
-		license = strings.ReplaceAll(license, "-WITH-", " WITH ")
-		return fmt.Sprintf("(%s)", license)
-	}), " AND ")
-
-	replaceOtherLicenses := func(expr expression.Expression) expression.Expression {
-		var licenseName string
-		switch e := expr.(type) {
-		case expression.SimpleExpr:
-			if strings.HasPrefix(e.License, LicenseRefPrefix) || e.IsSPDXExpression() {
-				return e
-			}
-
-			licenseName = e.License
-		case expression.CompoundExpr:
-			// Check only CompoundExpr with `WITH` token as one license
-			if e.Conjunction() != expression.TokenWith {
-				return expr
-			}
-
-			// Check that license and exception are valid
-			if e.IsSPDXExpression() {
-				// Use SimpleExpr for a valid SPDX license with an exception,
-				// to avoid parsing the license and exception separately.
-				return expression.SimpleExpr{License: e.String()}
-			}
-
-			licenseName = e.String()
-		}
-
-		l := m.newOtherLicense(licenseName, false)
-		otherLicenses[l.LicenseIdentifier] = l
-		return expression.SimpleExpr{License: l.LicenseIdentifier}
+	newOtherLicense := func(license string, text bool) string {
+		otherLicense := m.newOtherLicense(license, text)
+		otherLicenses[otherLicense.LicenseIdentifier] = otherLicense
+		return otherLicense.LicenseIdentifier
 	}
 
-	normalizedLicense, err := expression.Normalize(license, licensing.NormalizeLicenseExpression, expression.NormalizeForSPDX, replaceOtherLicenses)
+	license := spdx.JoinLicenses(licenses, newOtherLicense)
+	normalizedLicense, err := spdx.NormalizeLicenseExpression(license, newOtherLicense)
 	if err != nil {
 		// Not fail on the invalid license
 		m.logger.Warn("Unable to marshal SPDX licenses", log.String("license", license))
 		return "", nil
 	}
 
-	return normalizedLicense.String(), lo.Ternary(len(otherLicenses) > 0, lo.Values(otherLicenses), nil)
+	return normalizedLicense, lo.Ternary(len(otherLicenses) > 0, lo.Values(otherLicenses), nil)
 }
 
 // newOtherLicense create new OtherLicense for license not included in the SPDX license list
 func (m *Marshaler) newOtherLicense(license string, text bool) *v2_3.OtherLicense {
 	otherLicense := v2_3.OtherLicense{}
 	if text {
-		otherLicense.LicenseName = noAssertionField
+		otherLicense.LicenseName = spdx.NoAssertionField
 		otherLicense.ExtractedText = license
 		otherLicense.LicenseComment = "The license text represents text found in package metadata and may not represent the full text of the license"
 	} else {
 		otherLicense.LicenseName = license
 		otherLicense.ExtractedText = fmt.Sprintf("This component is licensed under %q", license)
 	}
-	licenseID, err := calcSPDXID(m.hasher, otherLicense)
+	licenseID, err := spdx.CalcID(m.hasher, otherLicense)
 	if err != nil {
 		// This must be an unattainable case.
 		m.logger.Warn("Unable to calculate SPDX licenses ID", log.String("license", license), log.Err(err))
 		licenseID = license
 	}
-	otherLicense.LicenseIdentifier = LicenseRefPrefix + "-" + licenseID
+	otherLicense.LicenseIdentifier = spdx.LicenseRefPrefix + "-" + licenseID
 
 	return &otherLicense
 }
@@ -549,12 +439,12 @@ func (m *Marshaler) spdxFiles(c *core.Component) ([]*v2_3.File, error) {
 }
 
 func (m *Marshaler) spdxFile(filePath string, digests []digest.SourcedDigest) (*v2_3.File, error) {
-	pkgID, err := calcSPDXID(m.hasher, filePath)
+	fileID, err := spdx.FileID(m.hasher, filePath)
 	if err != nil {
 		return nil, xerrors.Errorf("failed to get %s package ID: %w", filePath, err)
 	}
 	return &v2_3.File{
-		FileSPDXIdentifier: common.ElementID(fmt.Sprintf("File-%s", pkgID)),
+		FileSPDXIdentifier: common.ElementID(fileID),
 		FileName:           filePath,
 		Checksums:          m.spdxChecksums(digests),
 	}, nil
@@ -631,64 +521,4 @@ func sortOtherLicenses(licenses []*v2_3.OtherLicense) []*v2_3.OtherLicense {
 		return licenses[i].LicenseIdentifier < licenses[j].LicenseIdentifier
 	})
 	return licenses
-}
-
-func elementID(elementType, pkgID string) common.ElementID {
-	return common.ElementID(fmt.Sprintf("%s-%s", elementType, pkgID))
-}
-
-func rootDocumentNamespace(root *core.Component) string {
-	if root == nil {
-		return fmt.Sprintf("%s/%s/%s", DocumentNamespace, noRoot, uuid.New().String())
-	}
-	return fmt.Sprintf("%s/%s/%s-%s",
-		DocumentNamespace,
-		string(root.Type),
-		strings.ReplaceAll(strings.ReplaceAll(root.Name, "https://", ""), "http://", ""), // remove http(s):// prefix when scanning repos
-		uuid.New().String(),
-	)
-}
-
-// withoutSourcedDigests returns the component without its core.PropertySourcedDigest properties.
-// The source of a digest is not part of the package identity, so it is left out of the SPDX-ID,
-// as it is for the digests in Files.
-func withoutSourcedDigests(c *core.Component) *core.Component {
-	cc := *c
-	cc.Properties = lo.Reject(c.Properties, func(p core.Property, _ int) bool {
-		return p.Name == core.PropertySourcedDigest
-	})
-	return &cc
-}
-
-func calcSPDXID(h Hash, v any) (string, error) {
-	f, err := h(v, hashstructure.FormatV2, &hashstructure.HashOptions{
-		ZeroNil:      true,
-		SlicesAsSets: true,
-	})
-	if err != nil {
-		return "", xerrors.Errorf("could not build component ID for %+v: %w", v, err)
-	}
-
-	return strconv.FormatUint(f, 16), nil
-}
-
-func camelCase(inputUnderScoreStr string) (camelCase string) {
-	isToUpper := false
-	for k, v := range inputUnderScoreStr {
-		if k == 0 {
-			camelCase = strings.ToUpper(string(inputUnderScoreStr[0]))
-		} else {
-			if isToUpper {
-				camelCase += strings.ToUpper(string(v))
-				isToUpper = false
-			} else {
-				if v == '_' {
-					isToUpper = true
-				} else {
-					camelCase += string(v)
-				}
-			}
-		}
-	}
-	return
 }

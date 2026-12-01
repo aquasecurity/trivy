@@ -17,6 +17,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/digest"
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
+	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
 )
 
 type SPDX struct {
@@ -190,8 +191,8 @@ func (s *SPDX) parsePackage(spdxPkg v2_3.Package) (*core.Component, error) {
 	}
 
 	// Source package
-	if strings.HasPrefix(spdxPkg.PackageSourceInfo, SourcePackagePrefix) {
-		srcPkgName := strings.TrimPrefix(spdxPkg.PackageSourceInfo, fmt.Sprintf("%s: ", SourcePackagePrefix))
+	if strings.HasPrefix(spdxPkg.PackageSourceInfo, spdx.SourcePackagePrefix) {
+		srcPkgName := strings.TrimPrefix(spdxPkg.PackageSourceInfo, fmt.Sprintf("%s: ", spdx.SourcePackagePrefix))
 		component.SrcName, component.SrcVersion, _ = strings.Cut(srcPkgName, " ")
 	}
 
@@ -284,11 +285,11 @@ func (s *SPDX) unmarshalChecksums(checksums []common.Checksum) []digest.SourcedD
 func (s *SPDX) parseType(pkg v2_3.Package) core.ComponentType {
 	id := string(pkg.PackageSPDXIdentifier)
 	switch {
-	case strings.HasPrefix(id, ElementOperatingSystem):
+	case strings.HasPrefix(id, spdx.ElementOperatingSystem):
 		return core.TypeOS
-	case strings.HasPrefix(id, ElementApplication):
+	case strings.HasPrefix(id, spdx.ElementApplication):
 		return core.TypeApplication
-	case strings.HasPrefix(id, ElementPackage):
+	case strings.HasPrefix(id, spdx.ElementPackage):
 		return core.TypeLibrary
 	default:
 		return core.TypeLibrary // unknown is handled as a library
@@ -338,5 +339,5 @@ func (s *SPDX) isTrivySBOM(spdxDocument *v2_3.Document) bool {
 }
 
 func isFile(elementID common.ElementID) bool {
-	return strings.HasPrefix(string(elementID), ElementFile)
+	return strings.HasPrefix(string(elementID), spdx.ElementFile)
 }
