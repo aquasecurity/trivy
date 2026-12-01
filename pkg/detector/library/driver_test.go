@@ -25,16 +25,6 @@ func TestDriver_Detect(t *testing.T) {
 		pkgName string
 		pkgVer  string
 	}
-	upstreamTestDataSource := &dbTypes.DataSource{
-		ID:   "echo-upstream-test",
-		Name: "Echo Upstream Test",
-		URL:  "https://example.com/upstream",
-	}
-	echoTestDataSource := &dbTypes.DataSource{
-		ID:   "echo-osv",
-		Name: "Echo OSV",
-		URL:  "https://advisory.echohq.com/osv/all.zip",
-	}
 	tests := []struct {
 		name     string
 		fixtures []string
@@ -469,7 +459,7 @@ func TestDriver_Detect(t *testing.T) {
 		{
 			name: "plain go package uses upstream advisory",
 			fixtures: []string{
-				"testdata/fixtures/echo-go.yaml",
+				"testdata/fixtures/echo.yaml",
 				"testdata/fixtures/data-source.yaml",
 			},
 			libType: ftypes.GoModule,
@@ -489,12 +479,23 @@ func TestDriver_Detect(t *testing.T) {
 						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago",
 					},
 				},
+				{
+					VulnerabilityID:  "CVE-2026-10503",
+					PkgName:          "golang.org/x/net",
+					InstalledVersion: "v0.22.0",
+					FixedVersion:     "0.23.0",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Go",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago",
+					},
+				},
 			},
 		},
 		{
 			name: "echo go package below Echo fix",
 			fixtures: []string{
-				"testdata/fixtures/echo-go.yaml",
+				"testdata/fixtures/echo.yaml",
 				"testdata/fixtures/data-source.yaml",
 			},
 			libType: ftypes.GoModule,
@@ -518,12 +519,23 @@ func TestDriver_Detect(t *testing.T) {
 						URL:  "https://advisory.echohq.com/osv/all.zip",
 					},
 				},
+				{
+					VulnerabilityID:  "CVE-2026-10503",
+					PkgName:          "golang.org/x/net",
+					InstalledVersion: "v0.21.0+echo.1",
+					FixedVersion:     "0.23.0",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Go",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago",
+					},
+				},
 			},
 		},
 		{
 			name: "zero-padded Go revision stays on the upstream advisory",
 			fixtures: []string{
-				"testdata/fixtures/echo-go.yaml",
+				"testdata/fixtures/echo.yaml",
 				"testdata/fixtures/data-source.yaml",
 			},
 			libType: ftypes.GoBinary,
@@ -543,12 +555,23 @@ func TestDriver_Detect(t *testing.T) {
 						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago",
 					},
 				},
+				{
+					VulnerabilityID:  "CVE-2026-10503",
+					PkgName:          "golang.org/x/net",
+					InstalledVersion: "v0.22.0+echo.01",
+					FixedVersion:     "0.23.0",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Go",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago",
+					},
+				},
 			},
 		},
 		{
 			name: "echo go package at Echo fix",
 			fixtures: []string{
-				"testdata/fixtures/echo-go.yaml",
+				"testdata/fixtures/echo.yaml",
 				"testdata/fixtures/data-source.yaml",
 			},
 			libType: ftypes.GoModule,
@@ -556,12 +579,24 @@ func TestDriver_Detect(t *testing.T) {
 				pkgName: "golang.org/x/net",
 				pkgVer:  "v0.22.0+echo.1",
 			},
-			want: nil,
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2026-10503",
+					PkgName:          "golang.org/x/net",
+					InstalledVersion: "v0.22.0+echo.1",
+					FixedVersion:     "0.23.0",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Go",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago",
+					},
+				},
+			},
 		},
 		{
 			name: "echo go package above Echo fix",
 			fixtures: []string{
-				"testdata/fixtures/echo-go.yaml",
+				"testdata/fixtures/echo.yaml",
 				"testdata/fixtures/data-source.yaml",
 			},
 			libType: ftypes.GoBinary,
@@ -569,12 +604,24 @@ func TestDriver_Detect(t *testing.T) {
 				pkgName: "golang.org/x/net",
 				pkgVer:  "v0.22.0+echo.2",
 			},
-			want: nil,
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2026-10503",
+					PkgName:          "golang.org/x/net",
+					InstalledVersion: "v0.22.0+echo.2",
+					FixedVersion:     "0.23.0",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Go",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago",
+					},
+				},
+			},
 		},
 		{
 			name: "echo go package with later metadata segments",
 			fixtures: []string{
-				"testdata/fixtures/echo-go.yaml",
+				"testdata/fixtures/echo.yaml",
 				"testdata/fixtures/data-source.yaml",
 			},
 			libType: ftypes.GoModule,
@@ -582,7 +629,19 @@ func TestDriver_Detect(t *testing.T) {
 				pkgName: "golang.org/x/net",
 				pkgVer:  "v0.22.0+echo.1.extra.1",
 			},
-			want: nil,
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2026-10503",
+					PkgName:          "golang.org/x/net",
+					InstalledVersion: "v0.22.0+echo.1.extra.1",
+					FixedVersion:     "0.23.0",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Go",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago",
+					},
+				},
+			},
 		},
 		{
 			name: "echo pip package",
@@ -610,6 +669,17 @@ func TestDriver_Detect(t *testing.T) {
 						URL:  "https://advisory.echohq.com/osv/all.zip",
 					},
 				},
+				{
+					VulnerabilityID:  "CVE-2026-24050",
+					PkgName:          "wheel",
+					InstalledVersion: "0.45.1+echo.1",
+					FixedVersion:     "0.45.2",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Pip",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip",
+					},
+				},
 			},
 		},
 		{
@@ -623,7 +693,19 @@ func TestDriver_Detect(t *testing.T) {
 				pkgName: "wheel",
 				pkgVer:  "0.45.1+echo.2",
 			},
-			want: nil,
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2026-24050",
+					PkgName:          "wheel",
+					InstalledVersion: "0.45.1+echo.2",
+					FixedVersion:     "0.45.2",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Pip",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip",
+					},
+				},
+			},
 		},
 		{
 			name: "echo pip package with a newer echo revision than the fixed one",
@@ -636,7 +718,19 @@ func TestDriver_Detect(t *testing.T) {
 				pkgName: "wheel",
 				pkgVer:  "0.45.1+echo.10",
 			},
-			want: nil,
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2026-24050",
+					PkgName:          "wheel",
+					InstalledVersion: "0.45.1+echo.10",
+					FixedVersion:     "0.45.2",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Pip",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip",
+					},
+				},
+			},
 		},
 		{
 			name: "echo pip package with an upstream fixed version",
@@ -749,6 +843,16 @@ func TestDriver_Detect(t *testing.T) {
 						URL:  "https://advisory.echohq.com/osv/all.zip",
 					},
 				},
+				{
+					VulnerabilityID:  "CVE-2026-10203",
+					PkgName:          "org.springframework:spring-core",
+					InstalledVersion: "6.1.20+echo.1",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Maven",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven",
+					},
+				},
 			},
 		},
 		{
@@ -794,7 +898,7 @@ func TestDriver_Detect(t *testing.T) {
 			want: nil,
 		},
 		{
-			name: "plain maven package does not use Echo advisories",
+			name: "plain maven package uses upstream advisories",
 			fixtures: []string{
 				"testdata/fixtures/echo.yaml",
 				"testdata/fixtures/data-source.yaml",
@@ -804,7 +908,29 @@ func TestDriver_Detect(t *testing.T) {
 				pkgName: "org.springframework:spring-core",
 				pkgVer:  "6.1.20",
 			},
-			want: nil,
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2025-41249",
+					PkgName:          "org.springframework:spring-core",
+					InstalledVersion: "6.1.20",
+					FixedVersion:     "6.1.22",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Maven",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven",
+					},
+				},
+				{
+					VulnerabilityID:  "CVE-2026-10203",
+					PkgName:          "org.springframework:spring-core",
+					InstalledVersion: "6.1.20",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Maven",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven",
+					},
+				},
+			},
 		},
 		{
 			name: "echo npm package below both fixes",
@@ -848,6 +974,20 @@ func TestDriver_Detect(t *testing.T) {
 						URL:  "https://advisory.echohq.com/osv/all.zip",
 					},
 				},
+				{
+					VulnerabilityID: "GHSA-xwg4-73v4-xw9w",
+					VendorIDs: []string{
+						"CVE-2026-73086",
+					},
+					PkgName:          "nanoid",
+					InstalledVersion: "3.3.6+echo.1",
+					FixedVersion:     "3.3.7",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory npm",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm",
+					},
+				},
 			},
 		},
 		{
@@ -877,6 +1017,20 @@ func TestDriver_Detect(t *testing.T) {
 						URL:  "https://advisory.echohq.com/osv/all.zip",
 					},
 				},
+				{
+					VulnerabilityID: "GHSA-xwg4-73v4-xw9w",
+					VendorIDs: []string{
+						"CVE-2026-73086",
+					},
+					PkgName:          "nanoid",
+					InstalledVersion: "3.3.6+echo.10",
+					FixedVersion:     "3.3.7",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory npm",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm",
+					},
+				},
 			},
 		},
 		{
@@ -904,6 +1058,17 @@ func TestDriver_Detect(t *testing.T) {
 				pkgVer:  "7.0.2+echo.1",
 			},
 			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2026-10403",
+					PkgName:          "System.Security.Cryptography.Xml",
+					InstalledVersion: "7.0.2+echo.1",
+					FixedVersion:     "7.0.3",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory NuGet",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anuget",
+					},
+				},
 				{
 					VulnerabilityID: "CVE-2026-26171",
 					VendorIDs: []string{
@@ -1019,170 +1184,6 @@ func TestDriver_Detect(t *testing.T) {
 				pkgVer:  "8.0.0",
 			},
 			want: nil,
-		},
-		{
-			name:     "echo pip package keeps unrelated upstream advisories",
-			fixtures: []string{"testdata/fixtures/echo-upstream.yaml"},
-			libType:  ftypes.PythonPkg,
-			args: args{
-				pkgName: "echomergepip",
-				pkgVer:  "1.2.3+echo.1",
-			},
-			want: []types.DetectedVulnerability{
-				{
-					VulnerabilityID:  "CVE-2026-10102",
-					PkgName:          "echomergepip",
-					InstalledVersion: "1.2.3+echo.1",
-					FixedVersion:     "1.2.4",
-					DataSource:       upstreamTestDataSource,
-				},
-				{
-					VulnerabilityID:  "CVE-2026-10103",
-					PkgName:          "echomergepip",
-					InstalledVersion: "1.2.3+echo.1",
-					DataSource:       upstreamTestDataSource,
-				},
-			},
-		},
-		{
-			name:     "echo maven package compares upstream inclusive range against base version",
-			fixtures: []string{"testdata/fixtures/echo-upstream.yaml"},
-			libType:  ftypes.Jar,
-			args: args{
-				pkgName: "com.example:echo-merge",
-				pkgVer:  "1.2.3+echo.1",
-			},
-			want: []types.DetectedVulnerability{
-				{
-					VulnerabilityID:  "CVE-2026-10202",
-					PkgName:          "com.example:echo-merge",
-					InstalledVersion: "1.2.3+echo.1",
-					FixedVersion:     "1.2.4",
-					DataSource:       upstreamTestDataSource,
-				},
-				{
-					VulnerabilityID:  "CVE-2026-10203",
-					PkgName:          "com.example:echo-merge",
-					InstalledVersion: "1.2.3+echo.1",
-					DataSource:       upstreamTestDataSource,
-				},
-			},
-		},
-		{
-			name:     "echo maven package reports Echo and upstream advisories together",
-			fixtures: []string{"testdata/fixtures/echo-upstream.yaml"},
-			libType:  ftypes.Jar,
-			args: args{
-				pkgName: "com.example:echo-merge",
-				pkgVer:  "1.2.2+echo.1",
-			},
-			want: []types.DetectedVulnerability{
-				{
-					VulnerabilityID: "CVE-2026-10201",
-					VendorIDs: []string{
-						"ECHO-1020-1020-1020",
-					},
-					PkgName:          "com.example:echo-merge",
-					InstalledVersion: "1.2.2+echo.1",
-					FixedVersion:     "1.2.3+echo.1",
-					DataSource:       echoTestDataSource,
-				},
-				{
-					VulnerabilityID:  "CVE-2026-10202",
-					PkgName:          "com.example:echo-merge",
-					InstalledVersion: "1.2.2+echo.1",
-					FixedVersion:     "1.2.4",
-					DataSource:       upstreamTestDataSource,
-				},
-				{
-					VulnerabilityID:  "CVE-2026-10203",
-					PkgName:          "com.example:echo-merge",
-					InstalledVersion: "1.2.2+echo.1",
-					DataSource:       upstreamTestDataSource,
-				},
-			},
-		},
-		{
-			name:     "echo npm package keeps a different primary ID even when aliases overlap",
-			fixtures: []string{"testdata/fixtures/echo-upstream.yaml"},
-			libType:  ftypes.NodePkg,
-			args: args{
-				pkgName: "echo-merge-npm",
-				pkgVer:  "1.2.3+echo.1",
-			},
-			want: []types.DetectedVulnerability{
-				{
-					VulnerabilityID:  "CVE-2026-10302",
-					PkgName:          "echo-merge-npm",
-					InstalledVersion: "1.2.3+echo.1",
-					FixedVersion:     "1.2.4",
-					DataSource:       upstreamTestDataSource,
-				},
-				{
-					VulnerabilityID:  "CVE-2026-10303",
-					PkgName:          "echo-merge-npm",
-					InstalledVersion: "1.2.3+echo.1",
-					DataSource:       upstreamTestDataSource,
-				},
-				{
-					VulnerabilityID: "GHSA-1111-2222-3333",
-					VendorIDs: []string{
-						"CVE-2026-10301",
-					},
-					PkgName:          "echo-merge-npm",
-					InstalledVersion: "1.2.3+echo.1",
-					FixedVersion:     "1.2.4",
-					DataSource:       upstreamTestDataSource,
-				},
-			},
-		},
-		{
-			name:     "echo nuget package keeps unrelated upstream advisories",
-			fixtures: []string{"testdata/fixtures/echo-upstream.yaml"},
-			libType:  ftypes.DotNetCore,
-			args: args{
-				pkgName: "Echo.Merge.NuGet",
-				pkgVer:  "1.2.3+echo.1",
-			},
-			want: []types.DetectedVulnerability{
-				{
-					VulnerabilityID:  "CVE-2026-10402",
-					PkgName:          "Echo.Merge.NuGet",
-					InstalledVersion: "1.2.3+echo.1",
-					FixedVersion:     "1.2.4",
-					DataSource:       upstreamTestDataSource,
-				},
-				{
-					VulnerabilityID:  "CVE-2026-10403",
-					PkgName:          "Echo.Merge.NuGet",
-					InstalledVersion: "1.2.3+echo.1",
-					DataSource:       upstreamTestDataSource,
-				},
-			},
-		},
-		{
-			name:     "echo go package keeps unrelated upstream advisories",
-			fixtures: []string{"testdata/fixtures/echo-upstream.yaml"},
-			libType:  ftypes.GoModule,
-			args: args{
-				pkgName: "example.com/echo-merge",
-				pkgVer:  "v1.2.3+echo.1",
-			},
-			want: []types.DetectedVulnerability{
-				{
-					VulnerabilityID:  "CVE-2026-10502",
-					PkgName:          "example.com/echo-merge",
-					InstalledVersion: "v1.2.3+echo.1",
-					FixedVersion:     "v1.2.4",
-					DataSource:       upstreamTestDataSource,
-				},
-				{
-					VulnerabilityID:  "CVE-2026-10503",
-					PkgName:          "example.com/echo-merge",
-					InstalledVersion: "v1.2.3+echo.1",
-					DataSource:       upstreamTestDataSource,
-				},
-			},
 		},
 	}
 	for _, tt := range tests {

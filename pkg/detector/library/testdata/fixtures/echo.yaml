@@ -1,3 +1,19 @@
+- bucket: "pip::GitHub Security Advisory Pip"
+  pairs:
+    - bucket: wheel
+      pairs:
+        - key: CVE-2026-24049
+          value:
+            PatchedVersions:
+              - "0.45.2"
+            VulnerableVersions:
+              - "<0.45.2"
+        - key: CVE-2026-24050
+          value:
+            PatchedVersions:
+              - "0.45.2"
+            VulnerableVersions:
+              - "<0.45.2"
 - bucket: "echo pip::Echo OSV"
   pairs:
     - bucket: wheel
@@ -20,6 +36,20 @@
               - "2.13.0"
             VulnerableVersions:
               - "<2.13.0"
+- bucket: "maven::GitHub Security Advisory Maven"
+  pairs:
+    - bucket: "org.springframework:spring-core"
+      pairs:
+        - key: CVE-2025-41249
+          value:
+            PatchedVersions:
+              - "6.1.22"
+            VulnerableVersions:
+              - "<6.1.22"
+        - key: CVE-2026-10203
+          value:
+            VulnerableVersions:
+              - "<=6.1.20"
 - bucket: "echo maven::Echo OSV"
   pairs:
     - bucket: "org.springframework:spring-core"
@@ -42,6 +72,24 @@
               - "6.1.21+echo.1"
             VulnerableVersions:
               - "<6.1.21+echo.1"
+- bucket: "npm::GitHub Security Advisory npm"
+  pairs:
+    - bucket: "nanoid"
+      pairs:
+        - key: CVE-2026-73086
+          value:
+            PatchedVersions:
+              - "3.3.7"
+            VulnerableVersions:
+              - "<3.3.7"
+        - key: GHSA-xwg4-73v4-xw9w
+          value:
+            VendorIDs:
+              - CVE-2026-73086
+            PatchedVersions:
+              - "3.3.7"
+            VulnerableVersions:
+              - "<3.3.7"
 - bucket: "echo npm::Echo OSV"
   pairs:
     - bucket: "nanoid"
@@ -64,6 +112,22 @@
               - "3.3.6+echo.2"
             VulnerableVersions:
               - "<3.3.6+echo.2"
+- bucket: "nuget::GitHub Security Advisory NuGet"
+  pairs:
+    - bucket: "system.security.cryptography.xml"
+      pairs:
+        - key: CVE-2026-26171
+          value:
+            PatchedVersions:
+              - "7.0.3"
+            VulnerableVersions:
+              - "<7.0.3"
+        - key: CVE-2026-10403
+          value:
+            PatchedVersions:
+              - "7.0.3"
+            VulnerableVersions:
+              - "<=7.0.2"
 - bucket: "echo nuget::Echo OSV"
   pairs:
     - bucket: "system.security.cryptography.xml"
@@ -86,3 +150,32 @@
               - "8.0.5"
             VulnerableVersions:
               - "<8.0.5"
+- bucket: "go::GitHub Security Advisory Go"
+  pairs:
+    - bucket: golang.org/x/net
+      pairs:
+        - key: CVE-2023-45288
+          value:
+            PatchedVersions:
+              - "0.23.0"
+            VulnerableVersions:
+              - "<0.23.0"
+        - key: CVE-2026-10503
+          value:
+            PatchedVersions:
+              - "0.23.0"
+            VulnerableVersions:
+              - "<0.23.0"
+- bucket: "echo go::Echo OSV"
+  pairs:
+    - bucket: golang.org/x/net
+      pairs:
+        - key: CVE-2023-45288
+          value:
+            VendorIDs:
+              - GHSA-4v7x-pqxf-cx7m
+              - ECHO-326d-6f7d-c967
+            PatchedVersions:
+              - "v0.22.0+echo.1"
+            VulnerableVersions:
+              - "<v0.22.0+echo.1"

@@ -5,7 +5,9 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/samber/lo"
 	"golang.org/x/mod/semver"
+	"golang.org/x/xerrors"
 
 	"github.com/aquasecurity/go-version/pkg/version"
 	"github.com/aquasecurity/trivy-db/pkg/db"
@@ -16,7 +18,6 @@ import (
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare/npm"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare/pep440"
-	"github.com/aquasecurity/trivy/pkg/set"
 )
 
 var (
@@ -92,25 +93,17 @@ func (e echoSupplier) bucketPrefix(eco ecosystem.Type) string {
 func (e echoSupplier) Advisories(dbc db.Config, eco ecosystem.Type, pkgName string) ([]dbTypes.Advisory, error) {
 	echoAdvisories, err := dbc.GetAdvisories(e.bucketPrefix(eco), pkgName)
 	if err != nil {
-		return nil, err
+		return nil, xerrors.Errorf("failed to get Echo advisories: %w", err)
 	}
 	upstreamAdvisories, err := dbc.GetAdvisories(string(eco)+"::", pkgName)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get upstream advisories: %w", err)
+		return nil, xerrors.Errorf("failed to get upstream advisories: %w", err)
 	}
 
-	echoIDs := set.New[string]()
-	for _, adv := range echoAdvisories {
-		echoIDs.Append(adv.VulnerabilityID)
-	}
-
-	merged := make([]dbTypes.Advisory, 0, len(upstreamAdvisories)+len(echoAdvisories))
-	for _, adv := range upstreamAdvisories {
-		if !echoIDs.Contains(adv.VulnerabilityID) {
-			merged = append(merged, adv)
-		}
-	}
-	return append(merged, echoAdvisories...), nil
+	advisories := append(echoAdvisories, upstreamAdvisories...)
+	return lo.UniqBy(advisories, func(adv dbTypes.Advisory) string {
+		return adv.VulnerabilityID
+	}), nil
 }
 
 // Comparer returns a version comparer for the given ecosystem.

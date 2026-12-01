@@ -5,11 +5,15 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/aquasecurity/go-version/pkg/version"
 	"github.com/aquasecurity/trivy-db/pkg/ecosystem"
 	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/vulnerability"
 	"github.com/aquasecurity/trivy/pkg/detector/library"
+	"github.com/aquasecurity/trivy/pkg/detector/library/compare"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare/maven"
+	"github.com/aquasecurity/trivy/pkg/detector/library/compare/npm"
+	"github.com/aquasecurity/trivy/pkg/detector/library/compare/pep440"
 )
 
 func TestEchoSupplier_Match(t *testing.T) {
@@ -188,6 +192,83 @@ func TestEchoSupplier_Match(t *testing.T) {
 			e := echoSupplier{}
 			got := e.Match(tt.eco, tt.pkgName, tt.pkgVer)
 			require.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestEchoSupplier_Comparer(t *testing.T) {
+	pipComparer := pep440.NewComparer(pep440.AllowLocalSpecifier())
+	npmComparer := npm.NewComparer(npm.WithBuildMetadata())
+	nugetComparer := compare.NewGenericComparer(compare.WithBuildMetadata(version.BuildMetadataOrderNodeSemver))
+	goComparer := compare.NewGenericComparer(compare.WithBuildMetadata(version.BuildMetadataOrderNodeSemver))
+	supplier := echoSupplier{
+		pipComparer:   pipComparer,
+		npmComparer:   npmComparer,
+		nugetComparer: nugetComparer,
+		goComparer:    goComparer,
+	}
+
+	tests := []struct {
+		name            string
+		eco             ecosystem.Type
+		defaultComparer compare.Comparer
+		want            echoComparer
+	}{
+		{
+			name:            "pip",
+			eco:             ecosystem.Pip,
+			defaultComparer: pep440.NewComparer(),
+			want: echoComparer{
+				ecosystem:       ecosystem.Pip,
+				defaultComparer: pep440.NewComparer(),
+				specialComparer: pipComparer,
+			},
+		},
+		{
+			name:            "maven",
+			eco:             ecosystem.Maven,
+			defaultComparer: maven.Comparer{},
+			want: echoComparer{
+				ecosystem:       ecosystem.Maven,
+				defaultComparer: maven.Comparer{},
+				specialComparer: maven.Comparer{},
+			},
+		},
+		{
+			name:            "npm",
+			eco:             ecosystem.Npm,
+			defaultComparer: npm.NewComparer(),
+			want: echoComparer{
+				ecosystem:       ecosystem.Npm,
+				defaultComparer: npm.NewComparer(),
+				specialComparer: npmComparer,
+			},
+		},
+		{
+			name:            "nuget",
+			eco:             ecosystem.NuGet,
+			defaultComparer: compare.NewGenericComparer(),
+			want: echoComparer{
+				ecosystem:       ecosystem.NuGet,
+				defaultComparer: compare.NewGenericComparer(),
+				specialComparer: nugetComparer,
+			},
+		},
+		{
+			name:            "go",
+			eco:             ecosystem.Go,
+			defaultComparer: compare.NewGenericComparer(),
+			want: echoComparer{
+				ecosystem:       ecosystem.Go,
+				defaultComparer: compare.NewGenericComparer(),
+				specialComparer: goComparer,
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			require.Equal(t, tt.want, supplier.Comparer(tt.eco, tt.defaultComparer))
 		})
 	}
 }
