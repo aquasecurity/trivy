@@ -15,7 +15,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
 	"github.com/aquasecurity/trivy/pkg/sbom/cyclonedx"
 	sbomio "github.com/aquasecurity/trivy/pkg/sbom/io"
-	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
+	spdxv2 "github.com/aquasecurity/trivy/pkg/sbom/spdx/v2"
 	"github.com/aquasecurity/trivy/pkg/types"
 )
 
@@ -292,7 +292,7 @@ func Decode(ctx context.Context, f io.Reader, format Format) (types.SBOM, error)
 		//     => SPDX JSON
 		bom = core.NewBOM(core.Options{})
 		v = &attestation.Statement{
-			Predicate: &spdx.SPDX{BOM: bom},
+			Predicate: &spdxv2.SPDX{BOM: bom},
 		}
 		decoder = json.NewDecoder(f)
 	case FormatSigstoreBundleCycloneDXJSON:
@@ -315,18 +315,18 @@ func Decode(ctx context.Context, f io.Reader, format Format) (types.SBOM, error)
 		bom = core.NewBOM(core.Options{})
 		v = &attestation.SigstoreBundle{
 			DSSEEnvelope: attestation.Statement{
-				Predicate: &spdx.SPDX{BOM: bom},
+				Predicate: &spdxv2.SPDX{BOM: bom},
 			},
 		}
 		decoder = json.NewDecoder(f)
 	case FormatSPDXJSON:
 		bom = core.NewBOM(core.Options{})
-		v = &spdx.SPDX{BOM: bom}
+		v = &spdxv2.SPDX{BOM: bom}
 		decoder = json.NewDecoder(f)
 	case FormatSPDXTV:
 		bom = core.NewBOM(core.Options{})
-		v = &spdx.SPDX{BOM: bom}
-		decoder = spdx.NewTVDecoder(f)
+		v = &spdxv2.SPDX{BOM: bom}
+		decoder = spdxv2.NewTVDecoder(f)
 	default:
 		return types.SBOM{}, xerrors.Errorf("%s scanning is not yet supported", format)
 

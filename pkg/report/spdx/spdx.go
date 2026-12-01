@@ -9,7 +9,7 @@ import (
 	"github.com/spdx/tools-golang/tagvalue"
 	"golang.org/x/xerrors"
 
-	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
+	spdxv2 "github.com/aquasecurity/trivy/pkg/sbom/spdx/v2"
 	"github.com/aquasecurity/trivy/pkg/types"
 )
 
@@ -17,7 +17,7 @@ type Writer struct {
 	output    io.Writer
 	version   string
 	format    types.Format
-	marshaler *spdx.Marshaler
+	marshaler *spdxv2.Marshaler
 }
 
 func NewWriter(output io.Writer, version string, spdxFormat types.Format) Writer {
@@ -25,7 +25,7 @@ func NewWriter(output io.Writer, version string, spdxFormat types.Format) Writer
 		output:    output,
 		version:   version,
 		format:    spdxFormat,
-		marshaler: spdx.NewMarshaler(version),
+		marshaler: spdxv2.NewMarshaler(version),
 	}
 }
 

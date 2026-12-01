@@ -1,4 +1,4 @@
-package spdx_test
+package v2_test
 
 import (
 	"hash/fnv"
@@ -20,7 +20,7 @@ import (
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/report"
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
-	tspdx "github.com/aquasecurity/trivy/pkg/sbom/spdx"
+	tspdx "github.com/aquasecurity/trivy/pkg/sbom/spdx/v2"
 	"github.com/aquasecurity/trivy/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/uuid"
 )

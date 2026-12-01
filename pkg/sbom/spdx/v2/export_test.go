@@ -1,4 +1,4 @@
-package spdx
+package v2
 
 import "github.com/spdx/tools-golang/spdx/v2/v2_3"
 

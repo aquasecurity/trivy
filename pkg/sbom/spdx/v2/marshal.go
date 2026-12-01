@@ -1,4 +1,4 @@
-package spdx
+package v2
 
 import (
 	"context"
