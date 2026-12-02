@@ -505,9 +505,11 @@ func disabledAnalyzers(opts flag.Options) []analyzer.Type {
 	// Some language analyzers make network requests (e.g. 'pom' fetches parent POMs from remote repositories),
 	// which must not affect scans that don't need packages, such as secret or misconfiguration scanning.
 	// OS detection is kept as it doesn't depend on packages.
+	// The executable analyzer is disabled as well, since its digests are only used to look up packages in Rekor.
 	if !opts.Scanners.NeedPackages() {
 		analyzers = append(analyzers, analyzer.TypeLanguages...)
 		analyzers = append(analyzers, analyzer.TypeOSPkgs...)
+		analyzers = append(analyzers, analyzer.TypeExecutable)
 	}
 
 	// Do not perform secret scanning when it is not specified.
@@ -541,6 +543,7 @@ func disabledAnalyzers(opts flag.Options) []analyzer.Type {
 	// Parsing jar files requires Java-db client
 	// But we don't create client if vulnerability analysis is disabled and SBOM format is not used
 	// We need to disable jar analyzer to avoid errors
+	// TODO disable all languages that don't contain license information for this case
 	if !opts.Scanners.Enabled(types.VulnerabilityScanner) && !slices.Contains(types.SupportedSBOMFormats, opts.Format) {
 		analyzers = append(analyzers, analyzer.TypeJar)
 	}

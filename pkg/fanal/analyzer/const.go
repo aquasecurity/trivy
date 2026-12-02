@@ -202,6 +202,7 @@ var (
 		TypeDpkg,
 		TypeDpkgLicense,
 		TypeRpm,
+		TypeRpmArchive,
 		TypeRpmqa,
 		TypeApkCommand,
 	}

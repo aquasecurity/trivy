@@ -31,6 +31,8 @@ func Test_disabledAnalyzers(t *testing.T) {
 				analyzer.TypeApk,
 				analyzer.TypeDpkg,
 				analyzer.TypeRpm,
+				analyzer.TypeRpmArchive,
+				analyzer.TypeExecutable,
 			},
 			wantEnabled: []analyzer.Type{
 				analyzer.TypeOSRelease,
@@ -53,6 +55,8 @@ func Test_disabledAnalyzers(t *testing.T) {
 				analyzer.TypePom,
 				analyzer.TypeJar,
 				analyzer.TypeDpkg,
+				analyzer.TypeRpmArchive,
+				analyzer.TypeExecutable,
 				analyzer.TypeOSRelease,
 			},
 		},
@@ -117,12 +121,18 @@ func Test_disabledAnalyzers(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			// Enable the RPM archive and executable analyzers, so that only the scanners decide whether they run.
+			t.Setenv("TRIVY_EXPERIMENTAL_RPM_ARCHIVE", "true")
+
 			opts := flag.Options{
 				ReportOptions: flag.ReportOptions{Format: tt.format},
 				PackageOptions: flag.PackageOptions{
 					PkgTypes: tt.pkgTypes,
 				},
-				ScanOptions: flag.ScanOptions{Scanners: tt.scanners},
+				ScanOptions: flag.ScanOptions{
+					Scanners:    tt.scanners,
+					SBOMSources: []string{types.SBOMSourceRekor},
+				},
 				MisconfOptions: flag.MisconfOptions{
 					MisconfigScanners: analyzer.TypeConfigFiles,
 				},
