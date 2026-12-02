@@ -1,0 +1,10 @@
+[project]
+name = "demo-app"
+version = "0.1.0"
+dependencies = [
+    "urllib3~=2.2.2",
+    "idna!=3.5",
+    "six; python_version >= '3.8'",
+    "requests@ https://files.pythonhosted.org/packages/requests-2.32.3-py3-none-any.whl",
+    "jinja2>=3.1.0",
+]

@@ -74,7 +74,7 @@ func (d *Dependencies) UnmarshalTOML(data any) error {
 			}
 			// There are some formats:
 			// e.g. `Flask == 1.1.4`, `Flask==1.1.4`, `Flask(>= 1.0.0)`, `pluggy[pre-commit,tox] (==0.13.1)`, etc.
-			dep = strings.NewReplacer(">", " ", "<", " ", "=", " ", "(", " ", "[", " ").Replace(dep)
+			dep = strings.NewReplacer(">", " ", "<", " ", "=", " ", "(", " ", "[", " ", "~", " ", "!", " ", ";", " ", "@", " ").Replace(dep)
 			fields := strings.Fields(dep)
 			if len(fields) == 0 {
 				// An entry that carries no name, e.g. `dependencies = [""]`.
