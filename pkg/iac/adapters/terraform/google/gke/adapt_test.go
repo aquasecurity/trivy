@@ -271,6 +271,40 @@ resource "google_container_cluster" "example" {
 				},
 			},
 		},
+		{
+			name: "DNS endpoint only",
+			terraform: `
+resource "google_container_cluster" "example" {
+  control_plane_endpoints_config {
+    dns_endpoint_config {
+      allow_external_traffic = true
+    }
+  }
+}
+`,
+			expected: gke.GKE{
+				Clusters: []gke.Cluster{
+					{
+						MasterAuthorizedNetworks: gke.MasterAuthorizedNetworks{
+							CIDRs: []iacTypes.StringValue{},
+						},
+						ControlPlaneEndpoints: gke.ControlPlaneEndpoints{
+							IPEndpoints: gke.IPEndpoints{
+								Enabled: iacTypes.BoolTest(true),
+							},
+						},
+						NodeConfig: gke.NodeConfig{
+							EnableLegacyEndpoints: iacTypes.BoolTest(true),
+						},
+						DatapathProvider:    iacTypes.StringTest("DATAPATH_PROVIDER_UNSPECIFIED"),
+						LoggingService:      iacTypes.StringTest("logging.googleapis.com/kubernetes"),
+						MonitoringService:   iacTypes.StringTest("monitoring.googleapis.com/kubernetes"),
+						EnableShieldedNodes: iacTypes.BoolTest(true),
+						ResourceLabels:      iacTypes.MapTest(make(map[string]string)),
+					},
+				},
+			},
+		},
 	}
 
 	for _, test := range tests {
