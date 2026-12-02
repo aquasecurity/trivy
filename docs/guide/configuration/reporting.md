@@ -494,7 +494,7 @@ $ trivy image -f json -o results.json alpine:latest
 `Packages` lists all detected packages when the vulnerability scanner is enabled.
 Use `--list-all-pkgs=false` to omit it.
 Without the vulnerability scanner, packages are listed only when `--list-all-pkgs` is set explicitly.
-If neither the vulnerability nor the license scanner is enabled, `--list-all-pkgs` is not set explicitly, and the output format is not an SBOM format, Trivy doesn't analyze packages at all.
+If neither the vulnerability nor the license scanner is enabled, `--list-all-pkgs` is not set explicitly, and the output format is not an SBOM format, Trivy doesn't analyze language packages.
 For example, `--scanners misconfig,secret` doesn't parse lock files and doesn't fetch dependencies from remote repositories.
 
 The `Digests` field of each package in `Packages` holds the [package digests](../supply-chain/package-digests.md).

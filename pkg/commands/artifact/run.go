@@ -508,8 +508,13 @@ func disabledAnalyzers(opts flag.Options) []analyzer.Type {
 	// The executable analyzer is disabled as well, since its digests are only used to look up packages in Rekor.
 	if !opts.Scanners.NeedPackages() {
 		analyzers = append(analyzers, analyzer.TypeLanguages...)
-		analyzers = append(analyzers, analyzer.TypeOSPkgs...)
 		analyzers = append(analyzers, analyzer.TypeExecutable)
+
+		// Misconfiguration scanning skips files installed by OS packages,
+		// and only OS package analyzers know which files those are.
+		if !opts.Scanners.Enabled(types.MisconfigScanner) {
+			analyzers = append(analyzers, analyzer.TypeOSPkgs...)
+		}
 	}
 
 	// Do not perform secret scanning when it is not specified.

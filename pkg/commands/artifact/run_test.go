@@ -20,8 +20,8 @@ func Test_disabledAnalyzers(t *testing.T) {
 		wantEnabled  []analyzer.Type
 	}{
 		{
-			name:     "secret and misconfig scanners only",
-			scanners: types.Scanners{types.MisconfigScanner, types.SecretScanner},
+			name:     "secret scanner only",
+			scanners: types.Scanners{types.SecretScanner},
 			pkgTypes: types.PkgTypes,
 			format:   types.FormatTable,
 			wantDisabled: []analyzer.Type{
@@ -38,6 +38,26 @@ func Test_disabledAnalyzers(t *testing.T) {
 				analyzer.TypeOSRelease,
 				analyzer.TypeAlpine,
 				analyzer.TypeApkRepo,
+				analyzer.TypeSecret,
+			},
+		},
+		{
+			name:     "secret and misconfig scanners only",
+			scanners: types.Scanners{types.MisconfigScanner, types.SecretScanner},
+			pkgTypes: types.PkgTypes,
+			format:   types.FormatTable,
+			wantDisabled: []analyzer.Type{
+				analyzer.TypePom,
+				analyzer.TypeNpmPkgLock,
+				analyzer.TypeJar,
+				analyzer.TypeExecutable,
+			},
+			wantEnabled: []analyzer.Type{
+				analyzer.TypeOSRelease,
+				analyzer.TypeAlpine,
+				analyzer.TypeApk,
+				analyzer.TypeDpkg,
+				analyzer.TypeRpm,
 				analyzer.TypeSecret,
 				analyzer.TypeDockerfile,
 			},
