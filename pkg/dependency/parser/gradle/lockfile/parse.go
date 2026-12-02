@@ -17,18 +17,61 @@ import (
 // after the build variant, e.g. "debugUnitTestRuntimeClasspath" or
 // "freeReleaseAndroidTestCompileClasspath", so they don't start with "test".
 // The match is anchored to the whole name and requires a non-empty variant
-// prefix so that production configurations are never matched.
-var androidTestConfigurationRegexp = regexp.MustCompile(`^.+(UnitTest|AndroidTest)(CompileClasspath|RuntimeClasspath|AnnotationProcessorClasspath)$`)
+// prefix. The first capture group holds the tested variant, e.g. "freeRelease"
+// in "freeReleaseAndroidTestCompileClasspath".
+var androidTestConfigurationRegexp = regexp.MustCompile(`^(.+)(UnitTest|AndroidTest|ScreenshotTest)(CompileClasspath|RuntimeClasspath|AnnotationProcessorClasspath|LintChecksClasspath)$`)
 
 // isTestConfiguration reports whether the given Gradle configuration is a test
 // configuration. JVM test configurations start with "test" (e.g.
 // "testCompileClasspath"), while Android test configurations embed the build
 // variant (see androidTestConfigurationRegexp).
-func isTestConfiguration(configuration string) bool {
+//
+// The variant name alone cannot prove that an Android configuration is a test
+// configuration: AGP only rejects build type and flavor names starting with
+// "test" or "androidTest", so a build type named "qaUnitTest" is valid and its
+// production configurations ("freeQaUnitTestCompileClasspath") match the
+// pattern above. A test component configuration always belongs to a tested
+// variant whose own production configurations appear in the same lockfile, so
+// the pattern match only counts when "<variant>CompileClasspath" or
+// "<variant>RuntimeClasspath" is among the file's configurations. If the
+// tested variant is not found, the configuration stays production, so mistakes
+// go in the safe direction.
+func isTestConfiguration(configuration string, configurations map[string]bool) bool {
 	if configuration == "" {
 		return false
 	}
-	return strings.HasPrefix(configuration, "test") || androidTestConfigurationRegexp.MatchString(configuration)
+	if strings.HasPrefix(configuration, "test") {
+		return true
+	}
+	m := androidTestConfigurationRegexp.FindStringSubmatch(configuration)
+	if m == nil {
+		return false
+	}
+	variant := m[1]
+	return configurations[variant+"CompileClasspath"] || configurations[variant+"RuntimeClasspath"]
+}
+
+// collectConfigurations returns the name of every configuration mentioned in
+// the lockfile, both on dependency lines and in the "empty=" line.
+func collectConfigurations(lines []string) map[string]bool {
+	configurations := make(map[string]bool)
+	for _, line := range lines {
+		if configs, ok := strings.CutPrefix(line, "empty="); ok {
+			for config := range strings.SplitSeq(configs, ",") {
+				configurations[config] = true
+			}
+			continue
+		}
+		dep := strings.Split(line, ":")
+		if len(dep) != 3 {
+			continue
+		}
+		_, classPathsString, _ := strings.Cut(dep[2], "=")
+		for classPath := range strings.SplitSeq(classPathsString, ",") {
+			configurations[classPath] = true
+		}
+	}
+	return configurations
 }
 
 type Parser struct{}
@@ -38,12 +81,19 @@ func NewParser() *Parser {
 }
 
 func (Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package, []ftypes.Dependency, error) {
-	var pkgs []ftypes.Package
+	// Read the whole file first: whether an Android configuration is a test
+	// configuration depends on the other configurations in the lockfile
+	// (see isTestConfiguration).
+	var lines []string
 	scanner := bufio.NewScanner(r)
-	var lineNum int
 	for scanner.Scan() {
-		lineNum++
-		line := strings.TrimSpace(scanner.Text())
+		lines = append(lines, strings.TrimSpace(scanner.Text()))
+	}
+	configurations := collectConfigurations(lines)
+
+	var pkgs []ftypes.Package
+	for i, line := range lines {
+		lineNum := i + 1
 		if strings.HasPrefix(line, "#") { // skip comments
 			continue
 		}
@@ -60,7 +110,7 @@ func (Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package, []
 		dev := true
 
 		for classPath := range strings.SplitSeq(classPathsString, ",") {
-			if !isTestConfiguration(classPath) {
+			if !isTestConfiguration(classPath, configurations) {
 				dev = false
 				break
 			}
