@@ -2337,6 +2337,10 @@ module "web" {
 	source = "./modules/web"
 }
 
+module "shared" {
+	source = "../shared"
+}
+
 module "cached" {
 	source = "git::https://github.com/test/cached"
 }
@@ -2344,10 +2348,13 @@ module "cached" {
 		"terraform/data.txt":             "root",
 		"terraform/modules/web/main.tf":  config,
 		"terraform/modules/web/data.txt": "web",
+		"shared/main.tf":                 config,
+		"shared/data.txt":                "shared",
 		"terraform/.terraform/modules/modules.json": `{
 	"Modules": [
 		{ "Key": "", "Source": "", "Dir": "." },
 		{ "Key": "web", "Source": "./modules/web", "Dir": "modules/web" },
+		{ "Key": "shared", "Source": "../shared", "Dir": "../shared" },
 		{ "Key": "cached", "Source": "git::https://github.com/test/cached", "Dir": ".terraform/modules/cached" }
 	]
 }`,
@@ -2365,7 +2372,7 @@ module "cached" {
 	require.NoError(t, parser.ParseFS(t.Context(), "terraform"))
 	modules, err := parser.EvaluateAll(t.Context())
 	require.NoError(t, err)
-	require.Len(t, modules, 3)
+	require.Len(t, modules, 4)
 
 	tests := []struct {
 		modulePath     string
@@ -2381,6 +2388,12 @@ module "cached" {
 			modulePath:     "terraform/modules/web",
 			wantModulePath: "modules/web",
 			wantContent:    "web",
+		},
+		{
+			// A module outside the root module directory, e.g. envs/prod that uses ../../modules/web.
+			modulePath:     "shared",
+			wantModulePath: "../shared",
+			wantContent:    "shared",
 		},
 		{
 			modulePath:     "terraform/.terraform/modules/cached",

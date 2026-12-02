@@ -33,7 +33,7 @@ type evaluator struct {
 	blocks            terraform.Blocks
 	inputVars         map[string]cty.Value
 	moduleMetadata    *ModulesMetadata
-	projectRootPath   string // root of the current scan
+	projectRootPath   string // root module directory
 	modulePath        string
 	moduleName        string
 	ignores           ignore.Rules
@@ -56,7 +56,6 @@ func newEvaluator(
 	target fs.FS,
 	parentParser *Parser,
 	projectRootPath string,
-	rootModuleDir string,
 	modulePath string,
 	workingDir string,
 	moduleName string,
@@ -73,13 +72,13 @@ func newEvaluator(
 	// create a context to store variables and make functions available
 	ctx := tfcontext.NewContext(&hcl.EvalContext{
 		// Like Terraform, file functions resolve relative paths from the root module directory.
-		Functions: Functions(target, rootModuleDir),
+		Functions: Functions(target, projectRootPath),
 	}, nil)
 
 	// these variables are made available by terraform to each module
 	ctx.SetByDot(cty.StringVal(workspace), "terraform.workspace")
 	ctx.SetByDot(cty.StringVal("."), "path.root")
-	ctx.SetByDot(cty.StringVal(relativeModulePath(rootModuleDir, modulePath)), "path.module")
+	ctx.SetByDot(cty.StringVal(relativeModulePath(projectRootPath, modulePath)), "path.module")
 	ctx.SetByDot(cty.StringVal(workingDir), "path.cwd")
 
 	// each block gets its own scope to define variables in

@@ -158,11 +158,6 @@ func (e *evaluator) loadExternalModule(ctx context.Context, b *terraform.Block, 
 		log.FilePath(res.Dir),
 	)
 	moduleParser := e.parentParser.newModuleParser(res.FS, prefix, res.Dir, b.Label(), b)
-	if res.SourcePrefix != "" {
-		// Downloaded modules are in a separate filesystem that has no common root
-		// with the project, so paths in them are resolved from its root.
-		moduleParser.rootModuleDir = "."
-	}
 	if err := moduleParser.ParseFS(ctx, res.Dir); err != nil {
 		return nil, err
 	}
