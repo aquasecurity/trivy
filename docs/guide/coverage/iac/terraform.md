@@ -38,6 +38,15 @@ You can provide `tf-vars` files to Trivy to override default values specified in
 trivy config --tf-vars dev.terraform.tfvars ./infrastructure/tf
 ```
 
+### Templates
+Trivy evaluates `templatefile()` like Terraform. The template file must be part of the scanned files: Trivy collects files with the `.tftpl` extension, which Terraform recommends for templates, by default. Templates with other extensions are not collected; include them with `--file-patterns`:
+
+```bash
+trivy config --file-patterns 'terraform:\.tpl$' ./infrastructure/tf
+```
+
+Template files are only read through `templatefile()`. They are not parsed or reported as Terraform configurations.
+
 ### Remote modules
 
 When scanning Terraform configurations for misconfigurations, Trivy downloads the modules whose source is remote. Downloads are enabled by default and cannot be turned off from the CLI.
@@ -65,7 +74,7 @@ The secret scan is performed on plain text files, with no special treatment for 
 #### Filesystem functions
 
 Trivy treats the scan root as a trust boundary: only files within it are considered trusted input.
-Functions such as `file()`, `filebase64()`, and related file-reading functions cannot access paths outside the scanned directory.
+Functions such as `file()`, `filebase64()`, `templatefile()`, and related file-reading functions cannot access paths outside the scanned directory.
 
 ```hcl
 # Works: path is within the scan root
