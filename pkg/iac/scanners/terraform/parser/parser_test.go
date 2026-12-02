@@ -2320,6 +2320,97 @@ resource "test" "fileset-func" {
 	assert.Equal(t, []string{"a.py", "path/b.py"}, attr.GetRawValue())
 }
 
+func TestFileFunctionsWithPathModule(t *testing.T) {
+	const config = `
+resource "test" "this" {
+	module_path = path.module
+	root_path   = path.root
+	content     = file("${path.module}/data.txt")
+	exists      = fileexists("${path.module}/data.txt")
+	files       = fileset(path.module, "*.txt")
+	root_file   = file("data.txt")
+}
+`
+	files := map[string]string{
+		"terraform/main.tf": config + `
+module "web" {
+	source = "./modules/web"
+}
+
+module "cached" {
+	source = "git::https://github.com/test/cached"
+}
+`,
+		"terraform/data.txt":             "root",
+		"terraform/modules/web/main.tf":  config,
+		"terraform/modules/web/data.txt": "web",
+		"terraform/.terraform/modules/modules.json": `{
+	"Modules": [
+		{ "Key": "", "Source": "", "Dir": "." },
+		{ "Key": "web", "Source": "./modules/web", "Dir": "modules/web" },
+		{ "Key": "cached", "Source": "git::https://github.com/test/cached", "Dir": ".terraform/modules/cached" }
+	]
+}`,
+		"terraform/.terraform/modules/cached/main.tf":  config,
+		"terraform/.terraform/modules/cached/data.txt": "cached",
+	}
+
+	fsys := mapfs.New()
+	for name, content := range files {
+		require.NoError(t, fsys.MkdirAll(filepath.Dir(name), 0o755))
+		require.NoError(t, fsys.WriteVirtualFile(name, []byte(content), 0o644))
+	}
+
+	parser := New(fsys, "", OptionStopOnHCLError(true), OptionWithDownloads(false))
+	require.NoError(t, parser.ParseFS(t.Context(), "terraform"))
+	modules, err := parser.EvaluateAll(t.Context())
+	require.NoError(t, err)
+	require.Len(t, modules, 3)
+
+	tests := []struct {
+		modulePath     string
+		wantModulePath string
+		wantContent    string
+	}{
+		{
+			modulePath:     "terraform",
+			wantModulePath: ".",
+			wantContent:    "root",
+		},
+		{
+			modulePath:     "terraform/modules/web",
+			wantModulePath: "modules/web",
+			wantContent:    "web",
+		},
+		{
+			modulePath:     "terraform/.terraform/modules/cached",
+			wantModulePath: ".terraform/modules/cached",
+			wantContent:    "cached",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.modulePath, func(t *testing.T) {
+			module, ok := lo.Find(modules, func(m *terraform.Module) bool {
+				return m.ModulePath() == tt.modulePath
+			})
+			require.True(t, ok)
+
+			resources := module.GetResourcesByType("test")
+			require.Len(t, resources, 1)
+			res := resources[0]
+
+			assert.Equal(t, tt.wantModulePath, res.GetAttribute("module_path").GetRawValue())
+			assert.Equal(t, ".", res.GetAttribute("root_path").GetRawValue())
+			assert.Equal(t, tt.wantContent, res.GetAttribute("content").GetRawValue())
+			assert.Equal(t, true, res.GetAttribute("exists").GetRawValue())
+			assert.Equal(t, []string{"data.txt"}, res.GetAttribute("files").GetRawValue())
+			// Like in Terraform, a plain relative path is resolved from the root module directory.
+			assert.Equal(t, "root", res.GetAttribute("root_file").GetRawValue())
+		})
+	}
+}
+
 func TestExprWithMissingVar(t *testing.T) {
 	files := map[string]string{
 		"main.tf": `

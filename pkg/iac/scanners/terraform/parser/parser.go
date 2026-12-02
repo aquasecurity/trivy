@@ -58,6 +58,10 @@ type Parser struct {
 	// cwd is optional, if left to empty string, 'os.Getwd'
 	// will be used for populating 'path.cwd' in terraform.
 	cwd string
+	// rootModuleDir is the root module directory in moduleFS. File functions
+	// resolve relative paths from it, and path.module is relative to it.
+	// Downloaded modules use the root of their own filesystem.
+	rootModuleDir string
 }
 
 // New creates a new Parser
@@ -92,6 +96,7 @@ func (p *Parser) newModuleParser(moduleFS fs.FS, moduleSource, modulePath, modul
 	mp.moduleName = moduleName
 	mp.logger = p.logger
 	mp.projectRoot = p.projectRoot
+	mp.rootModuleDir = p.rootModuleDir
 	mp.skipFiles = p.skipFiles
 	mp.skipDirs = p.skipDirs
 	mp.options = p.options
@@ -133,6 +138,7 @@ func (p *Parser) ParseFile(_ context.Context, fullPath string) error {
 	if dir := path.Dir(fullPath); p.projectRoot == "" {
 		p.logger.Debug("Setting project/module root", log.FilePath(dir))
 		p.projectRoot = dir
+		p.rootModuleDir = dir
 		p.modulePath = dir
 	}
 
@@ -166,6 +172,7 @@ func (p *Parser) ParseFS(ctx context.Context, dir string) error {
 	if p.projectRoot == "" {
 		p.logger.Debug("Setting project/module root", log.FilePath(dir))
 		p.projectRoot = dir
+		p.rootModuleDir = dir
 		p.modulePath = dir
 	}
 
@@ -320,6 +327,7 @@ func (p *Parser) Load(_ context.Context) (*evaluator, error) {
 		p.moduleFS,
 		p,
 		p.projectRoot,
+		p.rootModuleDir,
 		p.modulePath,
 		workingDir,
 		p.moduleName,
