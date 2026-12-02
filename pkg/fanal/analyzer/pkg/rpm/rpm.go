@@ -252,14 +252,15 @@ func splitFileName(filename string) (name, ver, rel string, err error) {
 }
 
 func packageProvidedByVendor(pkg *rpmdb.PackageInfo) bool {
-	// Packages built for Amazon Linux carry "amzn" in their release. Some official ones have no
-	// `Vendor` field (https://github.com/aquasecurity/trivy/issues/5887), and Amazon Corretto's
-	// is just "Amazon", which none of osVendors matches.
-	if strings.Contains(pkg.Release, "amzn") && (pkg.Vendor == "" || pkg.Vendor == "Amazon") {
+	// Packages built for Amazon Linux carry "amzn" in their release, but the vendor of the official
+	// ones is not always one of osVendors. It can be missing
+	// (https://github.com/aquasecurity/trivy/issues/5887), or be "Amazon" (Amazon Corretto),
+	// "Amazon Web Services, Inc", "Amazon AWS" or "Koji"
+	// (https://github.com/aquasecurity/trivy/issues/11824). A third-party package built for
+	// Amazon Linux is then scanned as an official one, which is better than skipping official
+	// packages and hiding their vulnerabilities.
+	if strings.Contains(pkg.Release, "amzn") {
 		return true
-	}
-	if pkg.Vendor == "" {
-		return false
 	}
 
 	for _, vendor := range osVendors {
