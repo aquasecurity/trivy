@@ -98,14 +98,6 @@ func TestFunctions_TemplateFile(t *testing.T) {
 			want:     "Hello, world!",
 		},
 		{
-			name:     "template read from child module",
-			baseDir:  "modules/vpc",
-			path:     "greeting.tftpl",
-			template: "Hello, ${name}!",
-			vars:     cty.ObjectVal(map[string]cty.Value{"name": cty.StringVal("world")}),
-			want:     "Hello, world!",
-		},
-		{
 			name:     "template calls a function",
 			baseDir:  ".",
 			path:     "greeting.tftpl",

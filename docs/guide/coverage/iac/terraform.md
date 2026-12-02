@@ -39,13 +39,11 @@ trivy config --tf-vars dev.terraform.tfvars ./infrastructure/tf
 ```
 
 ### Templates
-Trivy evaluates `templatefile()` like Terraform. The template file must be part of the scanned files: Trivy collects files with the `.tftpl` extension, which Terraform recommends for templates, by default. Templates with other extensions are not collected; include them with `--file-patterns`:
+By default, Trivy supports `templatefile()` only for templates with the `.tftpl` extension. For templates with other extensions, add a [file pattern](../../configuration/skipping.md#customizing-file-handling):
 
 ```bash
 trivy config --file-patterns 'terraform:\.tpl$' ./infrastructure/tf
 ```
-
-Template files are only read through `templatefile()`. They are not parsed or reported as Terraform configurations.
 
 ### Remote modules
 
