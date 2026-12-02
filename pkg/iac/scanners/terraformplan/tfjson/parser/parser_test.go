@@ -116,3 +116,74 @@ resource "aws_security_group" "sg" {
 		})
 	}
 }
+
+func TestParser_Parse_NestedBlocksWithoutConfiguration(t *testing.T) {
+	planJSON := `{
+  "format_version": "1.2",
+  "terraform_version": "1.14.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {"address": "aws_s3_bucket.this", "mode": "managed", "type": "aws_s3_bucket", "name": "this"}
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.this",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "this",
+      "change": {
+        "actions": ["no-op"],
+        "after": {
+          "bucket": "example-bucket",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {"kms_master_key_id": "arn:aws:kms:us-east-1:123456789012:key/test", "sse_algorithm": "aws:kms"}
+                  ]
+                },
+                {
+                  "bucket_key_enabled": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}`
+
+	planFile, err := parser.New().Parse(bytes.NewBufferString(planJSON))
+	require.NoError(t, err)
+
+	fsys, err := planFile.ToFS()
+	require.NoError(t, err)
+
+	b, err := fs.ReadFile(fsys, parser.TerraformMainFile)
+	require.NoError(t, err)
+
+	expected := `resource "aws_s3_bucket" "this" {
+  bucket = "example-bucket"
+  server_side_encryption_configuration {
+    rule {
+      apply_server_side_encryption_by_default {
+        kms_master_key_id = "arn:aws:kms:us-east-1:123456789012:key/test"
+        sse_algorithm = "aws:kms"
+      }
+    }
+    rule {
+      bucket_key_enabled = true
+    }
+  }
+}
+`
+	assert.Equal(t, expected, string(b))
+
+	_, diags := hclparse.NewParser().ParseHCL(b, "main.tf")
+	require.False(t, diags.HasErrors(), diags.Error())
+}
