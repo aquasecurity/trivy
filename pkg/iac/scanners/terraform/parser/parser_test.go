@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -2318,6 +2319,125 @@ resource "test" "fileset-func" {
 	attr := resources[0].GetAttribute("value")
 	require.NotNil(t, attr)
 	assert.Equal(t, []string{"a.py", "path/b.py"}, attr.GetRawValue())
+}
+
+func TestFileFunctionsWithPathModule(t *testing.T) {
+	const config = `
+resource "test" "this" {
+	module_path = path.module
+	root_path   = path.root
+	content     = file("${path.module}/data.txt")
+	exists      = fileexists("${path.module}/data.txt")
+	files       = fileset(path.module, "*.txt")
+	root_file   = file("data.txt")
+}
+`
+	// Without terraform init, local modules are found by the local resolver.
+	files := map[string]string{
+		"terraform/main.tf": config + `
+module "web" {
+	source = "./modules/web"
+}
+
+module "shared" {
+	source = "../shared"
+}
+
+module "cached" {
+	source = "git::https://github.com/test/cached"
+}
+`,
+		"terraform/data.txt":             "root",
+		"terraform/modules/web/main.tf":  config,
+		"terraform/modules/web/data.txt": "web",
+		// A module outside the root module directory, e.g. envs/prod that uses ../../modules/web.
+		"shared/main.tf":  config,
+		"shared/data.txt": "shared",
+	}
+
+	// After terraform init, all modules are loaded from modules.json.
+	initFiles := maps.Clone(files)
+	maps.Copy(initFiles, map[string]string{
+		"terraform/.terraform/modules/modules.json": `{
+	"Modules": [
+		{ "Key": "", "Source": "", "Dir": "." },
+		{ "Key": "web", "Source": "./modules/web", "Dir": "modules/web" },
+		{ "Key": "shared", "Source": "../shared", "Dir": "../shared" },
+		{ "Key": "cached", "Source": "git::https://github.com/test/cached", "Dir": ".terraform/modules/cached" }
+	]
+}`,
+		"terraform/.terraform/modules/cached/main.tf":  config,
+		"terraform/.terraform/modules/cached/data.txt": "cached",
+	})
+
+	type wantModule struct {
+		modulePath string
+		content    string
+	}
+
+	localModules := map[string]wantModule{
+		"terraform":             {modulePath: ".", content: "root"},
+		"terraform/modules/web": {modulePath: "modules/web", content: "web"},
+		"shared":                {modulePath: "../shared", content: "shared"},
+	}
+
+	initModules := maps.Clone(localModules)
+	initModules["terraform/.terraform/modules/cached"] = wantModule{
+		modulePath: ".terraform/modules/cached",
+		content:    "cached",
+	}
+
+	tests := []struct {
+		name    string
+		files   map[string]string
+		modules map[string]wantModule // keyed by the module path in the filesystem
+	}{
+		{
+			name:    "without terraform init",
+			files:   files,
+			modules: localModules,
+		},
+		{
+			name:    "with modules.json",
+			files:   initFiles,
+			modules: initModules,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fsys := mapfs.New()
+			for name, content := range tt.files {
+				require.NoError(t, fsys.MkdirAll(filepath.Dir(name), 0o755))
+				require.NoError(t, fsys.WriteVirtualFile(name, []byte(content), 0o644))
+			}
+
+			parser := New(fsys, "", OptionStopOnHCLError(true), OptionWithDownloads(false))
+			require.NoError(t, parser.ParseFS(t.Context(), "terraform"))
+			modules, err := parser.EvaluateAll(t.Context())
+			require.NoError(t, err)
+			require.Len(t, modules, len(tt.modules))
+
+			for _, module := range modules {
+				t.Run(module.ModulePath(), func(t *testing.T) {
+					want, ok := tt.modules[module.ModulePath()]
+					require.True(t, ok, "unexpected module")
+
+					resources := module.GetResourcesByType("test")
+					require.Len(t, resources, 1)
+					res := resources[0]
+
+					assert.Equal(t, want.modulePath, res.GetAttribute("module_path").GetRawValue())
+					assert.Equal(t, ".", res.GetAttribute("root_path").GetRawValue())
+					assert.Equal(t, want.content, res.GetAttribute("content").GetRawValue())
+					assert.Equal(t, true, res.GetAttribute("exists").GetRawValue())
+					assert.Equal(t, []string{"data.txt"}, res.GetAttribute("files").GetRawValue())
+					// Like in Terraform, a plain relative path is resolved from the root module directory.
+					assert.Equal(t, "root", res.GetAttribute("root_file").GetRawValue())
+				})
+			}
+		})
+	}
 }
 
 func TestExprWithMissingVar(t *testing.T) {
