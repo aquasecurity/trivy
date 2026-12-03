@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -2331,6 +2332,7 @@ resource "test" "this" {
 	root_file   = file("data.txt")
 }
 `
+	// Without terraform init, local modules are found by the local resolver.
 	files := map[string]string{
 		"terraform/main.tf": config + `
 module "web" {
@@ -2348,8 +2350,14 @@ module "cached" {
 		"terraform/data.txt":             "root",
 		"terraform/modules/web/main.tf":  config,
 		"terraform/modules/web/data.txt": "web",
-		"shared/main.tf":                 config,
-		"shared/data.txt":                "shared",
+		// A module outside the root module directory, e.g. envs/prod that uses ../../modules/web.
+		"shared/main.tf":  config,
+		"shared/data.txt": "shared",
+	}
+
+	// After terraform init, all modules are loaded from modules.json.
+	initFiles := maps.Clone(files)
+	maps.Copy(initFiles, map[string]string{
 		"terraform/.terraform/modules/modules.json": `{
 	"Modules": [
 		{ "Key": "", "Source": "", "Dir": "." },
@@ -2360,66 +2368,74 @@ module "cached" {
 }`,
 		"terraform/.terraform/modules/cached/main.tf":  config,
 		"terraform/.terraform/modules/cached/data.txt": "cached",
+	})
+
+	type wantModule struct {
+		modulePath string
+		content    string
 	}
 
-	fsys := mapfs.New()
-	for name, content := range files {
-		require.NoError(t, fsys.MkdirAll(filepath.Dir(name), 0o755))
-		require.NoError(t, fsys.WriteVirtualFile(name, []byte(content), 0o644))
+	localModules := map[string]wantModule{
+		"terraform":             {modulePath: ".", content: "root"},
+		"terraform/modules/web": {modulePath: "modules/web", content: "web"},
+		"shared":                {modulePath: "../shared", content: "shared"},
 	}
 
-	parser := New(fsys, "", OptionStopOnHCLError(true), OptionWithDownloads(false))
-	require.NoError(t, parser.ParseFS(t.Context(), "terraform"))
-	modules, err := parser.EvaluateAll(t.Context())
-	require.NoError(t, err)
-	require.Len(t, modules, 4)
+	initModules := maps.Clone(localModules)
+	initModules["terraform/.terraform/modules/cached"] = wantModule{
+		modulePath: ".terraform/modules/cached",
+		content:    "cached",
+	}
 
 	tests := []struct {
-		modulePath     string
-		wantModulePath string
-		wantContent    string
+		name    string
+		files   map[string]string
+		modules map[string]wantModule // keyed by the module path in the filesystem
 	}{
 		{
-			modulePath:     "terraform",
-			wantModulePath: ".",
-			wantContent:    "root",
+			name:    "without terraform init",
+			files:   files,
+			modules: localModules,
 		},
 		{
-			modulePath:     "terraform/modules/web",
-			wantModulePath: "modules/web",
-			wantContent:    "web",
-		},
-		{
-			// A module outside the root module directory, e.g. envs/prod that uses ../../modules/web.
-			modulePath:     "shared",
-			wantModulePath: "../shared",
-			wantContent:    "shared",
-		},
-		{
-			modulePath:     "terraform/.terraform/modules/cached",
-			wantModulePath: ".terraform/modules/cached",
-			wantContent:    "cached",
+			name:    "with modules.json",
+			files:   initFiles,
+			modules: initModules,
 		},
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.modulePath, func(t *testing.T) {
-			module, ok := lo.Find(modules, func(m *terraform.Module) bool {
-				return m.ModulePath() == tt.modulePath
-			})
-			require.True(t, ok)
+		t.Run(tt.name, func(t *testing.T) {
+			fsys := mapfs.New()
+			for name, content := range tt.files {
+				require.NoError(t, fsys.MkdirAll(filepath.Dir(name), 0o755))
+				require.NoError(t, fsys.WriteVirtualFile(name, []byte(content), 0o644))
+			}
 
-			resources := module.GetResourcesByType("test")
-			require.Len(t, resources, 1)
-			res := resources[0]
+			parser := New(fsys, "", OptionStopOnHCLError(true), OptionWithDownloads(false))
+			require.NoError(t, parser.ParseFS(t.Context(), "terraform"))
+			modules, err := parser.EvaluateAll(t.Context())
+			require.NoError(t, err)
+			require.Len(t, modules, len(tt.modules))
 
-			assert.Equal(t, tt.wantModulePath, res.GetAttribute("module_path").GetRawValue())
-			assert.Equal(t, ".", res.GetAttribute("root_path").GetRawValue())
-			assert.Equal(t, tt.wantContent, res.GetAttribute("content").GetRawValue())
-			assert.Equal(t, true, res.GetAttribute("exists").GetRawValue())
-			assert.Equal(t, []string{"data.txt"}, res.GetAttribute("files").GetRawValue())
-			// Like in Terraform, a plain relative path is resolved from the root module directory.
-			assert.Equal(t, "root", res.GetAttribute("root_file").GetRawValue())
+			for _, module := range modules {
+				t.Run(module.ModulePath(), func(t *testing.T) {
+					want, ok := tt.modules[module.ModulePath()]
+					require.True(t, ok, "unexpected module")
+
+					resources := module.GetResourcesByType("test")
+					require.Len(t, resources, 1)
+					res := resources[0]
+
+					assert.Equal(t, want.modulePath, res.GetAttribute("module_path").GetRawValue())
+					assert.Equal(t, ".", res.GetAttribute("root_path").GetRawValue())
+					assert.Equal(t, want.content, res.GetAttribute("content").GetRawValue())
+					assert.Equal(t, true, res.GetAttribute("exists").GetRawValue())
+					assert.Equal(t, []string{"data.txt"}, res.GetAttribute("files").GetRawValue())
+					// Like in Terraform, a plain relative path is resolved from the root module directory.
+					assert.Equal(t, "root", res.GetAttribute("root_file").GetRawValue())
+				})
+			}
 		})
 	}
 }
