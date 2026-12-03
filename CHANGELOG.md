@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.78.0](https://github.com/aquasecurity/trivy/compare/v0.77.0...v0.78.0) (2026-12-03)
+
+
+### Features
+
+* **misconf:** read version of azurerm_postgresql_flexible_server ([#11781](https://github.com/aquasecurity/trivy/issues/11781)) ([1346f75](https://github.com/aquasecurity/trivy/commit/1346f752bb6944b1be20e25422579be41a7e1f1d))
+
+
+### Bug Fixes
+
+* **arm:** read database firewall rules from child and top-level resources ([#11664](https://github.com/aquasecurity/trivy/issues/11664)) ([bf10001](https://github.com/aquasecurity/trivy/commit/bf100010f98ef58e75f5657cf9b36ee74fbd0841))
+* **misconf:** accept numeric cpu and memory in ECS container definitions ([#11804](https://github.com/aquasecurity/trivy/issues/11804)) ([6e9f177](https://github.com/aquasecurity/trivy/commit/6e9f1773c2204ba911895383f928b65580cd7f2c))
+* **misconf:** adapt ip_endpoints_config of google_container_cluster ([#11769](https://github.com/aquasecurity/trivy/issues/11769)) ([439b7ee](https://github.com/aquasecurity/trivy/commit/439b7ee50ead114f6f14cd5b6704c313e0be2f31))
+* **misconf:** resolve Terraform file paths from the root module directory ([#11820](https://github.com/aquasecurity/trivy/issues/11820)) ([4670659](https://github.com/aquasecurity/trivy/commit/4670659fafa2770aa1b3d27e06b10cd4b3f175e9))
+
 ## [0.77.0](https://github.com/aquasecurity/trivy/compare/v0.76.0...v0.77.0) (2026-12-01)
 
 
