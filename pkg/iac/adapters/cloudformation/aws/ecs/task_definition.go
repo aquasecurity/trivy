@@ -68,6 +68,13 @@ func getVolumes(r *parser.Resource) (volumes []ecs.Volume) {
 	}
 
 	for _, v := range volumesList.AsList() {
+		// Volumes without an EFS configuration, such as host bind mounts, are not
+		// EFS volumes and must not be reported as EFS volumes missing encryption.
+		efsConfigProp, exists := v.AsMap()["EFSVolumeConfiguration"]
+		if !exists || efsConfigProp.IsNil() {
+			continue
+		}
+
 		volume := ecs.Volume{
 			Metadata: r.Metadata(),
 			EFSVolumeConfiguration: ecs.EFSVolumeConfiguration{
@@ -75,7 +82,7 @@ func getVolumes(r *parser.Resource) (volumes []ecs.Volume) {
 				TransitEncryptionEnabled: types.BoolDefault(false, r.Metadata()),
 			},
 		}
-		transitProp := v.GetProperty("EFSVolumeConfiguration.TransitEncryption")
+		transitProp := efsConfigProp.GetProperty("TransitEncryption")
 		if transitProp.IsNotNil() && transitProp.EqualTo("enabled", parser.IgnoreCase) {
 			volume.EFSVolumeConfiguration.TransitEncryptionEnabled = types.Bool(true, transitProp.Metadata())
 		}

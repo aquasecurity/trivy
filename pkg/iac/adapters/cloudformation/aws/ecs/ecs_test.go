@@ -107,6 +107,50 @@ Resources:
 			},
 		},
 		{
+			name: "task definition with a host volume only",
+			source: `AWSTemplateFormatVersion: '2010-09-09'
+Resources:
+  taskdefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Volumes:
+        -
+          Host:
+            SourcePath: "/var/lib/docker/vfs/dir/"
+          Name: "my-vol"
+`,
+			expected: ecs.ECS{
+				TaskDefinitions: []ecs.TaskDefinition{{}},
+			},
+		},
+		{
+			name: "task definition with an EFS volume without transit encryption",
+			source: `AWSTemplateFormatVersion: '2010-09-09'
+Resources:
+  taskdefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Volumes:
+        -
+          Name: "my-vol"
+          EFSVolumeConfiguration:
+            FilesystemId: fs-1234
+`,
+			expected: ecs.ECS{
+				TaskDefinitions: []ecs.TaskDefinition{
+					{
+						Volumes: []ecs.Volume{
+							{
+								EFSVolumeConfiguration: ecs.EFSVolumeConfiguration{
+									TransitEncryptionEnabled: types.BoolTest(false),
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
 			name: "empty",
 			source: `AWSTemplateFormatVersion: 2010-09-09
 Resources:
