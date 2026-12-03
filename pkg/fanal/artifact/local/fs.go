@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing"
 	"github.com/samber/lo"
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/xerrors"
@@ -107,6 +107,7 @@ func extractGitInfo(dir string) (bool, artifact.RepoMetadata, error) {
 	if err != nil {
 		return false, metadata, xerrors.Errorf("failed to open git repository: %w", err)
 	}
+	defer func() { _ = repo.Close() }()
 
 	// Get HEAD commit
 	head, err := repo.Head()

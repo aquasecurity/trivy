@@ -8,13 +8,16 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/format/config"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/aquasecurity/trivy/internal/gittest"
 	"github.com/aquasecurity/trivy/pkg/cache"
 	"github.com/aquasecurity/trivy/pkg/fanal/artifact"
+	"github.com/aquasecurity/trivy/pkg/fanal/artifact/local"
 	"github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/fanal/walker"
 	"github.com/aquasecurity/trivy/pkg/uuid"
@@ -123,7 +126,8 @@ func TestNewArtifact(t *testing.T) {
 				repoBranch: "invalid-branch",
 			},
 			assertion: func(t assert.TestingT, err error, _ ...any) bool {
-				return assert.ErrorContains(t, err, `couldn't find remote ref "refs/heads/invalid-branch"`)
+				return assert.ErrorIs(t, err, git.ErrRemoteRefNotFound) &&
+					assert.ErrorContains(t, err, "refs/heads/invalid-branch")
 			},
 		},
 		{
@@ -134,7 +138,8 @@ func TestNewArtifact(t *testing.T) {
 				repoTag: "v1.0.9",
 			},
 			assertion: func(t assert.TestingT, err error, _ ...any) bool {
-				return assert.ErrorContains(t, err, `couldn't find remote ref "refs/tags/v1.0.9"`)
+				return assert.ErrorIs(t, err, git.ErrRemoteRefNotFound) &&
+					assert.ErrorContains(t, err, "refs/tags/v1.0.9")
 			},
 		},
 		{
@@ -160,6 +165,69 @@ func TestNewArtifact(t *testing.T) {
 			})
 			tt.assertion(t, err)
 			defer cleanup()
+		})
+	}
+}
+
+func TestRepositoryObjectFormat(t *testing.T) {
+	const branch = "test-branch"
+	for _, format := range []config.ObjectFormat{config.SHA1, config.SHA256} {
+		t.Run(string(format), func(t *testing.T) {
+			dir := t.TempDir()
+			r := gittest.Init(t, dir, git.WithObjectFormat(format), git.WithDefaultBranch(plumbing.NewBranchReferenceName(branch)))
+
+			readme := filepath.Join(dir, "README.md")
+			require.NoError(t, os.WriteFile(readme, []byte("first\n"), 0o600))
+			gittest.CommitAll(t, r, "first")
+			first, err := r.Head()
+			require.NoError(t, err)
+
+			require.NoError(t, os.WriteFile(readme, []byte("latest\n"), 0o600))
+			gittest.CommitAll(t, r, "latest")
+			latest, err := r.Head()
+			require.NoError(t, err)
+			require.Len(t, latest.Hash().String(), format.HexSize())
+
+			t.Run("local checkout", func(t *testing.T) {
+				art, err := local.NewArtifact(dir, cache.NewMemoryCache(), walker.NewFS(), artifact.Option{})
+				require.NoError(t, err)
+				ref, err := art.Inspect(t.Context())
+				require.NoError(t, err)
+				assert.Equal(t, types.TypeRepository, ref.Type)
+				assert.Equal(t, latest.Hash().String(), ref.RepoMetadata.Commit)
+				assert.Equal(t, branch, ref.RepoMetadata.Branch)
+
+				cached, err := art.Inspect(t.Context())
+				require.NoError(t, err)
+				assert.Equal(t, ref.ID, cached.ID)
+			})
+
+			ts := gittest.NewServerWithRepository(t, "repo", dir, gittest.Options{})
+			t.Cleanup(ts.Close)
+			remoteURL := ts.URL + "/repo.git"
+			fileURL := url.URL{Scheme: "file", Path: dir}
+			for _, tt := range []struct {
+				name   string
+				target string
+				commit string
+				want   string
+			}{
+				{name: "shallow clone", target: remoteURL, want: latest.Hash().String()},
+				{name: "file URL", target: fileURL.String(), want: latest.Hash().String()},
+				{name: "checkout commit", target: remoteURL, commit: first.Hash().String(), want: first.Hash().String()},
+			} {
+				t.Run(tt.name, func(t *testing.T) {
+					art, cleanup, err := NewArtifact(tt.target, cache.NewMemoryCache(), walker.NewFS(), artifact.Option{
+						NoProgress: true,
+						RepoCommit: tt.commit,
+					})
+					require.NoError(t, err)
+					t.Cleanup(cleanup)
+					ref, err := art.Inspect(t.Context())
+					require.NoError(t, err)
+					assert.Equal(t, tt.want, ref.RepoMetadata.Commit)
+				})
+			}
 		})
 	}
 }
@@ -499,10 +567,11 @@ func TestArtifact_InspectWithAuth(t *testing.T) {
 		cloneDir := filepath.Join(t.TempDir(), "cloned-repo")
 
 		// Use go-git directly to clone with URL-embedded credentials
-		_, err := git.PlainClone(cloneDir, false, &git.CloneOptions{
+		r, err := git.PlainClone(cloneDir, &git.CloneOptions{
 			URL: targetWithCreds,
 		})
 		require.NoError(t, err)
+		require.NoError(t, r.Close())
 
 		// Scan and verify the local cloned directory
 		testInspectArtifact(t, cloneDir, tsURL.String(), cloneDir, "")

@@ -4,9 +4,10 @@ import (
 	"net/url"
 	"os"
 
-	"github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/plumbing"
-	"github.com/go-git/go-git/v5/plumbing/transport/http"
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/client"
+	"github.com/go-git/go-git/v6/plumbing/transport/http"
 	"github.com/hashicorp/go-multierror"
 	"golang.org/x/xerrors"
 
@@ -97,10 +98,14 @@ func cloneRepo(u *url.URL, artifactOpt artifact.Option) (string, error) {
 	}
 
 	cloneOptions := git.CloneOptions{
-		URL:             u.String(),
-		Auth:            gitAuth(),
-		Progress:        os.Stderr,
-		InsecureSkipTLS: artifactOpt.Insecure,
+		URL:      u.String(),
+		Progress: os.Stderr,
+	}
+	if auth := gitAuth(); auth != nil {
+		cloneOptions.ClientOptions = append(cloneOptions.ClientOptions, client.WithHTTPAuth(auth))
+	}
+	if artifactOpt.Insecure {
+		cloneOptions.ClientOptions = append(cloneOptions.ClientOptions, client.WithInsecureSkipTLS())
 	}
 
 	// suppress clone output if noProgress
@@ -122,19 +127,24 @@ func cloneRepo(u *url.URL, artifactOpt artifact.Option) (string, error) {
 		cloneOptions.SingleBranch = true
 	}
 
-	r, err := git.PlainClone(tmpDir, false, &cloneOptions)
+	r, err := git.PlainClone(tmpDir, &cloneOptions)
 	if err != nil {
 		return "", xerrors.Errorf("git clone error: %w", err)
 	}
+	defer func() { _ = r.Close() }()
 
 	if artifactOpt.RepoCommit != "" {
+		hash, ok := plumbing.FromHex(artifactOpt.RepoCommit)
+		if !ok || hash.IsZero() {
+			return "", xerrors.Errorf("invalid commit hash %q", artifactOpt.RepoCommit)
+		}
 		w, err := r.Worktree()
 		if err != nil {
 			return "", xerrors.Errorf("git worktree error: %w", err)
 		}
 
 		err = w.Checkout(&git.CheckoutOptions{
-			Hash: plumbing.NewHash(artifactOpt.RepoCommit),
+			Hash: hash,
 		})
 		if err != nil {
 			return "", xerrors.Errorf("git checkout error: %w", err)
@@ -160,7 +170,7 @@ func newURL(rawurl string) (*url.URL, error) {
 
 // Helper function to check for a GitHub/GitLab token from env vars in order to
 // make authenticated requests to access private repos
-func gitAuth() http.AuthMethod {
+func gitAuth() client.HTTPAuth {
 	// The username can be anything for HTTPS Git operations
 	gitUsername := "fanal-aquasecurity-scan"
 
