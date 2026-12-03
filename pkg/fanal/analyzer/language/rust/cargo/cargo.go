@@ -36,7 +36,7 @@ func init() {
 	analyzer.RegisterPostAnalyzer(analyzer.TypeCargo, newCargoAnalyzer)
 }
 
-const version = 2
+const version = 3
 
 var requiredFiles = []string{
 	types.CargoLock,
@@ -125,42 +125,23 @@ func (a cargoAnalyzer) removeDevDependencies(fsys fs.FS, dir string, app *types.
 		return pkg.ID, pkg
 	})
 
-	// IDs of packages that root and workspace packages depend on in Cargo.lock
-	lockDeps := set.New[string]()
-	for _, id := range append([]string{root}, workspaces...) {
-		if pkg, ok := pkgIDs[id]; ok {
-			lockDeps.Append(pkg.DependsOn...)
-		}
-	}
-
-	// Identify direct dependencies
+	// Identify direct dependencies.
+	// Declarations stay per table and per member, so the same crate can be
+	// required at more than one version. Each declaration still selects one
+	// resolved package.
 	pkgs := make(map[string]types.Package)
 	for _, dep := range directDeps {
+		versionless := versionlessLockDeps(dep, root, workspaces, pkgIDs)
 		for _, pkg := range app.Packages {
-			if pkg.Name != dep.Name {
+			if !a.matchesDirectDependency(pkg, dep, root, workspaces, versionless) {
 				continue
 			}
 
-			// Root and workspace packages are not external dependencies
-			if pkg.ID == root || slices.Contains(workspaces, pkg.ID) {
-				continue
-			}
-
-			// Without a version constraint (git/path), pick the candidate from Cargo.lock
-			if dep.Constraint == "" && !lockDeps.Contains(pkg.ID) {
-				continue
-			}
-
-			if match, err := a.matchVersion(pkg.Version, dep.Constraint); err != nil {
-				a.logger.Warn("Unable to match Cargo version", log.String("package", pkg.ID), log.Err(err))
-				continue
-			} else if match {
-				// Mark as a direct dependency
-				pkg.Indirect = false
-				pkg.Relationship = types.RelationshipDirect
-				pkgs[pkg.ID] = pkg
-				break
-			}
+			// Mark as a direct dependency
+			pkg.Indirect = false
+			pkg.Relationship = types.RelationshipDirect
+			pkgs[pkg.ID] = pkg
+			break
 		}
 	}
 
@@ -231,24 +212,62 @@ type cargoTomlWorkspace struct {
 
 type Dependencies map[string]any
 
-// cargoDependency is a dependency declared in Cargo.toml: the actual package name and its version constraint.
+// cargoDependency is one dependency declaration from a Cargo.toml table.
+// The same crate may be declared more than once: by different workspace
+// members, or in [dependencies] and [target.*.dependencies] of one package.
 type cargoDependency struct {
 	Name       string
 	Constraint string
+	// declarer is the package ID of the manifest this declaration comes from.
+	// An inherited workspace dependency is attributed to the package that
+	// writes `workspace = true`. A [workspace.dependencies] entry that nobody
+	// inherits is attributed to the workspace root.
+	declarer string
+	// fromWorkspace is set only for [workspace.dependencies] entries that no
+	// package inherits. Those stay direct dependencies of the workspace, and a
+	// versionless one is matched against the root and every member.
+	// A git/path dependency written on a package is matched only against that
+	// package, so another member's version of the same crate is not selected.
+	fromWorkspace bool
 }
 
-// parseRootCargoTOML parses top-level Cargo.toml and returns dependencies.
-// It also parses workspace members and their dependencies.
-func (a cargoAnalyzer) parseRootCargoTOML(fsys fs.FS, filePath string) (string, []string, map[string]cargoDependency, error) {
-	rootPkg, dependencies, members, rootWorkspaceVersion, err := a.parseCargoTOML(fsys, filePath, "")
+// parsedManifest is one Cargo.toml. Dependency tables are kept separate so
+// that a later table cannot drop a version declared in an earlier one.
+type parsedManifest struct {
+	id               string
+	dependencies     Dependencies
+	targetDeps       []Dependencies
+	workspaceDeps    Dependencies
+	members          []string
+	workspaceVersion string
+}
+
+// parseRootCargoTOML parses the top-level Cargo.toml and every workspace member.
+// Dependencies are returned as a list rather than a map keyed by name.
+func (a cargoAnalyzer) parseRootCargoTOML(fsys fs.FS, filePath string) (string, []string, []cargoDependency, error) {
+	root, err := a.parseCargoTOML(fsys, filePath, "")
 	if err != nil {
 		return "", nil, nil, xerrors.Errorf("unable to parse %s: %w", filePath, err)
 	}
 
+	workspace := dependencyTable(root.workspaceDeps)
+	inherited := set.New[string]()
+	deps := manifestDependencies(root, workspace, inherited)
+
 	// According to Cargo workspace RFC, workspaces can't be nested:
 	// https://github.com/nox/rust-rfcs/blob/master/text/1525-cargo-workspace.md#validating-a-workspace
+	// Members inherit the root [workspace.dependencies] table.
+	workspaces, memberDeps := a.memberDependencies(fsys, filePath, root, workspace, inherited)
+	deps = append(deps, memberDeps...)
+	deps = append(deps, unusedWorkspaceDependencies(root.id, workspace, inherited)...)
+
+	return root.id, workspaces, deps, nil
+}
+
+func (a cargoAnalyzer) memberDependencies(fsys fs.FS, filePath string, root parsedManifest, workspace map[string]cargoDependency, inherited set.Set[string]) ([]string, []cargoDependency) {
 	var workspaces []string
-	for _, member := range members {
+	var deps []cargoDependency
+	for _, member := range root.members {
 		memberPath := path.Join(path.Dir(filePath), member, types.CargoToml)
 
 		// Cargo workspaces can be globs:
@@ -258,47 +277,176 @@ func (a cargoAnalyzer) parseRootCargoTOML(fsys fs.FS, filePath string) (string, 
 			a.logger.Warn("Invalid glob pattern in Cargo.toml member paths", log.String("member_path", memberPath), log.Err(err))
 			continue
 		}
-
 		if len(resolvedPaths) == 0 {
 			a.logger.Warn("Unable to find matching Cargo.toml files", log.String("member_path", memberPath))
 			continue
 		}
 
 		for _, pkg := range resolvedPaths {
-			memberPkg, memberDeps, _, _, err := a.parseCargoTOML(fsys, pkg, rootWorkspaceVersion)
+			manifest, err := a.parseCargoTOML(fsys, pkg, root.workspaceVersion)
 			if err != nil {
 				a.logger.Warn("Unable to parse Cargo.toml", log.String("member_path", pkg), log.Err(err))
 				continue
 			}
-			workspaces = append(workspaces, memberPkg)
-
-			// Member dependencies shouldn't overwrite dependencies from root cargo.toml file
-			maps.Copy(memberDeps, dependencies)
-			dependencies = memberDeps
+			workspaces = append(workspaces, manifest.id)
+			deps = append(deps, manifestDependencies(manifest, workspace, inherited)...)
 		}
 	}
+	return workspaces, deps
+}
 
-	deps := make(map[string]cargoDependency)
-	for name, value := range dependencies {
-		switch ver := value.(type) {
-		case string:
-			// e.g. regex = "1.5"
-			deps[name] = cargoDependency{Name: name, Constraint: ver}
-		case map[string]any:
-			// e.g. serde = { version = "1.0", features = ["derive"] }
-			// or tantivy-fst = { git = "..." } / local = { path = "..." } without a version
-			constraint, _ := ver["version"].(string)
-			// A renamed dependency (e.g. rc = { package = "rand_core" }) is keyed by its alias,
-			// so several versions of the same crate can be declared side by side.
-			pkgName, ok := ver["package"].(string)
-			if !ok {
-				pkgName = name
+// manifestDependencies collects [dependencies] and each [target.*.dependencies]
+// table. `{ workspace = true }` is replaced by the root workspace spec and
+// tagged with the package that inherits it.
+func manifestDependencies(manifest parsedManifest, workspace map[string]cargoDependency, inherited set.Set[string]) []cargoDependency {
+	deps := appendDependencyTable(nil, manifest.dependencies, manifest.id, workspace, inherited)
+	for _, table := range manifest.targetDeps {
+		deps = appendDependencyTable(deps, table, manifest.id, workspace, inherited)
+	}
+	return deps
+}
+
+func appendDependencyTable(dst []cargoDependency, table Dependencies, declarer string, workspace map[string]cargoDependency, inherited set.Set[string]) []cargoDependency {
+	for _, name := range slices.Sorted(maps.Keys(table)) {
+		dep, inherit, ok := parseDependencyEntry(name, table[name])
+		if !ok {
+			continue
+		}
+		if inherit {
+			spec, found := workspace[name]
+			if !found {
+				continue
 			}
-			deps[name] = cargoDependency{Name: pkgName, Constraint: constraint}
+			inherited.Append(name)
+			spec.declarer = declarer
+			dst = append(dst, spec)
+			continue
 		}
+		dep.declarer = declarer
+		dst = append(dst, dep)
+	}
+	return dst
+}
+
+// unusedWorkspaceDependencies keeps [workspace.dependencies] entries that no
+// package inherits with `workspace = true`. Existing fixtures treat those
+// entries as direct dependencies even without an inheriting package.
+func unusedWorkspaceDependencies(rootID string, workspace map[string]cargoDependency, inherited set.Set[string]) []cargoDependency {
+	var deps []cargoDependency
+	for _, name := range slices.Sorted(maps.Keys(workspace)) {
+		if inherited.Contains(name) {
+			continue
+		}
+		dep := workspace[name]
+		dep.declarer = rootID
+		dep.fromWorkspace = true
+		deps = append(deps, dep)
+	}
+	return deps
+}
+
+func dependencyTable(table Dependencies) map[string]cargoDependency {
+	parsed := make(map[string]cargoDependency, len(table))
+	for _, name := range slices.Sorted(maps.Keys(table)) {
+		dep, inherit, ok := parseDependencyEntry(name, table[name])
+		if !ok || inherit {
+			continue
+		}
+		parsed[name] = dep
+	}
+	return parsed
+}
+
+// parseDependencyEntry parses one Cargo.toml dependency.
+// inherit is true for `{ workspace = true }`, which has no version of its own.
+// Matching that entry like a git/path dependency can select another version
+// from the same package's dev-dependencies.
+func parseDependencyEntry(name string, value any) (dep cargoDependency, inherit, ok bool) {
+	switch ver := value.(type) {
+	case string:
+		// e.g. regex = "1.5"
+		return cargoDependency{Name: name, Constraint: ver}, false, true
+	case map[string]any:
+		// e.g. serde = { version = "1.0", features = ["derive"] }
+		// or tantivy-fst = { git = "..." } / local = { path = "..." } without a version
+		if ws, isBool := ver["workspace"].(bool); isBool && ws {
+			return cargoDependency{}, true, true
+		}
+		constraint, _ := ver["version"].(string)
+		// A renamed dependency (e.g. rc = { package = "rand_core" }) keeps the
+		// alias as the table key and is matched by the real package name, so
+		// several versions of one crate can be declared side by side.
+		pkgName, isString := ver["package"].(string)
+		if !isString || pkgName == "" {
+			pkgName = name
+		}
+		return cargoDependency{Name: pkgName, Constraint: constraint}, false, true
+	default:
+		return cargoDependency{}, false, false
+	}
+}
+
+// targetDependencyTables returns each [target.*.dependencies] table.
+// The same name can be declared at another version for a different target,
+// and Cargo keeps both, so the tables must not be merged.
+func targetDependencyTables(target map[string]map[string]Dependencies) []Dependencies {
+	var tables []Dependencies
+	for _, cfg := range slices.Sorted(maps.Keys(target)) {
+		deps := target[cfg]["dependencies"]
+		if len(deps) == 0 {
+			continue
+		}
+		tables = append(tables, deps)
+	}
+	return tables
+}
+
+// versionlessLockDeps is the set of Cargo.lock dependencies a declaration
+// without a version may match. Package-level git/path dependencies match only
+// the declaring package. Uninherited [workspace.dependencies] match the root
+// and every member.
+func versionlessLockDeps(dep cargoDependency, root string, workspaces []string, pkgIDs map[string]types.Package) set.Set[string] {
+	if dep.Constraint != "" {
+		return nil
+	}
+	owners := []string{dep.declarer}
+	if dep.fromWorkspace {
+		owners = append([]string{root}, workspaces...)
+	}
+	return directLockDeps(pkgIDs, owners)
+}
+
+func directLockDeps(pkgIDs map[string]types.Package, ids []string) set.Set[string] {
+	deps := set.New[string]()
+	for _, id := range ids {
+		pkg, ok := pkgIDs[id]
+		if !ok {
+			continue
+		}
+		deps.Append(pkg.DependsOn...)
+	}
+	return deps
+}
+
+func (a cargoAnalyzer) matchesDirectDependency(pkg types.Package, dep cargoDependency, root string, workspaces []string, versionless set.Set[string]) bool {
+	if pkg.Name != dep.Name {
+		return false
+	}
+	// Root and workspace packages are not external dependencies
+	if pkg.ID == root || slices.Contains(workspaces, pkg.ID) {
+		return false
+	}
+	// Without a version constraint (git/path), pick the candidate from Cargo.lock
+	if dep.Constraint == "" && (versionless == nil || !versionless.Contains(pkg.ID)) {
+		return false
 	}
 
-	return rootPkg, workspaces, deps, nil
+	match, err := a.matchVersion(pkg.Version, dep.Constraint)
+	if err != nil {
+		a.logger.Warn("Unable to match Cargo version", log.String("package", pkg.ID), log.Err(err))
+		return false
+	}
+	return match
 }
 
 func (a cargoAnalyzer) walkIndirectDependencies(pkg types.Package, pkgIDs, deps map[string]types.Package) {
@@ -347,22 +495,17 @@ func (a cargoAnalyzer) matchVersion(currentVersion, constraint string) (bool, er
 	return c.Check(ver), nil
 }
 
-func (a cargoAnalyzer) parseCargoTOML(fsys fs.FS, filePath, workspaceVersion string) (string, Dependencies, []string, string, error) {
+func (a cargoAnalyzer) parseCargoTOML(fsys fs.FS, filePath, workspaceVersion string) (parsedManifest, error) {
 	// Parse Cargo.toml
 	f, err := fsys.Open(filePath)
 	if err != nil {
-		return "", nil, nil, "", xerrors.Errorf("file open error: %w", err)
+		return parsedManifest{}, xerrors.Errorf("file open error: %w", err)
 	}
 	defer func() { _ = f.Close() }()
 
 	var tomlFile cargoToml
-	var pkgVersion string
-	// There are cases when toml file doesn't include `Dependencies` field (then map will be nil).
-	// e.g. when only `workspace.Dependencies` are used
-	// declare `dependencies` to avoid panic
-	dependencies := Dependencies{}
 	if _, err = toml.NewDecoder(f).Decode(&tomlFile); err != nil {
-		return "", nil, nil, "", xerrors.Errorf("toml decode error: %w", err)
+		return parsedManifest{}, xerrors.Errorf("toml decode error: %w", err)
 	}
 
 	// https://rust-lang.github.io/rfcs/2906-cargo-workspace-deduplicate.html
@@ -370,38 +513,39 @@ func (a cargoAnalyzer) parseCargoTOML(fsys fs.FS, filePath, workspaceVersion str
 		workspaceVersion = tomlFile.Workspace.Package.Version
 	}
 
-	switch ver := tomlFile.Package.Version.(type) {
+	// https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#platform-specific-dependencies
+	// https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#inheriting-a-dependency-from-a-workspace
+	// https://doc.rust-lang.org/cargo/reference/workspaces.html#the-members-and-exclude-fields
+	return parsedManifest{
+		id:               a.packageID(tomlFile, packageVersion(tomlFile.Package.Version, workspaceVersion)),
+		dependencies:     tomlFile.Dependencies,
+		targetDeps:       targetDependencyTables(tomlFile.Target),
+		workspaceDeps:    tomlFile.Workspace.Dependencies,
+		members:          tomlFile.Workspace.Members,
+		workspaceVersion: workspaceVersion,
+	}, nil
+}
+
+func packageVersion(raw any, workspaceVersion string) string {
+	switch ver := raw.(type) {
 	// In case of purely virtual cargo workspace version only lives in `workspace.package.version`
 	case nil:
-		pkgVersion = workspaceVersion
+		return workspaceVersion
 	// We assume a proper version string was used, like: `0.1.0`
 	// Empty version is not allowed in Cargo.toml
 	// cf. https://github.com/aquasecurity/trivy/pull/10011#discussion_r2740743095
 	case string:
-		pkgVersion = ver
+		return ver
 	// There are cases when `package.version` uses `version.workspace = true`,
 	// which must inherit the version from `workspace.version` or workspaceVersion (from root Cargo.toml)
 	case map[string]any:
 		if verWorkspace, found := ver["workspace"]; found {
 			if wv, ok := verWorkspace.(bool); ok && wv {
-				pkgVersion = workspaceVersion
+				return workspaceVersion
 			}
 		}
 	}
-
-	pkgID := a.packageID(tomlFile, pkgVersion)
-
-	maps.Copy(dependencies, tomlFile.Dependencies)
-
-	// https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#platform-specific-dependencies
-	for _, target := range tomlFile.Target {
-		maps.Copy(dependencies, target["dependencies"])
-	}
-
-	// https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#inheriting-a-dependency-from-a-workspace
-	maps.Copy(dependencies, tomlFile.Workspace.Dependencies)
-	// https://doc.rust-lang.org/cargo/reference/workspaces.html#the-members-and-exclude-fields
-	return pkgID, dependencies, tomlFile.Workspace.Members, workspaceVersion, nil
+	return ""
 }
 
 // packageID builds PackageID by Package name and version.
