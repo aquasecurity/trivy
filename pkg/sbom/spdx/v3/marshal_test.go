@@ -1,0 +1,370 @@
+package v3_test
+
+import (
+	"bytes"
+	"fmt"
+	"hash/fnv"
+	"os"
+	"testing"
+	"time"
+
+	"github.com/mitchellh/hashstructure/v2"
+	"github.com/package-url/packageurl-go"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/aquasecurity/trivy/pkg/clock"
+	"github.com/aquasecurity/trivy/pkg/digest"
+	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
+	"github.com/aquasecurity/trivy/pkg/report"
+	"github.com/aquasecurity/trivy/pkg/sbom/core"
+	sbomio "github.com/aquasecurity/trivy/pkg/sbom/io"
+	tspdx "github.com/aquasecurity/trivy/pkg/sbom/spdx/v3"
+	"github.com/aquasecurity/trivy/pkg/types"
+	"github.com/aquasecurity/trivy/pkg/uuid"
+)
+
+// bomWithoutRoot returns a BOM that has components but no root component,
+// e.g. an SPDX SBOM without a DESCRIBES relationship from SPDXRef-DOCUMENT.
+func bomWithoutRoot() *core.BOM {
+	bom := core.NewBOM(core.Options{})
+	bom.AddComponent(&core.Component{
+		Type:    core.TypeLibrary,
+		Name:    "jackson-databind",
+		Group:   "com.fasterxml.jackson.core",
+		Version: "2.13.4.1",
+		PkgIdentifier: ftypes.PkgIdentifier{
+			PURL: &packageurl.PackageURL{
+				Type:      packageurl.TypeMaven,
+				Namespace: "com.fasterxml.jackson.core",
+				Name:      "jackson-databind",
+				Version:   "2.13.4.1",
+			},
+		},
+	})
+	return bom
+}
+
+// bomWithAllTypes returns a BOM of a VM that has a component of every type.
+func bomWithAllTypes() *core.BOM {
+	bom := core.NewBOM(core.Options{})
+	root := &core.Component{
+		Type: core.TypeVM,
+		Name: "disk.img",
+		Root: true,
+	}
+	platform := &core.Component{
+		Type:    core.TypePlatform,
+		Name:    "k8s",
+		Version: "1.30.0",
+	}
+	container := &core.Component{
+		Type: core.TypeContainerImage,
+		Name: "nginx:latest",
+	}
+	osComponent := &core.Component{
+		Type:    core.TypeOS,
+		Name:    "debian",
+		Version: "12.5",
+	}
+	app := &core.Component{
+		Type: core.TypeApplication,
+		Name: "package-lock.json",
+	}
+	lib := &core.Component{
+		Type:     core.TypeLibrary,
+		Name:     "express",
+		Version:  "4.18.2",
+		Supplier: "expressjs",
+		Files: []core.File{
+			{
+				// The digest of the package itself
+				Digests: []digest.SourcedDigest{
+					{Digest: "sha256:3b4e2c9e5d9b0e5f7c2f6a3b1d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f901"},
+					// SHA-384 is not supported
+					{Digest: "sha384:0a1b2c3d4e5f60718293a4b5c6d7e8f9"},
+				},
+			},
+			{
+				Path: "node_modules/express/index.js",
+				Digests: []digest.SourcedDigest{
+					{Digest: "sha1:a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a9b1"},
+					{Digest: "sha512:ab12"},
+				},
+			},
+			{
+				// The same file in another package
+				Path:    "node_modules/shared.js",
+				Digests: []digest.SourcedDigest{{Digest: "md5:7459cec61bb4d1b0ca8107e25e0dd005"}},
+			},
+		},
+	}
+	lib2 := &core.Component{
+		Type:    core.TypeLibrary,
+		Name:    "body-parser",
+		Version: "1.20.1",
+		Files: []core.File{
+			{
+				Path:    "node_modules/shared.js",
+				Digests: []digest.SourcedDigest{{Digest: "md5:7459cec61bb4d1b0ca8107e25e0dd005"}},
+			},
+		},
+	}
+
+	bom.AddComponent(root)
+	bom.AddRelationship(root, platform, core.RelationshipContains)
+	bom.AddRelationship(root, container, core.RelationshipContains)
+	bom.AddRelationship(root, osComponent, core.RelationshipContains)
+	bom.AddRelationship(root, app, core.RelationshipContains)
+	bom.AddRelationship(app, lib, core.RelationshipContains)
+	bom.AddRelationship(app, lib2, core.RelationshipContains)
+	bom.AddRelationship(lib, lib2, core.RelationshipDependsOn)
+	// A component without dependencies
+	bom.AddRelationship(lib2, nil, core.RelationshipDependsOn)
+	return bom
+}
+
+func TestMarshaler_Marshal(t *testing.T) {
+	testCases := []struct {
+		name        string
+		inputReport types.Report
+		wantFile    string
+	}{
+		{
+			name: "container scan",
+			inputReport: types.Report{
+				SchemaVersion: report.SchemaVersion,
+				ArtifactName:  "rails:latest",
+				ArtifactType:  ftypes.TypeContainerImage,
+				Metadata: types.Metadata{
+					Size: 1024,
+					OS: &ftypes.OS{
+						Family: ftypes.CentOS,
+						Name:   "8.3.2011",
+					},
+					ImageID:     "sha256:5d0da3dc976460b72c77d94c8a1ad043720b0416bfc16c52c45d4847e53fadb6",
+					RepoTags:    []string{"rails:latest"},
+					RepoDigests: []string{"rails@sha256:a27fd8080b517143cbbbab9dfb7c8571c40d67d534bbdee55bd6c473f432b177"},
+				},
+				Results: types.Results{
+					{
+						Target: "rails:latest (centos 8.3.2011)",
+						Class:  types.ClassOSPkg,
+						Type:   ftypes.CentOS,
+						Packages: []ftypes.Package{
+							{
+								Name:    "binutils",
+								Version: "2.30",
+								Release: "93.el8",
+								Arch:    "aarch64",
+								Identifier: ftypes.PkgIdentifier{
+									UID: "F4C10A4371C93487",
+									PURL: &packageurl.PackageURL{
+										Type:      packageurl.TypeRPM,
+										Namespace: "centos",
+										Name:      "binutils",
+										Version:   "2.30-93.el8",
+										Qualifiers: packageurl.Qualifiers{
+											{Key: "arch", Value: "aarch64"},
+											{Key: "distro", Value: "centos-8.3.2011"},
+										},
+									},
+								},
+								SrcName:    "binutils",
+								SrcVersion: "2.30",
+								SrcRelease: "93.el8",
+								Licenses:   []string{"GPLv3+"},
+								Maintainer: "CentOS",
+								Digests: []digest.SourcedDigest{
+									{Digest: "md5:7459cec61bb4d1b0ca8107e25e0dd005", Source: digest.SourceRPMSigMD5},
+								},
+							},
+						},
+					},
+					{
+						Target: "app/Gemfile.lock",
+						Class:  types.ClassLangPkg,
+						Type:   ftypes.Bundler,
+						Packages: []ftypes.Package{
+							{
+								Name:    "actionpack",
+								Version: "7.0.1",
+								Identifier: ftypes.PkgIdentifier{
+									UID: "92D6B6D3FF6F8FF5",
+									PURL: &packageurl.PackageURL{
+										Type:    packageurl.TypeGem,
+										Name:    "actionpack",
+										Version: "7.0.1",
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			wantFile: "testdata/container.json",
+		},
+		{
+			name: "fs scan with various licenses",
+			inputReport: types.Report{
+				SchemaVersion: report.SchemaVersion,
+				ArtifactName:  "pom.xml",
+				ArtifactType:  ftypes.TypeFilesystem,
+				Results: types.Results{
+					{
+						Target: "pom.xml",
+						Class:  types.ClassLangPkg,
+						Type:   ftypes.Pom,
+						Packages: []ftypes.Package{
+							{
+								ID:      "com.example:example:1.0.0::abcdef1234567001",
+								Name:    "com.example:example",
+								Version: "1.0.0",
+								Identifier: ftypes.PkgIdentifier{
+									PURL: &packageurl.PackageURL{
+										Type:      packageurl.TypeMaven,
+										Namespace: "com.example",
+										Name:      "example",
+										Version:   "1.0.0",
+									},
+								},
+								Licenses: []string{
+									"text://BSD-4-clause",
+									"BSD-4-clause or LGPL-2.0-only",
+									"AFL 3.0 with wrong-exceptions",
+									"AFL 3.0 with Autoconf-exception-3.0",
+									"text://UNKNOWN",
+									"UNKNOWN",
+								},
+							},
+							{
+								ID:       "com.example:other:2.0.0::abcdef1234567002",
+								Name:     "com.example:other",
+								Version:  "2.0.0",
+								Licenses: []string{"MIT"},
+							},
+							{
+								ID:       "com.example:another:3.0.0::abcdef1234567003",
+								Name:     "com.example:another",
+								Version:  "3.0.0",
+								Licenses: []string{"MIT"},
+							},
+						},
+					},
+				},
+			},
+			wantFile: "testdata/licenses.json",
+		},
+		{
+			name: "repository scan",
+			inputReport: types.Report{
+				SchemaVersion: report.SchemaVersion,
+				ArtifactName:  "https://github.com/aquasecurity/trivy-ci-test",
+				ArtifactType:  ftypes.TypeRepository,
+				Results: types.Results{
+					{
+						Target: "Java",
+						Class:  types.ClassLangPkg,
+						Type:   ftypes.Jar,
+						Packages: []ftypes.Package{
+							{
+								Name:    "org.apache.logging.log4j:log4j-core",
+								Version: "2.17.0",
+								Identifier: ftypes.PkgIdentifier{
+									PURL: &packageurl.PackageURL{
+										Type:      packageurl.TypeMaven,
+										Namespace: "org.apache.logging.log4j",
+										Name:      "log4j-core",
+										Version:   "2.17.0",
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			wantFile: "testdata/repository.json",
+		},
+		{
+			name: "components of all types",
+			inputReport: types.Report{
+				SchemaVersion: report.SchemaVersion,
+				ArtifactName:  "disk.img",
+				ArtifactType:  ftypes.TypeVM,
+				BOM:           bomWithAllTypes(),
+			},
+			wantFile: "testdata/all-types.json",
+		},
+		{
+			// A reused SBOM may have no root component, e.g. an SPDX SBOM without a DESCRIBES relationship.
+			name: "no root component",
+			inputReport: types.Report{
+				SchemaVersion: report.SchemaVersion,
+				ArtifactName:  "empty/path",
+				ArtifactType:  ftypes.TypeFilesystem,
+				BOM:           bomWithoutRoot(),
+			},
+			wantFile: "testdata/no-root.json",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			// Fake function calculating the hash value
+			h := fnv.New64()
+			hasher := func(v any, _ hashstructure.Format, _ *hashstructure.HashOptions) (uint64, error) {
+				h.Reset()
+
+				var str string
+				switch vv := v.(type) {
+				case *core.Component:
+					str = vv.Name + vv.Version + vv.SrcFile
+					for _, f := range vv.Files {
+						str += f.Path
+					}
+				default:
+					str = fmt.Sprintf("%+v", v)
+				}
+
+				if _, err := h.Write([]byte(str)); err != nil {
+					return 0, err
+				}
+
+				return h.Sum64(), nil
+			}
+
+			ctx := clock.With(t.Context(), time.Date(2021, 8, 25, 12, 20, 30, 5, time.UTC))
+			uuid.SetFakeUUID(t, "3ff14136-e09f-4df9-80ea-%012d")
+
+			marshaler := tspdx.NewMarshaler("0.56.2", tspdx.WithHasher(hasher))
+
+			// Convert into an intermediate representation
+			bom, err := sbomio.NewEncoder().Encode(tc.inputReport)
+			require.NoError(t, err)
+
+			marshal := func(t *testing.T) string {
+				t.Helper()
+
+				// The document namespace contains a UUID
+				uuid.SetFakeUUID(t, "3ff14136-e09f-4df9-80ea-%012d")
+
+				spdxDoc, err := marshaler.Marshal(ctx, bom)
+				require.NoError(t, err)
+
+				var buf bytes.Buffer
+				require.NoError(t, tspdx.Write(spdxDoc, &buf))
+				return buf.String()
+			}
+			got := marshal(t)
+
+			want, err := os.ReadFile(tc.wantFile)
+			require.NoError(t, err)
+			assert.JSONEq(t, string(want), got)
+
+			// The output must not depend on the order of the library output
+			for range 5 {
+				assert.Equal(t, got, marshal(t))
+			}
+		})
+	}
+}

@@ -10,6 +10,7 @@ import (
 	"golang.org/x/xerrors"
 
 	spdxv2 "github.com/aquasecurity/trivy/pkg/sbom/spdx/v2"
+	spdxv3 "github.com/aquasecurity/trivy/pkg/sbom/spdx/v3"
 	"github.com/aquasecurity/trivy/pkg/types"
 )
 
@@ -30,12 +31,16 @@ func NewWriter(output io.Writer, version string, spdxFormat types.Format) Writer
 }
 
 func (w Writer) Write(ctx context.Context, report types.Report) error {
+	if w.format == types.FormatSPDX3JSON {
+		return w.writeSPDX3(ctx, report)
+	}
+
 	spdxDoc, err := w.marshaler.MarshalReport(ctx, report)
 	if err != nil {
 		return xerrors.Errorf("failed to marshal spdx: %w", err)
 	}
 
-	if w.format == "spdx-json" {
+	if w.format == types.FormatSPDXJSON {
 		if err := writeSPDXJson(spdxDoc, w.output); err != nil {
 			return xerrors.Errorf("failed to save spdx json: %w", err)
 		}
@@ -45,6 +50,18 @@ func (w Writer) Write(ctx context.Context, report types.Report) error {
 		}
 	}
 
+	return nil
+}
+
+func (w Writer) writeSPDX3(ctx context.Context, report types.Report) error {
+	spdxDoc, err := spdxv3.NewMarshaler(w.version).MarshalReport(ctx, report)
+	if err != nil {
+		return xerrors.Errorf("failed to marshal spdx: %w", err)
+	}
+
+	if err = spdxv3.Write(spdxDoc, w.output); err != nil {
+		return xerrors.Errorf("failed to save spdx3 json: %w", err)
+	}
 	return nil
 }
 

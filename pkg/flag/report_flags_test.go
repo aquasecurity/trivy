@@ -61,6 +61,15 @@ func TestReportFlagGroup_ToOptions(t *testing.T) {
 			},
 		},
 		{
+			name: "happy path with spdx3-json",
+			fields: fields{
+				format: "spdx3-json",
+			},
+			want: flag.ReportOptions{
+				Format: types.FormatSPDX3JSON,
+			},
+		},
+		{
 			name: "invalid option combination: --template enabled without --format",
 			fields: fields{
 				template:   "@contrib/gitlab.tpl",

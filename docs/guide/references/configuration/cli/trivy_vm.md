@@ -53,6 +53,7 @@ trivy vm [flags] VM_IMAGE
                                                        - cyclonedx
                                                        - spdx
                                                        - spdx-json
+                                                       - spdx3-json
                                                        - github
                                                        - cosign-vuln
                                                       (default "table")
