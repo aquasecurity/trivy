@@ -1805,7 +1805,8 @@ The following limitations apply:
 - Vulnerabilities are not written yet.
 - The dependencies are written as `dependsOn` relationships without a scope.
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
-- SPDX 3.0 documents cannot be read by Trivy yet.
+- SPDX 3.0 attestations and OCI referrers are not supported yet.
+  Trivy reads an SPDX 3.0 file with [`trivy sbom`](../target/sbom.md#spdx-30).
 
 ### Package Digests
 Trivy writes the [package digests](package-digests.md) to CycloneDX `hashes` and SPDX `checksums`. These fields cannot hold the source of a digest, so Trivy writes it to the `aquasecurity:trivy:SourcedDigest` property in CycloneDX and to the `SourcedDigest` annotation in SPDX. The value has the `<source>:<algorithm>:<value>` form and refers to the hash with the same value. A hash without such a property has no known source.

@@ -2,6 +2,7 @@ package v3_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"hash/fnv"
 	"os"
@@ -365,6 +366,32 @@ func TestMarshaler_Marshal(t *testing.T) {
 			for range 5 {
 				assert.Equal(t, got, marshal(t))
 			}
+
+			// The document must be decoded into the same SBOM
+			var wantSBOM, gotSBOM types.SBOM
+			require.NoError(t, sbomio.NewDecoder(bom).Decode(ctx, &wantSBOM))
+
+			var unmarshaled tspdx.SPDX
+			require.NoError(t, json.Unmarshal([]byte(got), &unmarshaled))
+			require.NoError(t, sbomio.NewDecoder(unmarshaled.BOM).Decode(ctx, &gotSBOM))
+
+			// Not compare BOM
+			wantSBOM.BOM, gotSBOM.BOM = nil, nil
+
+			// The licenses are normalized when they are marshaled
+			for _, sbom := range []*types.SBOM{&wantSBOM, &gotSBOM} {
+				for _, info := range sbom.Packages {
+					for i := range info.Packages {
+						info.Packages[i].Licenses = nil
+					}
+				}
+				for _, app := range sbom.Applications {
+					for i := range app.Packages {
+						app.Packages[i].Licenses = nil
+					}
+				}
+			}
+			assert.Equal(t, wantSBOM, gotSBOM)
 		})
 	}
 }

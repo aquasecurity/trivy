@@ -1,0 +1,31 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2026-09-28T10:00:00Z",
+      "createdBy": ["https://example.com/spdxdocs/bad#Org"]
+    },
+    {
+      "type": "Organization",
+      "spdxId": "https://example.com/spdxdocs/bad#Org",
+      "creationInfo": "_:creationinfo",
+      "name": "Example"
+    },
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://example.com/spdxdocs/bad",
+      "creationInfo": "_:creationinfo",
+      "rootElement": ["https://example.com/spdxdocs/bad#Pkg"]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.com/spdxdocs/bad#Pkg",
+      "creationInfo": "_:creationinfo",
+      "name": "bad",
+      "software_packageUrl": "invalid purl"
+    }
+  ]
+}

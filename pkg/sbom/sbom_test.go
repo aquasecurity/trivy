@@ -109,6 +109,41 @@ func TestDetectFormat(t *testing.T) {
 			want: sbom.FormatSPDXJSON,
 		},
 		{
+			name: "SPDX 3.0.1 JSON",
+			input: `{
+				"@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+				"@graph": []
+			}`,
+			want: sbom.FormatSPDX3JSON,
+		},
+		{
+			name: "SPDX 3.0.0 JSON",
+			input: `{
+				"@context": "https://spdx.org/rdf/3.0.0/spdx-context.jsonld",
+				"@graph": []
+			}`,
+			want: sbom.FormatSPDX3JSON,
+		},
+		{
+			name: "SPDX 3.0 JSON with an array in the context",
+			input: `{
+				"@context": [
+					"https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+					{"ex": "https://example.com/"}
+				],
+				"@graph": []
+			}`,
+			want: sbom.FormatSPDX3JSON,
+		},
+		{
+			name: "JSON-LD with another context",
+			input: `{
+				"@context": "https://schema.org",
+				"@graph": []
+			}`,
+			want: sbom.FormatUnknown,
+		},
+		{
 			name: "CycloneDX JSON",
 			input: `{
 				"bomFormat": "CycloneDX",
@@ -187,6 +222,37 @@ func TestDecode(t *testing.T) {
 			input:   sigstoreBundleSPDX,
 			format:  sbom.FormatSigstoreBundleSPDXJSON,
 			wantErr: false,
+		},
+		{
+			name: "SPDX 3.0 JSON",
+			input: `{
+				"@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+				"@graph": [
+					{
+						"type": "SpdxDocument",
+						"spdxId": "https://example.com/spdxdocs/test",
+						"creationInfo": "_:creationinfo"
+					},
+					{
+						"type": "CreationInfo",
+						"@id": "_:creationinfo",
+						"specVersion": "3.0.1",
+						"created": "2026-09-28T10:00:00Z",
+						"createdBy": []
+					}
+				]
+			}`,
+			format:  sbom.FormatSPDX3JSON,
+			wantErr: false,
+		},
+		{
+			name: "SPDX 3.0 JSON without a document",
+			input: `{
+				"@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+				"@graph": []
+			}`,
+			format:  sbom.FormatSPDX3JSON,
+			wantErr: true,
 		},
 	}
 

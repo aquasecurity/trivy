@@ -2,7 +2,6 @@ package v2
 
 import (
 	"bytes"
-	"fmt"
 	"io"
 	"strings"
 
@@ -191,10 +190,7 @@ func (s *SPDX) parsePackage(spdxPkg v2_3.Package) (*core.Component, error) {
 	}
 
 	// Source package
-	if strings.HasPrefix(spdxPkg.PackageSourceInfo, spdx.SourcePackagePrefix) {
-		srcPkgName := strings.TrimPrefix(spdxPkg.PackageSourceInfo, fmt.Sprintf("%s: ", spdx.SourcePackagePrefix))
-		component.SrcName, component.SrcVersion, _ = strings.Cut(srcPkgName, " ")
-	}
+	component.SrcName, component.SrcVersion = spdx.ParseSourceInfo(spdxPkg.PackageSourceInfo)
 
 	// Files
 	var file core.File

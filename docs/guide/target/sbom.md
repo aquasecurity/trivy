@@ -5,6 +5,7 @@ Trivy can take the following SBOM formats as an input and scan for vulnerabiliti
 - CycloneDX
 - SPDX
 - SPDX JSON
+- SPDX 3.0 JSON (experimental)
 - CycloneDX-type attestation
 - [KBOM](./kubernetes.md#kbom) in CycloneDX format
 
@@ -88,6 +89,26 @@ Total: 5 (UNKNOWN: 0, LOW: 0, MEDIUM: 2, HIGH: 2, CRITICAL: 1)
 
 </details>
 
+### SPDX 3.0
+
+!!! warning "EXPERIMENTAL"
+    This feature might change without preserving backwards compatibility.
+
+Trivy also reads SBOMs in the [SPDX 3.0][spdx3] JSON-LD format (SPDX 3.0.0 and 3.0.1).
+
+```bash
+$ trivy image --format spdx3-json --output spdx3.json alpine:3.16.0
+$ trivy sbom spdx3.json
+```
+
+The format is detected by the `@context` of the document, not by the file name.
+Trivy takes the packages, their package URLs, checksums, files, licenses, `contains` and `dependsOn` relationships and the annotations with properties.
+The package that the root `software_Sbom` or the `SpdxDocument` points to is the root component.
+The type of a component is taken from `software_primaryPurpose`, and an unknown purpose is handled as a library.
+Elements of other profiles, including Security, are ignored.
+
+Reading a document fails if the `@graph` refers to an element that is not in the document, e.g. a license from the SPDX License List by its IRI.
+
 ## SBOM attestation
 
 You can also scan an SBOM attestation.
@@ -150,3 +171,5 @@ Total: 2 (UNKNOWN: 0, LOW: 1, MEDIUM: 0, HIGH: 1, CRITICAL: 0)
 └────────────────┴────────────────┴──────────┴────────┴───────────────────┴────────────────────────────────┴──────────────────────────────────────────────────┘
 
 ```
+
+[spdx3]: https://spdx.github.io/spdx-spec/v3.0.1/

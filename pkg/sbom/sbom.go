@@ -16,6 +16,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/sbom/cyclonedx"
 	sbomio "github.com/aquasecurity/trivy/pkg/sbom/io"
 	spdxv2 "github.com/aquasecurity/trivy/pkg/sbom/spdx/v2"
+	spdxv3 "github.com/aquasecurity/trivy/pkg/sbom/spdx/v3"
 	"github.com/aquasecurity/trivy/pkg/types"
 )
 
@@ -25,6 +26,7 @@ const (
 	FormatCycloneDXJSON       Format = "cyclonedx-json"
 	FormatCycloneDXXML        Format = "cyclonedx-xml"
 	FormatSPDXJSON            Format = "spdx-json"
+	FormatSPDX3JSON           Format = "spdx3-json"
 	FormatSPDXTV              Format = "spdx-tv"
 	FormatSPDXXML             Format = "spdx-xml"
 	FormatAttestCycloneDXJSON Format = "attest-cyclonedx-json"
@@ -66,6 +68,11 @@ type cdxHeader struct {
 
 type spdxHeader struct {
 	SpdxID string `json:"SPDXID"`
+}
+
+type spdx3Header struct {
+	// The context is either a string or an array of strings and objects.
+	Context json.RawMessage `json:"@context"`
 }
 
 // sigstoreBundle represents the structure of a Sigstore bundle
@@ -116,6 +123,37 @@ func IsSPDXJSON(r io.ReadSeeker) (bool, error) {
 	return false, nil
 }
 
+// IsSPDX3JSON checks whether the SBOM is an SPDX 3.0.x JSON-LD document by its context.
+// The file name is not taken into account, because SPDX 3.0 documents are also written to *.spdx.json files.
+func IsSPDX3JSON(r io.ReadSeeker) (bool, error) {
+	if _, err := r.Seek(0, io.SeekStart); err != nil {
+		return false, xerrors.Errorf("seek error: %w", err)
+	}
+
+	var header spdx3Header
+	if err := json.NewDecoder(r).Decode(&header); err != nil {
+		return false, nil
+	}
+
+	var ctx any
+	if err := json.Unmarshal(header.Context, &ctx); err != nil {
+		return false, nil
+	}
+
+	contexts, ok := ctx.([]any)
+	if !ok {
+		contexts = []any{ctx}
+	}
+	for _, c := range contexts {
+		// e.g. https://spdx.org/rdf/3.0.1/spdx-context.jsonld
+		if s, ok := c.(string); ok && strings.HasPrefix(s, "https://spdx.org/rdf/3.0.") &&
+			strings.HasSuffix(s, "/spdx-context.jsonld") {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 func IsSPDXTV(r io.ReadSeeker) (bool, error) {
 	if _, err := r.Seek(0, io.SeekStart); err != nil {
 		return false, xerrors.Errorf("seek error: %w", err)
@@ -145,6 +183,13 @@ func DetectFormat(r io.ReadSeeker) (Format, error) {
 		return FormatUnknown, err
 	} else if ok {
 		return FormatCycloneDXXML, nil
+	}
+
+	// Try SPDX 3.0 json. It must be checked before SPDX 2.x JSON.
+	if ok, err := IsSPDX3JSON(r); err != nil {
+		return FormatUnknown, err
+	} else if ok {
+		return FormatSPDX3JSON, nil
 	}
 
 	// Try SPDX json
@@ -322,6 +367,10 @@ func Decode(ctx context.Context, f io.Reader, format Format) (types.SBOM, error)
 	case FormatSPDXJSON:
 		bom = core.NewBOM(core.Options{})
 		v = &spdxv2.SPDX{BOM: bom}
+		decoder = json.NewDecoder(f)
+	case FormatSPDX3JSON:
+		bom = core.NewBOM(core.Options{})
+		v = &spdxv3.SPDX{BOM: bom}
 		decoder = json.NewDecoder(f)
 	case FormatSPDXTV:
 		bom = core.NewBOM(core.Options{})

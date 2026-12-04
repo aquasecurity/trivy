@@ -149,6 +149,17 @@ func SourceInfo(c *core.Component) string {
 	return ""
 }
 
+// ParseSourceInfo returns the name and the version of the source package from the source info written by SourceInfo.
+// It returns empty strings if the source info is not about a source package.
+func ParseSourceInfo(sourceInfo string) (name, version string) {
+	if !strings.HasPrefix(sourceInfo, SourcePackagePrefix) {
+		return "", ""
+	}
+	srcPkg := strings.TrimPrefix(sourceInfo, SourcePackagePrefix+": ")
+	name, version, _ = strings.Cut(srcPkg, " ")
+	return name, version
+}
+
 // PropertyStatements returns the properties that are not in other fields as "Key: Value" statements.
 func PropertyStatements(c *core.Component) []string {
 	var statements []string
