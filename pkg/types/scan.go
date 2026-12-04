@@ -94,6 +94,13 @@ func (scanners *Scanners) AnyEnabled(ss ...Scanner) bool {
 	return slices.ContainsFunc(ss, scanners.Enabled)
 }
 
+// NeedPackages returns true if any of the enabled scanners consumes packages.
+// The license scanner is listed explicitly because it reports licenses of OS and language packages,
+// but doesn't enable the SBOM scanner.
+func (scanners *Scanners) NeedPackages() bool {
+	return scanners.AnyEnabled(VulnerabilityScanner, LicenseScanner, SBOMScanner)
+}
+
 // ScanTarget holds the attributes for scanning.
 type ScanTarget struct {
 	Name              string // container image name, file path, etc
