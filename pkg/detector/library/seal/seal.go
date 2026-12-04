@@ -6,7 +6,9 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/aquasecurity/trivy-db/pkg/db"
 	"github.com/aquasecurity/trivy-db/pkg/ecosystem"
+	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/detector/library"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare/pep440"
@@ -126,9 +128,13 @@ func (sealSecurity) Match(eco ecosystem.Type, pkgName, pkgVer string) library.Ma
 	return library.NoMatch
 }
 
-// BucketPrefix returns the supplier-specific advisory bucket prefix.
-func (s sealSecurity) BucketPrefix(eco ecosystem.Type) string {
+func (s sealSecurity) bucketPrefix(eco ecosystem.Type) string {
 	return fmt.Sprintf("%s %s::", s.Name(), eco)
+}
+
+// Advisories returns advisories from the Seal Security bucket.
+func (s sealSecurity) Advisories(dbc db.Config, eco ecosystem.Type, pkgName string) ([]dbTypes.Advisory, error) {
+	return dbc.GetAdvisories(s.bucketPrefix(eco), pkgName)
 }
 
 // Comparer returns a version comparer for the given ecosystem.
