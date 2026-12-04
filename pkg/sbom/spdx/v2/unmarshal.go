@@ -327,7 +327,7 @@ func (s *SPDX) isTrivySBOM(spdxDocument *v2_3.Document) bool {
 	}
 
 	for _, c := range spdxDocument.CreationInfo.Creators {
-		if c.CreatorType == "Tool" && strings.HasPrefix(c.Creator, "trivy") {
+		if c.CreatorType == "Tool" && strings.HasPrefix(c.Creator, spdx.CreatorTool) {
 			return true
 		}
 	}

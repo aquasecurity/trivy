@@ -203,7 +203,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantFile: "testdata/container.json",
+			wantFile: "testdata/golden/container.json",
 		},
 		{
 			name: "fs scan with various licenses",
@@ -254,7 +254,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantFile: "testdata/licenses.json",
+			wantFile: "testdata/golden/licenses.json",
 		},
 		{
 			name: "repository scan",
@@ -284,7 +284,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantFile: "testdata/repository.json",
+			wantFile: "testdata/golden/repository.json",
 		},
 		{
 			name: "components of all types",
@@ -294,7 +294,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 				ArtifactType:  ftypes.TypeVM,
 				BOM:           bomWithAllTypes(),
 			},
-			wantFile: "testdata/all-types.json",
+			wantFile: "testdata/golden/all-types.json",
 		},
 		{
 			// A reused SBOM may have no root component, e.g. an SPDX SBOM without a DESCRIBES relationship.
@@ -305,7 +305,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 				ArtifactType:  ftypes.TypeFilesystem,
 				BOM:           bomWithoutRoot(),
 			},
-			wantFile: "testdata/no-root.json",
+			wantFile: "testdata/golden/no-root.json",
 		},
 	}
 

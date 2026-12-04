@@ -26,20 +26,16 @@ import (
 )
 
 const (
-	creatorOrganization = "aquasecurity"
-	creatorTool         = "trivy"
-
 	creationInfoID = "creationinfo"
 	sbomID         = "Sbom"
 
-	elementOrganization   = "Organization"
-	elementTool           = "Tool"
-	elementRelationship   = "Relationship"
-	elementAnnotation     = "Annotation"
-	elementLicenseExpr    = "LicenseExpression"
-	elementLicenseText    = "LicenseText"
-	licenseTextComment    = "The license text represents text found in package metadata and may not represent the full text of the license"
-	licenseNameTextFormat = "This component is licensed under %q"
+	elementOrganization = "Organization"
+	elementAgent        = "Agent"
+	elementTool         = "Tool"
+	elementRelationship = "Relationship"
+	elementAnnotation   = "Annotation"
+	elementLicenseExpr  = "LicenseExpression"
+	elementLicenseText  = "LicenseText"
 )
 
 type Marshaler struct {
@@ -82,19 +78,13 @@ func (m *Marshaler) MarshalReport(ctx context.Context, report types.Report) (*v3
 
 func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v3_0.Document, error) {
 	root := bom.Root()
-	b := m.newBuilder(ctx, root)
+	state := m.newDocState(ctx, root)
 
-	// Component ID => SPDX element
-	packages := make(map[string]v3_0.AnyElement)
-
-	var rootPkg *v3_0.Package
 	if root != nil {
 		// Root package contains OS, OS packages, language-specific packages and so on.
-		var err error
-		if rootPkg, err = b.rootPackage(root); err != nil {
+		if err := state.addRootPackage(root); err != nil {
 			return nil, xerrors.Errorf("failed to generate a root package: %w", err)
 		}
-		packages[root.ID().String()] = rootPkg
 	} else {
 		// Since we reuse the scanned SBOM, the root component can be empty.
 		m.logger.Debug("Root component not found")
@@ -104,46 +94,39 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v3_0.Document,
 		if c.Root {
 			continue
 		}
-		pkg, err := b.libraryPackage(c)
-		if err != nil {
+		if err := state.addPackage(c); err != nil {
 			return nil, xerrors.Errorf("spdx package error: %w", err)
-		}
-		packages[c.ID().String()] = pkg
-
-		if err = b.addLicenses(pkg, c); err != nil {
-			return nil, xerrors.Errorf("spdx license error: %w", err)
-		}
-		if err = b.addFiles(pkg, c); err != nil {
-			return nil, xerrors.Errorf("spdx files error: %w", err)
 		}
 	}
 
 	for id, rels := range bom.Relationships() {
-		from, ok := packages[id.String()]
+		from, ok := state.packages[id.String()]
 		if !ok {
 			continue
 		}
 		for _, rel := range rels {
-			to, ok := packages[rel.Dependency.String()]
+			to, ok := state.packages[rel.Dependency.String()]
 			if !ok {
 				continue
 			}
-			b.relate(from, relationshipType(rel.Type), to)
+			state.addRelationship(from, relationshipType(rel.Type), to)
 		}
 	}
 
-	return b.document(root, rootPkg, lo.Values(packages)), nil
+	return state.document(root), nil
 }
 
-// builder holds the state of a single document.
-type builder struct {
-	*Marshaler
+// docState holds the state of a single document that is being marshaled.
+// The elements are shared by pointers, so each of them is created once and reused.
+type docState struct {
+	hasher spdx.Hash
+	logger *log.Logger
 
 	namespace    string
 	creationInfo *v3_0.CreationInfo
-	created      time.Time
 
-	organizations map[string]*v3_0.Organization
+	packages      map[string]*v3_0.Package // core component ID => package
+	agents        map[string]*v3_0.Agent
 	files         map[string]*v3_0.File
 	licenseExprs  map[string]*v3_0.LicenseExpression
 	licenseTexts  map[string]*v3_0.SimpleLicensingText
@@ -156,70 +139,76 @@ type relationshipKey struct {
 	typ  v3_0.RelationshipType
 }
 
-func (m *Marshaler) newBuilder(ctx context.Context, root *core.Component) *builder {
-	b := &builder{
-		Marshaler: m,
-		namespace: spdx.RootDocumentNamespace(root),
-		// Lock time to use the same time for all elements
-		created:       clock.Now(ctx).UTC().Truncate(time.Second),
-		organizations: make(map[string]*v3_0.Organization),
+func (m *Marshaler) newDocState(ctx context.Context, root *core.Component) *docState {
+	s := &docState{
+		hasher:        m.hasher,
+		logger:        m.logger,
+		namespace:     spdx.RootDocumentNamespace(root),
+		packages:      make(map[string]*v3_0.Package),
+		agents:        make(map[string]*v3_0.Agent),
 		files:         make(map[string]*v3_0.File),
 		licenseExprs:  make(map[string]*v3_0.LicenseExpression),
 		licenseTexts:  make(map[string]*v3_0.SimpleLicensingText),
 		relationships: make(map[relationshipKey]*v3_0.Relationship),
 		annotations:   make(map[string]*v3_0.Annotation),
 	}
-	b.creationInfo = &v3_0.CreationInfo{
+	s.creationInfo = &v3_0.CreationInfo{
 		ID:          creationInfoID,
 		SpecVersion: v3_0.Version,
-		Created:     b.created,
-		CreatedBy:   v3_0.AgentList{b.organization(creatorOrganization)},
+		// All elements share the creation info, so they have the same creation time.
+		Created: clock.Now(ctx).UTC().Truncate(time.Second),
+		CreatedBy: v3_0.AgentList{&v3_0.Organization{
+			ID:   s.elementIRI(elementOrganization, spdx.CreatorOrganization),
+			Name: spdx.CreatorOrganization,
+		}},
 		CreatedUsing: v3_0.ToolList{&v3_0.Tool{
-			ID:   b.iri(elementTool + "-" + creatorTool),
-			Name: fmt.Sprintf("%s-%s", creatorTool, m.appVersion),
+			ID:   s.iri(elementTool + "-" + spdx.CreatorTool),
+			Name: spdx.ToolName(m.appVersion),
 		}},
 	}
-	return b
+	return s
 }
 
 // iri returns the IRI of the element with the given local ID.
 // The namespace is the same as the document namespace of SPDX 2.3, and the local IDs are the same as the SPDX 2.3 element IDs.
-func (b *builder) iri(localID string) string {
-	return b.namespace + "#" + localID
+func (s *docState) iri(localID string) string {
+	return s.namespace + "#" + localID
 }
 
-// organization returns the Organization element with the given name.
-func (b *builder) organization(name string) *v3_0.Organization {
-	if org, ok := b.organizations[name]; ok {
-		return org
+// agent returns the Agent element with the given name.
+// Agent is used when it is unknown whether the agent is a person, an organization or software.
+func (s *docState) agent(name string) *v3_0.Agent {
+	if a, ok := s.agents[name]; ok {
+		return a
 	}
-	org := &v3_0.Organization{
-		ID:   b.iri(b.localID(elementOrganization, name)),
+	a := &v3_0.Agent{
+		ID:   s.elementIRI(elementAgent, name),
 		Name: name,
 	}
-	b.organizations[name] = org
-	return org
+	s.agents[name] = a
+	return a
 }
 
-// localID returns the local ID of the element built from the element type and the value that identifies it.
-func (b *builder) localID(elementType string, v any) string {
-	id, err := spdx.CalcID(b.hasher, v)
+// elementIRI returns the IRI of the element whose local ID is built from the element type and the value that identifies it.
+func (s *docState) elementIRI(elementType string, v any) string {
+	id, err := spdx.CalcID(s.hasher, v)
 	if err != nil {
 		// This must be an unattainable case.
-		b.logger.Warn("Unable to calculate SPDX element ID", log.String("type", elementType), log.Err(err))
-		return fmt.Sprintf("%s-%v", elementType, v)
+		s.logger.Warn("Unable to calculate SPDX element ID", log.String("type", elementType), log.Err(err))
+		return s.iri(fmt.Sprintf("%s-%v", elementType, v))
 	}
-	return elementType + "-" + id
+	return s.iri(elementType + "-" + id)
 }
 
-func (b *builder) rootPackage(root *core.Component) (*v3_0.Package, error) {
-	id, err := spdx.RootID(b.hasher, root)
+// addRootPackage adds the package of the scan target.
+func (s *docState) addRootPackage(root *core.Component) error {
+	id, err := spdx.RootID(s.hasher, root)
 	if err != nil {
-		return nil, xerrors.Errorf("failed to get %s package ID: %w", id, err)
+		return xerrors.Errorf("failed to get %s package ID: %w", id, err)
 	}
 
 	pkg := &v3_0.Package{
-		ID:             b.iri(id),
+		ID:             s.iri(id),
 		Name:           root.Name,
 		PrimaryPurpose: primaryPurpose(root.Type),
 	}
@@ -230,15 +219,17 @@ func (b *builder) rootPackage(root *core.Component) (*v3_0.Package, error) {
 	if p := root.PkgIdentifier.PURL; p != nil {
 		pkg.PackageURL = v3_0.URI(p.String())
 	}
-	b.annotate(pkg, root)
+	s.addAnnotations(pkg, root)
+	s.packages[root.ID().String()] = pkg
 
-	return pkg, nil
+	return nil
 }
 
-func (b *builder) libraryPackage(c *core.Component) (*v3_0.Package, error) {
-	id, err := spdx.PackageID(b.hasher, c)
+// addPackage adds the package of a non-root component of any type with its licenses and files.
+func (s *docState) addPackage(c *core.Component) error {
+	id, err := spdx.PackageID(s.hasher, c)
 	if err != nil {
-		return nil, xerrors.Errorf("failed to get package ID: %w", err)
+		return xerrors.Errorf("failed to get package ID: %w", err)
 	}
 	// The ID of a component of a type without its own ID prefix (e.g. platform) starts with "-".
 	// Use the type as the prefix, as it is for the root.
@@ -247,7 +238,7 @@ func (b *builder) libraryPackage(c *core.Component) (*v3_0.Package, error) {
 	}
 
 	pkg := &v3_0.Package{
-		ID:             b.iri(id),
+		ID:             s.iri(id),
 		Name:           spdx.PackageName(c),
 		Version:        c.Version,
 		PrimaryPurpose: primaryPurpose(c.Type),
@@ -260,8 +251,7 @@ func (b *builder) libraryPackage(c *core.Component) (*v3_0.Package, error) {
 	if c.Type == core.TypeLibrary {
 		pkg.SourceInfo = spdx.SourceInfo(c)
 		if c.Supplier != "" {
-			// Always use "Organization" at the moment as it is difficult to distinguish between "Person" or "Organization".
-			pkg.SuppliedBy = b.organization(c.Supplier)
+			pkg.SuppliedBy = s.agent(c.Supplier)
 		}
 	}
 
@@ -273,17 +263,24 @@ func (b *builder) libraryPackage(c *core.Component) (*v3_0.Package, error) {
 		}
 		digests = append(digests, f.Digests...)
 	}
-	pkg.VerifiedUsing = b.hashes(digests)
-	b.annotate(pkg, c)
+	pkg.VerifiedUsing = s.hashes(digests)
+	s.addAnnotations(pkg, c)
+	s.packages[c.ID().String()] = pkg
 
-	return pkg, nil
+	if err = s.addLicenses(pkg, c); err != nil {
+		return xerrors.Errorf("spdx license error: %w", err)
+	}
+	if err = s.addFiles(pkg, c); err != nil {
+		return xerrors.Errorf("spdx files error: %w", err)
+	}
+	return nil
 }
 
-// annotate adds the properties of the component that are not in other fields as annotations of the package.
-func (b *builder) annotate(pkg *v3_0.Package, c *core.Component) {
+// addAnnotations adds the properties of the component that are not in other fields as annotations of the package.
+func (s *docState) addAnnotations(pkg *v3_0.Package, c *core.Component) {
 	for _, statement := range spdx.PropertyStatements(c) {
-		id := b.iri(b.localID(elementAnnotation, []string{pkg.ID, statement}))
-		b.annotations[id] = &v3_0.Annotation{
+		id := s.elementIRI(elementAnnotation, []string{pkg.ID, statement})
+		s.annotations[id] = &v3_0.Annotation{
 			ID:        id,
 			Type:      v3_0.AnnotationType_Other,
 			Subject:   pkg,
@@ -293,7 +290,7 @@ func (b *builder) annotate(pkg *v3_0.Package, c *core.Component) {
 }
 
 // addLicenses adds the license expression of the library component to the package.
-func (b *builder) addLicenses(pkg *v3_0.Package, c *core.Component) error {
+func (s *docState) addLicenses(pkg *v3_0.Package, c *core.Component) error {
 	// Only library components contain licenses
 	if c.Type != core.TypeLibrary || len(c.Licenses) == 0 {
 		return nil
@@ -301,7 +298,7 @@ func (b *builder) addLicenses(pkg *v3_0.Package, c *core.Component) error {
 
 	customLicenses := make(map[string]*v3_0.SimpleLicensingText) // licenseID -> text
 	newOtherLicense := func(license string, text bool) string {
-		id, element := b.newOtherLicense(license, text)
+		id, element := s.newOtherLicense(license, text)
 		customLicenses[id] = element
 		return id
 	}
@@ -310,14 +307,14 @@ func (b *builder) addLicenses(pkg *v3_0.Package, c *core.Component) error {
 	normalized, err := spdx.NormalizeLicenseExpression(expr, newOtherLicense)
 	if err != nil {
 		// Not fail on the invalid license
-		b.logger.Warn("Unable to marshal SPDX licenses", log.String("license", expr))
+		s.logger.Warn("Unable to marshal SPDX licenses", log.String("license", expr))
 		return nil
 	}
 
-	licenseExpr, ok := b.licenseExprs[normalized]
+	licenseExpr, ok := s.licenseExprs[normalized]
 	if !ok {
 		licenseExpr = &v3_0.LicenseExpression{
-			ID:                b.iri(b.localID(elementLicenseExpr, normalized)),
+			ID:                s.elementIRI(elementLicenseExpr, normalized),
 			LicenseExpression: normalized,
 		}
 		licenseIDs := lo.Keys(customLicenses)
@@ -328,19 +325,19 @@ func (b *builder) addLicenses(pkg *v3_0.Package, c *core.Component) error {
 				Value: customLicenses[id].ID,
 			})
 		}
-		b.licenseExprs[normalized] = licenseExpr
+		s.licenseExprs[normalized] = licenseExpr
 	}
 
 	// The Declared License is what the authors of a project believe govern the package
-	b.relate(pkg, v3_0.RelationshipType_HasDeclaredLicense, licenseExpr)
+	s.addRelationship(pkg, v3_0.RelationshipType_HasDeclaredLicense, licenseExpr)
 	// The Concluded License is the license the SPDX file creator believes governs the package
-	b.relate(pkg, v3_0.RelationshipType_HasConcludedLicense, licenseExpr)
+	s.addRelationship(pkg, v3_0.RelationshipType_HasConcludedLicense, licenseExpr)
 	return nil
 }
 
 // newOtherLicense creates the text of a license that is not included in the SPDX license list.
 // It returns the ID that is used in the license expression instead of the license.
-func (b *builder) newOtherLicense(license string, text bool) (string, *v3_0.SimpleLicensingText) {
+func (s *docState) newOtherLicense(license string, text bool) (string, *v3_0.SimpleLicensingText) {
 	hash := struct {
 		License string
 		Text    bool
@@ -348,54 +345,54 @@ func (b *builder) newOtherLicense(license string, text bool) (string, *v3_0.Simp
 		License: license,
 		Text:    text,
 	}
-	licenseID, err := spdx.CalcID(b.hasher, hash)
+	licenseID, err := spdx.CalcID(s.hasher, hash)
 	if err != nil {
 		// This must be an unattainable case.
-		b.logger.Warn("Unable to calculate SPDX licenses ID", log.String("license", license), log.Err(err))
+		s.logger.Warn("Unable to calculate SPDX licenses ID", log.String("license", license), log.Err(err))
 		licenseID = license
 	}
 
 	element := &v3_0.SimpleLicensingText{
-		ID: b.iri(elementLicenseText + "-" + licenseID),
+		ID: s.iri(elementLicenseText + "-" + licenseID),
 	}
 	if text {
 		element.LicenseText = license
-		element.Comment = licenseTextComment
+		element.Comment = spdx.LicenseTextComment
 	} else {
 		element.Name = license
-		element.LicenseText = fmt.Sprintf(licenseNameTextFormat, license)
+		element.LicenseText = spdx.LicenseNameText(license)
 	}
-	b.licenseTexts[element.ID] = element
+	s.licenseTexts[element.ID] = element
 
 	return spdx.LicenseRefPrefix + "-" + licenseID, element
 }
 
 // addFiles adds the files of the component and the relationships between them and the package.
-func (b *builder) addFiles(pkg *v3_0.Package, c *core.Component) error {
+func (s *docState) addFiles(pkg *v3_0.Package, c *core.Component) error {
 	for _, file := range c.Files {
 		if file.Path == "" || len(file.Digests) == 0 {
 			continue
 		}
-		id, err := spdx.FileID(b.hasher, file.Path)
+		id, err := spdx.FileID(s.hasher, file.Path)
 		if err != nil {
 			return xerrors.Errorf("failed to get %s file ID: %w", file.Path, err)
 		}
 
-		f, ok := b.files[id]
+		f, ok := s.files[id]
 		if !ok {
 			f = &v3_0.File{
-				ID:            b.iri(id),
+				ID:            s.iri(id),
 				Name:          file.Path,
-				VerifiedUsing: b.hashes(file.Digests),
+				VerifiedUsing: s.hashes(file.Digests),
 			}
-			b.files[id] = f
+			s.files[id] = f
 		}
-		b.relate(pkg, v3_0.RelationshipType_Contains, f)
+		s.addRelationship(pkg, v3_0.RelationshipType_Contains, f)
 	}
 	return nil
 }
 
-func (b *builder) hashes(digests []digest.SourcedDigest) v3_0.IntegrityMethodList {
+func (s *docState) hashes(digests []digest.SourcedDigest) v3_0.IntegrityMethodList {
 	var hashes v3_0.IntegrityMethodList
 	for _, d := range digests {
 		var alg v3_0.HashAlgorithm
@@ -409,7 +406,7 @@ func (b *builder) hashes(digests []digest.SourcedDigest) v3_0.IntegrityMethodLis
 		case digest.MD5:
 			alg = v3_0.HashAlgorithm_Md5
 		default:
-			b.logger.Warn("Unsupported hash algorithm", log.String("algorithm", d.Algorithm().String()))
+			s.logger.Warn("Unsupported hash algorithm", log.String("algorithm", d.Algorithm().String()))
 			continue
 		}
 		hashes = append(hashes, &v3_0.Hash{
@@ -420,53 +417,53 @@ func (b *builder) hashes(digests []digest.SourcedDigest) v3_0.IntegrityMethodLis
 	return hashes
 }
 
-// relate adds the relationship to the element.
+// addRelationship adds the relationship to the element.
 // Relationships with the same source and type are merged into one relationship.
-func (b *builder) relate(from v3_0.AnyElement, typ v3_0.RelationshipType, to v3_0.AnyElement) {
+func (s *docState) addRelationship(from v3_0.AnyElement, typ v3_0.RelationshipType, to v3_0.AnyElement) {
 	key := relationshipKey{
 		from: from.GetID(),
 		typ:  typ,
 	}
-	rel, ok := b.relationships[key]
+	rel, ok := s.relationships[key]
 	if !ok {
 		rel = &v3_0.Relationship{
 			From: from,
 			Type: typ,
 		}
-		b.relationships[key] = rel
+		s.relationships[key] = rel
 	}
 	rel.To = append(rel.To, to)
 }
 
-// document builds the SPDX document from the elements collected by the builder.
-func (b *builder) document(root *core.Component, rootPkg *v3_0.Package, pkgs []v3_0.AnyElement) *v3_0.Document {
-	elements := pkgs
-	elements = append(elements, elementsOf(b.files)...)
-	elements = append(elements, elementsOf(b.licenseExprs)...)
-	elements = append(elements, elementsOf(b.licenseTexts)...)
-	elements = append(elements, elementsOf(b.annotations)...)
+// document builds the SPDX document from the collected elements.
+func (s *docState) document(root *core.Component) *v3_0.Document {
+	elements := elementsOf(s.packages)
+	elements = append(elements, elementsOf(s.files)...)
+	elements = append(elements, elementsOf(s.licenseExprs)...)
+	elements = append(elements, elementsOf(s.licenseTexts)...)
+	elements = append(elements, elementsOf(s.annotations)...)
 
-	for _, rel := range b.finalizeRelationships() {
+	for _, rel := range s.finalizeRelationships() {
 		elements = append(elements, rel)
 	}
 
 	sbom := &v3_0.SBOM{
-		ID:       b.iri(sbomID),
+		ID:       s.iri(sbomID),
 		Elements: elements,
 	}
 	rootName := spdx.NoRoot
 	if root != nil {
 		rootName = root.Name
-		sbom.RootElements = v3_0.ElementList{rootPkg}
+		sbom.RootElements = v3_0.ElementList{s.packages[root.ID().String()]}
 		sbom.SbomTypes = []v3_0.SbomType{sbomType(root.Type)}
 	}
 
 	return &v3_0.Document{
 		SpdxDocument: v3_0.SpdxDocument{
 			// The document namespace is the document ID. The IDs of the elements are in the namespace.
-			ID:           b.namespace,
+			ID:           s.namespace,
 			Name:         rootName,
-			CreationInfo: b.creationInfo,
+			CreationInfo: s.creationInfo,
 			ProfileConformances: []v3_0.ProfileIdentifierType{
 				v3_0.ProfileIdentifierType_Core,
 				v3_0.ProfileIdentifierType_Software,
@@ -478,8 +475,8 @@ func (b *builder) document(root *core.Component, rootPkg *v3_0.Package, pkgs []v
 }
 
 // finalizeRelationships sorts the relationship targets and assigns the IDs to the relationships.
-func (b *builder) finalizeRelationships() []*v3_0.Relationship {
-	rels := lo.Values(b.relationships)
+func (s *docState) finalizeRelationships() []*v3_0.Relationship {
+	rels := lo.Values(s.relationships)
 	for _, rel := range rels {
 		sort.Slice(rel.To, func(i, j int) bool {
 			return rel.To[i].GetID() < rel.To[j].GetID()
@@ -497,7 +494,7 @@ func (b *builder) finalizeRelationships() []*v3_0.Relationship {
 			Type: rel.Type.GetID(),
 			To:   lo.Map(rel.To, func(e v3_0.AnyElement, _ int) string { return e.GetID() }),
 		}
-		rel.ID = b.iri(b.localID(elementRelationship, hash))
+		rel.ID = s.elementIRI(elementRelationship, hash)
 	}
 	return rels
 }

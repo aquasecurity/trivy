@@ -31,6 +31,13 @@ const (
 	ElementFile            = "File"
 
 	LicenseRefPrefix = "LicenseRef"
+
+	// CreatorOrganization and CreatorTool are the creators of the SBOMs that Trivy generates.
+	CreatorOrganization = "aquasecurity"
+	CreatorTool         = "trivy"
+
+	// LicenseTextComment is the comment of a license whose text is found in package metadata.
+	LicenseTextComment = "The license text represents text found in package metadata and may not represent the full text of the license"
 )
 
 var (
@@ -137,6 +144,16 @@ func PackageName(component *core.Component) string {
 		return component.Group + "/" + component.Name
 	}
 	return component.Name
+}
+
+// ToolName returns the name of the Trivy tool with the version, e.g. "trivy-0.56.2".
+func ToolName(version string) string {
+	return fmt.Sprintf("%s-%s", CreatorTool, version)
+}
+
+// LicenseNameText returns the text of a license that is known only by its name.
+func LicenseNameText(license string) string {
+	return fmt.Sprintf("This component is licensed under %q", license)
 }
 
 // SourceInfo returns the source info of the package.

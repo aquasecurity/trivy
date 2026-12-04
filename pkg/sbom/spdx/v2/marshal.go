@@ -2,7 +2,6 @@ package v2
 
 import (
 	"context"
-	"fmt"
 	"sort"
 	"time"
 
@@ -25,8 +24,6 @@ import (
 
 const (
 	DocumentSPDXIdentifier = "DOCUMENT"
-	CreatorOrganization    = "aquasecurity"
-	CreatorTool            = "trivy"
 )
 
 const (
@@ -203,11 +200,11 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v2_3.Document,
 		CreationInfo: &v2_3.CreationInfo{
 			Creators: []common.Creator{
 				{
-					Creator:     CreatorOrganization,
+					Creator:     spdx.CreatorOrganization,
 					CreatorType: "Organization",
 				},
 				{
-					Creator:     fmt.Sprintf("%s-%s", CreatorTool, m.appVersion),
+					Creator:     spdx.ToolName(m.appVersion),
 					CreatorType: "Tool",
 				},
 			},
@@ -255,7 +252,7 @@ func (m *Marshaler) appendAnnotation(annotations []v2_3.Annotation, timeNow, sta
 		AnnotationDate: timeNow,
 		AnnotationType: common.CategoryOther,
 		Annotator: common.Annotator{
-			Annotator:     fmt.Sprintf("%s-%s", CreatorTool, m.appVersion),
+			Annotator:     spdx.ToolName(m.appVersion),
 			AnnotatorType: PackageAnnotatorToolField,
 		},
 		AnnotationComment: statement,
@@ -381,10 +378,10 @@ func (m *Marshaler) newOtherLicense(license string, text bool) *v2_3.OtherLicens
 	if text {
 		otherLicense.LicenseName = spdx.NoAssertionField
 		otherLicense.ExtractedText = license
-		otherLicense.LicenseComment = "The license text represents text found in package metadata and may not represent the full text of the license"
+		otherLicense.LicenseComment = spdx.LicenseTextComment
 	} else {
 		otherLicense.LicenseName = license
-		otherLicense.ExtractedText = fmt.Sprintf("This component is licensed under %q", license)
+		otherLicense.ExtractedText = spdx.LicenseNameText(license)
 	}
 	licenseID, err := spdx.CalcID(m.hasher, otherLicense)
 	if err != nil {

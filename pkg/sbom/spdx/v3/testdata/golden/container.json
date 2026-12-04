@@ -35,6 +35,12 @@
       "type": "SpdxDocument"
     },
     {
+      "creationInfo": "_:creationinfo",
+      "name": "CentOS",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Agent-3a857ae4b78bc0b1",
+      "type": "Agent"
+    },
+    {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
       "spdxId": "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Annotation-10f6ac6240062811",
@@ -161,12 +167,6 @@
     },
     {
       "creationInfo": "_:creationinfo",
-      "name": "CentOS",
-      "spdxId": "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Organization-3a857ae4b78bc0b1",
-      "type": "Organization"
-    },
-    {
-      "creationInfo": "_:creationinfo",
       "name": "aquasecurity",
       "spdxId": "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Organization-e95ddbd3c7e9d3fb",
       "type": "Organization"
@@ -179,7 +179,7 @@
       "software_primaryPurpose": "library",
       "software_sourceInfo": "built package from: binutils 2.30-93.el8",
       "spdxId": "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Package-5d43902b18ed2e2c",
-      "suppliedBy": "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Organization-3a857ae4b78bc0b1",
+      "suppliedBy": "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Agent-3a857ae4b78bc0b1",
       "type": "software_Package",
       "verifiedUsing": [
         {
@@ -253,6 +253,7 @@
     {
       "creationInfo": "_:creationinfo",
       "element": [
+        "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Agent-3a857ae4b78bc0b1",
         "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Annotation-10f6ac6240062811",
         "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Annotation-1977792f537c7fd5",
         "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Annotation-1cd449b15753a3f8",
@@ -269,7 +270,6 @@
         "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#ContainerImage-9396d894cd0cb6cb",
         "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-18952773a7332d39",
         "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#OperatingSystem-20f7fa3049cc748c",
-        "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Organization-3a857ae4b78bc0b1",
         "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Organization-e95ddbd3c7e9d3fb",
         "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Package-5d43902b18ed2e2c",
         "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000001#Package-fb5630bc7d55a21c",
