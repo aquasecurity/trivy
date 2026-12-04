@@ -1042,6 +1042,568 @@ func Test_cargoAnalyzer_Analyze(t *testing.T) {
 				},
 			},
 		},
+		{
+			name: "workspace members depend on different versions of one crate",
+			file: "testdata/workspace-different-versions.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "c0568ce3b6f8ab1d",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"a@0.1.0",
+									"b@0.1.0",
+								},
+							},
+							{
+								ID:           "a@0.1.0",
+								Name:         "a",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   10,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@0.6.14",
+								},
+							},
+							{
+								ID:           "b@0.1.0",
+								Name:         "b",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 12,
+										EndLine:   18,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "smallvec@0.6.14",
+								Name:         "smallvec",
+								Version:      "0.6.14",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 32,
+										EndLine:   39,
+									},
+								},
+								DependsOn: []string{
+									"maybe-uninit@2.0.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 41,
+										EndLine:   45,
+									},
+								},
+							},
+							{
+								ID:           "maybe-uninit@2.0.0",
+								Name:         "maybe-uninit",
+								Version:      "2.0.0",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 26,
+										EndLine:   30,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "versionless git dependency is not matched to another member",
+			file: "testdata/workspace-git-and-version.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "c0568ce3b6f8ab1d",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"a@0.1.0",
+									"b@0.1.0",
+								},
+							},
+							{
+								ID:           "a@0.1.0",
+								Name:         "a",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   10,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "b@0.1.0",
+								Name:         "b",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 12,
+										EndLine:   17,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@0.6.14",
+								},
+							},
+							{
+								ID:           "smallvec@0.6.14",
+								Name:         "smallvec",
+								Version:      "0.6.14",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 25,
+										EndLine:   32,
+									},
+								},
+								DependsOn: []string{
+									"maybe-uninit@2.0.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 34,
+										EndLine:   37,
+									},
+								},
+							},
+							{
+								ID:           "maybe-uninit@2.0.0",
+								Name:         "maybe-uninit",
+								Version:      "2.0.0",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 19,
+										EndLine:   23,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "inherited dependency keeps its version beside another dev version",
+			file: "testdata/workspace-inherit-dev-version.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "5229efa78c3c4901",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"member@0.1.0",
+								},
+							},
+							{
+								ID:           "member@0.1.0",
+								Name:         "member",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 11,
+										EndLine:   17,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 28,
+										EndLine:   32,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "target-specific table keeps a different version",
+			file: "testdata/target-specific-versions.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "app@0.1.0",
+								Name:         "app",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipRoot,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   11,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@0.6.14",
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "smallvec@0.6.14",
+								Name:         "smallvec",
+								Version:      "0.6.14",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 19,
+										EndLine:   26,
+									},
+								},
+								DependsOn: []string{
+									"maybe-uninit@2.0.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 28,
+										EndLine:   32,
+									},
+								},
+							},
+							{
+								ID:           "maybe-uninit@2.0.0",
+								Name:         "maybe-uninit",
+								Version:      "2.0.0",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 13,
+										EndLine:   17,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "root package and workspace dependencies keep different versions",
+			file: "testdata/root-and-workspace-deps.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "app@0.1.0",
+								Name:         "app",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipRoot,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   10,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@0.6.14",
+								},
+							},
+							{
+								ID:           "member@0.1.0",
+								Name:         "member",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 18,
+										EndLine:   23,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "smallvec@0.6.14",
+								Name:         "smallvec",
+								Version:      "0.6.14",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 25,
+										EndLine:   32,
+									},
+								},
+								DependsOn: []string{
+									"maybe-uninit@2.0.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 34,
+										EndLine:   38,
+									},
+								},
+							},
+							{
+								ID:           "maybe-uninit@2.0.0",
+								Name:         "maybe-uninit",
+								Version:      "2.0.0",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 12,
+										EndLine:   16,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "inherited git dependency is matched to the inheriting member",
+			file: "testdata/workspace-inherited-git.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "425d209edd3f083a",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"a@0.1.0",
+									"b@0.1.0",
+								},
+							},
+							{
+								ID:           "a@0.1.0",
+								Name:         "a",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   10,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "b@0.1.0",
+								Name:         "b",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 12,
+										EndLine:   17,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@0.6.14",
+								},
+							},
+							{
+								ID:           "smallvec@0.6.14",
+								Name:         "smallvec",
+								Version:      "0.6.14",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 25,
+										EndLine:   32,
+									},
+								},
+								DependsOn: []string{
+									"maybe-uninit@2.0.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 34,
+										EndLine:   37,
+									},
+								},
+							},
+							{
+								ID:           "maybe-uninit@2.0.0",
+								Name:         "maybe-uninit",
+								Version:      "2.0.0",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 19,
+										EndLine:   23,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "root git dependency is not matched to a member version",
+			file: "testdata/root-git-and-member-version.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "app@0.1.0",
+								Name:         "app",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipRoot,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   10,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "b@0.1.0",
+								Name:         "b",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 12,
+										EndLine:   17,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@0.6.14",
+								},
+							},
+							{
+								ID:           "smallvec@0.6.14",
+								Name:         "smallvec",
+								Version:      "0.6.14",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 25,
+										EndLine:   32,
+									},
+								},
+								DependsOn: []string{
+									"maybe-uninit@2.0.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 34,
+										EndLine:   37,
+									},
+								},
+							},
+							{
+								ID:           "maybe-uninit@2.0.0",
+								Name:         "maybe-uninit",
+								Version:      "2.0.0",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 19,
+										EndLine:   23,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
 	}
 
 	for _, tt := range tests {
