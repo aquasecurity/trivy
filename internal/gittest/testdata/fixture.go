@@ -6,7 +6,8 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/go-git/go-git/v5"
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/plumbing"
 	"github.com/magefile/mage/target"
 	"golang.org/x/xerrors"
 )
@@ -31,6 +32,7 @@ func Fixtures() error {
 
 	// Pull the repository if it already exists
 	if repo, err := git.PlainOpen(cloneDir); err == nil {
+		defer func() { _ = repo.Close() }()
 		slog.Info("Pulling...", slog.String("url", repoURL))
 		w, err := repo.Worktree()
 		if err != nil {
@@ -39,7 +41,7 @@ func Fixtures() error {
 		if err = w.Pull(&git.PullOptions{}); err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
 			return xerrors.Errorf("error pulling repository: %w", err)
 		}
-		if err = repo.Fetch(&git.FetchOptions{Tags: git.AllTags}); err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
+		if err = repo.Fetch(&git.FetchOptions{Tags: plumbing.AllTags}); err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
 			return xerrors.Errorf("error fetching tags: %w", err)
 		}
 		return nil
@@ -48,13 +50,13 @@ func Fixtures() error {
 	slog.Info("Cloning...", slog.String("url", repoURL))
 
 	// Clone the repository with all branches and tags
-	_, err := git.PlainClone(cloneDir, false, &git.CloneOptions{
+	repo, err := git.PlainClone(cloneDir, &git.CloneOptions{
 		URL:  repoURL,
-		Tags: git.AllTags,
+		Tags: plumbing.AllTags,
 	})
 	if err != nil {
 		return xerrors.Errorf("error cloning repository: %w", err)
 	}
 
-	return nil
+	return repo.Close()
 }

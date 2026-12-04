@@ -11,11 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/config"
-	"github.com/go-git/go-git/v5/plumbing"
-	"github.com/go-git/go-git/v5/plumbing/object"
-	"github.com/go-git/go-git/v5/plumbing/transport/http"
+	"github.com/go-git/go-git/v6"
+	"github.com/go-git/go-git/v6/config"
+	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/client"
+	"github.com/go-git/go-git/v6/plumbing/object"
+	"github.com/go-git/go-git/v6/plumbing/transport/http"
 	"github.com/sosedoff/gitkit"
 	"github.com/stretchr/testify/require"
 
@@ -56,29 +57,16 @@ func setupGitServer(t *testing.T, bareDir string, opts Options) *httptest.Server
 
 func NewServer(t *testing.T, repo, dir string, opts Options) *httptest.Server {
 	wtDir := t.TempDir()
-
-	// git init
-	r, err := git.PlainInit(wtDir, false)
-	require.NoError(t, err)
-
-	wt, err := r.Worktree()
-	require.NoError(t, err)
-
+	r := Init(t, wtDir)
 	testutil.CopyDir(t, dir, wtDir)
-
-	_, err = wt.Add(".")
-	require.NoError(t, err)
-
-	_, err = wt.Commit("initial commit", &git.CommitOptions{
-		Author: signature,
-	})
-	require.NoError(t, err)
+	CommitAll(t, r, "initial commit")
 
 	// Create a bare repository
 	bareDir := t.TempDir()
 	gitDir := filepath.Join(bareDir, repo+".git")
-	_, err = git.PlainClone(gitDir, true, &git.CloneOptions{URL: wtDir})
+	bare, err := git.PlainClone(gitDir, &git.CloneOptions{URL: wtDir, Bare: true})
 	require.NoError(t, err)
+	require.NoError(t, bare.Close())
 
 	return setupGitServer(t, bareDir, opts)
 }
@@ -89,18 +77,20 @@ func NewServerWithRepository(t *testing.T, repo, dir string, opts Options) *http
 	gitDir := filepath.Join(bareDir, repo+".git")
 
 	// Clone the existing repository as a bare repository
-	r, err := git.PlainClone(gitDir, true, &git.CloneOptions{
+	r, err := git.PlainClone(gitDir, &git.CloneOptions{
 		URL:  dir,
-		Tags: git.AllTags,
+		Tags: plumbing.AllTags,
+		Bare: true,
 	})
 	require.NoError(t, err)
+	t.Cleanup(func() { _ = r.Close() })
 
 	// Fetch all remote branches and create local branches
 	err = r.Fetch(&git.FetchOptions{
 		RefSpecs: []config.RefSpec{
 			"+refs/remotes/origin/*:refs/heads/*",
 		},
-		Tags: git.AllTags,
+		Tags: plumbing.AllTags,
 	})
 	if err != nil && !errors.Is(err, git.NoErrAlreadyUpToDate) {
 		require.NoError(t, err)
@@ -122,22 +112,42 @@ func NewTestServer(t *testing.T, opts Options) *httptest.Server {
 	return NewServerWithRepository(t, "test-repo", dir, opts)
 }
 
+func Init(t *testing.T, dir string, opts ...git.InitOption) *git.Repository {
+	t.Helper()
+	r, err := git.PlainInit(dir, false, opts...)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = r.Close() })
+	disableSigning(t, r)
+	return r
+}
+
 func Clone(t *testing.T, ts *httptest.Server, repo, worktree string, opts Options) *git.Repository {
 	cloneOptions := git.CloneOptions{
 		URL: ts.URL + "/" + repo + ".git",
 	}
 
 	if opts.Username != "" && opts.Password != "" {
-		cloneOptions.Auth = &http.BasicAuth{
+		cloneOptions.ClientOptions = append(cloneOptions.ClientOptions, client.WithHTTPAuth(&http.BasicAuth{
 			Username: opts.Username,
 			Password: opts.Password,
-		}
+		}))
 	}
 
-	r, err := git.PlainClone(worktree, false, &cloneOptions)
+	r, err := git.PlainClone(worktree, &cloneOptions)
 	require.NoError(t, err)
+	t.Cleanup(func() { _ = r.Close() })
+	disableSigning(t, r)
 
 	return r
+}
+
+func disableSigning(t *testing.T, r *git.Repository) {
+	t.Helper()
+	cfg, err := r.Config()
+	require.NoError(t, err)
+	cfg.Commit.GpgSign = config.OptBoolFalse
+	cfg.Tag.GpgSign = config.OptBoolFalse
+	require.NoError(t, r.SetConfig(cfg))
 }
 
 func CommitAll(t *testing.T, r *git.Repository, msg string) {
