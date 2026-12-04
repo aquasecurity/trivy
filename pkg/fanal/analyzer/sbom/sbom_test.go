@@ -380,6 +380,11 @@ func Test_packagingAnalyzer_Required(t *testing.T) {
 			want:     true,
 		},
 		{
+			name:     "spdx3.json",
+			filePath: "/test/result.spdx3.json",
+			want:     true,
+		},
+		{
 			name:     "json",
 			filePath: "/test/result.json",
 			want:     false,

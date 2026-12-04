@@ -3,6 +3,7 @@
 package integration
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"flag"
@@ -21,7 +22,7 @@ import (
 	cdx "github.com/CycloneDX/cyclonedx-go"
 	"github.com/google/jsonschema-go/jsonschema"
 	spdxjson "github.com/spdx/tools-golang/json"
-	"github.com/spdx/tools-golang/spdx"
+	"github.com/spdx/tools-golang/spdx/v2/v2_3"
 	"github.com/spdx/tools-golang/spdxlib"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
@@ -43,7 +44,10 @@ import (
 var update = flag.Bool("update", false, "update golden files")
 
 // Pin schemas to release tags so upstream branch changes do not affect validation.
-const SPDXSchema = "https://raw.githubusercontent.com/spdx/spdx-spec/v%s/schemas/spdx-schema.json"
+const (
+	SPDXSchema  = "https://raw.githubusercontent.com/spdx/spdx-spec/v%s/schemas/spdx-schema.json"
+	SPDX3Schema = "https://spdx.org/schema/3.0.1/spdx-json-schema.json"
+)
 
 // Golden file paths
 const (
@@ -108,6 +112,7 @@ const (
 	goldenCondaCycloneDX                         = "testdata/conda-cyclonedx.json.golden"
 	goldenCondaEnvironmentCycloneDX              = "testdata/conda-environment-cyclonedx.json.golden"
 	goldenCondaSPDX                              = "testdata/conda-spdx.json.golden"
+	goldenCondaSPDX3                             = "testdata/conda-spdx3.json.golden"
 	goldenDockerfile                             = "testdata/dockerfile.json.golden"
 	goldenDockerfileCustomPolicies               = "testdata/dockerfile-custom-policies.json.golden"
 	goldenDockerfileFilePattern                  = "testdata/dockerfile_file_pattern.json.golden"
@@ -331,7 +336,7 @@ func readCycloneDX(t *testing.T, filePath string) *cdx.BOM {
 	return bom
 }
 
-func readSpdxJson(t *testing.T, filePath string) *spdx.Document {
+func readSpdxJson(t *testing.T, filePath string) *v2_3.Document {
 	f, err := os.Open(filePath)
 	require.NoError(t, err)
 	defer f.Close()
@@ -401,6 +406,8 @@ func runTest(t *testing.T, osArgs []string, wantFile string, format types.Format
 		compareCycloneDX(t, wantFile, outputFile)
 	case types.FormatSPDXJSON:
 		compareSPDXJson(t, wantFile, outputFile)
+	case types.FormatSPDX3JSON:
+		compareSPDX3Json(t, wantFile, outputFile)
 	case types.FormatJSON:
 		compareReports(t, wantFile, outputFile, opts.override)
 	case types.FormatTemplate, types.FormatSarif, types.FormatGitHub:
@@ -467,6 +474,42 @@ func compareSPDXJson(t *testing.T, wantFile, gotFile string) {
 	validateReport(t, fmt.Sprintf(SPDXSchema, SPDXVersion), got)
 }
 
+// compareSPDX3Json compares SPDX 3.0 documents.
+// The graph of the document is sorted by Trivy, so the documents are compared as is
+// except for the document namespace, which contains a UUID.
+func compareSPDX3Json(t *testing.T, wantFile, gotFile string) {
+	want := readSpdx3Json(t, wantFile)
+	got := readSpdx3Json(t, gotFile)
+	assert.Equal(t, want, got)
+
+	// Validate SPDX output against the JSON schema
+	validateReport(t, SPDX3Schema, got)
+}
+
+func readSpdx3Json(t *testing.T, filePath string) map[string]any {
+	b, err := os.ReadFile(filePath)
+	require.NoError(t, err)
+
+	var doc struct {
+		Graph []struct {
+			Type   string `json:"type"`
+			SpdxID string `json:"spdxId"`
+		} `json:"@graph"`
+	}
+	require.NoError(t, json.Unmarshal(b, &doc))
+
+	// Mask the document namespace, which contains a UUID
+	for _, node := range doc.Graph {
+		if node.Type == "SpdxDocument" {
+			b = bytes.ReplaceAll(b, []byte(node.SpdxID), []byte("http://trivy.dev/namespace"))
+		}
+	}
+
+	var got map[string]any
+	require.NoError(t, json.Unmarshal(b, &got))
+	return got
+}
+
 func validateReport(t *testing.T, schemaURL string, report any) {
 	t.Helper()
 
@@ -479,8 +522,15 @@ func validateReport(t *testing.T, schemaURL string, report any) {
 		if resp.StatusCode != http.StatusOK {
 			return nil, fmt.Errorf("unexpected status %d fetching schema %s", resp.StatusCode, u)
 		}
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return nil, err
+		}
+		// The SPDX 3 schema uses the IRI pattern `^(?!_:).+:.+` with a negative lookahead,
+		// which is not supported by RE2. Replace it with the equivalent pattern.
+		body = bytes.ReplaceAll(body, []byte(`^(?!_:).+:.+`), []byte(`^(?:[^_]|_[^:]).*:.+`))
 		var s jsonschema.Schema
-		if err := json.NewDecoder(resp.Body).Decode(&s); err != nil {
+		if err := json.Unmarshal(body, &s); err != nil {
 			return nil, err
 		}
 		return &s, nil

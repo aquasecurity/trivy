@@ -19,11 +19,12 @@ func init() {
 	analyzer.RegisterAnalyzer(&sbomAnalyzer{})
 }
 
-const version = 2
+const version = 3
 
 var requiredSuffixes = []string{
 	".spdx",
 	".spdx.json",
+	".spdx3.json",
 	".cdx",
 	".cdx.json",
 }
