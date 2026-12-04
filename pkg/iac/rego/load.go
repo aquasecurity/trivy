@@ -34,6 +34,11 @@ func getModuleNamespace(module *ast.Module) string {
 	return strings.TrimPrefix(module.Package.Path.String(), "data.")
 }
 
+func topLevelNamespace(module *ast.Module) string {
+	topLevel, _, _ := strings.Cut(getModuleNamespace(module), ".")
+	return topLevel
+}
+
 func IsRegoFile(name string) bool {
 	return strings.HasSuffix(name, bundle.RegoExt) && !strings.HasSuffix(name, "_test"+bundle.RegoExt)
 }
@@ -100,13 +105,13 @@ func (s *Scanner) LoadPolicies(srcFS fs.FS) error {
 		s.policies = lo.Assign(s.policies, s.embeddedLibs)
 	}
 
-	var err error
+	userModules :=make(map[string]*ast.Module)
 	if len(s.policyDirs) > 0 {
 		loaded, err := LoadPoliciesFromDirs(srcFS, s.policyDirs...)
 		if err != nil {
 			return fmt.Errorf("failed to load rego checks from %s: %w", s.policyDirs, err)
 		}
-		maps.Copy(s.policies, loaded)
+		maps.Copy(userModules, loaded)
 		s.logger.Debug("Checks from disk are loaded", log.Int("count", len(loaded)))
 	}
 
@@ -115,9 +120,11 @@ func (s *Scanner) LoadPolicies(srcFS fs.FS) error {
 		if err != nil {
 			return fmt.Errorf("failed to load rego checks from reader(s): %w", err)
 		}
-		maps.Copy(s.policies, loaded)
+		maps.Copy(userModules, loaded)
 		s.logger.Debug("Checks from readers are loaded", log.Int("count", len(loaded)))
 	}
+	maps.Copy(s.policies, userModules)
+	s.warnSkippedNamespaces(userModules)
 
 	// gather namespaces
 	uniq := set.New[string]()
@@ -139,6 +146,30 @@ func (s *Scanner) LoadPolicies(srcFS fs.FS) error {
 	s.store = store
 
 	return s.compilePolicies(srcFS, s.policyDirs)
+}
+
+func (s *Scanner) warnSkippedNamespaces(modules map[string]*ast.Module) {
+	skipped := set.New[string]()
+	for _, module := range modules {
+		topLevel := topLevelNamespace(module)
+		if s.ruleNamespaces.Contains(topLevel) {
+			continue
+		}
+		hasDeny := slices.ContainsFunc(module.Rules, func(rule *ast.Rule) bool {
+			return isEnforcedRule(rule.Head.Name.String())
+		})
+		if hasDeny {
+			skipped.Append(topLevel)
+		}
+	}
+
+	for _, namespace := range slices.Sorted(skipped.Iter()) {
+		s.logger.Warn(
+			"Checks are skipped because their namespace is not listed in the check namespaces. Add it to run them",
+			log.String("namespace", namespace),
+			log.String("details", doc.URL("guide/scanner/misconfiguration/custom", "package")),
+		)
+	}
 }
 
 func (s *Scanner) fallbackChecks(compiler *ast.Compiler) {
