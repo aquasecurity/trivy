@@ -2,7 +2,6 @@ package log
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -18,7 +17,7 @@ func TestJSONHandler(t *testing.T) {
 	logger := New(newJSONHandler(&output, LevelInfo))
 	logger.Debug("hidden")
 	logger.Info("listening", String("address", "localhost:8080"))
-	logger.Log(context.Background(), LevelFatal, "startup failed", Err(errors.New("test error")))
+	logger.Log(t.Context(), LevelFatal, "startup failed", Err(errors.New("test error")))
 
 	decoder := json.NewDecoder(&output)
 	var record map[string]any

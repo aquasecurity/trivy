@@ -63,6 +63,8 @@ Please be aware: canary builds might have critical bugs, so they are not recomme
 trivy <target> [--scanners <scanner1,scanner2>] <subject>
 ```
 
+Use `--log-format json` to emit structured logs on standard error. Text logs are the default.
+
 Examples:
 
 ```bash
