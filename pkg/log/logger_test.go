@@ -33,3 +33,38 @@ func TestJSONHandler(t *testing.T) {
 	assert.Equal(t, "test error", record["err"])
 	assert.ErrorIs(t, decoder.Decode(&record), io.EOF)
 }
+
+func TestJSONHandlerContext(t *testing.T) {
+	ctx := WithContextPrefix(t.Context(), "vuln")
+	ctx = WithContextAttrs(ctx, FilePath("/a/sbom.json"))
+
+	var textOutput, jsonOutput bytes.Buffer
+	New(NewHandler(&textOutput, nil)).InfoContext(ctx, "Loaded")
+	assert.Contains(t, textOutput.String(), `[vuln] Loaded`)
+	assert.Contains(t, textOutput.String(), `file_path="/a/sbom.json"`)
+
+	logger := New(newJSONHandler(&jsonOutput, LevelInfo)).With(Prefix("default"))
+	logger.InfoContext(ctx, "Loaded")
+	logger.WithGroup("scan").With(String("target", "image")).InfoContext(ctx, "Loaded", Prefix("override"))
+	logger.Info("Loaded")
+
+	decoder := json.NewDecoder(&jsonOutput)
+	var record map[string]any
+	require.NoError(t, decoder.Decode(&record))
+	assert.Equal(t, "Loaded", record[slog.MessageKey])
+	assert.Equal(t, "vuln", record[prefixKey])
+	assert.Equal(t, "/a/sbom.json", record["file_path"])
+
+	record = nil
+	require.NoError(t, decoder.Decode(&record))
+	assert.Equal(t, map[string]any{
+		"target":    "image",
+		"file_path": "/a/sbom.json",
+		prefixKey:   "override",
+	}, record["scan"])
+	assert.NotContains(t, record, prefixKey)
+
+	record = nil
+	require.NoError(t, decoder.Decode(&record))
+	assert.Equal(t, "default", record[prefixKey])
+}

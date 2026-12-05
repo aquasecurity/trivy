@@ -1,11 +1,13 @@
 package log
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
+	"strings"
 
 	"github.com/samber/lo"
 )
@@ -64,22 +66,50 @@ func InitLoggerWithFormat(debug, disable bool, format string) {
 	slog.SetDefault(New(h))
 }
 
-// jsonHandler identifies the default JSON handler so fatal logs keep the selected
-// format even when other logs have been disabled.
+// jsonHandler adds Trivy's contextual fields to the standard JSON handler.
 type jsonHandler struct {
 	slog.Handler
+	prefix logPrefix
 }
 
 func newJSONHandler(out io.Writer, level slog.Level) *jsonHandler {
-	return &jsonHandler{slog.NewJSONHandler(out, &slog.HandlerOptions{
+	return &jsonHandler{Handler: slog.NewJSONHandler(out, &slog.HandlerOptions{
 		Level: level,
 		ReplaceAttr: func(groups []string, attr slog.Attr) slog.Attr {
+			if isLogPrefix(attr) {
+				return slog.Attr{}
+			}
 			if len(groups) == 0 && attr.Key == slog.LevelKey && attr.Value.Any() == LevelFatal {
 				return slog.String(slog.LevelKey, "FATAL")
 			}
 			return attr
 		},
 	})}
+}
+
+func (h *jsonHandler) Handle(ctx context.Context, r slog.Record) error {
+	prefix := cmp.Or(string(findKey[logPrefix](prefixKey, r)), contextualPrefix(ctx), string(h.prefix))
+	r = r.Clone()
+	r.AddAttrs(contextualAttrs(ctx)...)
+	if prefix != "" {
+		r.AddAttrs(slog.String(prefixKey, strings.TrimSuffix(strings.TrimPrefix(prefix, "["), "] ")))
+	}
+	return h.Handler.Handle(ctx, r)
+}
+
+func (h *jsonHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
+	derived := *h
+	for _, attr := range attrs {
+		if prefix, ok := attr.Value.Any().(logPrefix); ok {
+			derived.prefix = prefix
+		}
+	}
+	derived.Handler = h.Handler.WithAttrs(attrs)
+	return &derived
+}
+
+func (h *jsonHandler) WithGroup(name string) slog.Handler {
+	return &jsonHandler{Handler: h.Handler.WithGroup(name), prefix: h.prefix}
 }
 
 var (

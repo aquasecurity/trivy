@@ -130,6 +130,8 @@ If you want to omit even the subcommand, you can use `TRIVY_RUN_AS_PLUGIN` envir
 $ TRIVY_RUN_AS_PLUGIN=kubectl trivy job your-job -- --format json
 ```
 
+In this mode, the Trivy launcher uses text logs. The plugin controls its own output format.
+
 ## Installing and Running Plugins on the fly
 `trivy plugin run` installs a plugin and runs it on the fly.
 If the plugin is already present in the cache, the installation is skipped.

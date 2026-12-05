@@ -45,12 +45,13 @@ var (
 		TelemetrySafe: true,
 	}
 	LogFormatFlag = Flag[string]{
-		Name:       "log-format",
-		ConfigName: "log-format",
-		Default:    log.FormatText,
-		Values:     []string{log.FormatText, log.FormatJSON},
-		Usage:      "log output format",
-		Persistent: true,
+		Name:          "log-format",
+		ConfigName:    "log-format",
+		Default:       log.FormatText,
+		Values:        []string{log.FormatText, log.FormatJSON},
+		Usage:         "log output format",
+		Persistent:    true,
+		TelemetrySafe: true,
 	}
 	InsecureFlag = Flag[bool]{
 		Name:          "insecure",
