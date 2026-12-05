@@ -11,6 +11,9 @@ import (
 )
 
 const (
+	FormatText = "text"
+	FormatJSON = "json"
+
 	LevelDebug = slog.LevelDebug
 	LevelInfo  = slog.LevelInfo
 	LevelWarn  = slog.LevelWarn
@@ -39,9 +42,19 @@ func New(h slog.Handler) *Logger {
 
 // InitLogger initializes the logger variable and flushes the buffered logs if needed.
 func InitLogger(debug, disable bool) {
+	InitLoggerWithFormat(debug, disable, FormatText)
+}
+
+// InitLoggerWithFormat initializes the default logger with the selected output format.
+func InitLoggerWithFormat(debug, disable bool, format string) {
 	level := lo.Ternary(debug, slog.LevelDebug, slog.LevelInfo)
 	out := lo.Ternary(disable, io.Discard, io.Writer(os.Stderr))
-	h := NewHandler(out, &Options{Level: level})
+	var h slog.Handler
+	if format == FormatJSON {
+		h = newJSONHandler(out, level)
+	} else {
+		h = NewHandler(out, &Options{Level: level})
+	}
 
 	// Flush the buffered logs if needed.
 	if d, ok := slog.Default().Handler().(*DeferredHandler); ok {
@@ -49,6 +62,24 @@ func InitLogger(debug, disable bool) {
 	}
 
 	slog.SetDefault(New(h))
+}
+
+// jsonHandler identifies the default JSON handler so fatal logs keep the selected
+// format even when other logs have been disabled.
+type jsonHandler struct {
+	slog.Handler
+}
+
+func newJSONHandler(out io.Writer, level slog.Level) *jsonHandler {
+	return &jsonHandler{slog.NewJSONHandler(out, &slog.HandlerOptions{
+		Level: level,
+		ReplaceAttr: func(groups []string, attr slog.Attr) slog.Attr {
+			if len(groups) == 0 && attr.Key == slog.LevelKey && attr.Value.Any() == LevelFatal {
+				return slog.String(slog.LevelKey, "FATAL")
+			}
+			return attr
+		},
+	})}
 }
 
 var (
@@ -85,9 +116,12 @@ func Errorf(format string, args ...any) { slog.Default().Error(fmt.Sprintf(forma
 // Fatal for logging fatal errors
 func Fatal(msg string, args ...any) {
 	// Fatal errors should be logged to stderr even if the logger is disabled.
-	if h, ok := slog.Default().Handler().(*ColorHandler); ok {
+	switch h := slog.Default().Handler().(type) {
+	case *ColorHandler:
 		h.out = os.Stderr
-	} else {
+	case *jsonHandler:
+		slog.SetDefault(New(newJSONHandler(os.Stderr, slog.LevelInfo)))
+	default:
 		slog.SetDefault(New(NewHandler(os.Stderr, &Options{})))
 	}
 	slog.Default().Log(context.Background(), LevelFatal, msg, args...)
