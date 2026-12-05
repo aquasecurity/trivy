@@ -55,7 +55,7 @@ func adaptPostgreSQLFlexibleServer(resource azure.Resource, deployment azure.Dep
 		geoRedundantBackupEnabled = parsed
 	}
 
-	return database.PostgreSQLServer{
+	server := database.PostgreSQLServer{
 		Metadata: resource.Metadata,
 		Server: database.Server{
 			Metadata:                  resource.Metadata,
@@ -68,6 +68,10 @@ func adaptPostgreSQLFlexibleServer(resource azure.Resource, deployment azure.Dep
 		GeoRedundantBackupEnabled: geoRedundantBackupEnabled,
 		ThreatDetectionPolicy:     adaptFlexibleThreatDetectionPolicy(resource, deployment),
 	}
+	if versionVal := resource.Properties.GetMapValue("version"); versionVal.Kind == azure.KindString && versionVal.AsString() != "" {
+		server.Version = iacTypes.String(versionVal.AsString(), versionVal.GetMetadata())
+	}
+	return server
 }
 
 func adaptFlexibleThreatDetectionPolicy(resource azure.Resource, deployment azure.Deployment) database.ThreatDetectionPolicy {

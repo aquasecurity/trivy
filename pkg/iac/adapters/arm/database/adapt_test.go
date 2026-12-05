@@ -834,7 +834,74 @@ func TestAdapt(t *testing.T) {
 				},
 			},
 		},
-	}
+		{
+			name: "postgresql flexible server version is read",
+			source: `{
+  "resources": [
+    {
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+      "name": "pg-18",
+      "properties": {
+        "version": "18"
+      }
+    },
+    {
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+      "name": "pg-16",
+      "properties": {
+        "version": "16"
+      }
+    },
+    {
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+      "name": "pg-no-version",
+      "properties": {}
+    }
+  ]
+}`,
+			expected: database.Database{
+				PostgreSQLServers: []database.PostgreSQLServer{
+					{
+						Server: database.Server{
+							EnableSSLEnforcement:      types.BoolTest(true),
+							MinimumTLSVersion:         types.StringTest("TLS1_2"),
+							EnablePublicNetworkAccess: types.BoolTest(true),
+						},
+						Version: types.StringTest("18"),
+						Config: database.PostgresSQLConfig{
+							LogCheckpoints:    types.BoolTest(true),
+							LogConnections:    types.BoolTest(true),
+							LogDisconnections: types.BoolTest(true),
+						},
+					},
+					{
+						Server: database.Server{
+							EnableSSLEnforcement:      types.BoolTest(true),
+							MinimumTLSVersion:         types.StringTest("TLS1_2"),
+							EnablePublicNetworkAccess: types.BoolTest(true),
+						},
+						Version: types.StringTest("16"),
+						Config: database.PostgresSQLConfig{
+							LogCheckpoints:    types.BoolTest(true),
+							LogConnections:    types.BoolTest(true),
+							LogDisconnections: types.BoolTest(true),
+						},
+					},
+					{
+						Server: database.Server{
+							EnableSSLEnforcement:      types.BoolTest(true),
+							MinimumTLSVersion:         types.StringTest("TLS1_2"),
+							EnablePublicNetworkAccess: types.BoolTest(true),
+						},
+						Config: database.PostgresSQLConfig{
+							LogCheckpoints:    types.BoolTest(true),
+							LogConnections:    types.BoolTest(true),
+							LogDisconnections: types.BoolTest(true),
+						},
+					},
+				},
+			},
+		}}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
