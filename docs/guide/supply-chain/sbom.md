@@ -1845,6 +1845,28 @@ In SPDX, if a package was read from its own file, such as a JAR or a metadata fi
 ]
 ```
 
+SPDX 3.0 follows the same rules, but the hashes are in `verifiedUsing` of the package or the file element. The `SourcedDigest` annotation is a separate `Annotation` element whose `subject` is the package, and the value is in `statement` after the `SourcedDigest: ` prefix.
+
+```json
+{
+  "type": "software_Package",
+  "spdxId": "http://trivy.dev/container_image/alpine:3.10-4a3d1a8e-1f3b-4e6c-9d2a-6b1f0c2e7d55#Package-5d43902b18ed2e2c",
+  "verifiedUsing": [
+    {
+      "type": "Hash",
+      "algorithm": "sha1",
+      "hashValue": "b1d943abdafd90a5481993600d7ea690f64c6871"
+    }
+  ]
+},
+{
+  "type": "Annotation",
+  "annotationType": "other",
+  "subject": "http://trivy.dev/container_image/alpine:3.10-4a3d1a8e-1f3b-4e6c-9d2a-6b1f0c2e7d55#Package-5d43902b18ed2e2c",
+  "statement": "SourcedDigest: apk-installed-db:sha1:b1d943abdafd90a5481993600d7ea690f64c6871"
+}
+```
+
 When Trivy reads an SBOM, it restores the sources from these properties. The restored source is what the SBOM claims, and Trivy does not verify it. A hash without a property gets the `sbom` source.
 
 ## Scanning

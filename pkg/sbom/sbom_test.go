@@ -133,7 +133,15 @@ func TestDetectFormat(t *testing.T) {
 				],
 				"@graph": []
 			}`,
-			want: sbom.FormatSPDX3JSON,
+			want: sbom.FormatUnknown,
+		},
+		{
+			name: "SPDX 3.1 JSON",
+			input: `{
+				"@context": "https://spdx.org/rdf/3.1/spdx-context.jsonld",
+				"@graph": []
+			}`,
+			want: sbom.FormatUnknown,
 		},
 		{
 			name: "JSON-LD with another context",

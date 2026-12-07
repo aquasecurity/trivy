@@ -204,7 +204,7 @@ func (s *docState) elementIRI(elementType string, v any) string {
 func (s *docState) addRootPackage(root *core.Component) error {
 	id, err := spdx.RootID(s.hasher, root)
 	if err != nil {
-		return xerrors.Errorf("failed to get %s package ID: %w", id, err)
+		return xerrors.Errorf("failed to get %s package ID: %w", root.Name, err)
 	}
 
 	pkg := &v3_0.Package{
@@ -520,8 +520,6 @@ func primaryPurpose(t core.ComponentType) v3_0.SoftwarePurpose {
 		return v3_0.SoftwarePurpose_Application
 	case core.TypePlatform:
 		return v3_0.SoftwarePurpose_Platform
-	case core.TypeLibrary:
-		return v3_0.SoftwarePurpose_Library
 	default:
 		return v3_0.SoftwarePurpose_Library
 	}

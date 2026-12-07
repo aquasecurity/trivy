@@ -71,8 +71,8 @@ type spdxHeader struct {
 }
 
 type spdx3Header struct {
-	// The context is either a string or an array of strings and objects.
-	Context json.RawMessage `json:"@context"`
+	// The SPDX 3.0 JSON schema requires the context to be a single string, not an array.
+	Context string `json:"@context"`
 }
 
 // sigstoreBundle represents the structure of a Sigstore bundle
@@ -135,23 +135,9 @@ func IsSPDX3JSON(r io.ReadSeeker) (bool, error) {
 		return false, nil
 	}
 
-	var ctx any
-	if err := json.Unmarshal(header.Context, &ctx); err != nil {
-		return false, nil
-	}
-
-	contexts, ok := ctx.([]any)
-	if !ok {
-		contexts = []any{ctx}
-	}
-	for _, c := range contexts {
-		// e.g. https://spdx.org/rdf/3.0.1/spdx-context.jsonld
-		if s, ok := c.(string); ok && strings.HasPrefix(s, "https://spdx.org/rdf/3.0.") &&
-			strings.HasSuffix(s, "/spdx-context.jsonld") {
-			return true, nil
-		}
-	}
-	return false, nil
+	// e.g. https://spdx.org/rdf/3.0.1/spdx-context.jsonld
+	return strings.HasPrefix(header.Context, "https://spdx.org/rdf/3.0.") &&
+		strings.HasSuffix(header.Context, "/spdx-context.jsonld"), nil
 }
 
 func IsSPDXTV(r io.ReadSeeker) (bool, error) {
