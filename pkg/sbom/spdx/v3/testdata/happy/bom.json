@@ -317,6 +317,11 @@
       "type": "software_Package",
       "verifiedUsing": [
         {
+          "algorithm": "blake3",
+          "hashValue": "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262",
+          "type": "Hash"
+        },
+        {
           "algorithm": "sha1",
           "hashValue": "1ff2cf7a0a53c1e83c8649f27b95aaa07bd4a83e",
           "type": "Hash"

@@ -20,6 +20,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/report"
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
 	sbomio "github.com/aquasecurity/trivy/pkg/sbom/io"
+	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
 	tspdx "github.com/aquasecurity/trivy/pkg/sbom/spdx/v3"
 	"github.com/aquasecurity/trivy/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/uuid"
@@ -379,18 +380,22 @@ func TestMarshaler_Marshal(t *testing.T) {
 			// Not compare BOM
 			wantSBOM.BOM, gotSBOM.BOM = nil, nil
 
-			// The licenses are normalized when they are marshaled
-			for _, sbom := range []*types.SBOM{&wantSBOM, &gotSBOM} {
-				for _, info := range sbom.Packages {
-					for i := range info.Packages {
-						info.Packages[i].Licenses = nil
+			// The licenses of a package are written as one normalized license expression
+			normalize := func(pkgs ftypes.Packages) {
+				for i, pkg := range pkgs {
+					if len(pkg.Licenses) == 0 {
+						continue
 					}
+					expr, _, err := spdx.NormalizeLicenses(hasher, pkg.Licenses)
+					require.NoError(t, err)
+					pkgs[i].Licenses = []string{expr}
 				}
-				for _, app := range sbom.Applications {
-					for i := range app.Packages {
-						app.Packages[i].Licenses = nil
-					}
-				}
+			}
+			for _, info := range wantSBOM.Packages {
+				normalize(info.Packages)
+			}
+			for _, app := range wantSBOM.Applications {
+				normalize(app.Packages)
 			}
 			assert.Equal(t, wantSBOM, gotSBOM)
 		})
