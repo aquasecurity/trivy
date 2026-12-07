@@ -299,18 +299,10 @@ func (s *docState) addLicenses(pkg *v3_0.Package, c *core.Component) error {
 		return nil
 	}
 
-	customLicenses := make(map[string]*v3_0.SimpleLicensingText) // licenseID -> text
-	newOtherLicense := func(license string, text bool) string {
-		id, element := s.newOtherLicense(license, text)
-		customLicenses[id] = element
-		return id
-	}
-
-	expr := spdx.JoinLicenses(c.Licenses, newOtherLicense)
-	normalized, err := spdx.NormalizeLicenseExpression(expr, newOtherLicense)
+	normalized, others, err := spdx.NormalizeLicenses(s.hasher, c.Licenses)
 	if err != nil {
 		// Not fail on the invalid license
-		s.logger.Warn("Unable to marshal SPDX licenses", log.String("license", expr))
+		s.logger.Warn("Unable to marshal SPDX licenses", log.Err(err))
 		return nil
 	}
 
@@ -320,12 +312,10 @@ func (s *docState) addLicenses(pkg *v3_0.Package, c *core.Component) error {
 			ID:                s.elementIRI(elementLicenseExpr, normalized),
 			LicenseExpression: normalized,
 		}
-		licenseIDs := lo.Keys(customLicenses)
-		sort.Strings(licenseIDs)
-		for _, id := range licenseIDs {
+		for _, other := range others {
 			licenseExpr.CustomIdToUris = append(licenseExpr.CustomIdToUris, &v3_0.DictionaryEntry{
-				Key:   id,
-				Value: customLicenses[id].ID,
+				Key:   other.ID,
+				Value: s.addLicenseText(other).ID,
 			})
 		}
 		s.licenseExprs[normalized] = licenseExpr
@@ -338,36 +328,18 @@ func (s *docState) addLicenses(pkg *v3_0.Package, c *core.Component) error {
 	return nil
 }
 
-// newOtherLicense creates the text of a license that is not included in the SPDX license list.
-// It returns the ID that is used in the license expression instead of the license.
-func (s *docState) newOtherLicense(license string, text bool) (string, *v3_0.SimpleLicensingText) {
-	hash := struct {
-		License string
-		Text    bool
-	}{
-		License: license,
-		Text:    text,
-	}
-	licenseID, err := spdx.CalcID(s.hasher, hash)
-	if err != nil {
-		// This must be an unattainable case.
-		s.logger.Warn("Unable to calculate SPDX licenses ID", log.String("license", license), log.Err(err))
-		licenseID = license
-	}
-
+// addLicenseText adds the text of a license that is not included in the SPDX license list.
+func (s *docState) addLicenseText(other spdx.OtherLicense) *v3_0.SimpleLicensingText {
+	// The text has the same hash as the license ID: LicenseRef-<hash> -> LicenseText-<hash>.
+	id := s.iri(elementLicenseText + strings.TrimPrefix(other.ID, spdx.LicenseRefPrefix))
 	element := &v3_0.SimpleLicensingText{
-		ID: s.iri(elementLicenseText + "-" + licenseID),
+		ID:          id,
+		Name:        other.Name,
+		LicenseText: other.Text,
+		Comment:     other.Comment,
 	}
-	if text {
-		element.LicenseText = license
-		element.Comment = spdx.LicenseTextComment
-	} else {
-		element.Name = license
-		element.LicenseText = spdx.LicenseNameText(license)
-	}
-	s.licenseTexts[element.ID] = element
-
-	return spdx.LicenseRefPrefix + "-" + licenseID, element
+	s.licenseTexts[id] = element
+	return element
 }
 
 // addFiles adds the files of the component and the relationships between them and the package.

@@ -10,10 +10,12 @@ import (
 	"github.com/mitchellh/hashstructure/v2"
 	"github.com/package-url/packageurl-go"
 	"github.com/samber/lo"
+	"github.com/spdx/tools-golang/spdx/v2/v2_3"
 	"golang.org/x/xerrors"
 
 	"github.com/aquasecurity/trivy/pkg/licensing"
 	"github.com/aquasecurity/trivy/pkg/licensing/expression"
+	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
 	"github.com/aquasecurity/trivy/pkg/uuid"
 	xslices "github.com/aquasecurity/trivy/pkg/x/slices"
@@ -194,9 +196,69 @@ func PropertyStatements(c *core.Component) []string {
 	return statements
 }
 
-// JoinLicenses joins licenses into one expression.
+// OtherLicense is a license that is not included in the SPDX license list.
+type OtherLicense struct {
+	ID      string // LicenseRef-<hash>, the ID of the license in the license expression
+	Name    string // The name of the license; empty if the license is a text
+	Text    string
+	Comment string
+}
+
+// NormalizeLicenses joins the licenses into one SPDX license expression.
+// The licenses that are not included in the SPDX license list are replaced with their IDs
+// and returned as other licenses sorted by ID.
+func NormalizeLicenses(h Hash, licenses []string) (string, []OtherLicense, error) {
+	otherLicenses := make(map[string]OtherLicense) // ID -> license
+	addOtherLicense := func(license string, text bool) string {
+		otherLicense := newOtherLicense(h, license, text)
+		otherLicenses[otherLicense.ID] = otherLicense
+		return otherLicense.ID
+	}
+
+	expr := joinLicenses(licenses, addOtherLicense)
+	normalized, err := normalizeLicenseExpression(expr, addOtherLicense)
+	if err != nil {
+		return "", nil, xerrors.Errorf("unable to normalize %q: %w", expr, err)
+	}
+
+	others := lo.Values(otherLicenses)
+	slices.SortFunc(others, func(a, b OtherLicense) int {
+		return strings.Compare(a.ID, b.ID)
+	})
+	return normalized, others, nil
+}
+
+// newOtherLicense creates the license that is not included in the SPDX license list.
+func newOtherLicense(h Hash, license string, text bool) OtherLicense {
+	// The ID is the hash of the SPDX 2.3 license, so the IDs are the same in all SPDX versions.
+	otherLicense := v2_3.OtherLicense{}
+	if text {
+		otherLicense.LicenseName = NoAssertionField
+		otherLicense.ExtractedText = license
+		otherLicense.LicenseComment = LicenseTextComment
+	} else {
+		otherLicense.LicenseName = license
+		otherLicense.ExtractedText = LicenseNameText(license)
+	}
+	licenseID, err := CalcID(h, otherLicense)
+	if err != nil {
+		// This must be an unattainable case.
+		log.WithPrefix(log.PrefixSPDX).Warn("Unable to calculate SPDX licenses ID",
+			log.String("license", license), log.Err(err))
+		licenseID = license
+	}
+
+	return OtherLicense{
+		ID:      LicenseRefPrefix + "-" + licenseID,
+		Name:    lo.Ternary(text, "", license),
+		Text:    otherLicense.ExtractedText,
+		Comment: otherLicense.LicenseComment,
+	}
+}
+
+// joinLicenses joins licenses into one expression.
 // newOtherLicense is called for each license text and returns the ID to use in the expression instead.
-func JoinLicenses(licenses []string, newOtherLicense func(license string, text bool) string) string {
+func joinLicenses(licenses []string, newOtherLicense func(license string, text bool) string) string {
 	return strings.Join(xslices.Map(licenses, func(license string) string {
 		// We need to save text licenses before normalization,
 		// because it is impossible to handle all cases possible in the text.
@@ -212,10 +274,10 @@ func JoinLicenses(licenses []string, newOtherLicense func(license string, text b
 	}), " AND ")
 }
 
-// NormalizeLicenseExpression normalizes the license expression for SPDX.
+// normalizeLicenseExpression normalizes the license expression for SPDX.
 // newOtherLicense is called for each license that is not included in the SPDX license list
 // and returns the ID to use in the expression instead.
-func NormalizeLicenseExpression(license string, newOtherLicense func(license string, text bool) string) (string, error) {
+func normalizeLicenseExpression(license string, newOtherLicense func(license string, text bool) string) (string, error) {
 	replaceOtherLicenses := func(expr expression.Expression) expression.Expression {
 		var licenseName string
 		switch e := expr.(type) {

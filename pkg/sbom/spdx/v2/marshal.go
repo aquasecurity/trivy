@@ -353,45 +353,24 @@ func (m *Marshaler) spdxLicense(c *core.Component) (string, []*v2_3.OtherLicense
 }
 
 func (m *Marshaler) normalizeLicenses(licenses []string) (string, []*v2_3.OtherLicense) {
-	var otherLicenses = make(map[string]*v2_3.OtherLicense) // licenseID -> OtherLicense
-
-	newOtherLicense := func(license string, text bool) string {
-		otherLicense := m.newOtherLicense(license, text)
-		otherLicenses[otherLicense.LicenseIdentifier] = otherLicense
-		return otherLicense.LicenseIdentifier
-	}
-
-	license := spdx.JoinLicenses(licenses, newOtherLicense)
-	normalizedLicense, err := spdx.NormalizeLicenseExpression(license, newOtherLicense)
+	license, others, err := spdx.NormalizeLicenses(m.hasher, licenses)
 	if err != nil {
 		// Not fail on the invalid license
-		m.logger.Warn("Unable to marshal SPDX licenses", log.String("license", license))
+		m.logger.Warn("Unable to marshal SPDX licenses", log.Err(err))
 		return "", nil
 	}
 
-	return normalizedLicense, lo.Ternary(len(otherLicenses) > 0, lo.Values(otherLicenses), nil)
-}
-
-// newOtherLicense create new OtherLicense for license not included in the SPDX license list
-func (m *Marshaler) newOtherLicense(license string, text bool) *v2_3.OtherLicense {
-	otherLicense := v2_3.OtherLicense{}
-	if text {
-		otherLicense.LicenseName = spdx.NoAssertionField
-		otherLicense.ExtractedText = license
-		otherLicense.LicenseComment = spdx.LicenseTextComment
-	} else {
-		otherLicense.LicenseName = license
-		otherLicense.ExtractedText = spdx.LicenseNameText(license)
+	var otherLicenses []*v2_3.OtherLicense
+	for _, other := range others {
+		otherLicenses = append(otherLicenses, &v2_3.OtherLicense{
+			LicenseIdentifier: other.ID,
+			// The license name is required in SPDX 2.3.
+			LicenseName:    lo.Ternary(other.Name != "", other.Name, spdx.NoAssertionField),
+			ExtractedText:  other.Text,
+			LicenseComment: other.Comment,
+		})
 	}
-	licenseID, err := spdx.CalcID(m.hasher, otherLicense)
-	if err != nil {
-		// This must be an unattainable case.
-		m.logger.Warn("Unable to calculate SPDX licenses ID", log.String("license", license), log.Err(err))
-		licenseID = license
-	}
-	otherLicense.LicenseIdentifier = spdx.LicenseRefPrefix + "-" + licenseID
-
-	return &otherLicense
+	return license, otherLicenses
 }
 
 func (m *Marshaler) spdxChecksums(digests []digest.SourcedDigest) []common.Checksum {
