@@ -102,6 +102,8 @@ $ trivy sbom spdx3.json
 ```
 
 The format is detected by the `@context` of the document, not by the file name.
+Trivy reads SPDX 3.0 documents with `trivy sbom`, in `*.spdx`, `*.spdx.json` and `*.spdx3.json` files inside the scanned target, and from [OCI referrers](container_image.md#discover-sbom-referencing-the-container-image) with the `application/spdx+json` artifact type.
+SPDX 3.0 attestations (in-toto attestations and Sigstore bundles with an SPDX 3.0 predicate) are not supported yet.
 Trivy takes the packages, their package URLs, checksums, files, licenses, `contains` and `dependsOn` relationships and the annotations with properties.
 The package that the root `software_Sbom` or the `SpdxDocument` points to is the root component.
 The type of a component is taken from `software_primaryPurpose`, and an unknown purpose is handled as a library.

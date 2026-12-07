@@ -254,6 +254,21 @@ func TestArtifact_InspectOCIReferrerSBOM(t *testing.T) {
 			wantBlobs: wantBlobsCycloneDX,
 		},
 		{
+			name: "SPDX 3.0 SBOM",
+			setup: func(t *testing.T) (string, []string) {
+				ref, subjectDesc := registrytest.PushRandomImage(t, registryHost, "test/spdx3", "latest")
+
+				sbomContent, err := os.ReadFile("testdata/spdx3.json")
+				require.NoError(t, err)
+
+				registrytest.PushReferrer(t, registryHost, "test/spdx3", subjectDesc, oci.SPDXArtifactType, sbomContent)
+
+				return ref.String(),
+					[]string{fmt.Sprintf("%s/test/spdx3@%s", registryHost, subjectDesc.Digest.String())}
+			},
+			wantType: ftypes.TypeSPDX,
+		},
+		{
 			name: "Sigstore bundle",
 			setup: func(t *testing.T) (string, []string) {
 				ref, subjectDesc := registrytest.PushRandomImage(t, registryHost, "test/sigstore", "latest")
