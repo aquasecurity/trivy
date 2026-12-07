@@ -42,3 +42,8 @@ This project is a web application that allows to load a Trivy report in json for
 This project is a web application designed to help you visualize Trivy image scan reports. It enriches the data with additional exploitability metrics from EPSS, Metasploit, and Exploit-DB, updated daily.
 
 👉 Get it at: <https://plopsec.com> | <https://github.com/pl0psec/plopsec.com>
+
+## CybeDefend (Community)
+CybeDefend is a self-hosted AppSec platform that runs Trivy on dependencies, infrastructure as code and container images, or imports any Trivy SARIF report, and shows the findings in one dashboard next to the other scanners' results.
+
+👉 Get it at: <https://github.com/CybeDefend/cybedefend>
