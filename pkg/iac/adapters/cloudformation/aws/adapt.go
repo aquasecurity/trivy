@@ -18,8 +18,10 @@ import (
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/elasticache"
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/elasticsearch"
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/elb"
+	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/emr"
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/iam"
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/kinesis"
+	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/kms"
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/lambda"
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/mq"
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/cloudformation/aws/msk"
@@ -57,9 +59,11 @@ func Adapt(cfFile parser.FileContext) aws.AWS {
 		ElastiCache:   elasticache.Adapt(cfFile),
 		Elasticsearch: elasticsearch.Adapt(cfFile),
 		ELB:           elb.Adapt(cfFile),
+		EMR:           emr.Adapt(cfFile),
 		MSK:           msk.Adapt(cfFile),
 		MQ:            mq.Adapt(cfFile),
 		Kinesis:       kinesis.Adapt(cfFile),
+		KMS:           kms.Adapt(cfFile),
 		Lambda:        lambda.Adapt(cfFile),
 		Neptune:       neptune.Adapt(cfFile),
 		RDS:           rds.Adapt(cfFile),
