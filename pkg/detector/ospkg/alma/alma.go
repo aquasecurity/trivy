@@ -56,6 +56,7 @@ func (s *Scanner) Detect(ctx context.Context, osVer string, _ *ftypes.Repository
 		advisories, err := s.vs.Get(db.GetParams{
 			Release: osVer,
 			PkgName: pkgName,
+			Arch:    pkg.Arch,
 		})
 		if err != nil {
 			return nil, xerrors.Errorf("failed to get AlmaLinux advisories: %w", err)
