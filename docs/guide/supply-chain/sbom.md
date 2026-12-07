@@ -1758,7 +1758,8 @@ $ trivy image --format spdx3-json --output result.spdx3.json alpine:3.15
 
 The output is a JSON-LD document with the SPDX 3.0.1 context and a flat `@graph` of elements.
 It contains the packages, files, relationships, licenses, checksums and package URLs, as the SPDX 2.3 output does.
-The `spdxId` of an element is `http://trivy.dev/<target type>/<target name>-<UUID>#<element ID>`, e.g. `http://trivy.dev/container_image/alpine:3.15-bbe0096f-0ed0-47b4-bbea-82121a9201f1#Package-652652be8b6dd1b9`.
+The `spdxId` of an element is `http://trivy.dev/<target type>/<target name>-<hash>#<element ID>`, e.g. `http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Package-652652be8b6dd1b9`.
+The hash is calculated from the packages, the relationships and the Trivy version, so scanning the same target with the same content gives the same IDs, and a different content gives different IDs.
 The characters that are not allowed in an IRI, such as spaces, `#` and `?` in the name of the target, are percent-encoded.
 The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDXRef-` prefix, so the elements of both documents can be matched.
 
@@ -1773,10 +1774,10 @@ The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDX
       "@id": "_:creationinfo",
       "created": "2025-02-13T12:22:22Z",
       "createdBy": [
-        "http://trivy.dev/container_image/alpine:3.15-bbe0096f-0ed0-47b4-bbea-82121a9201f1#Organization-e95ddbd3c7e9d3fb"
+        "http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Organization-e95ddbd3c7e9d3fb"
       ],
       "createdUsing": [
-        "http://trivy.dev/container_image/alpine:3.15-bbe0096f-0ed0-47b4-bbea-82121a9201f1#Tool-trivy"
+        "http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Tool-trivy"
       ],
       "specVersion": "3.0.1",
       "type": "CreationInfo"
@@ -1788,7 +1789,7 @@ The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDX
       "software_packageVersion": "1.2.2-r7",
       "software_primaryPurpose": "library",
       "software_sourceInfo": "built package from: musl 1.2.2-r7",
-      "spdxId": "http://trivy.dev/container_image/alpine:3.15-bbe0096f-0ed0-47b4-bbea-82121a9201f1#Package-652652be8b6dd1b9",
+      "spdxId": "http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Package-652652be8b6dd1b9",
       "type": "software_Package"
     }
   ]
@@ -1851,7 +1852,7 @@ SPDX 3.0 follows the same rules, but the hashes are in `verifiedUsing` of the pa
 ```json
 {
   "type": "software_Package",
-  "spdxId": "http://trivy.dev/container_image/alpine:3.10-4a3d1a8e-1f3b-4e6c-9d2a-6b1f0c2e7d55#Package-5d43902b18ed2e2c",
+  "spdxId": "http://trivy.dev/container_image/alpine:3.10-2f8a5d9c1e7b3a64#Package-5d43902b18ed2e2c",
   "verifiedUsing": [
     {
       "type": "Hash",
@@ -1863,7 +1864,7 @@ SPDX 3.0 follows the same rules, but the hashes are in `verifiedUsing` of the pa
 {
   "type": "Annotation",
   "annotationType": "other",
-  "subject": "http://trivy.dev/container_image/alpine:3.10-4a3d1a8e-1f3b-4e6c-9d2a-6b1f0c2e7d55#Package-5d43902b18ed2e2c",
+  "subject": "http://trivy.dev/container_image/alpine:3.10-2f8a5d9c1e7b3a64#Package-5d43902b18ed2e2c",
   "statement": "SourcedDigest: apk-installed-db:sha1:b1d943abdafd90a5481993600d7ea690f64c6871"
 }
 ```

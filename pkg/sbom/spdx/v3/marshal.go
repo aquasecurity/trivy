@@ -24,6 +24,7 @@ import (
 	sbomio "github.com/aquasecurity/trivy/pkg/sbom/io"
 	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
 	"github.com/aquasecurity/trivy/pkg/types"
+	"github.com/aquasecurity/trivy/pkg/uuid"
 )
 
 const (
@@ -81,7 +82,22 @@ func (m *Marshaler) MarshalReport(ctx context.Context, report types.Report) (*v3
 
 func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v3_0.Document, error) {
 	root := bom.Root()
-	state := m.newDocState(ctx, root)
+
+	// The IDs of all the components, including the root
+	ids := make(map[uuid.UUID]string)
+	for id, c := range bom.Components() {
+		pkgID, err := spdx.PackageID(m.hasher, c)
+		if err != nil {
+			return nil, xerrors.Errorf("failed to get %s package ID: %w", c.Name, err)
+		}
+		ids[id] = pkgID
+	}
+
+	namespace, err := m.documentNamespace(bom, ids)
+	if err != nil {
+		return nil, xerrors.Errorf("failed to calculate the document namespace: %w", err)
+	}
+	state := m.newDocState(ctx, namespace)
 
 	if root != nil {
 		// The root package is the scanned target, such as a container image or a repository.
@@ -97,7 +113,7 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v3_0.Document,
 		if c.Root {
 			continue
 		}
-		if err := state.addPackage(c); err != nil {
+		if err := state.addPackage(c, ids[c.ID()]); err != nil {
 			return nil, xerrors.Errorf("spdx package error: %w", err)
 		}
 	}
@@ -142,11 +158,11 @@ type relationshipKey struct {
 	typ  v3_0.RelationshipType
 }
 
-func (m *Marshaler) newDocState(ctx context.Context, root *core.Component) *docState {
+func (m *Marshaler) newDocState(ctx context.Context, namespace string) *docState {
 	s := &docState{
 		hasher:        m.hasher,
 		logger:        m.logger,
-		namespace:     documentNamespace(root),
+		namespace:     namespace,
 		packages:      make(map[string]*v3_0.Package),
 		agents:        make(map[string]*v3_0.Agent),
 		files:         make(map[string]*v3_0.File),
@@ -177,15 +193,43 @@ func (m *Marshaler) newDocState(ctx context.Context, root *core.Component) *docS
 }
 
 // documentNamespace returns the namespace of the element IRIs.
+// The namespace ends with the hash of the content of the document,
+// so the same scan has the same IDs, and different documents have different IDs.
+// The creation time is not part of the hash.
 // The name of the root can contain characters that are not allowed in an IRI, e.g. spaces, "#" and "?",
 // so the path of the namespace is percent-encoded.
-func documentNamespace(root *core.Component) string {
-	path := strings.TrimPrefix(spdx.RootDocumentNamespace(root), spdx.DocumentNamespace)
-	return spdx.DocumentNamespace + (&url.URL{Path: path}).EscapedPath()
+func (m *Marshaler) documentNamespace(bom *core.BOM, ids map[uuid.UUID]string) (string, error) {
+	components := lo.Values(ids)
+	sort.Strings(components)
+
+	var relationships []string
+	for from, rels := range bom.Relationships() {
+		for _, rel := range rels {
+			relationships = append(relationships, fmt.Sprintf("%s %s %s", ids[from], rel.Type, ids[rel.Dependency]))
+		}
+	}
+	sort.Strings(relationships)
+
+	content := struct {
+		ToolVersion   string
+		Components    []string
+		Relationships []string
+	}{
+		ToolVersion:   m.appVersion,
+		Components:    components,
+		Relationships: relationships,
+	}
+	hash, err := spdx.CalcID(m.hasher, content)
+	if err != nil {
+		return "", err
+	}
+
+	path := strings.TrimPrefix(spdx.RootDocumentNamespaceWithID(bom.Root(), hash), spdx.DocumentNamespace)
+	return spdx.DocumentNamespace + (&url.URL{Path: path}).EscapedPath(), nil
 }
 
 // iri returns the IRI of the element with the given local ID.
-// The namespace is the document namespace of SPDX 2.3 with the percent-encoded path.
+// The namespace is built by documentNamespace.
 // The local IDs of the root, the packages and the files are the same as the SPDX 2.3 element IDs.
 func (s *docState) iri(localID string) string {
 	return s.namespace + "#" + localID
@@ -242,11 +286,7 @@ func (s *docState) addRootPackage(root *core.Component) error {
 }
 
 // addPackage adds the package of a non-root component of any type with its licenses and files.
-func (s *docState) addPackage(c *core.Component) error {
-	id, err := spdx.PackageID(s.hasher, c)
-	if err != nil {
-		return xerrors.Errorf("failed to get package ID: %w", err)
-	}
+func (s *docState) addPackage(c *core.Component, id string) error {
 	// PackageID has a prefix only for the OS, application and library types,
 	// so the ID of another type starts with "-", e.g. "-1bc9b21ab626a71" for a platform.
 	// Prefix it with the type, as the root does: "Platform-1bc9b21ab626a71".
@@ -281,10 +321,10 @@ func (s *docState) addPackage(c *core.Component) error {
 	s.addAnnotations(pkg, c)
 	s.packages[c.ID().String()] = pkg
 
-	if err = s.addLicenses(pkg, c); err != nil {
+	if err := s.addLicenses(pkg, c); err != nil {
 		return xerrors.Errorf("spdx license error: %w", err)
 	}
-	if err = s.addFiles(pkg, c); err != nil {
+	if err := s.addFiles(pkg, c); err != nil {
 		return xerrors.Errorf("spdx files error: %w", err)
 	}
 	return nil

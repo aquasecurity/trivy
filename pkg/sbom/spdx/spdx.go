@@ -113,15 +113,21 @@ func FileID(h Hash, filePath string) (string, error) {
 	return elementID(ElementFile, pkgID), nil
 }
 
+// RootDocumentNamespace returns the document namespace that ends with a random UUID.
 func RootDocumentNamespace(root *core.Component) string {
+	return RootDocumentNamespaceWithID(root, uuid.New().String())
+}
+
+// RootDocumentNamespaceWithID returns the document namespace that ends with the given ID.
+func RootDocumentNamespaceWithID(root *core.Component, id string) string {
 	if root == nil {
-		return fmt.Sprintf("%s/%s/%s", DocumentNamespace, NoRoot, uuid.New().String())
+		return fmt.Sprintf("%s/%s/%s", DocumentNamespace, NoRoot, id)
 	}
 	return fmt.Sprintf("%s/%s/%s-%s",
 		DocumentNamespace,
 		string(root.Type),
 		strings.ReplaceAll(strings.ReplaceAll(root.Name, "https://", ""), "http://", ""), // remove http(s):// prefix when scanning repos
-		uuid.New().String(),
+		id,
 	)
 }
 

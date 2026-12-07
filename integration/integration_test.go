@@ -475,8 +475,8 @@ func compareSPDXJson(t *testing.T, wantFile, gotFile string) {
 }
 
 // compareSPDX3Json compares SPDX 3.0 documents.
-// The graph of the document is sorted by Trivy, so the documents are compared as is
-// except for the document namespace, which contains a UUID.
+// The graph of the document is sorted by Trivy, and the IDs don't depend on the scan time,
+// so the documents are compared as is.
 func compareSPDX3Json(t *testing.T, wantFile, gotFile string) {
 	want := readSpdx3Json(t, wantFile)
 	got := readSpdx3Json(t, gotFile)
@@ -489,21 +489,6 @@ func compareSPDX3Json(t *testing.T, wantFile, gotFile string) {
 func readSpdx3Json(t *testing.T, filePath string) map[string]any {
 	b, err := os.ReadFile(filePath)
 	require.NoError(t, err)
-
-	var doc struct {
-		Graph []struct {
-			Type   string `json:"type"`
-			SpdxID string `json:"spdxId"`
-		} `json:"@graph"`
-	}
-	require.NoError(t, json.Unmarshal(b, &doc))
-
-	// Mask the document namespace, which contains a UUID
-	for _, node := range doc.Graph {
-		if node.Type == "SpdxDocument" {
-			b = bytes.ReplaceAll(b, []byte(node.SpdxID), []byte("http://trivy.dev/namespace"))
-		}
-	}
 
 	var got map[string]any
 	require.NoError(t, json.Unmarshal(b, &got))
