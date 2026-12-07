@@ -98,6 +98,31 @@ var (
 		{ID: "python-dateutil@2.9.0.post0", DependsOn: []string{"six@1.17.0"}},
 	}
 
+	// uv 0.10.12
+	// pyproject.toml of the "repro" project, locked with `uv lock`:
+	//   requires-python = ">=3.11"
+	//   dependencies = ["numpy>=2; python_version >= '3.12'"]
+	//   [dependency-groups]
+	//   dev = ["pandas>=3"]
+	// The root package only refers to numpy 2.5.5. numpy 2.4.6 is only required by pandas on
+	// Python 3.11, and pandas is a dev dependency, so the two numpy versions differ in both
+	// Relationship and Dev.
+	// sdist and wheels entries are removed from the lock file.
+	uvDevVersions = []ftypes.Package{
+		{ID: "repro@0.1.0", Name: "repro", Version: "0.1.0", Relationship: ftypes.RelationshipRoot},
+		{ID: "numpy@2.5.5", Name: "numpy", Version: "2.5.5", Relationship: ftypes.RelationshipDirect},
+		{ID: "pandas@3.1.2", Name: "pandas", Version: "3.1.2", Relationship: ftypes.RelationshipDirect, Dev: true},
+		{ID: "numpy@2.4.6", Name: "numpy", Version: "2.4.6", Relationship: ftypes.RelationshipIndirect, Dev: true},
+		{ID: "python-dateutil@4.0.0", Name: "python-dateutil", Version: "4.0.0", Relationship: ftypes.RelationshipIndirect, Dev: true},
+		{ID: "tzdata@2026.6", Name: "tzdata", Version: "2026.6", Relationship: ftypes.RelationshipIndirect, Dev: true},
+	}
+
+	uvDevVersionsDeps = []ftypes.Dependency{
+		{ID: "pandas@3.1.2", DependsOn: []string{"numpy@2.4.6", "numpy@2.5.5", "python-dateutil@4.0.0", "tzdata@2026.6"}},
+		{ID: "python-dateutil@4.0.0", DependsOn: []string{"tzdata@2026.6"}},
+		{ID: "repro@0.1.0", DependsOn: []string{"numpy@2.5.5", "pandas@3.1.2"}},
+	}
+
 	uvWorkspaceVirtual = []ftypes.Package{
 		{ID: "a@0.1.0", Name: "a", Version: "0.1.0", Relationship: ftypes.RelationshipWorkspace},
 		{ID: "b@0.1.0", Name: "b", Version: "0.1.0", Relationship: ftypes.RelationshipWorkspace},

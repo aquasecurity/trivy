@@ -31,6 +31,12 @@ func TestParser_Parse(t *testing.T) {
 			wantDeps: uvMultipleVersionsDeps,
 		},
 		{
+			name:     "versions of the same package with different relationship and dev",
+			file:     "testdata/uv_dev_versions.lock",
+			wantPkgs: uvDevVersions,
+			wantDeps: uvDevVersionsDeps,
+		},
+		{
 			name:     "workspace without root package",
 			file:     "testdata/uv_workspace_virtual.lock",
 			wantPkgs: uvWorkspaceVirtual,

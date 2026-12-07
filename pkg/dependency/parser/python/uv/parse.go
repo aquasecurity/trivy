@@ -28,10 +28,11 @@ func (l Lock) packages() map[string][]Package {
 	})
 }
 
-// resolve returns the locked packages a dependency refers to.
-// uv records the version of a dependency when several versions of the package are locked.
-func resolve(dep Dependency, packages map[string][]Package) []Package {
-	return lo.Filter(packages[dep.Name], func(pkg Package, _ int) bool {
+// resolve returns the locked package a dependency refers to.
+// uv records the version of a dependency when several versions of the package are locked,
+// so a dependency without a version refers to the only locked version of the package.
+func resolve(dep Dependency, packages map[string][]Package) (Package, bool) {
+	return lo.Find(packages[dep.Name], func(pkg Package) bool {
 		return dep.Version == "" || pkg.Version == dep.Version
 	})
 }
@@ -64,36 +65,32 @@ func walkPackageDeps(pkg Package, packages map[string][]Package, visited set.Set
 	}
 	visited.Append(pkgID)
 	for _, dep := range pkg.nonDevDeps() {
-		for _, depPkg := range resolve(dep, packages) {
+		if depPkg, ok := resolve(dep, packages); ok {
 			walkPackageDeps(depPkg, packages, visited)
 		}
 	}
 }
 
 // rootAndWorkspaces walks the lockfile packages once and returns the name of the root
-// package (empty if there is none), the set of workspace member names, and the set of
-// direct dependency names collected from the root and every workspace member. The root
-// and workspaces are the entry points of the dependency graph: everything reachable from
+// package (empty if there is none) and the set of workspace member names. The root and
+// workspaces are the entry points of the dependency graph: everything reachable from
 // them is a production dependency.
-func (l Lock) rootAndWorkspaces() (root string, workspaces, directDeps set.Set[string], err error) {
+func (l Lock) rootAndWorkspaces() (root string, workspaces set.Set[string], err error) {
 	workspaces = set.New[string]()
-	directDeps = set.New[string]()
 
 	for _, pkg := range l.Packages {
 		switch {
 		case pkg.isRoot():
 			if root != "" {
-				return "", nil, nil, xerrors.New("uv lockfile must contain 1 root package")
+				return "", nil, xerrors.New("uv lockfile must contain 1 root package")
 			}
 			root = pkg.Name
-			directDeps.Append(pkg.directDeps().names().Items()...)
 		case slices.Contains(l.Manifest.Members, pkg.Name):
 			workspaces.Append(pkg.Name)
-			directDeps.Append(pkg.directDeps().names().Items()...)
 		}
 	}
 
-	return root, workspaces, directDeps, nil
+	return root, workspaces, nil
 }
 
 type Package struct {
@@ -103,6 +100,17 @@ type Package struct {
 	Dependencies         Dependencies            `toml:"dependencies"`
 	DevDependencies      map[string]Dependencies `toml:"dev-dependencies"`
 	OptionalDependencies map[string]Dependencies `toml:"optional-dependencies"`
+}
+
+// dependsOn returns the IDs of the locked packages the package directly depends on.
+func (p Package) dependsOn(packages map[string][]Package) set.Set[string] {
+	ids := set.New[string]()
+	for _, dep := range p.directDeps() {
+		if depPkg, ok := resolve(dep, packages); ok {
+			ids.Append(packageID(depPkg.Name, depPkg.Version))
+		}
+	}
+	return ids
 }
 
 func (p Package) directDeps() Dependencies {
@@ -122,12 +130,6 @@ func (p Package) nonDevDeps() Dependencies {
 }
 
 type Dependencies []Dependency
-
-func (d Dependencies) names() set.Set[string] {
-	return set.New(lo.Map(d, func(dep Dependency, _ int) string {
-		return dep.Name
-	})...)
-}
 
 // https://github.com/astral-sh/uv/blob/f7d647e81d7e1e3be189324b06024ed2057168e6/crates/uv-resolver/src/lock/mod.rs#L572-L579
 func (p Package) isRoot() bool {
@@ -156,12 +158,20 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 		return nil, nil, xerrors.Errorf("failed to decode uv lock file: %w", err)
 	}
 
-	root, workspaces, directDeps, err := lock.rootAndWorkspaces()
+	root, workspaces, err := lock.rootAndWorkspaces()
 	if err != nil {
 		return nil, nil, err
 	}
 
 	packages := lock.packages()
+
+	// Direct dependencies are the packages the root package or a workspace member depends on.
+	directDeps := set.New[string]()
+	for _, pkg := range lock.Packages {
+		if pkg.Name == root || workspaces.Contains(pkg.Name) {
+			directDeps.Append(pkg.dependsOn(packages).Items()...)
+		}
+	}
 
 	// Production dependencies are the packages reachable from the root package
 	// or, for workspace lockfiles, any workspace member package.
@@ -180,7 +190,7 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 			relationship = ftypes.RelationshipRoot
 		case workspaces.Contains(pkg.Name):
 			relationship = ftypes.RelationshipWorkspace
-		case directDeps.Contains(pkg.Name):
+		case directDeps.Contains(pkgID):
 			relationship = ftypes.RelationshipDirect
 		}
 
@@ -192,12 +202,7 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 			Dev:          !prodDeps.Contains(pkgID),
 		})
 
-		dependsOn := set.New[string]()
-		for _, dep := range pkg.directDeps() {
-			for _, depPkg := range resolve(dep, packages) {
-				dependsOn.Append(packageID(depPkg.Name, depPkg.Version))
-			}
-		}
+		dependsOn := pkg.dependsOn(packages)
 		// The root package depends on every workspace member
 		if pkg.Name == root {
 			for name := range workspaces.Iter() {
