@@ -123,6 +123,11 @@ func RootDocumentNamespace(root *core.Component) string {
 	)
 }
 
+// IsNoLicense returns true if the license field has no license information.
+func IsNoLicense(license string) bool {
+	return license == "" || license == NoneField || license == NoAssertionField
+}
+
 func PackageDownloadLocation(root *core.Component) string {
 	location := NoneField
 	// this field is used for git/mercurial/subversion/bazaar:

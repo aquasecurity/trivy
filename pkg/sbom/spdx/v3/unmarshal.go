@@ -118,7 +118,7 @@ func (s *SPDX) parseRelationships(doc *v3_0.Document, components map[string]*cor
 			// TODO: map the other dependency types (hasStaticLink, hasDynamicLink, hasOptionalDependency,
 			// hasProvidedDependency, hasPrerequisite) to RelationshipDependsOn and hasOptionalComponent to RelationshipContains.
 			case v3_0.RelationshipType_HasDeclaredLicense:
-				if license, ok := to.(*v3_0.LicenseExpression); ok && !isNoLicense(license.LicenseExpression) {
+				if license, ok := to.(*v3_0.LicenseExpression); ok && !spdx.IsNoLicense(license.LicenseExpression) {
 					parent.Licenses = append(parent.Licenses, license.LicenseExpression)
 				}
 			case v3_0.RelationshipType_Contains:
@@ -248,9 +248,4 @@ func (s *SPDX) parsePURL(pkg *v3_0.Package) (*packageurl.PackageURL, error) {
 		return nil, xerrors.Errorf("failed to parse purl from string: %w", err)
 	}
 	return &packageURL, nil
-}
-
-// isNoLicense returns true if the license expression says that there is no license information.
-func isNoLicense(expr string) bool {
-	return expr == spdx.NoneField || expr == spdx.NoAssertionField
 }
