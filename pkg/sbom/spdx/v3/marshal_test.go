@@ -209,8 +209,9 @@ func TestMarshaler_Marshal(t *testing.T) {
 			name: "fs scan with various licenses",
 			inputReport: types.Report{
 				SchemaVersion: report.SchemaVersion,
-				ArtifactName:  "pom.xml",
-				ArtifactType:  ftypes.TypeFilesystem,
+				// The characters that are not allowed in an IRI are percent-encoded in the IDs.
+				ArtifactName: "my project #1/pom.xml",
+				ArtifactType: ftypes.TypeFilesystem,
 				Results: types.Results{
 					{
 						Target: "pom.xml",

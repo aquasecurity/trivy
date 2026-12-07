@@ -1760,6 +1760,7 @@ The output is a JSON-LD document with the SPDX 3.0.1 context and a flat `@graph`
 It follows the same rules as the SPDX 2.3 output.
 The packages, files, relationships, licenses, checksums and package URLs of the SPDX 2.3 output are all there.
 The `spdxId` of an element is the SPDX 2.3 document namespace and the SPDX 2.3 element ID separated by `#`.
+The characters that are not allowed in an IRI, such as spaces, `#` and `?` in the name of the target, are percent-encoded.
 
 <details>
 <summary>Result (an excerpt)</summary>

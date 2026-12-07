@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"slices"
 	"sort"
 	"strings"
@@ -145,7 +146,7 @@ func (m *Marshaler) newDocState(ctx context.Context, root *core.Component) *docS
 	s := &docState{
 		hasher:        m.hasher,
 		logger:        m.logger,
-		namespace:     spdx.RootDocumentNamespace(root),
+		namespace:     documentNamespace(root),
 		packages:      make(map[string]*v3_0.Package),
 		agents:        make(map[string]*v3_0.Agent),
 		files:         make(map[string]*v3_0.File),
@@ -175,8 +176,16 @@ func (m *Marshaler) newDocState(ctx context.Context, root *core.Component) *docS
 	return s
 }
 
+// documentNamespace returns the namespace of the element IRIs.
+// The name of the root can contain characters that are not allowed in an IRI, e.g. spaces, "#" and "?",
+// so the path of the namespace is percent-encoded.
+func documentNamespace(root *core.Component) string {
+	path := strings.TrimPrefix(spdx.RootDocumentNamespace(root), spdx.DocumentNamespace)
+	return spdx.DocumentNamespace + (&url.URL{Path: path}).EscapedPath()
+}
+
 // iri returns the IRI of the element with the given local ID.
-// The namespace is the same as the document namespace of SPDX 2.3.
+// The namespace is the document namespace of SPDX 2.3 with the percent-encoded path.
 // The local IDs of the root, the packages and the files are the same as the SPDX 2.3 element IDs.
 func (s *docState) iri(localID string) string {
 	return s.namespace + "#" + localID

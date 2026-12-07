@@ -5,20 +5,20 @@
       "@id": "_:creationinfo",
       "created": "2021-08-25T12:20:30Z",
       "createdBy": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Organization-e95ddbd3c7e9d3fb"
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Organization-e95ddbd3c7e9d3fb"
       ],
       "createdUsing": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Tool-trivy"
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Tool-trivy"
       ],
       "specVersion": "3.0.1",
       "type": "CreationInfo"
     },
     {
       "creationInfo": "_:creationinfo",
-      "name": "pom.xml",
+      "name": "my project #1/pom.xml",
       "namespaceMap": [
         {
-          "namespace": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#",
+          "namespace": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#",
           "prefix": "SPDXRef",
           "type": "NamespaceMap"
         }
@@ -29,95 +29,95 @@
         "simpleLicensing"
       ],
       "rootElement": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Sbom"
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Sbom"
       ],
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001",
       "type": "SpdxDocument"
     },
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-2c6731a0f1b0bbb6",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-1a19c7295381c925",
       "statement": "PkgType: pom",
-      "subject": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
+      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
       "type": "Annotation"
     },
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-452d52cd91ad8709",
-      "statement": "Type: pom",
-      "subject": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-498e32cce1516c5d",
-      "statement": "PkgID: com.example:other:2.0.0::abcdef1234567002",
-      "subject": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-4b29b52740cb6da3",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-419e5c40d25876db",
       "statement": "SchemaVersion: 2",
-      "subject": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-340a6f62df359d6a",
+      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-fe0cebd5ff9d7a1c",
       "type": "Annotation"
     },
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-57523a9a3d9e5dd7",
-      "statement": "PkgType: pom",
-      "subject": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-9212563b4dd0c3d1",
-      "statement": "Class: lang-pkgs",
-      "subject": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-9c1d704ef84feae",
-      "statement": "PkgType: pom",
-      "subject": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-d4479e9832ae2ccc",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-45a99a2da1484787",
       "statement": "PkgID: com.example:another:3.0.0::abcdef1234567003",
-      "subject": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
+      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
       "type": "Annotation"
     },
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-f52c011c01647708",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-59547272572476a2",
+      "statement": "Class: lang-pkgs",
+      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-7c160f4c8f752fc3",
       "statement": "PkgID: com.example:example:1.0.0::abcdef1234567001",
-      "subject": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
+      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-9507a120df655a85",
+      "statement": "PkgType: pom",
+      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-c8a2db7f8aca0b16",
+      "statement": "PkgID: com.example:other:2.0.0::abcdef1234567002",
+      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-f38d4c903d13b3a8",
+      "statement": "Type: pom",
+      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-f9e15abfe003a50c",
+      "statement": "PkgType: pom",
+      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
       "type": "Annotation"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "pom.xml",
       "software_primaryPurpose": "application",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
-      "name": "pom.xml",
+      "name": "my project #1/pom.xml",
       "software_primaryPurpose": "source",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-340a6f62df359d6a",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-fe0cebd5ff9d7a1c",
       "type": "software_Package"
     },
     {
@@ -126,66 +126,66 @@
         {
           "key": "LicenseRef-34dfb99d7e45913f",
           "type": "DictionaryEntry",
-          "value": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-34dfb99d7e45913f"
+          "value": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-34dfb99d7e45913f"
         },
         {
           "key": "LicenseRef-71473b8eec5a8616",
           "type": "DictionaryEntry",
-          "value": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-71473b8eec5a8616"
+          "value": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-71473b8eec5a8616"
         },
         {
           "key": "LicenseRef-b7e6e0724c3b3c34",
           "type": "DictionaryEntry",
-          "value": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-b7e6e0724c3b3c34"
+          "value": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-b7e6e0724c3b3c34"
         },
         {
           "key": "LicenseRef-d8d90da002c83461",
           "type": "DictionaryEntry",
-          "value": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-d8d90da002c83461"
+          "value": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-d8d90da002c83461"
         }
       ],
       "simplelicensing_licenseExpression": "LicenseRef-b7e6e0724c3b3c34 AND (BSD-4-Clause OR LGPL-2.0-only) AND LicenseRef-d8d90da002c83461 AND AFL-3.0 WITH Autoconf-exception-3.0 AND LicenseRef-71473b8eec5a8616 AND LicenseRef-34dfb99d7e45913f",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-8e0f9788c911fd58",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-8e0f9788c911fd58",
       "type": "simplelicensing_LicenseExpression"
     },
     {
       "creationInfo": "_:creationinfo",
       "simplelicensing_licenseExpression": "MIT",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839",
       "type": "simplelicensing_LicenseExpression"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "UNKNOWN",
       "simplelicensing_licenseText": "This component is licensed under \"UNKNOWN\"",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-34dfb99d7e45913f",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-34dfb99d7e45913f",
       "type": "simplelicensing_SimpleLicensingText"
     },
     {
       "comment": "The license text represents text found in package metadata and may not represent the full text of the license",
       "creationInfo": "_:creationinfo",
       "simplelicensing_licenseText": "UNKNOWN",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-71473b8eec5a8616",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-71473b8eec5a8616",
       "type": "simplelicensing_SimpleLicensingText"
     },
     {
       "comment": "The license text represents text found in package metadata and may not represent the full text of the license",
       "creationInfo": "_:creationinfo",
       "simplelicensing_licenseText": "BSD-4-clause",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-b7e6e0724c3b3c34",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-b7e6e0724c3b3c34",
       "type": "simplelicensing_SimpleLicensingText"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "AFL-3.0 WITH wrong-exceptions",
       "simplelicensing_licenseText": "This component is licensed under \"AFL-3.0 WITH wrong-exceptions\"",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-d8d90da002c83461",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-d8d90da002c83461",
       "type": "simplelicensing_SimpleLicensingText"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "aquasecurity",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Organization-e95ddbd3c7e9d3fb",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Organization-e95ddbd3c7e9d3fb",
       "type": "Organization"
     },
     {
@@ -194,7 +194,7 @@
       "software_packageVersion": "2.0.0",
       "software_primaryPurpose": "library",
       "software_sourceInfo": "package found in: pom.xml",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
       "type": "software_Package"
     },
     {
@@ -204,7 +204,7 @@
       "software_packageVersion": "1.0.0",
       "software_primaryPurpose": "library",
       "software_sourceInfo": "package found in: pom.xml",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
       "type": "software_Package"
     },
     {
@@ -213,136 +213,136 @@
       "software_packageVersion": "3.0.0",
       "software_primaryPurpose": "library",
       "software_sourceInfo": "package found in: pom.xml",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
-      "relationshipType": "hasDeclaredLicense",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-17be4bc349a4299a",
-      "to": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-8e0f9788c911fd58"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
+      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-fe0cebd5ff9d7a1c",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-27fe1322b66cdf9e",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-21edd0110e0c1ced",
       "to": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db"
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
+      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
       "relationshipType": "hasDeclaredLicense",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-2ffc710b88cd2bb9",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-70bc1e0e07998914",
       "to": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839"
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-8e0f9788c911fd58"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
-      "relationshipType": "hasDeclaredLicense",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-872f598e1299eddd",
-      "to": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
-      "relationshipType": "hasConcludedLicense",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-9c448ce2b61f52a2",
-      "to": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
-      "relationshipType": "hasConcludedLicense",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-b343ec6384d8f28e",
-      "to": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-340a6f62df359d6a",
+      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-ddcb9c01efd45a3a",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-712b7a0e469a700",
       "to": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a"
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
-      "relationshipType": "hasConcludedLicense",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-ee49751b15add117",
+      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
+      "relationshipType": "hasDeclaredLicense",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-7a1b586d0c626ed7",
       "to": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-8e0f9788c911fd58"
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
+      "relationshipType": "hasDeclaredLicense",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-8af681378b37d80b",
+      "to": [
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
+      "relationshipType": "hasConcludedLicense",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-ae72d01865690676",
+      "to": [
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
+      "relationshipType": "hasConcludedLicense",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-ce753f83c103770a",
+      "to": [
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
+      "relationshipType": "hasConcludedLicense",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-da0c551c20c65af7",
+      "to": [
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-8e0f9788c911fd58"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
       "element": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-2c6731a0f1b0bbb6",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-452d52cd91ad8709",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-498e32cce1516c5d",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-4b29b52740cb6da3",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-57523a9a3d9e5dd7",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-9212563b4dd0c3d1",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-9c1d704ef84feae",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-d4479e9832ae2ccc",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-f52c011c01647708",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-340a6f62df359d6a",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-8e0f9788c911fd58",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-34dfb99d7e45913f",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-71473b8eec5a8616",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-b7e6e0724c3b3c34",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-d8d90da002c83461",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Organization-e95ddbd3c7e9d3fb",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-17be4bc349a4299a",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-27fe1322b66cdf9e",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-2ffc710b88cd2bb9",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-872f598e1299eddd",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-9c448ce2b61f52a2",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-b343ec6384d8f28e",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-ddcb9c01efd45a3a",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-ee49751b15add117",
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Tool-trivy"
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-1a19c7295381c925",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-419e5c40d25876db",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-45a99a2da1484787",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-59547272572476a2",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-7c160f4c8f752fc3",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-9507a120df655a85",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-c8a2db7f8aca0b16",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-f38d4c903d13b3a8",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Annotation-f9e15abfe003a50c",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Application-800d9e6e0f88ab3a",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-fe0cebd5ff9d7a1c",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-8e0f9788c911fd58",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseExpression-d847ad186b315839",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-34dfb99d7e45913f",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-71473b8eec5a8616",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-b7e6e0724c3b3c34",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#LicenseText-d8d90da002c83461",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Organization-e95ddbd3c7e9d3fb",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-68bd9e45fd54519f",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-69cd7625c68537c7",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Package-dc59a71f8606f5db",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-21edd0110e0c1ced",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-70bc1e0e07998914",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-712b7a0e469a700",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-7a1b586d0c626ed7",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-8af681378b37d80b",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-ae72d01865690676",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-ce753f83c103770a",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Relationship-da0c551c20c65af7",
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Tool-trivy"
       ],
       "rootElement": [
-        "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-340a6f62df359d6a"
+        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Filesystem-fe0cebd5ff9d7a1c"
       ],
       "software_sbomType": [
         "source"
       ],
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Sbom",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Sbom",
       "type": "software_Sbom"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "trivy-0.56.2",
-      "spdxId": "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Tool-trivy",
+      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-3ff14136-e09f-4df9-80ea-000000000001#Tool-trivy",
       "type": "Tool"
     }
   ]
