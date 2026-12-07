@@ -528,7 +528,7 @@ func validateReport(t *testing.T, schemaURL string, report any) {
 		}
 		// The SPDX 3 schema uses the IRI pattern `^(?!_:).+:.+` with a negative lookahead,
 		// which is not supported by RE2. Replace it with the equivalent pattern.
-		body = bytes.ReplaceAll(body, []byte(`^(?!_:).+:.+`), []byte(`^(?:[^_]|_[^:]).*:.+`))
+		body = bytes.ReplaceAll(body, []byte(`^(?!_:).+:.+`), []byte(`^(?:[^_\n]|_[^:\n]).*:.+`))
 		var s jsonschema.Schema
 		if err := json.Unmarshal(body, &s); err != nil {
 			return nil, err
