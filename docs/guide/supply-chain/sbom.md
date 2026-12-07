@@ -1757,10 +1757,10 @@ $ trivy image --format spdx3-json --output result.spdx3.json alpine:3.15
 ```
 
 The output is a JSON-LD document with the SPDX 3.0.1 context and a flat `@graph` of elements.
-It follows the same rules as the SPDX 2.3 output.
-The packages, files, relationships, licenses, checksums and package URLs of the SPDX 2.3 output are all there.
-The `spdxId` of an element is the SPDX 2.3 document namespace and the SPDX 2.3 element ID separated by `#`.
+It contains the packages, files, relationships, licenses, checksums and package URLs, as the SPDX 2.3 output does.
+The `spdxId` of an element is `http://trivy.dev/<target type>/<target name>-<UUID>#<element ID>`, e.g. `http://trivy.dev/container_image/alpine:3.15-bbe0096f-0ed0-47b4-bbea-82121a9201f1#Package-652652be8b6dd1b9`.
 The characters that are not allowed in an IRI, such as spaces, `#` and `?` in the name of the target, are percent-encoded.
+The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDXRef-` prefix, so the elements of both documents can be matched.
 
 <details>
 <summary>Result (an excerpt)</summary>
@@ -1798,7 +1798,7 @@ The characters that are not allowed in an IRI, such as spaces, `#` and `?` in th
 </details>
 
 The component type is in `software_primaryPurpose`.
-The properties that Trivy adds to the components are `Annotation` elements with the `Key: Value` statement, as in the SPDX 2.3 output.
+The properties that Trivy adds to the components are `Annotation` elements with the `Key: Value` statement.
 The `@graph` is sorted by `spdxId`, so the output of the same scan is stable.
 
 The following limitations apply:
