@@ -9,7 +9,9 @@ import (
 	"golang.org/x/xerrors"
 
 	"github.com/aquasecurity/trivy-db/pkg/db"
+	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/amazon"
+	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/vulnerability"
 	osver "github.com/aquasecurity/trivy/pkg/detector/ospkg/version"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/log"
@@ -88,6 +90,15 @@ func (s *Scanner) Detect(ctx context.Context, osVer string, _ *ftypes.Repository
 					Layer:            pkg.Layer,
 					Custom:           adv.Custom,
 					DataSource:       adv.DataSource,
+				}
+
+				// A CVE can have a different severity in each Amazon Linux release,
+				// so use the severity of the scanned release when the DB has it.
+				if adv.Severity != dbTypes.SeverityUnknown {
+					vuln.SeveritySource = vulnerability.Amazon
+					vuln.Vulnerability = dbTypes.Vulnerability{
+						Severity: adv.Severity.String(),
+					}
 				}
 				vulns = append(vulns, vuln)
 			}

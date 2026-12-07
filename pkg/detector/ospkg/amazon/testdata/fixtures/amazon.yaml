@@ -33,3 +33,4 @@
         - key: CVE-2026-6554
           value:
             FixedVersion: "14:1.10.7-1.amzn2027"
+            Severity: 3

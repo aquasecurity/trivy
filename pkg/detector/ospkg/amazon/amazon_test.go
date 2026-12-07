@@ -137,7 +137,8 @@ func TestScanner_Detect(t *testing.T) {
 			},
 		},
 		{
-			// ALAS2027-2026-007; "2027.0.20260903" is the release of the AL2027 image.
+			// ALAS2027-2026-007 (Important); "2027.0.20260903" is the release of the AL2027 image.
+			// The DB has the severity per package, so it is used for the scanned release.
 			name: "amazon linux 2027",
 			fixtures: []string{
 				"testdata/fixtures/amazon.yaml",
@@ -160,6 +161,10 @@ func TestScanner_Detect(t *testing.T) {
 					VulnerabilityID:  "CVE-2026-6554",
 					InstalledVersion: "14:1.10.6-1.amzn2027",
 					FixedVersion:     "14:1.10.7-1.amzn2027",
+					SeveritySource:   vulnerability.Amazon,
+					Vulnerability: dbTypes.Vulnerability{
+						Severity: "HIGH",
+					},
 					DataSource: &dbTypes.DataSource{
 						ID:   vulnerability.Amazon,
 						Name: "Amazon Linux Security Center",
