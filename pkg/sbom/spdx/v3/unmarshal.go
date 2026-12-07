@@ -172,7 +172,7 @@ func (s *SPDX) parsePackage(pkg *v3_0.Package) (*core.Component, error) {
 	// Source package
 	component.SrcName, component.SrcVersion = spdx.ParseSourceInfo(pkg.SourceInfo)
 
-	// The digests of the package itself
+	// core.Component keeps its own digests in a file without a path.
 	if digests := s.parseHashes(pkg.VerifiedUsing); len(digests) > 0 {
 		component.Files = append(component.Files, core.File{Digests: digests})
 	}

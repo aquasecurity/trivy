@@ -29,6 +29,8 @@ const (
 	creationInfoID = "creationinfo"
 	sbomID         = "Sbom"
 
+	// Prefixes of the element IDs, e.g. "Agent-<hash>".
+	// They are not SPDX type names: the type of a license text is "simplelicensing_SimpleLicensingText".
 	elementOrganization = "Organization"
 	elementAgent        = "Agent"
 	elementTool         = "Tool"
@@ -81,7 +83,7 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v3_0.Document,
 	state := m.newDocState(ctx, root)
 
 	if root != nil {
-		// Root package contains OS, OS packages, language-specific packages and so on.
+		// The root package is the scanned target, such as a container image or a repository.
 		if err := state.addRootPackage(root); err != nil {
 			return nil, xerrors.Errorf("failed to generate a root package: %w", err)
 		}
@@ -157,14 +159,18 @@ func (m *Marshaler) newDocState(ctx context.Context, root *core.Component) *docS
 		SpecVersion: v3_0.Version,
 		// All elements share the creation info, so they have the same creation time.
 		Created: clock.Now(ctx).UTC().Truncate(time.Second),
-		CreatedBy: v3_0.AgentList{&v3_0.Organization{
-			ID:   s.elementIRI(elementOrganization, spdx.CreatorOrganization),
-			Name: spdx.CreatorOrganization,
-		}},
-		CreatedUsing: v3_0.ToolList{&v3_0.Tool{
-			ID:   s.iri(elementTool + "-" + spdx.CreatorTool),
-			Name: spdx.ToolName(m.appVersion),
-		}},
+		CreatedBy: v3_0.AgentList{
+			&v3_0.Organization{
+				ID:   s.elementIRI(elementOrganization, spdx.CreatorOrganization),
+				Name: spdx.CreatorOrganization,
+			},
+		},
+		CreatedUsing: v3_0.ToolList{
+			&v3_0.Tool{
+				ID:   s.iri(elementTool + "-" + spdx.CreatorTool),
+				Name: spdx.ToolName(m.appVersion),
+			},
+		},
 	}
 	return s
 }
@@ -215,7 +221,7 @@ func (s *docState) addRootPackage(root *core.Component) error {
 	if location := spdx.PackageDownloadLocation(root); location != spdx.NoneField {
 		pkg.DownloadLocation = v3_0.URI(location)
 	}
-	// When the target is a container image, add PURL to the root package.
+	// Only a container image with a repo digest has a PURL (pkg:oci).
 	if p := root.PkgIdentifier.PURL; p != nil {
 		pkg.PackageURL = v3_0.URI(p.String())
 	}
@@ -231,8 +237,9 @@ func (s *docState) addPackage(c *core.Component) error {
 	if err != nil {
 		return xerrors.Errorf("failed to get package ID: %w", err)
 	}
-	// The ID of a component of a type without its own ID prefix (e.g. platform) starts with "-".
-	// Use the type as the prefix, as it is for the root.
+	// PackageID has a prefix only for the OS, application and library types,
+	// so the ID of another type starts with "-", e.g. "-1bc9b21ab626a71" for a platform.
+	// Prefix it with the type, as the root does: "Platform-1bc9b21ab626a71".
 	if strings.HasPrefix(id, "-") {
 		id = lo.PascalCase(string(c.Type)) + id
 	}
@@ -247,12 +254,9 @@ func (s *docState) addPackage(c *core.Component) error {
 		pkg.PackageURL = v3_0.URI(p.String())
 	}
 
-	// Only library components contain source info and suppliers
-	if c.Type == core.TypeLibrary {
-		pkg.SourceInfo = spdx.SourceInfo(c)
-		if c.Supplier != "" {
-			pkg.SuppliedBy = s.agent(c.Supplier)
-		}
+	pkg.SourceInfo = spdx.SourceInfo(c)
+	if c.Supplier != "" {
+		pkg.SuppliedBy = s.agent(c.Supplier)
 	}
 
 	var digests []digest.SourcedDigest
@@ -289,10 +293,9 @@ func (s *docState) addAnnotations(pkg *v3_0.Package, c *core.Component) {
 	}
 }
 
-// addLicenses adds the license expression of the library component to the package.
+// addLicenses adds the license expression of the component to the package.
 func (s *docState) addLicenses(pkg *v3_0.Package, c *core.Component) error {
-	// Only library components contain licenses
-	if c.Type != core.TypeLibrary || len(c.Licenses) == 0 {
+	if len(c.Licenses) == 0 {
 		return nil
 	}
 
@@ -459,22 +462,24 @@ func (s *docState) document(root *core.Component) *v3_0.Document {
 	}
 
 	return &v3_0.Document{
-		SpdxDocument: v3_0.SpdxDocument{
-			// The document namespace is the document ID. The IDs of the elements are in the namespace.
-			ID:           s.namespace,
-			Name:         rootName,
-			CreationInfo: s.creationInfo,
-			ProfileConformances: []v3_0.ProfileIdentifierType{
-				v3_0.ProfileIdentifierType_Core,
-				v3_0.ProfileIdentifierType_Software,
-				v3_0.ProfileIdentifierType_SimpleLicensing,
-			},
-			RootElements: v3_0.ElementList{sbom},
+		// The document namespace is the document ID. The IDs of the elements are in the namespace.
+		ID:           s.namespace,
+		Name:         rootName,
+		CreationInfo: s.creationInfo,
+		ProfileConformances: []v3_0.ProfileIdentifierType{
+			v3_0.ProfileIdentifierType_Core,
+			v3_0.ProfileIdentifierType_Software,
+			v3_0.ProfileIdentifierType_SimpleLicensing,
 		},
+		RootElements: v3_0.ElementList{sbom},
 	}
 }
 
 // finalizeRelationships sorts the relationship targets and assigns the IDs to the relationships.
+// addRelationship merges the relationships with the same source and type into one,
+// so the targets are complete only after all the elements are added.
+// The targets are sorted and deduplicated to make the output stable.
+// The ID is the hash of the source, the type and the targets, so a relationship with other targets gets another ID.
 func (s *docState) finalizeRelationships() []*v3_0.Relationship {
 	rels := lo.Values(s.relationships)
 	for _, rel := range rels {

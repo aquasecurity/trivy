@@ -171,7 +171,7 @@ func DetectFormat(r io.ReadSeeker) (Format, error) {
 		return FormatCycloneDXXML, nil
 	}
 
-	// Try SPDX 3.0 json. It must be checked before SPDX 2.x JSON.
+	// Try SPDX 3.0 JSON
 	if ok, err := IsSPDX3JSON(r); err != nil {
 		return FormatUnknown, err
 	} else if ok {

@@ -15,18 +15,18 @@ import (
 )
 
 type Writer struct {
-	output    io.Writer
-	version   string
-	format    types.Format
-	marshaler *spdxv2.Marshaler
+	output      io.Writer
+	format      types.Format
+	marshalerV2 *spdxv2.Marshaler
+	marshalerV3 *spdxv3.Marshaler
 }
 
 func NewWriter(output io.Writer, version string, spdxFormat types.Format) Writer {
 	return Writer{
-		output:    output,
-		version:   version,
-		format:    spdxFormat,
-		marshaler: spdxv2.NewMarshaler(version),
+		output:      output,
+		format:      spdxFormat,
+		marshalerV2: spdxv2.NewMarshaler(version),
+		marshalerV3: spdxv3.NewMarshaler(version),
 	}
 }
 
@@ -34,8 +34,11 @@ func (w Writer) Write(ctx context.Context, report types.Report) error {
 	if w.format == types.FormatSPDX3JSON {
 		return w.writeSPDX3(ctx, report)
 	}
+	return w.writeSPDX2(ctx, report)
+}
 
-	spdxDoc, err := w.marshaler.MarshalReport(ctx, report)
+func (w Writer) writeSPDX2(ctx context.Context, report types.Report) error {
+	spdxDoc, err := w.marshalerV2.MarshalReport(ctx, report)
 	if err != nil {
 		return xerrors.Errorf("failed to marshal spdx: %w", err)
 	}
@@ -49,12 +52,11 @@ func (w Writer) Write(ctx context.Context, report types.Report) error {
 			return xerrors.Errorf("failed to save spdx tag-value: %w", err)
 		}
 	}
-
 	return nil
 }
 
 func (w Writer) writeSPDX3(ctx context.Context, report types.Report) error {
-	spdxDoc, err := spdxv3.NewMarshaler(w.version).MarshalReport(ctx, report)
+	spdxDoc, err := w.marshalerV3.MarshalReport(ctx, report)
 	if err != nil {
 		return xerrors.Errorf("failed to marshal spdx: %w", err)
 	}
