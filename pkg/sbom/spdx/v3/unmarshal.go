@@ -24,7 +24,7 @@ func (s *SPDX) UnmarshalJSON(b []byte) error {
 		s.BOM = core.NewBOM(core.Options{})
 	}
 
-	// The reader accepts documents of every SPDX 3.0.x version.
+	// The reader accepts SPDX 3.0.0 and 3.0.1 documents.
 	var doc v3_0.Document
 	if err := json.ReadInto(bytes.NewReader(b), &doc); err != nil {
 		return xerrors.Errorf("failed to load spdx3 json: %w", err)

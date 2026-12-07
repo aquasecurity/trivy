@@ -145,9 +145,9 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v2_3.Document,
 
 		// Fill licenses
 		license, others := m.spdxLicense(c)
-		// The Declared License is what the authors of a project believe govern the package
-		spdxPackage.PackageLicenseConcluded = license
 		// The Concluded License field is the license the SPDX file creator believes governs the package
+		spdxPackage.PackageLicenseConcluded = license
+		// The Declared License is what the authors of a project believe govern the package
 		spdxPackage.PackageLicenseDeclared = license
 		otherLicenses = append(otherLicenses, others...)
 

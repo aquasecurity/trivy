@@ -176,7 +176,8 @@ func (m *Marshaler) newDocState(ctx context.Context, root *core.Component) *docS
 }
 
 // iri returns the IRI of the element with the given local ID.
-// The namespace is the same as the document namespace of SPDX 2.3, and the local IDs are the same as the SPDX 2.3 element IDs.
+// The namespace is the same as the document namespace of SPDX 2.3.
+// The local IDs of the root, the packages and the files are the same as the SPDX 2.3 element IDs.
 func (s *docState) iri(localID string) string {
 	return s.namespace + "#" + localID
 }
@@ -221,7 +222,7 @@ func (s *docState) addRootPackage(root *core.Component) error {
 	if location := spdx.PackageDownloadLocation(root); location != spdx.NoneField {
 		pkg.DownloadLocation = v3_0.URI(location)
 	}
-	// Only a container image with a repo digest has a PURL (pkg:oci).
+	// The root has a PURL if the target is a container image with a repo digest (pkg:oci) or a scanned SBOM.
 	if p := root.PkgIdentifier.PURL; p != nil {
 		pkg.PackageURL = v3_0.URI(p.String())
 	}

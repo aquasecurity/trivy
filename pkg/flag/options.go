@@ -515,7 +515,7 @@ func (o *Options) enableSBOM() {
 	}
 
 	if o.Format == types.FormatCycloneDX || slices.Contains(types.SPDXFormats, o.Format) {
-		// Vulnerability scanning is disabled by default for CycloneDX.
+		// Vulnerability scanning is disabled by default for CycloneDX and SPDX.
 		if !viper.IsSet(ScannersFlag.ConfigName) {
 			log.Info(fmt.Sprintf(`"--format %[1]s" disables security scanning. Specify "--scanners vuln" explicitly if you want to include vulnerabilities in the "%[1]s" report.`, o.Format))
 			o.Scanners = nil
