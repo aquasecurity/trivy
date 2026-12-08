@@ -1,0 +1,59 @@
+{
+  "entrypoints": [
+    "./cmd/trivy"
+  ],
+  "tags": [],
+  "platforms": [
+    {
+      "GOOS": "linux",
+      "GOARCH": "386",
+      "CGO_ENABLED": "0"
+    },
+    {
+      "GOOS": "linux",
+      "GOARCH": "arm",
+      "CGO_ENABLED": "0",
+      "GOARM": "7"
+    },
+    {
+      "GOOS": "linux",
+      "GOARCH": "amd64",
+      "CGO_ENABLED": "0"
+    },
+    {
+      "GOOS": "linux",
+      "GOARCH": "arm64",
+      "CGO_ENABLED": "0"
+    },
+    {
+      "GOOS": "linux",
+      "GOARCH": "s390x",
+      "CGO_ENABLED": "0"
+    },
+    {
+      "GOOS": "linux",
+      "GOARCH": "ppc64le",
+      "CGO_ENABLED": "0"
+    },
+    {
+      "GOOS": "freebsd",
+      "GOARCH": "amd64",
+      "CGO_ENABLED": "0"
+    },
+    {
+      "GOOS": "darwin",
+      "GOARCH": "amd64",
+      "CGO_ENABLED": "0"
+    },
+    {
+      "GOOS": "darwin",
+      "GOARCH": "arm64",
+      "CGO_ENABLED": "0"
+    },
+    {
+      "GOOS": "windows",
+      "GOARCH": "amd64",
+      "CGO_ENABLED": "0"
+    }
+  ]
+}
