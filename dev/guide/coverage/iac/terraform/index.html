@@ -4100,6 +4100,17 @@ You're not viewing the latest version of the documentation.
 </li>
         
           <li class="md-nav__item">
+  <a href="#templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#remote-modules" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8708,6 +8719,17 @@ You're not viewing the latest version of the documentation.
 </li>
         
           <li class="md-nav__item">
+  <a href="#templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#remote-modules" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8922,6 +8944,10 @@ It also evaluates variables, imports, and other elements within Terraform files 
 <p>You can provide <code>tf-vars</code> files to Trivy to override default values specified in the Terraform HCL code.</p>
 <div class="highlight"><pre><span></span><code>trivy<span class="w"> </span>config<span class="w"> </span>--tf-vars<span class="w"> </span>dev.terraform.tfvars<span class="w"> </span>./infrastructure/tf
 </code></pre></div>
+<h3 id="templates">Templates<a class="headerlink" href="#templates" title="Permanent link">&para;</a></h3>
+<p>By default, Trivy supports <code>templatefile()</code> only for templates with the <code>.tftpl</code> extension. For templates with other extensions, add a <a href="../../../configuration/skipping/#customizing-file-handling">file pattern</a>:</p>
+<div class="highlight"><pre><span></span><code>trivy<span class="w"> </span>config<span class="w"> </span>--file-patterns<span class="w"> </span><span class="s1">&#39;terraform:\.tpl$&#39;</span><span class="w"> </span>./infrastructure/tf
+</code></pre></div>
 <h3 id="remote-modules">Remote modules<a class="headerlink" href="#remote-modules" title="Permanent link">&para;</a></h3>
 <p>When scanning Terraform configurations for misconfigurations, Trivy downloads the modules whose source is remote. Downloads are enabled by default and cannot be turned off from the CLI.</p>
 <p>Scanning an untrusted configuration can therefore cause network requests to hosts chosen by its author, including services reachable from the scanning environment. When scanning untrusted configurations, allow outbound traffic only to the module registries and repositories you trust, and block access to sensitive internal services, such as cloud instance metadata endpoints.</p>
@@ -8937,7 +8963,7 @@ If you don't want their findings in the report, you can use the <code>--tf-exclu
 <h3 id="terraform-configurations">Terraform configurations<a class="headerlink" href="#terraform-configurations" title="Permanent link">&para;</a></h3>
 <h4 id="filesystem-functions">Filesystem functions<a class="headerlink" href="#filesystem-functions" title="Permanent link">&para;</a></h4>
 <p>Trivy treats the scan root as a trust boundary: only files within it are considered trusted input.
-Functions such as <code>file()</code>, <code>filebase64()</code>, and related file-reading functions cannot access paths outside the scanned directory.</p>
+Functions such as <code>file()</code>, <code>filebase64()</code>, <code>templatefile()</code>, and related file-reading functions cannot access paths outside the scanned directory.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Works: path is within the scan root</span>
 <span class="na">user_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nf">file</span><span class="p">(</span><span class="s2">&quot;scripts/bootstrap.sh&quot;</span><span class="p">)</span>
 
