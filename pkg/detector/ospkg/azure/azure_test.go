@@ -149,6 +149,70 @@ func TestScanner_Detect(t *testing.T) {
 			},
 		},
 		{
+			name: "happy path 4.0",
+			fixtures: []string{
+				"testdata/fixtures/azure.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			args: args{
+				dist:  azurevs.Azure,
+				osVer: "4.0",
+				pkgs: []ftypes.Package{
+					{
+						Name:       "openssl-libs",
+						Epoch:      1,
+						Version:    "3.5.4",
+						Release:    "14.azl4",
+						Arch:       "x86_64",
+						SrcName:    "openssl",
+						SrcEpoch:   1,
+						SrcVersion: "3.5.4",
+						SrcRelease: "14.azl4",
+						Licenses:   []string{"Apache-2.0"},
+						Layer:      ftypes.Layer{},
+					},
+				},
+			},
+			want: []types.DetectedVulnerability{
+				{
+					PkgName:          "openssl-libs",
+					VulnerabilityID:  "CVE-2026-107493",
+					InstalledVersion: "1:3.5.4-14.azl4",
+					Status:           dbTypes.StatusAffected,
+					Layer:            ftypes.Layer{},
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.AzureCSAFVEX,
+						Name: "Azure Linux CSAF VEX",
+						URL:  "https://msrc.microsoft.com/csaf/vex/",
+					},
+				},
+				{
+					PkgName:          "openssl-libs",
+					VulnerabilityID:  "CVE-2026-107494",
+					InstalledVersion: "1:3.5.4-14.azl4",
+					Status:           dbTypes.StatusUnderInvestigation,
+					Layer:            ftypes.Layer{},
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.AzureCSAFVEX,
+						Name: "Azure Linux CSAF VEX",
+						URL:  "https://msrc.microsoft.com/csaf/vex/",
+					},
+				},
+				{
+					PkgName:          "openssl-libs",
+					VulnerabilityID:  "CVE-2026-14456",
+					InstalledVersion: "1:3.5.4-14.azl4",
+					FixedVersion:     "1:3.5.9-13.azl4",
+					Layer:            ftypes.Layer{},
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.AzureCSAFVEX,
+						Name: "Azure Linux CSAF VEX",
+						URL:  "https://msrc.microsoft.com/csaf/vex/",
+					},
+				},
+			},
+		},
+		{
 			name: "broken advisory",
 			fixtures: []string{
 				"testdata/fixtures/invalid.yaml",

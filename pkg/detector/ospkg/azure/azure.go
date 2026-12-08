@@ -45,7 +45,7 @@ func (s *Scanner) Detect(ctx context.Context, osVer string, _ *ftypes.Repository
 
 	var vulns []types.DetectedVulnerability
 	for _, pkg := range pkgs {
-		// Azure Linux OVAL contains source package names only.
+		// Azure Linux advisories contain source package names only.
 		advisories, err := s.vs.Get(db.GetParams{
 			Release: osVer,
 			PkgName: pkg.SrcName,
@@ -62,6 +62,7 @@ func (s *Scanner) Detect(ctx context.Context, osVer string, _ *ftypes.Repository
 				PkgName:          pkg.Name,
 				InstalledVersion: utils.FormatVersion(pkg),
 				PkgIdentifier:    pkg.Identifier,
+				Status:           adv.Status,
 				Layer:            pkg.Layer,
 				DataSource:       adv.DataSource,
 				Custom:           adv.Custom,

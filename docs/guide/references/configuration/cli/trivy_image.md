@@ -187,6 +187,7 @@ trivy image [flags] IMAGE_NAME
                                                        - rocky
                                                        - cbl-mariner
                                                        - azure
+                                                       - azure-csaf-vex
                                                        - ruby-advisory-db
                                                        - php-security-advisories
                                                        - nodejs-security-wg

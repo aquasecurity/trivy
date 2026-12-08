@@ -19,3 +19,10 @@
         ID: "azure"
         Name: "Azure Linux Vulnerability Data"
         URL: "https://github.com/microsoft/AzureLinuxVulnerabilityData"
+- bucket: data-source
+  pairs:
+    - key: Azure Linux 4.0
+      value:
+        ID: "azure-csaf-vex"
+        Name: "Azure Linux CSAF VEX"
+        URL: "https://msrc.microsoft.com/csaf/vex/"

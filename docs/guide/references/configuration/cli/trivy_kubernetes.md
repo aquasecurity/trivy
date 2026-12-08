@@ -168,6 +168,7 @@ trivy kubernetes [flags] [CONTEXT]
                                                        - rocky
                                                        - cbl-mariner
                                                        - azure
+                                                       - azure-csaf-vex
                                                        - ruby-advisory-db
                                                        - php-security-advisories
                                                        - nodejs-security-wg

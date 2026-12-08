@@ -22,3 +22,17 @@
         - key: CVE-2024-2408
           value:
             FixedVersion: 8.3.8-1.azl3
+
+- bucket: Azure Linux 4.0
+  pairs:
+    - bucket: openssl
+      pairs:
+        - key: CVE-2026-107493
+          value:
+            Status: 2
+        - key: CVE-2026-107494
+          value:
+            Status: 4
+        - key: CVE-2026-14456
+          value:
+            FixedVersion: 1:3.5.9-13.azl4
