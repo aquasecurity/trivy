@@ -91,6 +91,14 @@ func Test_Detection(t *testing.T) {
 			},
 		},
 		{
+			name: "terraform template",
+			path: "containers.json.tftpl",
+			r:    strings.NewReader(`[{"name": "${name}"}]`),
+			expected: []FileType{
+				FileTypeTerraform,
+			},
+		},
+		{
 			name: "tofu, no reader",
 			path: "main.tofu",
 			expected: []FileType{
