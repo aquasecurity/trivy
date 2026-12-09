@@ -8887,7 +8887,7 @@ You're not viewing the latest version of the documentation.
 <h2 id="what-is-reported">What is reported<a class="headerlink" href="#what-is-reported" title="Permanent link">&para;</a></h2>
 <p>The report lists three kinds of assets, which are certificates, keys and algorithms. A certificate adds four assets linked to each other. These are the certificate, the key it carries, the algorithm of that key and the algorithm it was signed with. A key is linked to its algorithm, and a private key also to its public key.</p>
 <p>A private key is reported with its size and algorithm, but the report never carries key values. Trivy does not decrypt an encrypted key, so the report records only its format and a digest.</p>
-<p>A key that Trivy cannot decode, such as an Ed448, X25519, X448 or RSA-PSS key, is described from the algorithm OID in its encoding. Its size is reported only when the OID fixes it, as for Ed448, X25519 and X448, so an RSA-PSS key has no size. An algorithm that Trivy does not recognize is named by its OID, such as <code>1.3.101.110</code> for X25519.</p>
+<p>A key that Trivy cannot decode, such as an Ed448, X25519, X448, ML-KEM, SLH-DSA or RSA-PSS key, is described from the algorithm OID in its encoding. Its size is reported only when the OID fixes it, as for Ed448, X25519, X448, ML-KEM and SLH-DSA, so an RSA-PSS key has no size. An algorithm that Trivy does not recognize is named by its OID, such as <code>1.3.101.110</code> for X25519.</p>
 <p>An asset is identified by its content. For a certificate this is the SHA-256 of the DER, for a key the SHA-256 of the <code>SubjectPublicKeyInfo</code>, and for an algorithm the OID with its parameters. In CycloneDX output the same asset found in several files and layers is reported once, with a list of the places it was found, and each place states the file path and the layer. In JSON output <code>CryptoAssets</code> has one entry per place.</p>
 <p>The parameters of an algorithm are the key size for RSA and the curve for EC. For DSA they are the two bit lengths that name a parameter set in FIPS 186: L, the length of the prime <code>p</code>, and N, the length of the prime <code>q</code>. So DSA keys of (2048, 224) and (2048, 256) belong to different algorithms, although both are named <code>DSA-2048</code> after the CycloneDX naming pattern. Other algorithms are identified by the OID alone.</p>
 <h3 id="security-levels">Security levels<a class="headerlink" href="#security-levels" title="Permanent link">&para;</a></h3>
@@ -8928,6 +8928,16 @@ You're not viewing the latest version of the documentation.
 <td>2 / 3 / 5</td>
 </tr>
 <tr>
+<td>ML-KEM-512 / ML-KEM-768 / ML-KEM-1024</td>
+<td>-</td>
+<td>1 / 3 / 5</td>
+</tr>
+<tr>
+<td>SLH-DSA and HashSLH-DSA, parameter sets 128s and 128f / 192s and 192f / 256s and 256f, with SHA2 or SHAKE</td>
+<td>-</td>
+<td>1 / 3 / 5</td>
+</tr>
+<tr>
 <td>RSA, ECDSA and DSA signature algorithms</td>
 <td>-</td>
 <td>0</td>
@@ -8941,13 +8951,13 @@ You're not viewing the latest version of the documentation.
 <li>EC takes the ECC strength ranges in Table 2 of NIST SP 800-57 Part 1 Rev. 5. The curve P-192 takes the nominal maximum of 80 from the Table 2 row that states at most 80 bits.</li>
 <li>DSA takes the FFC entries in Table 2 of NIST SP 800-57 Part 1 Rev. 5 and the DSA strengths in Section 3 of <a href="https://csrc.nist.gov/pubs/sp/800/131/a/r2/final">NIST SP 800-131A Rev. 2</a>. The (1024, 160) pair takes the nominal maximum of 80 from the Table 2 row that states at most 80 bits.</li>
 <li>Ed25519 and Ed448 take their strengths from <a href="https://datatracker.ietf.org/doc/html/rfc8032#section-8.5">RFC 8032, Section 8.5</a>.</li>
-<li>ML-DSA takes its categories from <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a>.</li>
+<li>ML-DSA takes its categories from <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a>, ML-KEM from <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> and SLH-DSA from <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a>. HashSLH-DSA uses the parameter sets of SLH-DSA and takes the same categories.</li>
 <li>RSA, EC, DSA and EdDSA rest on integer factorization and discrete logarithms, which a sufficiently capable quantum computer breaks. Section 1.2 of FIPS 204 discusses this. They therefore meet none of the NIST categories.</li>
 </ul>
 <p>A level is left out when it cannot be estimated:</p>
 <ul>
 <li>An RSA, ECDSA or DSA signature algorithm gets no classical level. The strength of such a signature is limited by the key that signed it, and that key belongs to the issuer, which the certificate does not carry. Ed25519 and Ed448 are different, because each of their OIDs fixes the curve.</li>
-<li>ML-DSA gets no classical level, because FIPS 204 assigns its parameter sets a NIST category but no classical strength in bits.</li>
+<li>ML-DSA, ML-KEM and SLH-DSA get no classical level, because FIPS 203, FIPS 204 and FIPS 205 assign their parameter sets a NIST category but no classical strength in bits.</li>
 <li>An algorithm whose parameters are not in the table, such as RSA with a key size of 2047 bits or a DSA pair that FIPS 186 does not define, gets no classical level, but still gets a NIST quantum security level of 0.</li>
 <li>An algorithm that Trivy does not recognize, such as RSA-PSS or X25519, gets neither level. An encrypted private key has no algorithm in the report at all, because its algorithm stays inside the ciphertext.</li>
 </ul>
@@ -9170,7 +9180,7 @@ Total: 4 (UNKNOWN: 0, LOW: 0, MEDIUM: 1, HIGH: 3, CRITICAL: 0)
 <li>Certificate signing requests, certificate revocation lists (CRLs), and PKCS#7 bundles.</li>
 <li>OpenSSH keys, JCEKS keystores, and OpenPGP keyrings.</li>
 <li>Certificates and keys that use explicit EC curve parameters instead of a named curve.</li>
-<li>X25519, X448, and Ed448 private keys. Trivy reports their public keys.</li>
+<li>X25519, X448, Ed448, ML-KEM and SLH-DSA private keys. Trivy reports their public keys.</li>
 </ul>
 <p>From certificates and keys on the curve P-192, only the <code>EC-P-192</code> algorithm is extracted.</p>
 <h3 id="keystore-limitations">Keystore limitations<a class="headerlink" href="#keystore-limitations" title="Permanent link">&para;</a></h3>
