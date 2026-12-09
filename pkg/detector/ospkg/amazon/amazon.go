@@ -27,6 +27,10 @@ var (
 		"2": time.Date(2026, 6, 30, 23, 59, 59, 0, time.UTC),
 		// Amazon Linux 2022 was renamed to 2023. AL2022 is not currently supported.
 		"2023": time.Date(2028, 3, 15, 23, 59, 59, 0, time.UTC),
+		// AL2027 is in public preview. This is the end of support of the preview packages;
+		// update it when AWS publishes the support timeline for the GA release.
+		// https://docs.aws.amazon.com/linux/al2027/release-notes/support-information.html
+		"2027": time.Date(2027, 3, 31, 23, 59, 59, 0, time.UTC),
 	}
 )
 

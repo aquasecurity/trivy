@@ -325,6 +325,16 @@ func TestScanner_IsSupportedVersion(t *testing.T) {
 			want: true,
 		},
 		{
+			// The end of support of the AL2027 public preview is 2027-03-31.
+			name: "amazon linux 2027 EOL",
+			now:  time.Date(2027, 4, 1, 0, 0, 0, 0, time.UTC),
+			args: args{
+				osFamily: "amazon",
+				osVer:    "2027.0.20260903",
+			},
+			want: false,
+		},
+		{
 			// A version-less "/etc/system-release" falls back to Amazon Linux 1,
 			// so the Amazon Linux 1 EOL date applies.
 			// cf. #10976
