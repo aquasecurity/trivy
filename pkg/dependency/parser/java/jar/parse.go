@@ -582,9 +582,24 @@ func decodePomLicenses(r io.Reader) ([]string, error) {
 		return nil, nil
 	}
 
+	// Walk the tokens instead of decoding the pom into a struct: Decode would
+	// read the root element to its end, while the licenses usually come early
+	// in the file, so stop right after the <licenses> element.
 	decoder := xml.NewDecoder(bytes.NewReader(b))
 	decoder.CharsetReader = charset.NewReaderLabel
-	depth := 0
+
+	// Skip the prolog (XML declaration, comments) up to the root element.
+	for {
+		tok, err := decoder.Token()
+		if err != nil {
+			return nil, xerrors.Errorf("xml decode error: %w", err)
+		}
+		if _, ok := tok.(xml.StartElement); ok {
+			break
+		}
+	}
+
+	// Walk the children of the root element until <licenses>.
 	for {
 		tok, err := decoder.Token()
 		if err != nil {
@@ -592,20 +607,21 @@ func decodePomLicenses(r io.Reader) ([]string, error) {
 		}
 		switch t := tok.(type) {
 		case xml.StartElement:
-			depth++
-			if depth == 2 && t.Name.Local == "licenses" {
-				var licenses pomLicenses
-				if err := decoder.DecodeElement(&licenses, &t); err != nil {
+			if t.Name.Local != "licenses" {
+				// Skip the whole child, including any nested <licenses>.
+				if err := decoder.Skip(); err != nil {
 					return nil, xerrors.Errorf("xml decode error: %w", err)
 				}
-				return licenses.names(), nil
+				continue
 			}
+			var licenses pomLicenses
+			if err := decoder.DecodeElement(&licenses, &t); err != nil {
+				return nil, xerrors.Errorf("xml decode error: %w", err)
+			}
+			return licenses.names(), nil
 		case xml.EndElement:
-			depth--
-			if depth == 0 {
-				// The root element ends without a <licenses> child.
-				return nil, nil
-			}
+			// The root element ends without a <licenses> child.
+			return nil, nil
 		}
 	}
 }
