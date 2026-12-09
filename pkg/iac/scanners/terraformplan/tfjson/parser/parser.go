@@ -8,7 +8,12 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
+
+	"github.com/hashicorp/hcl/v2"
+	"github.com/hashicorp/hcl/v2/hclsyntax"
+	"github.com/hashicorp/hcl/v2/hclwrite"
 
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/mapfs"
@@ -62,7 +67,7 @@ func (p *PlanFile) ToFS() (fs.FS, error) {
 func buildPlanBlocks(module Module, resourceChanges []ResourceChange, configuration ConfigurationModule) ([]*PlanBlock, error) {
 	var resources []*PlanBlock
 	for _, r := range module.Resources {
-		resourceExprs := getConfiguration(r.Address, module.Address, configuration)
+		resourceExprs := getConfiguration(r, configuration)
 		schema := schemaForBlock(r, resourceExprs)
 		changes := getValues(r.Address, resourceChanges)
 		if changes == nil {
@@ -77,10 +82,7 @@ func buildPlanBlocks(module Module, resourceChanges []ResourceChange, configurat
 	}
 
 	for _, m := range module.ChildModules {
-		// The module name is always the last part of the address
-		parts := strings.Split(m.Address, ".")
-		moduleName := parts[len(parts)-1]
-		moduleCall := configuration.ModuleCalls[moduleName]
+		moduleCall := configuration.ModuleCalls[moduleCallName(module.Address, m.Address)]
 		pb, err := buildPlanBlocks(m, resourceChanges, moduleCall.Module)
 		if err != nil {
 			return nil, err
@@ -208,16 +210,37 @@ func unpackConfigurationValue(val map[string]any, r Resource) any {
 
 // parseAttributeReference parses an attribute reference string and returns
 // a PlanReference. The reference may point to another resource and is adjusted
-// according to Terraform address rules.
+// according to Terraform address rules. Resource instances are rendered without
+// instance keys, so a reference to an instance points to its resource.
 func parseAttributeReference(rAddress, rType, reference string) PlanReference {
-	parts := strings.Split(reference, ".")
-	nameIdx := 1
-	if parts[0] == "data" {
-		nameIdx = 2
+	traversal, diags := hclsyntax.ParseTraversalAbs([]byte(reference), "", hcl.InitialPos)
+	if diags.HasErrors() {
+		return PlanReference{Value: reference}
 	}
-	parts[nameIdx] = moduleResourceName(rAddress, rType, parts[nameIdx])
-	reference = strings.Join(parts, ".")
-	return PlanReference{Value: reference}
+
+	nameIdx, isResource := 1, true
+	switch traversal.RootName() {
+	case "data":
+		nameIdx = 2
+	case "var", "local", "module", "path", "terraform", "count", "each", "self":
+		isResource = false
+	}
+	if len(traversal) <= nameIdx {
+		return PlanReference{Value: reference}
+	}
+	name, ok := traversal[nameIdx].(hcl.TraverseAttr)
+	if !ok {
+		return PlanReference{Value: reference}
+	}
+	name.Name = moduleResourceName(rAddress, rType, name.Name)
+	traversal[nameIdx] = name
+
+	if isResource && len(traversal) > nameIdx+1 {
+		if _, ok := traversal[nameIdx+1].(hcl.TraverseIndex); ok {
+			traversal = slices.Delete(traversal, nameIdx+1, nameIdx+2)
+		}
+	}
+	return PlanReference{Value: string(hclwrite.TokensForTraversal(traversal).Bytes())}
 }
 
 // moduleResourceName returns the resource name with a module hash if the resource
@@ -233,10 +256,19 @@ func moduleResourceName(rAddress, rType, name string) string {
 	return fmt.Sprintf("%s_%s", name, hex.EncodeToString(hash[:]))
 }
 
-func getConfiguration(address, moduleAddress string, configuration ConfigurationModule) ResourceExpressions {
-	resourceAddress, _ := strings.CutPrefix(address, moduleAddress)
+// moduleCallName returns the name of the module call that created the child module instance,
+// such as "bucket" for "module.parent.module.bucket[0]".
+func moduleCallName(parentAddress, childAddress string) string {
+	name := strings.TrimPrefix(childAddress, parentAddress)
+	name = strings.TrimPrefix(name, ".")
+	name = strings.TrimPrefix(name, "module.")
+	name, _, _ = strings.Cut(name, "[")
+	return name
+}
+
+func getConfiguration(r Resource, configuration ConfigurationModule) ResourceExpressions {
 	for _, resource := range configuration.Resources {
-		if resource.Address == resourceAddress {
+		if resource.Mode == r.Mode && resource.Type == r.Type && resource.Name == r.Name {
 			return resource.Expressions
 		}
 	}
