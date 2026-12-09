@@ -144,6 +144,7 @@ trivy vm [flags] VM_IMAGE
                                                        - rocky
                                                        - cbl-mariner
                                                        - azure
+                                                       - azure-csaf-vex
                                                        - ruby-advisory-db
                                                        - php-security-advisories
                                                        - nodejs-security-wg
