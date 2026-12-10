@@ -815,18 +815,26 @@ func certificateObject(der []byte) (object, error) {
 
 // privateKeyToObject converts a private key to an object containing its public projection.
 func privateKeyToObject(privateKey any, format ftypes.CryptoKeyFormat) (object, error) {
-	signer, ok := privateKey.(stdcrypto.Signer)
+	key, ok := privateKey.(interface{ Public() stdcrypto.PublicKey })
 	if !ok {
 		return object{}, errUnsupportedCrypto
 	}
-	publicKey := signer.Public()
-	if !isSupportedPublicKey(publicKey) {
+	publicKey := key.Public()
+	if isSupportedPublicKey(publicKey) {
+		return object{
+			kind:      objectPrivateKey,
+			publicKey: publicKey,
+			keyFormat: format,
+		}, nil
+	}
+	spki, err := stdx509.MarshalPKIXPublicKey(publicKey)
+	if err != nil {
 		return object{}, errUnsupportedCrypto
 	}
 	return object{
-		kind:      objectPrivateKey,
-		publicKey: publicKey,
-		keyFormat: format,
+		kind:         objectPrivateKey,
+		rawPublicKey: spki,
+		keyFormat:    format,
 	}, nil
 }
 
