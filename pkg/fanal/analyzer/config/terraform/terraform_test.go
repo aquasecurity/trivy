@@ -28,6 +28,11 @@ func TestConfigAnalyzer_Required(t *testing.T) {
 			want:     true,
 		},
 		{
+			name:     "tftpl",
+			filePath: "/path/to/containers.json.tftpl",
+			want:     true,
+		},
+		{
 			name:     "json",
 			filePath: "/path/to/some.json",
 			want:     false,
