@@ -296,9 +296,10 @@ func TestDescribeRawPublicKey(t *testing.T) {
 			Method: ftypes.CryptoMethodOID,
 			Value:  "1.3.101.111",
 		},
-		Name: "1.3.101.111",
+		Name: "x448",
 		Algorithm: &ftypes.CryptoAlgorithm{
-			Primitive: ftypes.CryptoPrimitiveUnknown,
+			Family:    "ECDH",
+			Primitive: ftypes.CryptoPrimitiveKeyAgree,
 		},
 	}
 	rsaPSSAlgorithm := ftypes.CryptoAssetInfo{
@@ -376,7 +377,6 @@ func TestDescribeRawPublicKey(t *testing.T) {
 			wantAlgorithm: ed448Algorithm,
 		},
 		{
-			// An algorithm outside the catalog is named by its OID.
 			name:    "X448 private key",
 			spki:    x448,
 			keyType: ftypes.CryptoKeyTypePrivate,
@@ -384,7 +384,7 @@ func TestDescribeRawPublicKey(t *testing.T) {
 				Kind:     ftypes.CryptoKindKey,
 				KeyType:  ftypes.CryptoKeyTypePrivate,
 				Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, x448),
-				Name:     "1.3.101.111 private key",
+				Name:     "x448 private key",
 				Key:      &ftypes.CryptoKey{Size: 448},
 				Relationships: []ftypes.CryptoRelationship{{
 					Type:         ftypes.CryptoRelationshipUsedWith,

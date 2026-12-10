@@ -453,7 +453,7 @@
     {
       "bom-ref": "crypto:algorithm:oid:1.3.101.110",
       "type": "cryptographic-asset",
-      "name": "1.3.101.110",
+      "name": "x25519",
       "evidence": {
         "occurrences": [
           {
@@ -469,7 +469,10 @@
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "unknown"
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
         },
         "oid": "1.3.101.110"
       }
@@ -477,7 +480,7 @@
     {
       "bom-ref": "crypto:algorithm:oid:1.3.101.111",
       "type": "cryptographic-asset",
-      "name": "1.3.101.111",
+      "name": "x448",
       "evidence": {
         "occurrences": [
           {
@@ -497,7 +500,10 @@
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "unknown"
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "classicalSecurityLevel": 224,
+          "nistQuantumSecurityLevel": 0
         },
         "oid": "1.3.101.111"
       }
@@ -1358,7 +1364,7 @@
     {
       "bom-ref": "crypto:key:private:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035",
       "type": "cryptographic-asset",
-      "name": "1.3.101.110 private key",
+      "name": "x25519 private key",
       "evidence": {
         "occurrences": [
           {
@@ -1524,7 +1530,7 @@
     {
       "bom-ref": "crypto:key:private:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840",
       "type": "cryptographic-asset",
-      "name": "1.3.101.111 private key",
+      "name": "x448 private key",
       "evidence": {
         "occurrences": [
           {
@@ -1626,7 +1632,7 @@
     {
       "bom-ref": "crypto:key:public:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035",
       "type": "cryptographic-asset",
-      "name": "1.3.101.110 public key",
+      "name": "x25519 public key",
       "evidence": {
         "occurrences": [
           {
@@ -2000,7 +2006,7 @@
     {
       "bom-ref": "crypto:key:public:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840",
       "type": "cryptographic-asset",
-      "name": "1.3.101.111 public key",
+      "name": "x448 public key",
       "evidence": {
         "occurrences": [
           {

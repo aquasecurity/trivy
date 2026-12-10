@@ -158,6 +158,18 @@ var algorithms = map[string]algorithm{
 		},
 		strengthBasis: dsaStrengthBasis,
 	},
+	"1.3.101.110": {
+		name:          "x25519",
+		family:        "ECDH",
+		primitive:     ftypes.CryptoPrimitiveKeyAgree,
+		strengthBasis: x25519StrengthBasis,
+	},
+	"1.3.101.111": {
+		name:          "x448",
+		family:        "ECDH",
+		primitive:     ftypes.CryptoPrimitiveKeyAgree,
+		strengthBasis: x448StrengthBasis,
+	},
 
 	// Ed25519 and Ed448 each use one OID as both the key and the signature algorithm, and
 	// the curve fixes its parameters.
