@@ -9,7 +9,9 @@ import (
 	"golang.org/x/xerrors"
 
 	"github.com/aquasecurity/trivy-db/pkg/db"
+	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/amazon"
+	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/vulnerability"
 	osver "github.com/aquasecurity/trivy/pkg/detector/ospkg/version"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/log"
@@ -25,6 +27,10 @@ var (
 		"2": time.Date(2026, 6, 30, 23, 59, 59, 0, time.UTC),
 		// Amazon Linux 2022 was renamed to 2023. AL2022 is not currently supported.
 		"2023": time.Date(2028, 3, 15, 23, 59, 59, 0, time.UTC),
+		// AL2027 is in public preview. This is the end of support of the preview packages;
+		// update it when AWS publishes the support timeline for the GA release.
+		// https://docs.aws.amazon.com/linux/al2027/release-notes/support-information.html
+		"2027": time.Date(2027, 3, 31, 23, 59, 59, 0, time.UTC),
 	}
 )
 
@@ -89,6 +95,15 @@ func (s *Scanner) Detect(ctx context.Context, osVer string, _ *ftypes.Repository
 					Custom:           adv.Custom,
 					DataSource:       adv.DataSource,
 				}
+
+				// A CVE can have a different severity in each Amazon Linux release,
+				// so use the severity of the scanned release when the DB has it.
+				if adv.Severity != dbTypes.SeverityUnknown {
+					vuln.SeveritySource = vulnerability.Amazon
+					vuln.Vulnerability = dbTypes.Vulnerability{
+						Severity: adv.Severity.String(),
+					}
+				}
 				vulns = append(vulns, vuln)
 			}
 		}
@@ -112,7 +127,7 @@ func majorVersion(osVer string) string {
 	}
 	// The format `2023.xxx.xxxx` can be used.
 	major := osver.Major(fields[0])
-	if major != "2" && major != "2022" && major != "2023" {
+	if major != "2" && major != "2022" && major != "2023" && major != "2027" {
 		return "1"
 	}
 	return major
