@@ -237,6 +237,9 @@ func (r *Rule) getMatchSubgroupsLocations(matchLocs []int) []Location {
 		if name == r.SecretGroupName {
 			startLocIndex := 2 * i
 			endLocIndex := startLocIndex + 1
+			if matchLocs[startLocIndex] < 0 || matchLocs[endLocIndex] < 0 {
+				continue
+			}
 			locations = append(locations, Location{
 				Start: matchLocs[startLocIndex],
 				End:   matchLocs[endLocIndex],
