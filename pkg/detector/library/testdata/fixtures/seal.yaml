@@ -19,6 +19,18 @@
             VulnerableVersions:
               - ">= 4.2.8+sp1, < 4.2.8+sp999"
 
+# A definitive Seal match must not include advisories from this bucket.
+- bucket: "pip::GitHub Security Advisory Pip"
+  pairs:
+    - bucket: "django"
+      pairs:
+        - key: "CVE-2026-99999"
+          value:
+            PatchedVersions:
+              - "5.0.0"
+            VulnerableVersions:
+              - "<5.0.0"
+
 - bucket: "seal npm::Seal Security Database"
   pairs:
     # Renamed package: @seal-security/$name
