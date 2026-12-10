@@ -104,6 +104,53 @@ wPyCQoe49bPiUWB8/x06gL27PLIqu2ZglEe/VC6SRV+0yHcrlalqxtq7s67IbH2k
 -----END CERTIFICATE-----
 `
 
+// dsaPrivateKeyPEM and dsaPublicKeyPEM are a DSA key pair in PKCS#8 and PKIX. crypto/x509
+// cannot produce a DSA private key, so the pair comes from OpenSSL:
+//
+//	docker run --rm alpine:3.22 sh -c '
+//	  apk add -q openssl &&
+//	  openssl genpkey -genparam -algorithm dsa -pkeyopt dsa_paramgen_bits:2048 -out dsa.param &&
+//	  openssl genpkey -paramfile dsa.param -out dsa.key &&
+//	  cat dsa.key && openssl pkey -in dsa.key -pubout'
+const dsaPrivateKeyPEM = `-----BEGIN PRIVATE KEY-----
+MIICXAIBADCCAjUGByqGSM44BAEwggIoAoIBAQC3/k3roE0iVlB5MspMf94a/Pqj
+Gf/pX/aIdRb/oLy+sQHtmro1o6VGfLP6MLVuW4pMcbGuymVJ0V0CsJrTqZWEgKaY
+I81ALQbCRS/C0siuTPOrpbCN+pNfTIQ1C2Aq43WIcqD60T7DGpHxPaL07LUshV7F
+RsFOX7ERFaHQkWQ2UQpdC4X+3Yz+IOBKsSajfANT/vju1qdRIFhIOmQXwyXRJtR1
+jdoO/S9h0ouTG8IjoKsMYuUi2ry7cbsdwww6HluqWHr9BWt12UyZKABgeVCnaVXR
+52Q+jwNt48fDtgSHH6cjxOeNJVDXmnOWDT/bBL5FvQtx4FirQ4bTQPZp5eWfAh0A
+yt+MwF8QgR+McWv8RZpM6YwQ2W12RnqrxYJ1pwKCAQB7Dp8neailweO9Q4PHfNk9
+83s/KpJ4hwhpLWhzrKjGDIHQq4rmwlVzXNuB28kv99JhLcy7v4nmqRjdOD5JMl++
+LBxaztHUDIVPgMEaAGV7+woPm3frxAtlZZS8D/MWnpWYSB2NMVy7CepT5b/Lcde7
+g1+RELsuPywOmyxoWBS7dfo+hIy1volAO3REgoiXHLKpxWvV2epzj/OH4q/fgD8i
+z//3/uOi7TpnbhQJu2/7m/KqZQ2Xg3uXy1r5lCCkcNB8wizvdB1R1OlCjys+5do0
+tNKlC7m8+QFIYksfcXwhOaqrmExtFazii/vrfLhmgvohGMUjQV8p1Stxfo0qWt0e
+BB4CHB+AXpjaQP8s/0JcQ4tGyunSQUQRtqSOIZY/XWA=
+-----END PRIVATE KEY-----
+`
+
+const dsaPublicKeyPEM = `-----BEGIN PUBLIC KEY-----
+MIIDQzCCAjUGByqGSM44BAEwggIoAoIBAQC3/k3roE0iVlB5MspMf94a/PqjGf/p
+X/aIdRb/oLy+sQHtmro1o6VGfLP6MLVuW4pMcbGuymVJ0V0CsJrTqZWEgKaYI81A
+LQbCRS/C0siuTPOrpbCN+pNfTIQ1C2Aq43WIcqD60T7DGpHxPaL07LUshV7FRsFO
+X7ERFaHQkWQ2UQpdC4X+3Yz+IOBKsSajfANT/vju1qdRIFhIOmQXwyXRJtR1jdoO
+/S9h0ouTG8IjoKsMYuUi2ry7cbsdwww6HluqWHr9BWt12UyZKABgeVCnaVXR52Q+
+jwNt48fDtgSHH6cjxOeNJVDXmnOWDT/bBL5FvQtx4FirQ4bTQPZp5eWfAh0Ayt+M
+wF8QgR+McWv8RZpM6YwQ2W12RnqrxYJ1pwKCAQB7Dp8neailweO9Q4PHfNk983s/
+KpJ4hwhpLWhzrKjGDIHQq4rmwlVzXNuB28kv99JhLcy7v4nmqRjdOD5JMl++LBxa
+ztHUDIVPgMEaAGV7+woPm3frxAtlZZS8D/MWnpWYSB2NMVy7CepT5b/Lcde7g1+R
+ELsuPywOmyxoWBS7dfo+hIy1volAO3REgoiXHLKpxWvV2epzj/OH4q/fgD8iz//3
+/uOi7TpnbhQJu2/7m/KqZQ2Xg3uXy1r5lCCkcNB8wizvdB1R1OlCjys+5do0tNKl
+C7m8+QFIYksfcXwhOaqrmExtFazii/vrfLhmgvohGMUjQV8p1Stxfo0qWt0eA4IB
+BgACggEBALbYss2PGhsd01Sc1ZRpUiIVsrOrlUCMcbLGFAAhofb+kT0vyuALfVVh
+YfI9OzzhndkVtyPtz0mG0uC5hi91d0MWveuHLxUxzKtEJ1eSXmmJj0546RkcI9Mu
+802XGVr1c6JwQeUDPgmxUYrVKTsTPl1YbCn+3+ffmjLVLpFUHMp1pbGlRSer1O21
+FxA3sdOgtICetleQqYsq9h2gcB/nYUz2fCvYKp0cqfscBI8nRE0f9ddw3fqZreH8
+rvsEzPdGIifyAo1qM9VknFXSuVNBI5pywG6t3by8thE/4kykF+HdMWnR/i/kvPEW
+zJB70JpYNbGsPXzznVTHazHDuZEZUq4=
+-----END PUBLIC KEY-----
+`
+
 // The P-192 fixtures are a self-signed certificate and its key in every form the parser
 // reads. crypto/x509 does not support P-192, so they come from OpenSSL:
 //
@@ -1655,6 +1702,18 @@ func TestParseIdentity(t *testing.T) {
 		require.Len(t, publicKey, 2)
 		assert.Equal(t, ftypes.CryptoKeyTypePrivate, privateKey[0].KeyType)
 		assert.Equal(t, publicKey[0].Identity, privateKey[0].Identity)
+	})
+
+	t.Run("DSA private and public keys share an identity and algorithm", func(t *testing.T) {
+		privateKey := parse(t, []byte(dsaPrivateKeyPEM))
+		publicKey := parse(t, []byte(dsaPublicKeyPEM))
+		require.Len(t, privateKey, 2)
+		require.Len(t, publicKey, 2)
+		assert.Equal(t, ftypes.CryptoKeyTypePrivate, privateKey[0].KeyType)
+		assert.Equal(t, ftypes.CryptoKeyFormatPKCS8, privateKey[0].Format)
+		assert.Equal(t, publicKey[0].Identity, privateKey[0].Identity)
+		assert.Equal(t, publicKey[1], privateKey[1])
+		assert.Equal(t, "key-size=2048,subgroup-size=224", privateKey[1].Identity.Parameters)
 	})
 
 	t.Run("an encrypted container is identified on its own", func(t *testing.T) {

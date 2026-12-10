@@ -158,6 +158,7 @@ type rawCertificate struct {
 }
 
 var oidRSAEncryption = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 1}
+var oidDSA = asn1.ObjectIdentifier{1, 2, 840, 10040, 4, 1}
 
 // oidECPublicKey identifies an EC public key, defined by RFC 5480 section 2.1.1.
 // See https://www.rfc-editor.org/rfc/rfc5480#section-2.1.1
@@ -379,6 +380,8 @@ func pkcs8PrivateKeyObject(der []byte) (object, error) {
 		switch {
 		case key.Algo.Algorithm.Equal(oidRSAEncryption):
 			return rsaPrivateKeyObject(key.PrivateKey, ftypes.CryptoKeyFormatPKCS8)
+		case key.Algo.Algorithm.Equal(oidDSA):
+			return dsaPrivateKeyObject(key.Algo.Parameters.FullBytes, key.PrivateKey)
 		case key.Algo.Algorithm.Equal(oidECPublicKey) && isP192(key.Algo.Parameters.FullBytes):
 			// The curve is stored in the outer AlgorithmIdentifier, so the key may omit it.
 			if _, ok := parseP192PrivateKey(key.PrivateKey); !ok {
@@ -782,6 +785,37 @@ func rsaPrivateKeyObject(der []byte, format ftypes.CryptoKeyFormat) (object, err
 	}, nil
 }
 
+// dsaPrivateKeyObject reads Dss-Parms from RFC 3279 section 2.3.2 and derives the public key from x.
+func dsaPrivateKeyObject(parameters, der []byte) (object, error) {
+	var params struct {
+		P, Q, G  *big.Int
+		Trailing asn1.RawValue `asn1:"optional"`
+	}
+	if _, err := asn1.Unmarshal(parameters, &params); err != nil || len(params.Trailing.FullBytes) != 0 {
+		return object{}, errMalformedCrypto
+	}
+	if params.P.Sign() <= 0 || params.Q.Sign() <= 0 || params.G.Sign() <= 0 {
+		return object{}, errMalformedCrypto
+	}
+	// Bound the cost of exponentiation by the largest FFC pair in NIST SP 800-57 Part 1 Rev. 5, Table 2.
+	if params.P.BitLen() > 15360 || params.Q.BitLen() > 512 {
+		return object{}, errUnsupportedCrypto
+	}
+	var x *big.Int
+	rest, err := asn1.Unmarshal(der, &x)
+	if err != nil || len(rest) != 0 || x.Sign() <= 0 || x.Cmp(params.Q) >= 0 {
+		return object{}, errMalformedCrypto
+	}
+	return object{
+		kind: objectPrivateKey,
+		publicKey: &dsa.PublicKey{
+			Parameters: dsa.Parameters{P: params.P, Q: params.Q, G: params.G},
+			Y:          new(big.Int).Exp(params.G, x, params.P),
+		},
+		keyFormat: ftypes.CryptoKeyFormatPKCS8,
+	}, nil
+}
+
 func parseDERObject(der []byte) (object, error) {
 	// The target ASN.1 DER structures have no common outer discriminator, so try their schema-specific parsers in order.
 	if obj, err := certificateObject(der); err == nil {
@@ -891,7 +925,7 @@ func privateKeyToObject(privateKey any, format ftypes.CryptoKeyFormat) (object, 
 // parsePublicKey in crypto/x509 and needs updating when that function learns a new OID.
 var decodedKeyAlgorithms = []asn1.ObjectIdentifier{
 	oidRSAEncryption,
-	{1, 2, 840, 10040, 4, 1},          // DSA
+	oidDSA,
 	oidECPublicKey,                    // EC
 	{1, 3, 101, 110},                  // X25519
 	{1, 3, 101, 112},                  // Ed25519

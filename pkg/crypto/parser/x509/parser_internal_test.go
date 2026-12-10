@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/x509/pkix"
 	"encoding/asn1"
+	"math/big"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -59,6 +60,9 @@ var (
 )
 
 func TestPKCS8PrivateKeyObjectMalformed(t *testing.T) {
+	p, q, g := big.NewInt(23), big.NewInt(11), big.NewInt(2)
+	dsaX := marshalDER(t, big.NewInt(3))
+
 	tests := []struct {
 		name       string
 		oid        asn1.ObjectIdentifier
@@ -150,6 +154,85 @@ func TestPKCS8PrivateKeyObjectMalformed(t *testing.T) {
 			parameters: asn1.NullRawValue,
 			privateKey: marshalDER(t, make([]byte, 56)),
 		},
+		{
+			name:       "DSA key without parameters",
+			oid:        oidDSA,
+			privateKey: dsaX,
+		},
+		{
+			name: "DSA key with an element after g",
+			oid:  oidDSA,
+			parameters: asn1.RawValue{
+				FullBytes: marshalDER(t, struct{ P, Q, G, Extra *big.Int }{p, q, g, big.NewInt(1)}),
+			},
+			privateKey: dsaX,
+		},
+		{
+			name:       "DSA key with zero p",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, big.NewInt(0), q, g),
+			privateKey: dsaX,
+		},
+		{
+			name:       "DSA key with negative p",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, big.NewInt(-23), q, g),
+			privateKey: dsaX,
+		},
+		{
+			name:       "DSA key with zero q",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, big.NewInt(0), g),
+			privateKey: dsaX,
+		},
+		{
+			name:       "DSA key with negative q",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, big.NewInt(-11), g),
+			privateKey: dsaX,
+		},
+		{
+			name:       "DSA key with zero g",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, q, big.NewInt(0)),
+			privateKey: dsaX,
+		},
+		{
+			name:       "DSA key with negative g",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, q, big.NewInt(-2)),
+			privateKey: dsaX,
+		},
+		{
+			name:       "DSA key with negative x",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, q, g),
+			privateKey: marshalDER(t, big.NewInt(-1)),
+		},
+		{
+			name:       "DSA key with zero x",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, q, g),
+			privateKey: marshalDER(t, big.NewInt(0)),
+		},
+		{
+			name:       "DSA key with x equal to q",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, q, g),
+			privateKey: marshalDER(t, q),
+		},
+		{
+			name:       "DSA key with x greater than q",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, q, g),
+			privateKey: marshalDER(t, big.NewInt(12)),
+		},
+		{
+			name:       "DSA key with an element after x",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, q, g),
+			privateKey: append(marshalDER(t, big.NewInt(3)), asn1.NullBytes...),
+		},
 	}
 
 	for _, tt := range tests {
@@ -161,9 +244,12 @@ func TestPKCS8PrivateKeyObjectMalformed(t *testing.T) {
 }
 
 func TestPKCS8PrivateKeyObjectUnsupported(t *testing.T) {
+	p, q, g := big.NewInt(23), big.NewInt(11), big.NewInt(2)
+
 	tests := []struct {
 		name       string
 		oid        asn1.ObjectIdentifier
+		parameters asn1.RawValue
 		privateKey []byte
 	}{
 		{
@@ -181,11 +267,23 @@ func TestPKCS8PrivateKeyObjectUnsupported(t *testing.T) {
 			oid:        oidMLDSA44,
 			privateKey: append([]byte{0x30}, make([]byte, 2559)...),
 		},
+		{
+			name:       "DSA key with p longer than 15360 bits",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, new(big.Int).Lsh(big.NewInt(1), 15360), q, g),
+			privateKey: marshalDER(t, big.NewInt(3)),
+		},
+		{
+			name:       "DSA key with q longer than 512 bits",
+			oid:        oidDSA,
+			parameters: dsaParameters(t, p, new(big.Int).Lsh(big.NewInt(1), 512), g),
+			privateKey: marshalDER(t, big.NewInt(3)),
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := pkcs8PrivateKeyObject(pkcs8KeyDER(t, tt.oid, asn1.RawValue{}, tt.privateKey))
+			_, err := pkcs8PrivateKeyObject(pkcs8KeyDER(t, tt.oid, tt.parameters, tt.privateKey))
 			require.ErrorIs(t, err, errUnsupportedCrypto)
 		})
 	}
@@ -222,4 +320,10 @@ func bothKeyDER(t *testing.T, seedSize, expandedSize int) []byte {
 	t.Helper()
 
 	return marshalDER(t, struct{ Seed, ExpandedKey []byte }{make([]byte, seedSize), make([]byte, expandedSize)})
+}
+
+func dsaParameters(t *testing.T, p, q, g *big.Int) asn1.RawValue {
+	t.Helper()
+
+	return asn1.RawValue{FullBytes: marshalDER(t, struct{ P, Q, G *big.Int }{p, q, g})}
 }
