@@ -20,7 +20,8 @@ type Severity string
 
 // ComplianceSpec represent the compliance specification
 type ComplianceSpec struct {
-	Spec iacTypes.Spec `yaml:"spec"`
+	Spec           iacTypes.Spec `yaml:"spec"`
+	specNameOrPath string
 }
 
 const (
@@ -54,6 +55,22 @@ func (cs *ComplianceSpec) CheckIDs() map[types.Scanner][]string {
 		}
 	}
 	return checkIDsMap
+}
+
+func (cs *ComplianceSpec) Reload(cacheDir string) error {
+	if cs.specNameOrPath == "" {
+		return nil
+	}
+	if strings.HasPrefix(cs.specNameOrPath, "@") {
+		log.Debug("Skipping compliance spec reload for custom path", log.String("path", cs.specNameOrPath))
+		return nil
+	}
+	reloaded, err := GetComplianceSpec(cs.specNameOrPath, cacheDir)
+	if err != nil {
+		return xerrors.Errorf("failed to reload compliance spec %q: %w", cs.specNameOrPath, err)
+	}
+	*cs = reloaded
+	return nil
 }
 
 func scannerByCheckID(checkID string) types.Scanner {
@@ -127,8 +144,10 @@ func GetComplianceSpec(specNameOrPath, cacheDir string) (ComplianceSpec, error) 
 	if err = yaml.Unmarshal(b, &complianceSpec); err != nil {
 		return ComplianceSpec{}, xerrors.Errorf("spec yaml decode error: %w", err)
 	}
+	if !strings.HasPrefix(specNameOrPath, "@") {
+		complianceSpec.specNameOrPath = specNameOrPath
+	}
 	return complianceSpec, nil
-
 }
 
 func LoadFromBundle(cacheDir, specNameOrPath string) ([]byte, error) {
