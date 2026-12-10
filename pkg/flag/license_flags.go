@@ -51,7 +51,7 @@ var (
 	// LicensePermissive is an option only in a config file
 	LicensePermissive = Flag[[]string]{
 		ConfigName: "license.permissive",
-		Default:    expression.PermissiveLicenses,
+		Default:    []string{},
 		Usage:      "permissive licenses",
 	}
 	// LicenseUnencumbered is an option only in a config file

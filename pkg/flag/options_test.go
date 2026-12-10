@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/aquasecurity/trivy/pkg/flag"
+	"github.com/aquasecurity/trivy/pkg/licensing/expression"
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/types"
 )
@@ -464,4 +465,15 @@ func TestOptions_ScanOpts_cryptoChecks(t *testing.T) {
 			assert.Equal(t, tt.want, opts.ScanOpts().CryptoChecks)
 		})
 	}
+}
+
+func TestConfigOnlyDefaults(t *testing.T) {
+	assert.Equal(t, map[string]any{
+		"license.forbidden":    expression.ForbiddenLicenses,
+		"license.restricted":   expression.RestrictedLicenses,
+		"license.reciprocal":   expression.ReciprocalLicenses,
+		"license.notice":       expression.NoticeLicenses,
+		"license.permissive":   []string{},
+		"license.unencumbered": expression.UnencumberedLicenses,
+	}, flag.ConfigOnlyDefaults())
 }
