@@ -1517,9 +1517,11 @@ func TestParseAssets(t *testing.T) {
 			want:  privateKeyAssets(t, mldsaKeys.publicKey, "ML-DSA-44 private key"),
 		},
 		{
-			// The public key cannot be read out of the expanded key.
+			// The public key cannot be read out of the expanded key, so only the algorithm is
+			// described.
 			name:  "ML-DSA expanded-only private key",
 			input: privateKeyPEM(mldsaKeys.mlExpandedOnly),
+			want:  []ftypes.CryptoAsset{publicKeyAlgorithm(t, mldsaKeys.publicKey)},
 		},
 	}
 
@@ -1790,6 +1792,63 @@ func TestParsePostQuantumPrivateKeys(t *testing.T) {
 				Bytes: pkcs8Key(t, tt.oid, tt.privateKey),
 			}))
 			assert.Equal(t, privateKeyAssets(t, marshalSPKI(t, tt.oid, tt.publicKey), tt.wantName), got)
+		})
+	}
+}
+
+// TestParseAlgorithmOnlyPrivateKeys covers private keys whose public key the standard library
+// cannot derive. Each gives the algorithm its public key gives.
+func TestParseAlgorithmOnlyPrivateKeys(t *testing.T) {
+	var (
+		oidX448     = asn1.ObjectIdentifier{1, 3, 101, 111}
+		oidEd448    = asn1.ObjectIdentifier{1, 3, 101, 113}
+		oidMLKEM512 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 1}
+		oidMLDSA44  = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 17}
+	)
+
+	mldsa44, err := mldsa.GenerateKey(mldsa.MLDSA44())
+	require.NoError(t, err)
+
+	tests := []struct {
+		name       string
+		oid        asn1.ObjectIdentifier
+		privateKey []byte
+		publicKey  []byte
+	}{
+		{
+			name:       "ML-KEM-512 seed-only",
+			oid:        oidMLKEM512,
+			privateKey: seedOnlyKey(t, randomBytes(t, 64)),
+			publicKey:  randomBytes(t, 800),
+		},
+		{
+			name:       "ML-DSA-44 expanded-only",
+			oid:        oidMLDSA44,
+			privateKey: expandedOnlyKey(t, randomBytes(t, 2560)),
+			publicKey:  mldsa44.PublicKey().Bytes(),
+		},
+		{
+			name:       "Ed448",
+			oid:        oidEd448,
+			privateKey: curvePrivateKey(t, randomBytes(t, 57)),
+			publicKey:  randomBytes(t, 57),
+		},
+		{
+			name:       "X448",
+			oid:        oidX448,
+			privateKey: curvePrivateKey(t, randomBytes(t, 56)),
+			publicKey:  randomBytes(t, 56),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := parse(t, pem.EncodeToMemory(&pem.Block{
+				Type:  "PRIVATE KEY",
+				Bytes: pkcs8Key(t, tt.oid, tt.privateKey),
+			}))
+			want := publicKeyAlgorithm(t, marshalSPKI(t, tt.oid, tt.publicKey))
+			assert.Equal(t, []ftypes.CryptoAsset{want}, got)
 		})
 	}
 }
@@ -2219,6 +2278,16 @@ func privateKeyAssets(t *testing.T, spki []byte, name string) []ftypes.CryptoAss
 	return assets
 }
 
+// publicKeyAlgorithm returns the algorithm asset of the public key in spki.
+func publicKeyAlgorithm(t *testing.T, spki []byte) ftypes.CryptoAsset {
+	t.Helper()
+
+	assets := parse(t, pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: spki}))
+	require.Len(t, assets, 2)
+	require.Equal(t, ftypes.CryptoKindAlgorithm, assets[1].Kind)
+	return assets[1]
+}
+
 func pkcs8Key(t *testing.T, oid asn1.ObjectIdentifier, privateKey []byte) []byte {
 	t.Helper()
 
@@ -2254,6 +2323,15 @@ func bothKey(t *testing.T, seed, expanded []byte) []byte {
 	t.Helper()
 
 	der, err := asn1.Marshal(struct{ Seed, ExpandedKey []byte }{seed, expanded})
+	require.NoError(t, err)
+	return der
+}
+
+// curvePrivateKey encodes an X448 or Ed448 key as the CurvePrivateKey of RFC 8410.
+func curvePrivateKey(t *testing.T, key []byte) []byte {
+	t.Helper()
+
+	der, err := asn1.Marshal(key)
 	require.NoError(t, err)
 	return der
 }

@@ -55,6 +55,8 @@ var (
 	oidMLKEM512       = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 1}
 	oidMLKEM768       = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 2}
 	oidMLDSA44        = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 17}
+	oidX448           = asn1.ObjectIdentifier{1, 3, 101, 111}
+	oidEd448          = asn1.ObjectIdentifier{1, 3, 101, 113}
 )
 
 func TestPKCS8PrivateKeyObjectMalformed(t *testing.T) {
@@ -117,6 +119,37 @@ func TestPKCS8PrivateKeyObjectMalformed(t *testing.T) {
 			oid:        oidMLDSA44,
 			privateKey: bothKeyDER(t, 31, 2560),
 		},
+		{
+			name:       "ML-KEM-512 key with a truncated seed",
+			oid:        oidMLKEM512,
+			privateKey: seedOnlyKeyDER(t, 63),
+		},
+		{
+			name:       "Ed448 key shorter than 57 bytes",
+			oid:        oidEd448,
+			privateKey: marshalDER(t, make([]byte, 56)),
+		},
+		{
+			name:       "Ed448 key with a byte after the key",
+			oid:        oidEd448,
+			privateKey: append(marshalDER(t, make([]byte, 57)), 0),
+		},
+		{
+			name:       "Ed448 key without the OCTET STRING",
+			oid:        oidEd448,
+			privateKey: make([]byte, 57),
+		},
+		{
+			name:       "X448 key longer than 56 bytes",
+			oid:        oidX448,
+			privateKey: marshalDER(t, make([]byte, 57)),
+		},
+		{
+			name:       "X448 key with parameters",
+			oid:        oidX448,
+			parameters: asn1.NullRawValue,
+			privateKey: marshalDER(t, make([]byte, 56)),
+		},
 	}
 
 	for _, tt := range tests {
@@ -134,12 +167,6 @@ func TestPKCS8PrivateKeyObjectUnsupported(t *testing.T) {
 		privateKey []byte
 	}{
 		{
-			// crypto/mlkem does not implement ML-KEM-512.
-			name:       "ML-KEM-512 key with only the seed",
-			oid:        oidMLKEM512,
-			privateKey: seedOnlyKeyDER(t, 64),
-		},
-		{
 			name:       "ML-KEM key with a bare seed",
 			oid:        oidMLKEM768,
 			privateKey: bytes.Repeat([]byte{1}, 64),
@@ -153,11 +180,6 @@ func TestPKCS8PrivateKeyObjectUnsupported(t *testing.T) {
 			name:       "ML-DSA key with a bare expanded key that starts like the both form",
 			oid:        oidMLDSA44,
 			privateKey: append([]byte{0x30}, make([]byte, 2559)...),
-		},
-		{
-			name:       "ML-DSA key with only the expanded key",
-			oid:        oidMLDSA44,
-			privateKey: marshalDER(t, make([]byte, 2560)),
 		},
 	}
 

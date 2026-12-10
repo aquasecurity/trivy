@@ -1039,6 +1039,23 @@
           }
         },
         {
+          "AssetID": "ede4b93710bf14e3",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.3.101.111"
+          },
+          "Name": "1.3.101.111",
+          "Algorithm": {
+            "Primitive": "unknown"
+          },
+          "FilePath": "etc/ssl/private/x448.key",
+          "Layer": {
+            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
+            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        },
+        {
           "AssetID": "e35942331c5cd2fd",
           "Kind": "algorithm",
           "Identity": {

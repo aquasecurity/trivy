@@ -39,9 +39,9 @@ const (
 	objectPublicKey
 	// objectEncryptedPrivateKey identifies an opaque encrypted private key.
 	objectEncryptedPrivateKey
-	// objectECAlgorithm identifies a certificate or key on an EC curve crypto/x509 does
-	// not support. Only its algorithm is read.
-	objectECAlgorithm
+	// objectAlgorithm identifies a certificate or key that is described by its algorithm
+	// alone.
+	objectAlgorithm
 )
 
 // encryptionFormat identifies the container format of an encrypted private key.
@@ -76,7 +76,9 @@ type object struct {
 	encrypted []byte
 	// encryption identifies the encrypted private-key container format.
 	encryption encryptionFormat
-	// curve names the curve of objectECAlgorithm.
+	// algorithm identifies the algorithm of objectAlgorithm.
+	algorithm asn1.ObjectIdentifier
+	// curve names the curve of an EC objectAlgorithm.
 	curve string
 	// encoding identifies the source encoding.
 	encoding ftypes.CryptoEncoding
@@ -388,6 +390,9 @@ func pkcs8PrivateKeyObject(der []byte) (object, error) {
 		if params, ok := mldsaParameterSets[oid]; ok {
 			return mldsaPrivateKeyObject(key, params)
 		}
+		if size, ok := curvePrivateKeySizes[oid]; ok {
+			return curvePrivateKeyObject(key, size)
+		}
 	}
 	return privateKeyObject(der, ftypes.CryptoKeyFormatPKCS8, stdx509.ParsePKCS8PrivateKey)
 }
@@ -460,8 +465,8 @@ var mlkemParameterSets = map[string]mlkemParameters{
 }
 
 // mlkemPrivateKeyObject reads an ML-KEM private key in the forms of RFC 9935 and projects it
-// to its encapsulation key. A seed-only ML-KEM-512 key is unsupported, because crypto/mlkem
-// does not implement ML-KEM-512.
+// to its encapsulation key. A seed-only ML-KEM-512 key is described by its algorithm alone,
+// because crypto/mlkem does not implement ML-KEM-512.
 // See https://www.rfc-editor.org/rfc/rfc9935#section-6
 func mlkemPrivateKeyObject(key pkcs8PrivateKey, params mlkemParameters) (object, error) {
 	if len(key.Algo.Parameters.FullBytes) != 0 {
@@ -481,7 +486,7 @@ func mlkemPrivateKeyObject(key pkcs8PrivateKey, params mlkemParameters) (object,
 		return rawPrivateKeyObject(key.Algo.Algorithm, privateKey.expanded[encapsulationKeyStart:encapsulationKeyEnd])
 	}
 	if params.newDecapsulationKey == nil {
-		return object{}, errUnsupportedCrypto
+		return algorithmObject(key.Algo.Algorithm), nil
 	}
 	decapsulationKey, err := params.newDecapsulationKey(privateKey.seed)
 	if err != nil {
@@ -505,8 +510,8 @@ var mldsaParameterSets = map[string]mldsaParameters{
 }
 
 // mldsaPrivateKeyObject reads an ML-DSA private key in the forms of RFC 9881 and projects it
-// to its public key, which is derived from the seed. A key without a seed is unsupported,
-// because the public key cannot be read out of the expanded key.
+// to its public key, which is derived from the seed. A key without a seed is described by its
+// algorithm alone, because the public key cannot be read out of the expanded key.
 // See https://www.rfc-editor.org/rfc/rfc9881#section-6
 func mldsaPrivateKeyObject(key pkcs8PrivateKey, params mldsaParameters) (object, error) {
 	if len(key.Algo.Parameters.FullBytes) != 0 {
@@ -517,7 +522,7 @@ func mldsaPrivateKeyObject(key pkcs8PrivateKey, params mldsaParameters) (object,
 		return object{}, err
 	}
 	if privateKey.form == formExpanded {
-		return object{}, errUnsupportedCrypto
+		return algorithmObject(key.Algo.Algorithm), nil
 	}
 
 	signer, err := mldsa.NewPrivateKey(params.parameters, privateKey.seed)
@@ -525,6 +530,28 @@ func mldsaPrivateKeyObject(key pkcs8PrivateKey, params mldsaParameters) (object,
 		return object{}, errMalformedCrypto
 	}
 	return privateKeyToObject(signer, ftypes.CryptoKeyFormatPKCS8)
+}
+
+// curvePrivateKeySizes holds the length in bytes of an X448 private key, given in RFC 7748
+// section 5, and of an Ed448 private key, given in RFC 8032 section 5.2.5.
+// See https://www.rfc-editor.org/rfc/rfc7748#section-5
+// See https://www.rfc-editor.org/rfc/rfc8032#section-5.2.5
+var curvePrivateKeySizes = map[string]int{
+	"1.3.101.111": 56, // X448
+	"1.3.101.113": 57, // Ed448
+}
+
+// curvePrivateKeyObject reads an X448 or Ed448 private key of size bytes in the
+// CurvePrivateKey of RFC 8410. The key is described by its algorithm alone, because the
+// standard library cannot derive its public key.
+// See https://www.rfc-editor.org/rfc/rfc8410#section-7
+func curvePrivateKeyObject(key pkcs8PrivateKey, size int) (object, error) {
+	var privateKey []byte
+	rest, err := asn1.Unmarshal(key.PrivateKey, &privateKey)
+	if err != nil || len(rest) > 0 || len(privateKey) != size || len(key.Algo.Parameters.FullBytes) != 0 {
+		return object{}, errMalformedCrypto
+	}
+	return algorithmObject(key.Algo.Algorithm), nil
 }
 
 // privateKeyForm identifies a form of a private key that holds a seed, an expanded key or both.
@@ -707,9 +734,16 @@ func isP192Point(point asn1.BitString) bool {
 // p192AlgorithmObject is the object of a certificate or key on P-192, which is described by
 // its algorithm alone.
 func p192AlgorithmObject() object {
+	obj := algorithmObject(oidECPublicKey)
+	obj.curve = "P-192"
+	return obj
+}
+
+// algorithmObject is the object of a key described by its algorithm alone.
+func algorithmObject(oid asn1.ObjectIdentifier) object {
 	return object{
-		kind:  objectECAlgorithm,
-		curve: "P-192",
+		kind:      objectAlgorithm,
+		algorithm: oid,
 	}
 }
 
