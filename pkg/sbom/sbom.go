@@ -150,10 +150,10 @@ func IsSPDX3JSON(r io.ReadSeeker) (bool, error) {
 }
 
 // isSPDX3Context returns true if the JSON-LD context is the context of SPDX 3.0.
-func isSPDX3Context(context string) bool {
+func isSPDX3Context(jsonLDContext string) bool {
 	// e.g. https://spdx.org/rdf/3.0.1/spdx-context.jsonld
-	return strings.HasPrefix(context, "https://spdx.org/rdf/3.0.") &&
-		strings.HasSuffix(context, "/spdx-context.jsonld")
+	return strings.HasPrefix(jsonLDContext, "https://spdx.org/rdf/3.0.") &&
+		strings.HasSuffix(jsonLDContext, "/spdx-context.jsonld")
 }
 
 func IsSPDXTV(r io.ReadSeeker) (bool, error) {
@@ -284,7 +284,7 @@ func spdxPredicateFormat(predicate map[string]any) Format {
 	if spdxID, ok := predicate["SPDXID"].(string); ok && spdxID == "SPDXRef-DOCUMENT" {
 		return FormatSPDXJSON
 	}
-	if context, ok := predicate["@context"].(string); ok && isSPDX3Context(context) {
+	if jsonLDContext, ok := predicate["@context"].(string); ok && isSPDX3Context(jsonLDContext) {
 		return FormatSPDX3JSON
 	}
 	return FormatUnknown
