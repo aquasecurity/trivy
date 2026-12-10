@@ -101,6 +101,14 @@ const (
 		"signatures": []
 	}`
 
+	// SPDX attestation with an SPDX predicate type and an unknown document
+	// payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document/v3","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"unknown":"format"}}
+	spdxAttestationUnknownDocument = `{
+		"payloadType": "application/vnd.in-toto+json",
+		"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50L3YzIiwic3ViamVjdCI6W3sibmFtZSI6InRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiYWJjMTIzIn19XSwicHJlZGljYXRlIjp7InVua25vd24iOiJmb3JtYXQifX0=",
+		"signatures": []
+	}`
+
 	// Sigstore bundle with SPDX 3.0 SBOM
 	// dsseEnvelope.payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document/v3","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"@context":"https://spdx.org/rdf/3.0.1/spdx-context.jsonld","@graph":[{"type":"CreationInfo","@id":"_:creationinfo","specVersion":"3.0.1","created":"2026-01-01T00:00:00Z","createdBy":[]},{"type":"SpdxDocument","spdxId":"http://example.invalid/test","creationInfo":"_:creationinfo"}]}}
 	sigstoreBundleSPDX3 = `{
@@ -165,6 +173,11 @@ func TestDetectFormat(t *testing.T) {
 			name:  "SPDX 3.0 attestation with the unversioned predicate type",
 			input: spdx3AttestationUnversioned,
 			want:  sbom.FormatAttestSPDX3JSON,
+		},
+		{
+			name:  "SPDX attestation with an unknown document",
+			input: spdxAttestationUnknownDocument,
+			want:  sbom.FormatUnknown,
 		},
 		{
 			name:  "CycloneDX attestation",
