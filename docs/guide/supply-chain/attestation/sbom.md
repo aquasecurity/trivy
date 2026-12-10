@@ -39,6 +39,10 @@ $ cosign attest --key /path/to/cosign.key --type spdx --predicate sbom.spdx <IMA
 # spdx-json
 $ trivy image --format spdx-json -o sbom.spdx.json <IMAGE>
 $ cosign attest --key /path/to/cosign.key --type spdx --predicate sbom.spdx.json <IMAGE>
+
+# spdx3-json
+$ trivy image --format spdx3-json -o sbom.spdx3.json <IMAGE>
+$ cosign attest --key /path/to/cosign.key --type https://spdx.dev/Document/v3 --predicate sbom.spdx3.json <IMAGE>
 ```
 
 ## Keyless signing
@@ -61,7 +65,7 @@ $ cosign verify-attestation --type cyclonedx \
 
 ## Scanning
 
-Trivy can take an SBOM attestation as input and scan for vulnerabilities. Currently, Trivy supports CycloneDX-type attestation.
+Trivy can take an SBOM attestation as input and scan for vulnerabilities. Currently, Trivy supports CycloneDX-type and SPDX-type (SPDX 2.3 and SPDX 3.0) attestations.
 
 In the following example, Cosign can get an CycloneDX-type attestation and trivy scan it.
 You must create CycloneDX-type attestation before trying the example.
