@@ -8737,7 +8737,12 @@ You're not viewing the latest version of the documentation.
 <p>Same as <a href="../debian/#license">Debian</a>.</p>
 <h2 id="language-packages">Language Packages<a class="headerlink" href="#language-packages" title="Permanent link">&para;</a></h2>
 <p>Echo provides patched versions of language packages.
-Trivy identifies them by the version suffix and uses Echo's own security advisories from the <a href="https://advisory.echohq.com/osv/all.zip">Echo OSV feed</a> for them instead of the upstream ones.</p>
+Trivy identifies them by the version suffix and checks both upstream advisories and Echo's own advisories from the <a href="https://advisory.echohq.com/osv/all.zip">Echo OSV feed</a>.
+Upstream advisories are evaluated against the base version before <code>+echo.N</code>, while Echo advisories are evaluated against the full Echo version.
+When Echo has an advisory with the same primary vulnerability ID, the Echo advisory replaces the upstream one so that Echo fixes are taken into account.
+Unrelated upstream advisories remain in the scan, and an upstream advisory is used when there is no active Echo advisory for that vulnerability.</p>
+<p>If a version-specific <code>not_applicable</code> decision is published only as a withdrawn Echo OSV record, Trivy has no active Echo advisory to apply and reports a matching upstream advisory.
+Known non-applicable findings can be filtered with <a href="../../../supply-chain/vex/">VEX</a>.</p>
 <table>
 <thead>
 <tr>
