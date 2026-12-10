@@ -76,6 +76,63 @@ const (
 			"signatures": []
 		}
 	}`
+
+	// SPDX 2.3 attestation with the versioned predicate type
+	// payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document/v2.3","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"SPDXID":"SPDXRef-DOCUMENT","spdxVersion":"SPDX-2.3","name":"test","dataLicense":"CC0-1.0","documentNamespace":"http://example.invalid/test","creationInfo":{"creators":["Tool: test"],"created":"2025-01-01T00:00:00Z"},"packages":[]}}
+	spdxV23Attestation = `{
+		"payloadType": "application/vnd.in-toto+json",
+		"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50L3YyLjMiLCJzdWJqZWN0IjpbeyJuYW1lIjoidGVzdCIsImRpZ2VzdCI6eyJzaGEyNTYiOiJhYmMxMjMifX1dLCJwcmVkaWNhdGUiOnsiU1BEWElEIjoiU1BEWFJlZi1ET0NVTUVOVCIsInNwZHhWZXJzaW9uIjoiU1BEWC0yLjMiLCJuYW1lIjoidGVzdCIsImRhdGFMaWNlbnNlIjoiQ0MwLTEuMCIsImRvY3VtZW50TmFtZXNwYWNlIjoiaHR0cDovL2V4YW1wbGUuaW52YWxpZC90ZXN0IiwiY3JlYXRpb25JbmZvIjp7ImNyZWF0b3JzIjpbIlRvb2w6IHRlc3QiXSwiY3JlYXRlZCI6IjIwMjUtMDEtMDFUMDA6MDA6MDBaIn0sInBhY2thZ2VzIjpbXX19",
+		"signatures": []
+	}`
+
+	// SPDX 3.0 attestation with the versioned predicate type
+	// payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document/v3","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"@context":"https://spdx.org/rdf/3.0.1/spdx-context.jsonld","@graph":[{"type":"CreationInfo","@id":"_:creationinfo","specVersion":"3.0.1","created":"2026-01-01T00:00:00Z","createdBy":[]},{"type":"SpdxDocument","spdxId":"http://example.invalid/test","creationInfo":"_:creationinfo"}]}}
+	spdx3Attestation = `{
+		"payloadType": "application/vnd.in-toto+json",
+		"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50L3YzIiwic3ViamVjdCI6W3sibmFtZSI6InRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiYWJjMTIzIn19XSwicHJlZGljYXRlIjp7IkBjb250ZXh0IjoiaHR0cHM6Ly9zcGR4Lm9yZy9yZGYvMy4wLjEvc3BkeC1jb250ZXh0Lmpzb25sZCIsIkBncmFwaCI6W3sidHlwZSI6IkNyZWF0aW9uSW5mbyIsIkBpZCI6Il86Y3JlYXRpb25pbmZvIiwic3BlY1ZlcnNpb24iOiIzLjAuMSIsImNyZWF0ZWQiOiIyMDI2LTAxLTAxVDAwOjAwOjAwWiIsImNyZWF0ZWRCeSI6W119LHsidHlwZSI6IlNwZHhEb2N1bWVudCIsInNwZHhJZCI6Imh0dHA6Ly9leGFtcGxlLmludmFsaWQvdGVzdCIsImNyZWF0aW9uSW5mbyI6Il86Y3JlYXRpb25pbmZvIn1dfX0=",
+		"signatures": []
+	}`
+
+	// SPDX 3.0 attestation with the unversioned predicate type, e.g. "cosign attest --type spdxjson"
+	// payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"@context":"https://spdx.org/rdf/3.0.1/spdx-context.jsonld","@graph":[{"type":"CreationInfo","@id":"_:creationinfo","specVersion":"3.0.1","created":"2026-01-01T00:00:00Z","createdBy":[]},{"type":"SpdxDocument","spdxId":"http://example.invalid/test","creationInfo":"_:creationinfo"}]}}
+	spdx3AttestationUnversioned = `{
+		"payloadType": "application/vnd.in-toto+json",
+		"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50Iiwic3ViamVjdCI6W3sibmFtZSI6InRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiYWJjMTIzIn19XSwicHJlZGljYXRlIjp7IkBjb250ZXh0IjoiaHR0cHM6Ly9zcGR4Lm9yZy9yZGYvMy4wLjEvc3BkeC1jb250ZXh0Lmpzb25sZCIsIkBncmFwaCI6W3sidHlwZSI6IkNyZWF0aW9uSW5mbyIsIkBpZCI6Il86Y3JlYXRpb25pbmZvIiwic3BlY1ZlcnNpb24iOiIzLjAuMSIsImNyZWF0ZWQiOiIyMDI2LTAxLTAxVDAwOjAwOjAwWiIsImNyZWF0ZWRCeSI6W119LHsidHlwZSI6IlNwZHhEb2N1bWVudCIsInNwZHhJZCI6Imh0dHA6Ly9leGFtcGxlLmludmFsaWQvdGVzdCIsImNyZWF0aW9uSW5mbyI6Il86Y3JlYXRpb25pbmZvIn1dfX0=",
+		"signatures": []
+	}`
+
+	// Sigstore bundle with SPDX 3.0 SBOM
+	// dsseEnvelope.payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document/v3","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"@context":"https://spdx.org/rdf/3.0.1/spdx-context.jsonld","@graph":[{"type":"CreationInfo","@id":"_:creationinfo","specVersion":"3.0.1","created":"2026-01-01T00:00:00Z","createdBy":[]},{"type":"SpdxDocument","spdxId":"http://example.invalid/test","creationInfo":"_:creationinfo"}]}}
+	sigstoreBundleSPDX3 = `{
+		"mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+		"dsseEnvelope": {
+			"payloadType": "application/vnd.in-toto+json",
+			"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50L3YzIiwic3ViamVjdCI6W3sibmFtZSI6InRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiYWJjMTIzIn19XSwicHJlZGljYXRlIjp7IkBjb250ZXh0IjoiaHR0cHM6Ly9zcGR4Lm9yZy9yZGYvMy4wLjEvc3BkeC1jb250ZXh0Lmpzb25sZCIsIkBncmFwaCI6W3sidHlwZSI6IkNyZWF0aW9uSW5mbyIsIkBpZCI6Il86Y3JlYXRpb25pbmZvIiwic3BlY1ZlcnNpb24iOiIzLjAuMSIsImNyZWF0ZWQiOiIyMDI2LTAxLTAxVDAwOjAwOjAwWiIsImNyZWF0ZWRCeSI6W119LHsidHlwZSI6IlNwZHhEb2N1bWVudCIsInNwZHhJZCI6Imh0dHA6Ly9leGFtcGxlLmludmFsaWQvdGVzdCIsImNyZWF0aW9uSW5mbyI6Il86Y3JlYXRpb25pbmZvIn1dfX0=",
+			"signatures": []
+		}
+	}`
+
+	// Sigstore bundle with SPDX 3.0 SBOM and the unversioned predicate type
+	// dsseEnvelope.payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"@context":"https://spdx.org/rdf/3.0.1/spdx-context.jsonld","@graph":[{"type":"CreationInfo","@id":"_:creationinfo","specVersion":"3.0.1","created":"2026-01-01T00:00:00Z","createdBy":[]},{"type":"SpdxDocument","spdxId":"http://example.invalid/test","creationInfo":"_:creationinfo"}]}}
+	sigstoreBundleSPDX3Unversioned = `{
+		"mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+		"dsseEnvelope": {
+			"payloadType": "application/vnd.in-toto+json",
+			"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50Iiwic3ViamVjdCI6W3sibmFtZSI6InRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiYWJjMTIzIn19XSwicHJlZGljYXRlIjp7IkBjb250ZXh0IjoiaHR0cHM6Ly9zcGR4Lm9yZy9yZGYvMy4wLjEvc3BkeC1jb250ZXh0Lmpzb25sZCIsIkBncmFwaCI6W3sidHlwZSI6IkNyZWF0aW9uSW5mbyIsIkBpZCI6Il86Y3JlYXRpb25pbmZvIiwic3BlY1ZlcnNpb24iOiIzLjAuMSIsImNyZWF0ZWQiOiIyMDI2LTAxLTAxVDAwOjAwOjAwWiIsImNyZWF0ZWRCeSI6W119LHsidHlwZSI6IlNwZHhEb2N1bWVudCIsInNwZHhJZCI6Imh0dHA6Ly9leGFtcGxlLmludmFsaWQvdGVzdCIsImNyZWF0aW9uSW5mbyI6Il86Y3JlYXRpb25pbmZvIn1dfX0=",
+			"signatures": []
+		}
+	}`
+
+	// Sigstore bundle with an SPDX predicate type and an unknown document
+	// dsseEnvelope.payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"unknown":"format"}}
+	sigstoreBundleSPDXUnknownDocument = `{
+		"mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+		"dsseEnvelope": {
+			"payloadType": "application/vnd.in-toto+json",
+			"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50Iiwic3ViamVjdCI6W3sibmFtZSI6InRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiYWJjMTIzIn19XSwicHJlZGljYXRlIjp7InVua25vd24iOiJmb3JtYXQifX0=",
+			"signatures": []
+		}
+	}`
 )
 
 func TestDetectFormat(t *testing.T) {
@@ -93,6 +150,21 @@ func TestDetectFormat(t *testing.T) {
 			name:  "SPDX attestation with invalid SPDXID",
 			input: spdxAttestationInvalidID,
 			want:  sbom.FormatUnknown,
+		},
+		{
+			name:  "SPDX 2.3 attestation with the versioned predicate type",
+			input: spdxV23Attestation,
+			want:  sbom.FormatAttestSPDXJSON,
+		},
+		{
+			name:  "SPDX 3.0 attestation",
+			input: spdx3Attestation,
+			want:  sbom.FormatAttestSPDX3JSON,
+		},
+		{
+			name:  "SPDX 3.0 attestation with the unversioned predicate type",
+			input: spdx3AttestationUnversioned,
+			want:  sbom.FormatAttestSPDX3JSON,
 		},
 		{
 			name:  "CycloneDX attestation",
@@ -177,6 +249,21 @@ func TestDetectFormat(t *testing.T) {
 			want:  sbom.FormatSigstoreBundleSPDXJSON,
 		},
 		{
+			name:  "Sigstore bundle with SPDX 3.0",
+			input: sigstoreBundleSPDX3,
+			want:  sbom.FormatSigstoreBundleSPDX3JSON,
+		},
+		{
+			name:  "Sigstore bundle with SPDX 3.0 and the unversioned predicate type",
+			input: sigstoreBundleSPDX3Unversioned,
+			want:  sbom.FormatSigstoreBundleSPDX3JSON,
+		},
+		{
+			name:  "Sigstore bundle with an unknown SPDX document",
+			input: sigstoreBundleSPDXUnknownDocument,
+			want:  sbom.FormatUnknown,
+		},
+		{
 			name:  "Sigstore bundle with unsupported version",
 			input: sigstoreBundleUnsupportedVersion,
 			want:  sbom.FormatUnknown,
@@ -229,6 +316,18 @@ func TestDecode(t *testing.T) {
 			name:    "Sigstore bundle with SPDX",
 			input:   sigstoreBundleSPDX,
 			format:  sbom.FormatSigstoreBundleSPDXJSON,
+			wantErr: false,
+		},
+		{
+			name:    "SPDX 3.0 attestation",
+			input:   spdx3Attestation,
+			format:  sbom.FormatAttestSPDX3JSON,
+			wantErr: false,
+		},
+		{
+			name:    "Sigstore bundle with SPDX 3.0",
+			input:   sigstoreBundleSPDX3,
+			format:  sbom.FormatSigstoreBundleSPDX3JSON,
 			wantErr: false,
 		},
 		{
