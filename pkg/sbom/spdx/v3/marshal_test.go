@@ -39,6 +39,11 @@ func log4jVulnerability() dtypes.Vulnerability {
 			// Duplicated references are written once
 			"https://logging.apache.org/log4j/2.x/security.html",
 		},
+		VendorSeverity: dtypes.VendorSeverity{
+			vulnerability.NVD: dtypes.SeverityMedium,
+			// The severity of the source is written instead of the severity calculated from the score
+			vulnerability.RedHat: dtypes.SeverityLow,
+		},
 		CVSS: dtypes.VendorCVSS{
 			vulnerability.NVD: {
 				V2Vector: "AV:N/AC:M/Au:S/C:C/I:C/A:C",
