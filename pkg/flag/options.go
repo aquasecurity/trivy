@@ -795,8 +795,8 @@ func (a flagAliases) NormalizeFunc() func(*pflag.FlagSet, string) pflag.Normaliz
 	}
 }
 
-func HiddenFlags() []string {
-	var allFlagGroups = []FlagGroup{
+func allFlagGroups() []FlagGroup {
+	return []FlagGroup{
 		NewGlobalFlagGroup(),
 		NewCacheFlagGroup(),
 		NewCleanFlagGroup(),
@@ -817,9 +817,55 @@ func HiddenFlags() []string {
 		NewServerFlags(),
 		NewVulnerabilityFlagGroup(),
 	}
+}
 
+// ConfigOnlyDefaults returns the config-file defaults of the flags that have no CLI name.
+// Such defaults are applied only when the value is read, so viper doesn't know them and
+// cannot write them with the other defaults.
+func ConfigOnlyDefaults() map[string]any {
+	defaults := make(map[string]any)
+	for _, flagGroup := range allFlagGroups() {
+		for _, flag := range flagGroup.Flags() {
+			if flag == nil || reflect.ValueOf(flag).IsNil() || flag.GetName() != "" {
+				continue
+			}
+			def := flag.GetDefaultValue()
+			// An empty list is the default of some config-only flags (e.g. "license.permissive"),
+			// and it is written as well so that the key is visible in the generated config.
+			if _, isSlice := def.([]string); isSlice || !reflect.ValueOf(def).IsZero() {
+				defaults[flag.GetConfigName()] = def
+			}
+		}
+	}
+	return defaults
+}
+
+// WriteDefaultConfig writes the current flag values and the defaults of the
+// config-only flags to the given path.
+func WriteDefaultConfig(path string) error {
+	hiddenFlags := HiddenFlags()
+	// Viper does not have the ability to remove flags.
+	// So we only save the necessary flags and set these flags after viper.Reset
+	v := viper.New()
+	// Config-only flags have no CLI name, so viper doesn't know them and would omit their defaults.
+	for k, val := range ConfigOnlyDefaults() {
+		v.Set(k, val)
+	}
+	for _, k := range viper.AllKeys() {
+		// Skip the `GenerateDefaultConfigFlag` flags to avoid errors with default config file.
+		// Users often use "normal" formats instead of compliance. So we'll skip ComplianceFlag
+		// Also don't keep removed or deprecated flags to avoid confusing users.
+		if k == GenerateDefaultConfigFlag.ConfigName || k == ComplianceFlag.ConfigName || slices.Contains(hiddenFlags, k) {
+			continue
+		}
+		v.Set(k, viper.Get(k))
+	}
+	return v.SafeWriteConfigAs(path)
+}
+
+func HiddenFlags() []string {
 	var hiddenFlags []string
-	for _, flagGroup := range allFlagGroups {
+	for _, flagGroup := range allFlagGroups() {
 		for _, flag := range flagGroup.Flags() {
 			if !reflect.ValueOf(flag).IsNil() && flag.Hidden() {
 				hiddenFlags = append(hiddenFlags, flag.GetConfigName())
