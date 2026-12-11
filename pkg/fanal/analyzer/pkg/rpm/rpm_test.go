@@ -269,6 +269,47 @@ func Test_rpmPkgAnalyzer_listPkgs(t *testing.T) {
 			},
 		},
 		{
+			name: "third-party package with installed files",
+			mock: mock{
+				packages: []*rpmdb.PackageInfo{
+					{
+						Name:      "docker-ce",
+						Version:   "27.3.1",
+						Release:   "1.el9",
+						Arch:      "x86_64",
+						SourceRpm: "docker-ce-27.3.1-1.el9.src.rpm",
+						DirNames: []string{
+							"/usr/bin/",
+							"/usr/lib/systemd/system/",
+						},
+						DirIndexes: []int32{
+							0,
+							1,
+						},
+						BaseNames: []string{
+							"dockerd",
+							"docker.service",
+						},
+						Vendor: "Docker",
+					},
+				},
+			},
+			wantPkgs: types.Packages{
+				{
+					ID:         "docker-ce@27.3.1-1.el9.x86_64",
+					Name:       "docker-ce",
+					Version:    "27.3.1",
+					Release:    "1.el9",
+					Arch:       "x86_64",
+					SrcName:    "docker-ce",
+					SrcVersion: "27.3.1",
+					SrcRelease: "1.el9",
+					Maintainer: "Docker",
+					Repository: types.PackageRepository{Class: types.RepositoryClassThirdParty},
+				},
+			},
+		},
+		{
 			name: "sad path",
 			mock: mock{
 				err: errors.New("unexpected error"),
