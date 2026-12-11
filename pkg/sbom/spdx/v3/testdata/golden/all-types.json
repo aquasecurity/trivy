@@ -5,10 +5,10 @@
       "@id": "_:creationinfo",
       "created": "2021-08-25T12:20:30Z",
       "createdBy": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Organization-e95ddbd3c7e9d3fb"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Organization-e95ddbd3c7e9d3fb"
       ],
       "createdUsing": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Tool-trivy"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Tool-trivy"
       ],
       "specVersion": "3.0.1",
       "type": "CreationInfo"
@@ -18,7 +18,7 @@
       "name": "disk.img",
       "namespaceMap": [
         {
-          "namespace": "http://trivy.dev/vm/disk.img-779f826afde7948f#",
+          "namespace": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#",
           "prefix": "SPDXRef",
           "type": "NamespaceMap"
         }
@@ -28,35 +28,35 @@
         "software"
       ],
       "rootElement": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Sbom"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Sbom"
       ],
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db",
       "type": "SpdxDocument"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "expressjs",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Agent-17958abd7c4ee762",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Agent-17958abd7c4ee762",
       "type": "Agent"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "package-lock.json",
       "software_primaryPurpose": "application",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Application-f11fc099fef741ab",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Application-f11fc099fef741ab",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "nginx:latest",
       "software_primaryPurpose": "container",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#ContainerImage-4b68d0d6f58aeef6",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#ContainerImage-4b68d0d6f58aeef6",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "node_modules/shared.js",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#File-4ac9cdb7d50f1778",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#File-4ac9cdb7d50f1778",
       "type": "software_File",
       "verifiedUsing": [
         {
@@ -69,7 +69,7 @@
     {
       "creationInfo": "_:creationinfo",
       "name": "node_modules/express/index.js",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#File-96f60cae631981d6",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#File-96f60cae631981d6",
       "type": "software_File",
       "verifiedUsing": [
         {
@@ -89,13 +89,13 @@
       "name": "debian",
       "software_packageVersion": "12.5",
       "software_primaryPurpose": "operatingSystem",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#OperatingSystem-eb912ae5bc7cf298",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#OperatingSystem-eb912ae5bc7cf298",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "aquasecurity",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Organization-e95ddbd3c7e9d3fb",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Organization-e95ddbd3c7e9d3fb",
       "type": "Organization"
     },
     {
@@ -103,8 +103,8 @@
       "name": "express",
       "software_packageVersion": "4.18.2",
       "software_primaryPurpose": "library",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-9784c58567a6e772",
-      "suppliedBy": "http://trivy.dev/vm/disk.img-779f826afde7948f#Agent-17958abd7c4ee762",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-9784c58567a6e772",
+      "suppliedBy": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Agent-17958abd7c4ee762",
       "type": "software_Package",
       "verifiedUsing": [
         {
@@ -119,7 +119,7 @@
       "name": "body-parser",
       "software_packageVersion": "1.20.1",
       "software_primaryPurpose": "library",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-efa8655d4c180ca2",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-efa8655d4c180ca2",
       "type": "software_Package"
     },
     {
@@ -127,105 +127,105 @@
       "name": "k8s",
       "software_packageVersion": "1.30.0",
       "software_primaryPurpose": "platform",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Platform-1bc9b21ab626a71",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Platform-1bc9b21ab626a71",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/vm/disk.img-779f826afde7948f#Application-f11fc099fef741ab",
+      "from": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-efa8655d4c180ca2",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-19adb6ac9f551524",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-12c5be5358677cd0",
       "to": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-9784c58567a6e772",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-efa8655d4c180ca2"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#File-4ac9cdb7d50f1778"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-efa8655d4c180ca2",
+      "from": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Application-f11fc099fef741ab",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-26d179d7eaa3f5a8",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-87978a76394a1ae",
       "to": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#File-4ac9cdb7d50f1778"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-9784c58567a6e772",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-efa8655d4c180ca2"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/vm/disk.img-779f826afde7948f#Vm-47e2a46ec789195d",
+      "from": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-9784c58567a6e772",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-6515eda80937c6c6",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-d11096feb67eabc6",
       "to": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Application-f11fc099fef741ab",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#ContainerImage-4b68d0d6f58aeef6",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#OperatingSystem-eb912ae5bc7cf298",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Platform-1bc9b21ab626a71"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#File-4ac9cdb7d50f1778",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#File-96f60cae631981d6"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-9784c58567a6e772",
+      "from": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Vm-47e2a46ec789195d",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-68a68d7e574f0910",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-f4594ecd184ea2f8",
       "to": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#File-4ac9cdb7d50f1778",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#File-96f60cae631981d6"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Application-f11fc099fef741ab",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#ContainerImage-4b68d0d6f58aeef6",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#OperatingSystem-eb912ae5bc7cf298",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Platform-1bc9b21ab626a71"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-9784c58567a6e772",
+      "from": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-9784c58567a6e772",
       "relationshipType": "dependsOn",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-ac916326cfc9ee58",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-fc8c37860991f764",
       "to": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-efa8655d4c180ca2"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-efa8655d4c180ca2"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
       "element": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Agent-17958abd7c4ee762",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Application-f11fc099fef741ab",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#ContainerImage-4b68d0d6f58aeef6",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#File-4ac9cdb7d50f1778",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#File-96f60cae631981d6",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#OperatingSystem-eb912ae5bc7cf298",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Organization-e95ddbd3c7e9d3fb",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-9784c58567a6e772",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Package-efa8655d4c180ca2",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Platform-1bc9b21ab626a71",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-19adb6ac9f551524",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-26d179d7eaa3f5a8",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-6515eda80937c6c6",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-68a68d7e574f0910",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Relationship-ac916326cfc9ee58",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Tool-trivy",
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Vm-47e2a46ec789195d"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Agent-17958abd7c4ee762",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Application-f11fc099fef741ab",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#ContainerImage-4b68d0d6f58aeef6",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#File-4ac9cdb7d50f1778",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#File-96f60cae631981d6",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#OperatingSystem-eb912ae5bc7cf298",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Organization-e95ddbd3c7e9d3fb",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-9784c58567a6e772",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Package-efa8655d4c180ca2",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Platform-1bc9b21ab626a71",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-12c5be5358677cd0",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-87978a76394a1ae",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-d11096feb67eabc6",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-f4594ecd184ea2f8",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Relationship-fc8c37860991f764",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Tool-trivy",
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Vm-47e2a46ec789195d"
       ],
       "rootElement": [
-        "http://trivy.dev/vm/disk.img-779f826afde7948f#Vm-47e2a46ec789195d"
+        "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Vm-47e2a46ec789195d"
       ],
       "software_sbomType": [
         "analyzed"
       ],
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Sbom",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Sbom",
       "type": "software_Sbom"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "trivy-0.56.2",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Tool-trivy",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Tool-trivy",
       "type": "Tool"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "disk.img",
       "software_primaryPurpose": "diskImage",
-      "spdxId": "http://trivy.dev/vm/disk.img-779f826afde7948f#Vm-47e2a46ec789195d",
+      "spdxId": "http://trivy.dev/vm/disk.img-df949c4c03dad1db#Vm-47e2a46ec789195d",
       "type": "software_Package"
     }
   ]
