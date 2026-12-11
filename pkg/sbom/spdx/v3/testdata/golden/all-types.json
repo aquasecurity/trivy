@@ -25,8 +25,7 @@
       ],
       "profileConformance": [
         "core",
-        "software",
-        "simpleLicensing"
+        "software"
       ],
       "rootElement": [
         "http://trivy.dev/vm/disk.img-779f826afde7948f#Sbom"

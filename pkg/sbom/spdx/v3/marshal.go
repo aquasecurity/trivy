@@ -497,16 +497,25 @@ func (s *docState) document(root *core.Component) *v3_0.Document {
 
 	return &v3_0.Document{
 		// The document namespace is the document ID. The IDs of the elements are in the namespace.
-		ID:           s.namespace,
-		Name:         rootName,
-		CreationInfo: s.creationInfo,
-		ProfileConformances: []v3_0.ProfileIdentifierType{
-			v3_0.ProfileIdentifierType_Core,
-			v3_0.ProfileIdentifierType_Software,
-			v3_0.ProfileIdentifierType_SimpleLicensing,
-		},
-		RootElements: v3_0.ElementList{sbom},
+		ID:                  s.namespace,
+		Name:                rootName,
+		CreationInfo:        s.creationInfo,
+		ProfileConformances: s.profiles(),
+		RootElements:        v3_0.ElementList{sbom},
 	}
+}
+
+// profiles returns the profiles of the elements in the document.
+// The SBOM and the root package are in the Software profile, so the document always has its elements.
+func (s *docState) profiles() []v3_0.ProfileIdentifierType {
+	profiles := []v3_0.ProfileIdentifierType{
+		v3_0.ProfileIdentifierType_Core,
+		v3_0.ProfileIdentifierType_Software,
+	}
+	if len(s.licenseExprs) > 0 || len(s.licenseTexts) > 0 {
+		profiles = append(profiles, v3_0.ProfileIdentifierType_SimpleLicensing)
+	}
+	return profiles
 }
 
 // finalizeRelationships sorts the relationship targets and assigns the IDs to the relationships.

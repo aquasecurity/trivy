@@ -25,8 +25,7 @@
       ],
       "profileConformance": [
         "core",
-        "software",
-        "simpleLicensing"
+        "software"
       ],
       "rootElement": [
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Sbom"

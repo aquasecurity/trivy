@@ -25,8 +25,7 @@
       ],
       "profileConformance": [
         "core",
-        "software",
-        "simpleLicensing"
+        "software"
       ],
       "rootElement": [
         "http://trivy.dev/unknown/8d61a7b1eafde3ea#Sbom"
