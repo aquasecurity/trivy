@@ -1810,10 +1810,11 @@ The CVSS scores of a vulnerability are `security_CvssV2VulnAssessmentRelationshi
 Each of them is a `hasAssessmentFor` relationship from the vulnerability to the packages where it is detected, and the source of the score is an `Organization` in `suppliedBy`.
 The `severity` of an assessment is the severity from the source of the score, or it is calculated from the score when the source has no severity.
 The severities of the sources that are not written in the assessments, e.g. of the sources without CVSS scores, are `VendorSeverity: <source>:<severity>` annotations of the vulnerability.
+The fixed version of a package is a `Recommendation: Upgrade <package> to version <fixed version>` annotation of the vulnerability.
 
 The following limitations apply:
 
-- The severity that Trivy selects for a vulnerability and the fixed version are not written yet.
+- The severity that Trivy selects for a vulnerability is not written, only the severities of the sources.
 - The dependencies are written as `dependsOn` relationships without a scope.
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
 - SPDX 3.0 attestations are not supported yet.

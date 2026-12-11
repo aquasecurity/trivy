@@ -45,9 +45,25 @@
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-6a16d972a5725ba1",
+      "statement": "Recommendation: Upgrade org.apache.logging.log4j:log4j-api to version 2.17.1",
+      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-8f42b90705eeba9",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
       "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-6a99342bae2acd3c",
       "statement": "SchemaVersion: 2",
       "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Repository-8a758a78c0d17c3b",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-96ed44f85bdbbcd6",
+      "statement": "Recommendation: Upgrade org.apache.logging.log4j:log4j-core to version 2.3.2, 2.12.4, 2.17.1",
+      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-8f42b90705eeba9",
       "type": "Annotation"
     },
     {
@@ -233,7 +249,9 @@
       "creationInfo": "_:creationinfo",
       "element": [
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-5279b0490526b370",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-6a16d972a5725ba1",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-6a99342bae2acd3c",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-96ed44f85bdbbcd6",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-c046689bd3f32e95",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-d4a0967ac572a1c5",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-ecc11521b367ae68",
