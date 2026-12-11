@@ -356,6 +356,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 								PkgName:          "org.apache.logging.log4j:log4j-api",
 								PkgIdentifier:    ftypes.PkgIdentifier{UID: "c31e6b09d4a8f725"},
 								InstalledVersion: "2.17.0",
+								FixedVersion:     "2.17.1",
 								PrimaryURL:       "https://avd.aquasec.com/nvd/cve-2021-44832",
 								Vulnerability:    log4jVulnerability(),
 							},
