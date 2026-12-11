@@ -1042,6 +1042,385 @@ func Test_cargoAnalyzer_Analyze(t *testing.T) {
 				},
 			},
 		},
+		{
+			name: "workspace members depend on different versions of the same crate",
+			file: "testdata/toml-workspace-members-same-dep.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "c0568ce3b6f8ab1d",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"a@0.1.0",
+									"b@0.1.0",
+								},
+							},
+							{
+								ID:           "a@0.1.0",
+								Name:         "a",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   10,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@0.6.14",
+								},
+							},
+							{
+								ID:           "b@0.1.0",
+								Name:         "b",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 12,
+										EndLine:   17,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "smallvec@0.6.14",
+								Name:         "smallvec",
+								Version:      "0.6.14",
+								Indirect:     false,
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 25,
+										EndLine:   32,
+									},
+								},
+								DependsOn: []string{
+									"maybe-uninit@2.0.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Indirect:     false,
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 34,
+										EndLine:   38,
+									},
+								},
+							},
+							{
+								ID:           "maybe-uninit@2.0.0",
+								Name:         "maybe-uninit",
+								Version:      "2.0.0",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 19,
+										EndLine:   23,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "workspace member inherits a dependency and has another version of it as dev-dependency",
+			file: "testdata/toml-workspace-inherited-dep.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "fc629dda7601c68c",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"a@0.1.0",
+								},
+							},
+							{
+								ID:           "a@0.1.0",
+								Name:         "a",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   11,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@1.16.6",
+								},
+							},
+							{
+								ID:           "smallvec@1.16.6",
+								Name:         "smallvec",
+								Version:      "1.16.6",
+								Indirect:     false,
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 28,
+										EndLine:   32,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "same crate in [dependencies] and a target table with different versions",
+			file: "testdata/toml-target-deps-same-dep.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "app@0.1.0",
+								Name:         "app",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipRoot,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   11,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@0.6.14",
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "smallvec@0.6.14",
+								Name:         "smallvec",
+								Version:      "0.6.14",
+								Indirect:     false,
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 19,
+										EndLine:   26,
+									},
+								},
+								DependsOn: []string{
+									"maybe-uninit@2.0.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Indirect:     false,
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 28,
+										EndLine:   32,
+									},
+								},
+							},
+							{
+								ID:           "maybe-uninit@2.0.0",
+								Name:         "maybe-uninit",
+								Version:      "2.0.0",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 13,
+										EndLine:   17,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "same crate in root [dependencies] and [workspace.dependencies] with different versions",
+			file: "testdata/toml-workspace-root-same-dep.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "app@0.1.0",
+								Name:         "app",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipRoot,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   10,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@0.6.14",
+								},
+							},
+							{
+								ID:           "member@0.1.0",
+								Name:         "member",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 18,
+										EndLine:   23,
+									},
+								},
+								DependsOn: []string{
+									"smallvec@1.6.0",
+								},
+							},
+							{
+								ID:           "smallvec@0.6.14",
+								Name:         "smallvec",
+								Version:      "0.6.14",
+								Indirect:     false,
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 25,
+										EndLine:   32,
+									},
+								},
+								DependsOn: []string{
+									"maybe-uninit@2.0.0",
+								},
+							},
+							{
+								ID:           "smallvec@1.6.0",
+								Name:         "smallvec",
+								Version:      "1.6.0",
+								Indirect:     false,
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 34,
+										EndLine:   38,
+									},
+								},
+							},
+							{
+								ID:           "maybe-uninit@2.0.0",
+								Name:         "maybe-uninit",
+								Version:      "2.0.0",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 12,
+										EndLine:   16,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "workspace members depend on the same crate with and without version",
+			file: "testdata/toml-workspace-members-versionless-dep.txtar",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Cargo,
+						FilePath: "Cargo.lock",
+						Packages: types.Packages{
+							{
+								ID:           "c0568ce3b6f8ab1d",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"a@0.1.0",
+									"b@0.1.0",
+								},
+							},
+							{
+								ID:           "a@0.1.0",
+								Name:         "a",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   10,
+									},
+								},
+								DependsOn: []string{
+									"itoa@0.4.8",
+								},
+							},
+							{
+								ID:           "b@0.1.0",
+								Name:         "b",
+								Version:      "0.1.0",
+								Relationship: types.RelationshipWorkspace,
+								Locations: []types.Location{
+									{
+										StartLine: 12,
+										EndLine:   17,
+									},
+								},
+								DependsOn: []string{
+									"itoa@1.0.0",
+								},
+							},
+							{
+								ID:           "itoa@0.4.8",
+								Name:         "itoa",
+								Version:      "0.4.8",
+								Indirect:     false,
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 19,
+										EndLine:   23,
+									},
+								},
+							},
+							{
+								ID:           "itoa@1.0.0",
+								Name:         "itoa",
+								Version:      "1.0.0",
+								Indirect:     false,
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 25,
+										EndLine:   27,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
 	}
 
 	for _, tt := range tests {
