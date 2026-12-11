@@ -95,6 +95,28 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4d85e10da4437afa",
+      "relationshipType": "hasAssociatedVulnerability",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Relationship-8d681a096a8983ac",
+      "to": [
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-8f42b90705eeba9",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-956b6ee5e9b4a65"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4ee6f197f4811213",
+      "relationshipType": "hasAssociatedVulnerability",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Relationship-f9011bdc34a6d650",
+      "to": [
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-11ebd1907589549d",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-8f42b90705eeba9"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
       "name": "https://github.com/aquasecurity/trivy-ci-test",
       "software_downloadLocation": "git+https://github.com/aquasecurity/trivy-ci-test",
       "software_primaryPurpose": "source",
@@ -111,6 +133,8 @@
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4d85e10da4437afa",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4ee6f197f4811213",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Relationship-545867fe40a6fde8",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Relationship-8d681a096a8983ac",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Relationship-f9011bdc34a6d650",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Repository-8a758a78c0d17c3b",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Tool-trivy",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-11ebd1907589549d",

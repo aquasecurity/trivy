@@ -1804,11 +1804,12 @@ The `@graph` is sorted by `spdxId`, so the output of the same scan is stable.
 
 When vulnerability scanning is enabled (`--scanners vuln`), every detected vulnerability is a `security_Vulnerability` element, and the document declares the `security` profile.
 A vulnerability detected in several packages is one element.
+Every package with vulnerabilities has a `hasAssociatedVulnerability` relationship to them.
 The element has the vulnerability ID in `name` and `externalIdentifier` (`cve` for CVE IDs, `securityOther` for others), the title in `summary`, the description, the published and modified times, and the references in `externalRef`: the primary URL is `securityAdvisory`, the other references are `securityOther`.
 
 The following limitations apply:
 
-- Vulnerabilities are not linked to the packages yet, and their severities and CVSS scores are not written.
+- The severities and CVSS scores of vulnerabilities are not written yet.
 - The dependencies are written as `dependsOn` relationships without a scope.
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
 - SPDX 3.0 attestations are not supported yet.
