@@ -91,7 +91,7 @@
       "from": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-8f42b90705eeba9",
       "relationshipType": "hasAssessmentFor",
       "security_score": 6.6,
-      "security_severity": "medium",
+      "security_severity": "low",
       "security_vectorString": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:H",
       "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#CvssV3-ddfbc97bf2426964",
       "suppliedBy": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Organization-5d47046570ba80d5",
