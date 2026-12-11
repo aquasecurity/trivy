@@ -1,4 +1,4 @@
-package spdx_test
+package v2_test
 
 import (
 	"encoding/json"
@@ -13,7 +13,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/digest"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	sbomio "github.com/aquasecurity/trivy/pkg/sbom/io"
-	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
+	"github.com/aquasecurity/trivy/pkg/sbom/spdx/v2"
 	"github.com/aquasecurity/trivy/pkg/types"
 )
 
@@ -424,7 +424,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 			require.NoError(t, err)
 			defer f.Close()
 
-			var v spdx.SPDX
+			var v v2.SPDX
 			err = json.NewDecoder(f).Decode(&v)
 			if tt.wantErr != "" {
 				assert.ErrorContains(t, err, tt.wantErr)

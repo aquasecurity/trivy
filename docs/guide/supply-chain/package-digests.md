@@ -13,7 +13,7 @@ Trivy reports the digests it collects for a package. Each digest has an algorith
 | `sbom` | As stated in the SBOM | An SBOM that Trivy scanned, found in the target or fetched with `--sbom-sources`, for a hash without a `SourcedDigest` record | Unknown |
 | `unknown` | Any | A JSON report of an older Trivy version, such as one passed to `trivy convert` | Unknown |
 
-Trivy computes `java-archive` and `file-content` digests only for the SBOM formats: `cyclonedx`, `spdx` and `spdx-json`. Trivy does not verify any of the digests.
+Trivy computes `java-archive` and `file-content` digests only for the SBOM formats: `cyclonedx`, `spdx`, `spdx-json` and `spdx3-json`. Trivy does not verify any of the digests.
 
 A package has no digest when its source has no value for the installed version. For example, `/var/lib/dpkg/available` is not updated when a package is upgraded, so an upgraded Debian or Ubuntu package often has no `dpkg-available-sha256` digest.
 

@@ -34,6 +34,7 @@ trivy config [flags] DIR
                                                        - cyclonedx
                                                        - spdx
                                                        - spdx-json
+                                                       - spdx3-json
                                                        - github
                                                        - cosign-vuln
                                                       (default "table")

@@ -1,0 +1,36 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "@id": "_:creationinfo",
+      "type": "CreationInfo",
+      "specVersion": "3.0.1",
+      "created": "2026-01-01T00:00:00Z",
+      "createdBy": [
+        "http://trivy.dev/test#Organization"
+      ]
+    },
+    {
+      "spdxId": "http://trivy.dev/test#Organization",
+      "type": "Organization",
+      "name": "aquasecurity",
+      "creationInfo": "_:creationinfo"
+    },
+    {
+      "spdxId": "http://trivy.dev/test",
+      "type": "SpdxDocument",
+      "creationInfo": "_:creationinfo",
+      "rootElement": [
+        "http://trivy.dev/test#Package-musl"
+      ]
+    },
+    {
+      "spdxId": "http://trivy.dev/test#Package-musl",
+      "type": "software_Package",
+      "name": "musl",
+      "software_packageVersion": "1.2.3-r0",
+      "software_packageUrl": "pkg:apk/alpine/musl@1.2.3-r0?distro=3.16.0",
+      "creationInfo": "_:creationinfo"
+    }
+  ]
+}
