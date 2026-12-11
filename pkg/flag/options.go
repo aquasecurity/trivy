@@ -795,8 +795,9 @@ func (a flagAliases) NormalizeFunc() func(*pflag.FlagSet, string) pflag.Normaliz
 	}
 }
 
-func HiddenFlags() []string {
-	var allFlagGroups = []FlagGroup{
+// allFlagGroups returns every flag group, including the global one.
+func allFlagGroups() []FlagGroup {
+	return []FlagGroup{
 		NewGlobalFlagGroup(),
 		NewCacheFlagGroup(),
 		NewCleanFlagGroup(),
@@ -817,9 +818,11 @@ func HiddenFlags() []string {
 		NewServerFlags(),
 		NewVulnerabilityFlagGroup(),
 	}
+}
 
+func HiddenFlags() []string {
 	var hiddenFlags []string
-	for _, flagGroup := range allFlagGroups {
+	for _, flagGroup := range allFlagGroups() {
 		for _, flag := range flagGroup.Flags() {
 			if !reflect.ValueOf(flag).IsNil() && flag.Hidden() {
 				hiddenFlags = append(hiddenFlags, flag.GetConfigName())
@@ -827,6 +830,35 @@ func HiddenFlags() []string {
 		}
 	}
 	return hiddenFlags
+}
+
+// ConfigOnlyDefaults returns the default values of flags that can only be set
+// in a config file and have a non-nil default. Such flags are never bound to a
+// cobra command, so viper.AllKeys() does not know about them and
+// --generate-default-config would omit them. The license category lists are
+// the flags affected today.
+func ConfigOnlyDefaults() map[string]any {
+	defaults := make(map[string]any)
+	for _, flagGroup := range allFlagGroups() {
+		for _, flag := range flagGroup.Flags() {
+			if reflect.ValueOf(flag).IsNil() || flag.GetName() != "" || flag.Hidden() {
+				continue
+			}
+			if value := flag.GetDefaultValue(); value != nil {
+				// Interface values containing nil maps or slices are non-nil.
+				// They do not have a configured default and must be skipped.
+				v := reflect.ValueOf(value)
+				switch v.Kind() {
+				case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
+					if v.IsNil() {
+						continue
+					}
+				}
+				defaults[flag.GetConfigName()] = value
+			}
+		}
+	}
+	return defaults
 }
 
 // findFlagGroup finds a flag group by type T

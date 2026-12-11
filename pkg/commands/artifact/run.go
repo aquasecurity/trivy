@@ -387,6 +387,12 @@ func Run(ctx context.Context, opts flag.Options, targetKind TargetKind) (err err
 		// Viper does not have the ability to remove flags.
 		// So we only save the necessary flags and set these flags after viper.Reset
 		v := viper.New()
+		// Config-only flags are not bound to cobra commands, so they are absent
+		// from viper.AllKeys() and their defaults would be lost from the
+		// generated config. Write those defaults explicitly.
+		for k, def := range flag.ConfigOnlyDefaults() {
+			v.Set(k, def)
+		}
 		for _, k := range viper.AllKeys() {
 			// Skip the `GenerateDefaultConfigFlag` flags to avoid errors with default config file.
 			// Users often use "normal" formats instead of compliance. So we'll skip ComplianceFlag
