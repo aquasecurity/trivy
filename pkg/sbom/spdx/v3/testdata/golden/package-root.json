@@ -5,10 +5,10 @@
       "@id": "_:creationinfo",
       "created": "2021-08-25T12:20:30Z",
       "createdBy": [
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Organization-e95ddbd3c7e9d3fb"
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Organization-e95ddbd3c7e9d3fb"
       ],
       "createdUsing": [
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Tool-trivy"
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Tool-trivy"
       ],
       "specVersion": "3.0.1",
       "type": "CreationInfo"
@@ -18,7 +18,7 @@
       "name": "examplemaven",
       "namespaceMap": [
         {
-          "namespace": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#",
+          "namespace": "http://trivy.dev/library/examplemaven-c294ec988b29c385#",
           "prefix": "SPDXRef",
           "type": "NamespaceMap"
         }
@@ -29,15 +29,15 @@
         "simpleLicensing"
       ],
       "rootElement": [
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Sbom"
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Sbom"
       ],
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385",
       "type": "SpdxDocument"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "src/main/java/com/example/App.java",
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#File-7f154c51d4cb51f3",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#File-7f154c51d4cb51f3",
       "type": "software_File",
       "verifiedUsing": [
         {
@@ -52,19 +52,19 @@
       "name": "examplemaven",
       "software_packageVersion": "0.0.1",
       "software_primaryPurpose": "library",
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Library-2bf635f68cba78d4",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Library-2bf635f68cba78d4",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
       "simplelicensing_licenseExpression": "Apache-2.0",
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#LicenseExpression-dcf6edf29a42f31c",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#LicenseExpression-dcf6edf29a42f31c",
       "type": "simplelicensing_LicenseExpression"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "aquasecurity",
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Organization-e95ddbd3c7e9d3fb",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Organization-e95ddbd3c7e9d3fb",
       "type": "Organization"
     },
     {
@@ -73,62 +73,62 @@
       "software_packageUrl": "pkg:maven/junit/junit@3.8.1",
       "software_packageVersion": "3.8.1",
       "software_primaryPurpose": "library",
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Package-a95dc2aae08b15d7",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Package-a95dc2aae08b15d7",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Library-2bf635f68cba78d4",
-      "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Relationship-4e8eea8ff93fbfc9",
-      "to": [
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#File-7f154c51d4cb51f3"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Library-2bf635f68cba78d4",
-      "relationshipType": "hasDeclaredLicense",
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Relationship-e907c180398845ef",
-      "to": [
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#LicenseExpression-dcf6edf29a42f31c"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Library-2bf635f68cba78d4",
+      "from": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Library-2bf635f68cba78d4",
       "relationshipType": "dependsOn",
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Relationship-f266c4c0d7f0cd04",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Relationship-5549b19673c663bc",
       "to": [
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Package-a95dc2aae08b15d7"
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Package-a95dc2aae08b15d7"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Library-2bf635f68cba78d4",
+      "relationshipType": "hasDeclaredLicense",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Relationship-6bf5351a8231b09b",
+      "to": [
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#LicenseExpression-dcf6edf29a42f31c"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Library-2bf635f68cba78d4",
+      "relationshipType": "contains",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Relationship-ca4b2caceb86dbd5",
+      "to": [
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#File-7f154c51d4cb51f3"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
       "element": [
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#File-7f154c51d4cb51f3",
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Library-2bf635f68cba78d4",
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#LicenseExpression-dcf6edf29a42f31c",
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Organization-e95ddbd3c7e9d3fb",
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Package-a95dc2aae08b15d7",
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Relationship-4e8eea8ff93fbfc9",
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Relationship-e907c180398845ef",
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Relationship-f266c4c0d7f0cd04",
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Tool-trivy"
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#File-7f154c51d4cb51f3",
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Library-2bf635f68cba78d4",
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#LicenseExpression-dcf6edf29a42f31c",
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Organization-e95ddbd3c7e9d3fb",
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Package-a95dc2aae08b15d7",
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Relationship-5549b19673c663bc",
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Relationship-6bf5351a8231b09b",
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Relationship-ca4b2caceb86dbd5",
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Tool-trivy"
       ],
       "rootElement": [
-        "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Library-2bf635f68cba78d4"
+        "http://trivy.dev/library/examplemaven-c294ec988b29c385#Library-2bf635f68cba78d4"
       ],
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Sbom",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Sbom",
       "type": "software_Sbom"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "trivy-0.56.2",
-      "spdxId": "http://trivy.dev/library/examplemaven-f275d2b4969cc51#Tool-trivy",
+      "spdxId": "http://trivy.dev/library/examplemaven-c294ec988b29c385#Tool-trivy",
       "type": "Tool"
     }
   ]
