@@ -9,12 +9,15 @@ import (
 	"testing"
 
 	"github.com/samber/lo"
+	"github.com/spf13/cast"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gopkg.in/yaml.v3"
 
 	"github.com/aquasecurity/trivy/pkg/flag"
+	"github.com/aquasecurity/trivy/pkg/licensing/expression"
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/types"
 )
@@ -464,4 +467,33 @@ func TestOptions_ScanOpts_cryptoChecks(t *testing.T) {
 			assert.Equal(t, tt.want, opts.ScanOpts().CryptoChecks)
 		})
 	}
+}
+
+func TestWriteDefaultConfig(t *testing.T) {
+	viper.Reset()
+	t.Cleanup(viper.Reset)
+
+	// A value set while parsing the flags must be kept.
+	viper.Set("license.confidenceLevel", 0.7)
+
+	path := filepath.Join(t.TempDir(), "trivy-default.yaml")
+	require.NoError(t, flag.WriteDefaultConfig(path))
+
+	b, err := os.ReadFile(path)
+	require.NoError(t, err)
+
+	var got map[string]any
+	require.NoError(t, yaml.Unmarshal(b, &got))
+
+	license, ok := got["license"].(map[string]any)
+	require.True(t, ok, "the license section must be written")
+	assert.Equal(t, 0.7, license["confidencelevel"])
+	// The license category lists are config-only flags. Viper doesn't know them, so their
+	// defaults must be written explicitly.
+	assert.Equal(t, expression.ForbiddenLicenses, cast.ToStringSlice(license["forbidden"]))
+	assert.Equal(t, expression.RestrictedLicenses, cast.ToStringSlice(license["restricted"]))
+	assert.Equal(t, expression.ReciprocalLicenses, cast.ToStringSlice(license["reciprocal"]))
+	assert.Equal(t, expression.NoticeLicenses, cast.ToStringSlice(license["notice"]))
+	assert.Equal(t, expression.UnencumberedLicenses, cast.ToStringSlice(license["unencumbered"]))
+	assert.Empty(t, license["permissive"])
 }
