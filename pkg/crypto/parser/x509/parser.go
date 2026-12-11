@@ -7,6 +7,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/mldsa"
+	"crypto/mlkem"
 	"crypto/rsa"
 	stdx509 "crypto/x509"
 	"crypto/x509/pkix"
@@ -16,6 +17,9 @@ import (
 	"iter"
 	"math/big"
 	"slices"
+
+	"golang.org/x/crypto/cryptobyte"
+	cryptobyte_asn1 "golang.org/x/crypto/cryptobyte/asn1"
 
 	"github.com/aquasecurity/trivy/pkg/crypto"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
@@ -118,6 +122,13 @@ type ecPrivateKey struct {
 	PrivateKey    []byte
 	NamedCurveOID asn1.ObjectIdentifier `asn1:"optional,explicit,tag:0"`
 	PublicKey     asn1.BitString        `asn1:"optional,explicit,tag:1"`
+}
+
+// subjectPublicKeyInfo is a public key in X.509, as defined in RFC 5280.
+// See https://www.rfc-editor.org/rfc/rfc5280#section-4.1.2.7
+type subjectPublicKeyInfo struct {
+	Algorithm        pkix.AlgorithmIdentifier
+	SubjectPublicKey asn1.BitString
 }
 
 // rawCertificate is an X.509 certificate without the TBSCertificate fields after
@@ -366,8 +377,245 @@ func pkcs8PrivateKeyObject(der []byte) (object, error) {
 			}
 			return p192AlgorithmObject(), nil
 		}
+
+		oid := key.Algo.Algorithm.String()
+		if n, ok := slhdsaParameterSets[oid]; ok {
+			return slhdsaPrivateKeyObject(key, n)
+		}
+		if params, ok := mlkemParameterSets[oid]; ok {
+			return mlkemPrivateKeyObject(key, params)
+		}
+		if params, ok := mldsaParameterSets[oid]; ok {
+			return mldsaPrivateKeyObject(key, params)
+		}
 	}
 	return privateKeyObject(der, ftypes.CryptoKeyFormatPKCS8, stdx509.ParsePKCS8PrivateKey)
+}
+
+// slhdsaParameterSets holds the security parameter n in bytes of each SLH-DSA and
+// HashSLH-DSA parameter set, given in FIPS 205 section 11.
+// See https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf
+var slhdsaParameterSets = map[string]int{
+	"2.16.840.1.101.3.4.3.20": 16, // SLH-DSA-SHA2-128s
+	"2.16.840.1.101.3.4.3.21": 16, // SLH-DSA-SHA2-128f
+	"2.16.840.1.101.3.4.3.22": 24, // SLH-DSA-SHA2-192s
+	"2.16.840.1.101.3.4.3.23": 24, // SLH-DSA-SHA2-192f
+	"2.16.840.1.101.3.4.3.24": 32, // SLH-DSA-SHA2-256s
+	"2.16.840.1.101.3.4.3.25": 32, // SLH-DSA-SHA2-256f
+	"2.16.840.1.101.3.4.3.26": 16, // SLH-DSA-SHAKE-128s
+	"2.16.840.1.101.3.4.3.27": 16, // SLH-DSA-SHAKE-128f
+	"2.16.840.1.101.3.4.3.28": 24, // SLH-DSA-SHAKE-192s
+	"2.16.840.1.101.3.4.3.29": 24, // SLH-DSA-SHAKE-192f
+	"2.16.840.1.101.3.4.3.30": 32, // SLH-DSA-SHAKE-256s
+	"2.16.840.1.101.3.4.3.31": 32, // SLH-DSA-SHAKE-256f
+	"2.16.840.1.101.3.4.3.35": 16, // HashSLH-DSA-SHA2-128s-SHA-256
+	"2.16.840.1.101.3.4.3.36": 16, // HashSLH-DSA-SHA2-128f-SHA-256
+	"2.16.840.1.101.3.4.3.37": 24, // HashSLH-DSA-SHA2-192s-SHA-512
+	"2.16.840.1.101.3.4.3.38": 24, // HashSLH-DSA-SHA2-192f-SHA-512
+	"2.16.840.1.101.3.4.3.39": 32, // HashSLH-DSA-SHA2-256s-SHA-512
+	"2.16.840.1.101.3.4.3.40": 32, // HashSLH-DSA-SHA2-256f-SHA-512
+	"2.16.840.1.101.3.4.3.41": 16, // HashSLH-DSA-SHAKE-128s-SHAKE128
+	"2.16.840.1.101.3.4.3.42": 16, // HashSLH-DSA-SHAKE-128f-SHAKE128
+	"2.16.840.1.101.3.4.3.43": 24, // HashSLH-DSA-SHAKE-192s-SHAKE256
+	"2.16.840.1.101.3.4.3.44": 24, // HashSLH-DSA-SHAKE-192f-SHAKE256
+	"2.16.840.1.101.3.4.3.45": 32, // HashSLH-DSA-SHAKE-256s-SHAKE256
+	"2.16.840.1.101.3.4.3.46": 32, // HashSLH-DSA-SHAKE-256f-SHAKE256
+}
+
+// slhdsaPrivateKeyObject reads an SLH-DSA or HashSLH-DSA private key with the security
+// parameter n and projects it to its public key.
+// See https://www.rfc-editor.org/rfc/rfc9909#section-7
+func slhdsaPrivateKeyObject(key pkcs8PrivateKey, n int) (object, error) {
+	// RFC 9909 stores the key as raw bytes. It is 4n bytes long and ends with its public key
+	// of 2n bytes.
+	if len(key.Algo.Parameters.FullBytes) != 0 || len(key.PrivateKey) != 4*n {
+		return object{}, errMalformedCrypto
+	}
+	return rawPrivateKeyObject(key.Algo.Algorithm, key.PrivateKey[2*n:])
+}
+
+// mlkemParameters is an ML-KEM parameter set.
+type mlkemParameters struct {
+	// k is the rank of the module, given in FIPS 203 section 8.
+	k int
+	// newDecapsulationKey builds the decapsulation key from a seed. It is nil when
+	// crypto/mlkem does not implement the parameter set.
+	newDecapsulationKey func(seed []byte) (stdcrypto.Decapsulator, error)
+}
+
+var mlkemParameterSets = map[string]mlkemParameters{
+	"2.16.840.1.101.3.4.4.1": {k: 2}, // ML-KEM-512
+	"2.16.840.1.101.3.4.4.2": { // ML-KEM-768
+		k: 3,
+		newDecapsulationKey: func(seed []byte) (stdcrypto.Decapsulator, error) {
+			return mlkem.NewDecapsulationKey768(seed)
+		},
+	},
+	"2.16.840.1.101.3.4.4.3": { // ML-KEM-1024
+		k: 4,
+		newDecapsulationKey: func(seed []byte) (stdcrypto.Decapsulator, error) {
+			return mlkem.NewDecapsulationKey1024(seed)
+		},
+	},
+}
+
+// mlkemPrivateKeyObject reads an ML-KEM private key in the forms of RFC 9935 and projects it
+// to its encapsulation key. A seed-only ML-KEM-512 key is unsupported, because crypto/mlkem
+// does not implement ML-KEM-512.
+// See https://www.rfc-editor.org/rfc/rfc9935#section-6
+func mlkemPrivateKeyObject(key pkcs8PrivateKey, params mlkemParameters) (object, error) {
+	if len(key.Algo.Parameters.FullBytes) != 0 {
+		return object{}, errMalformedCrypto
+	}
+
+	// The expanded key is dk_PKE || ek || H(ek) || z of FIPS 203, where dk_PKE is 384k bytes,
+	// ek is 384k+32 bytes, and H(ek) and z are 32 bytes each.
+	encapsulationKeyStart := 384 * params.k
+	encapsulationKeyEnd := encapsulationKeyStart + 384*params.k + 32
+	privateKey, err := parseModuleLatticePrivateKey(key.PrivateKey, mlkem.SeedSize, encapsulationKeyEnd+64)
+	if err != nil {
+		return object{}, err
+	}
+
+	if privateKey.form != formSeed {
+		return rawPrivateKeyObject(key.Algo.Algorithm, privateKey.expanded[encapsulationKeyStart:encapsulationKeyEnd])
+	}
+	if params.newDecapsulationKey == nil {
+		return object{}, errUnsupportedCrypto
+	}
+	decapsulationKey, err := params.newDecapsulationKey(privateKey.seed)
+	if err != nil {
+		return object{}, errMalformedCrypto
+	}
+	return rawPrivateKeyObject(key.Algo.Algorithm, decapsulationKey.Encapsulator().Bytes())
+}
+
+// mldsaParameters is an ML-DSA parameter set.
+type mldsaParameters struct {
+	parameters mldsa.Parameters
+	// expandedSize is the length in bytes of the expanded private key, given in FIPS 204
+	// section 4.
+	expandedSize int
+}
+
+var mldsaParameterSets = map[string]mldsaParameters{
+	"2.16.840.1.101.3.4.3.17": {parameters: mldsa.MLDSA44(), expandedSize: 2560},
+	"2.16.840.1.101.3.4.3.18": {parameters: mldsa.MLDSA65(), expandedSize: 4032},
+	"2.16.840.1.101.3.4.3.19": {parameters: mldsa.MLDSA87(), expandedSize: 4896},
+}
+
+// mldsaPrivateKeyObject reads an ML-DSA private key in the forms of RFC 9881 and projects it
+// to its public key, which is derived from the seed. A key without a seed is unsupported,
+// because crypto/mldsa builds a key only from the seed.
+// See https://www.rfc-editor.org/rfc/rfc9881#section-6
+func mldsaPrivateKeyObject(key pkcs8PrivateKey, params mldsaParameters) (object, error) {
+	if len(key.Algo.Parameters.FullBytes) != 0 {
+		return object{}, errMalformedCrypto
+	}
+	privateKey, err := parseModuleLatticePrivateKey(key.PrivateKey, mldsa.PrivateKeySize, params.expandedSize)
+	if err != nil {
+		return object{}, err
+	}
+	if privateKey.form == formExpanded {
+		return object{}, errUnsupportedCrypto
+	}
+
+	signer, err := mldsa.NewPrivateKey(params.parameters, privateKey.seed)
+	if err != nil {
+		return object{}, errMalformedCrypto
+	}
+	return privateKeyToObject(signer, ftypes.CryptoKeyFormatPKCS8)
+}
+
+// privateKeyForm identifies a form of a private key that holds a seed, an expanded key or both.
+type privateKeyForm uint8
+
+const (
+	formSeed privateKeyForm = iota + 1
+	formExpanded
+	formBoth
+)
+
+// moduleLatticePrivateKey is an ML-KEM or ML-DSA private key in the CHOICE of RFC 9935 and
+// RFC 9881.
+type moduleLatticePrivateKey struct {
+	form privateKeyForm
+	// seed is nil when form is formExpanded.
+	seed []byte
+	// expanded is nil when form is formSeed.
+	expanded []byte
+}
+
+func (k moduleLatticePrivateKey) lengthsMatch(seedSize, expandedSize int) bool {
+	hasSeed := k.form == formSeed || k.form == formBoth
+	hasExpanded := k.form == formExpanded || k.form == formBoth
+	return (!hasSeed || len(k.seed) == seedSize) && (!hasExpanded || len(k.expanded) == expandedSize)
+}
+
+// parseModuleLatticePrivateKey reads a private key in the CHOICE that RFC 9881 and RFC 9935
+// define, and checks the lengths of the seed and of the expanded key it holds. A form the
+// RFCs do not define, such as a bare seed from their drafts, is unsupported.
+//
+//	PrivateKey ::= CHOICE {
+//	  seed [0] IMPLICIT OCTET STRING,
+//	  expandedKey OCTET STRING,
+//	  both SEQUENCE {
+//	    seed OCTET STRING,
+//	    expandedKey OCTET STRING } }
+func parseModuleLatticePrivateKey(der []byte, seedSize, expandedSize int) (moduleLatticePrivateKey, error) {
+	if len(der) == 0 {
+		return moduleLatticePrivateKey{}, errMalformedCrypto
+	}
+	// A bare seed or expanded key has no CHOICE and may start with a byte that looks like a
+	// tag. A form of the RFCs is always longer than its content, so a key of exactly the
+	// content length is bare.
+	if len(der) == seedSize || len(der) == expandedSize {
+		return moduleLatticePrivateKey{}, errUnsupportedCrypto
+	}
+	var key moduleLatticePrivateKey
+	var seed, expanded cryptobyte.String
+	var ok bool
+	input := cryptobyte.String(der)
+	switch seedTag := cryptobyte_asn1.Tag(0).ContextSpecific(); {
+	case input.PeekASN1Tag(seedTag):
+		key.form = formSeed
+		ok = input.ReadASN1(&seed, seedTag)
+	case input.PeekASN1Tag(cryptobyte_asn1.OCTET_STRING):
+		key.form = formExpanded
+		ok = input.ReadASN1(&expanded, cryptobyte_asn1.OCTET_STRING)
+	case input.PeekASN1Tag(cryptobyte_asn1.SEQUENCE):
+		key.form = formBoth
+		var both cryptobyte.String
+		ok = input.ReadASN1(&both, cryptobyte_asn1.SEQUENCE) &&
+			both.ReadASN1(&seed, cryptobyte_asn1.OCTET_STRING) &&
+			both.ReadASN1(&expanded, cryptobyte_asn1.OCTET_STRING) &&
+			both.Empty()
+	default:
+		return moduleLatticePrivateKey{}, errUnsupportedCrypto
+	}
+	key.seed, key.expanded = seed, expanded
+	if !ok || !input.Empty() || !key.lengthsMatch(seedSize, expandedSize) {
+		return moduleLatticePrivateKey{}, errMalformedCrypto
+	}
+	return key, nil
+}
+
+// rawPrivateKeyObject is the object of a private key whose public key is kept as an encoded
+// SubjectPublicKeyInfo. Its algorithm identifier has no parameters, as RFC 9909 and RFC 9935
+// require.
+func rawPrivateKeyObject(oid asn1.ObjectIdentifier, publicKey []byte) (object, error) {
+	spki, err := asn1.Marshal(subjectPublicKeyInfo{
+		Algorithm:        pkix.AlgorithmIdentifier{Algorithm: oid},
+		SubjectPublicKey: asn1.BitString{Bytes: publicKey, BitLength: 8 * len(publicKey)},
+	})
+	if err != nil {
+		return object{}, errMalformedCrypto
+	}
+	return object{
+		kind:         objectPrivateKey,
+		rawPublicKey: spki,
+		keyFormat:    ftypes.CryptoKeyFormatPKCS8,
+	}, nil
 }
 
 // ecPrivateKeyObject parses an EC private key in SEC 1 and projects it to its public key.
@@ -419,10 +667,7 @@ func isP192Certificate(der []byte) bool {
 // isP192PublicKey reports whether spki is a P-192 public key in SubjectPublicKeyInfo, which
 // crypto/x509 does not decode.
 func isP192PublicKey(spki []byte) bool {
-	var info struct {
-		Algorithm        pkix.AlgorithmIdentifier
-		SubjectPublicKey asn1.BitString
-	}
+	var info subjectPublicKeyInfo
 	rest, err := asn1.Unmarshal(spki, &info)
 	if err != nil || len(rest) > 0 {
 		return false
