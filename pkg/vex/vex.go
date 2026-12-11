@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 	"golang.org/x/xerrors"
 
+	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
 	sbomio "github.com/aquasecurity/trivy/pkg/sbom/io"
@@ -36,6 +37,8 @@ type Client struct {
 type Options struct {
 	CacheDir string
 	Sources  []Source
+	// RegistryOptions are used to fetch VEX attestations from OCI registries ('--vex oci').
+	RegistryOptions ftypes.RegistryOptions
 }
 
 type SourceType string
@@ -109,7 +112,7 @@ func New(ctx context.Context, report *types.Report, opts Options) (*Client, erro
 				return nil, xerrors.Errorf("failed to create a vex repository set: %w", err)
 			}
 		case TypeOCI:
-			v, err = NewOCI(ctx, report)
+			v, err = NewOCI(ctx, report, opts.RegistryOptions)
 			if err != nil {
 				return nil, xerrors.Errorf("VEX OCI error: %w", err)
 			} else if lo.IsNil(v) {
