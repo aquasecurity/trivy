@@ -2,6 +2,7 @@ package v3
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -202,18 +203,29 @@ func (m *Marshaler) documentNamespace(bom *core.BOM, ids map[uuid.UUID]string) (
 	components := lo.Values(ids)
 	sort.Strings(components)
 
-	var relationships []string
+	type relationship struct {
+		From string
+		Type core.RelationshipType
+		To   string
+	}
+	var relationships []relationship
 	for from, rels := range bom.Relationships() {
 		for _, rel := range rels {
-			relationships = append(relationships, fmt.Sprintf("%s %s %s", ids[from], rel.Type, ids[rel.Dependency]))
+			relationships = append(relationships, relationship{
+				From: ids[from],
+				Type: rel.Type,
+				To:   ids[rel.Dependency],
+			})
 		}
 	}
-	sort.Strings(relationships)
+	slices.SortFunc(relationships, func(a, b relationship) int {
+		return cmp.Or(cmp.Compare(a.From, b.From), cmp.Compare(a.Type, b.Type), cmp.Compare(a.To, b.To))
+	})
 
 	content := struct {
 		ToolVersion   string
 		Components    []string
-		Relationships []string
+		Relationships []relationship
 	}{
 		ToolVersion:   m.appVersion,
 		Components:    components,
