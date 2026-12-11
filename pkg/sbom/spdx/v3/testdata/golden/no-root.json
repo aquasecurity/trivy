@@ -1,0 +1,69 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "@id": "_:creationinfo",
+      "created": "2021-08-25T12:20:30Z",
+      "createdBy": [
+        "http://trivy.dev/unknown/8d61a7b1eafde3ea#Organization-e95ddbd3c7e9d3fb"
+      ],
+      "createdUsing": [
+        "http://trivy.dev/unknown/8d61a7b1eafde3ea#Tool-trivy"
+      ],
+      "specVersion": "3.0.1",
+      "type": "CreationInfo"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "unknown",
+      "namespaceMap": [
+        {
+          "namespace": "http://trivy.dev/unknown/8d61a7b1eafde3ea#",
+          "prefix": "SPDXRef",
+          "type": "NamespaceMap"
+        }
+      ],
+      "profileConformance": [
+        "core",
+        "software",
+        "simpleLicensing"
+      ],
+      "rootElement": [
+        "http://trivy.dev/unknown/8d61a7b1eafde3ea#Sbom"
+      ],
+      "spdxId": "http://trivy.dev/unknown/8d61a7b1eafde3ea",
+      "type": "SpdxDocument"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "aquasecurity",
+      "spdxId": "http://trivy.dev/unknown/8d61a7b1eafde3ea#Organization-e95ddbd3c7e9d3fb",
+      "type": "Organization"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "software_packageUrl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.13.4.1",
+      "software_packageVersion": "2.13.4.1",
+      "software_primaryPurpose": "library",
+      "spdxId": "http://trivy.dev/unknown/8d61a7b1eafde3ea#Package-a6073b1f888c9899",
+      "type": "software_Package"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "element": [
+        "http://trivy.dev/unknown/8d61a7b1eafde3ea#Organization-e95ddbd3c7e9d3fb",
+        "http://trivy.dev/unknown/8d61a7b1eafde3ea#Package-a6073b1f888c9899",
+        "http://trivy.dev/unknown/8d61a7b1eafde3ea#Tool-trivy"
+      ],
+      "spdxId": "http://trivy.dev/unknown/8d61a7b1eafde3ea#Sbom",
+      "type": "software_Sbom"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "trivy-0.56.2",
+      "spdxId": "http://trivy.dev/unknown/8d61a7b1eafde3ea#Tool-trivy",
+      "type": "Tool"
+    }
+  ]
+}
