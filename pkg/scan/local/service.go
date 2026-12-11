@@ -83,8 +83,11 @@ func (s Service) Scan(ctx context.Context, targetName, artifactKey string, blobK
 		// Some OS types like ActiveState don't have OS packages, only language-specific packages.
 		// No warning needed.
 	case errors.Is(err, analyzer.ErrNoPkgsDetected):
-		log.Warn("No OS package is detected. Make sure you haven't deleted any files that contain information about the installed packages.")
-		log.Warn(`e.g. files under "/lib/apk/db/", "/var/lib/dpkg/" and "/var/lib/rpm"`)
+		// OS packages are not analyzed when no scanner needs them, so no warning is needed in that case.
+		if options.Scanners.NeedPackages() {
+			log.Warn("No OS package is detected. Make sure you haven't deleted any files that contain information about the installed packages.")
+			log.Warn(`e.g. files under "/lib/apk/db/", "/var/lib/dpkg/" and "/var/lib/rpm"`)
+		}
 	case err != nil:
 		return types.ScanResponse{}, xerrors.Errorf("failed to apply layers: %w", err)
 	}
