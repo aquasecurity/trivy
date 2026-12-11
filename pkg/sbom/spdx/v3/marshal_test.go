@@ -43,6 +43,10 @@ func log4jVulnerability() dtypes.Vulnerability {
 			vulnerability.NVD: dtypes.SeverityMedium,
 			// The severity of the source is written instead of the severity calculated from the score
 			vulnerability.RedHat: dtypes.SeverityLow,
+			// The severity without CVSS is written as an annotation
+			vulnerability.Debian: dtypes.SeverityLow,
+			// The CVSS of GHSA has no score, so its severity is written as an annotation
+			vulnerability.GHSA: dtypes.SeverityMedium,
 		},
 		CVSS: dtypes.VendorCVSS{
 			vulnerability.NVD: {

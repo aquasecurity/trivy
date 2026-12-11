@@ -1809,6 +1809,7 @@ Every package with vulnerabilities has a `hasAssociatedVulnerability` relationsh
 The CVSS scores of a vulnerability are `security_CvssV2VulnAssessmentRelationship`, `security_CvssV3VulnAssessmentRelationship` and `security_CvssV4VulnAssessmentRelationship` elements, one per source and CVSS version.
 Each of them is a `hasAssessmentFor` relationship from the vulnerability to the packages where it is detected, and the source of the score is an `Organization` in `suppliedBy`.
 The `severity` of an assessment is the severity from the source of the score, or it is calculated from the score when the source has no severity.
+The severities of the sources that are not written in the assessments, e.g. of the sources without CVSS scores, are `VendorSeverity: <source>:<severity>` annotations of the vulnerability.
 
 The following limitations apply:
 
