@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	dtypes "github.com/aquasecurity/trivy-db/pkg/types"
+	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/vulnerability"
 	"github.com/aquasecurity/trivy/pkg/clock"
 	"github.com/aquasecurity/trivy/pkg/digest"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
@@ -37,6 +38,22 @@ func log4jVulnerability() dtypes.Vulnerability {
 			"https://logging.apache.org/log4j/2.x/security.html",
 			// Duplicated references are written once
 			"https://logging.apache.org/log4j/2.x/security.html",
+		},
+		CVSS: dtypes.VendorCVSS{
+			vulnerability.NVD: {
+				V2Vector: "AV:N/AC:M/Au:S/C:C/I:C/A:C",
+				V2Score:  8.5,
+				V3Vector: "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:H",
+				V3Score:  6.6,
+			},
+			vulnerability.RedHat: {
+				V3Vector: "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:H",
+				V3Score:  6.6,
+			},
+			// The CVSS without a score is not written
+			vulnerability.GHSA: {
+				V3Vector: "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:H",
+			},
 		},
 		PublishedDate:    new(time.Date(2021, 12, 28, 20, 15, 7, 123, time.UTC)),
 		LastModifiedDate: new(time.Date(2023, 11, 7, 3, 39, 0, 0, time.UTC)),
@@ -348,6 +365,14 @@ func TestMarshaler_Marshal(t *testing.T) {
 								InstalledVersion: "2.17.0",
 								PrimaryURL:       "https://github.com/advisories/GHSA-8489-44mv-ggj8",
 								Title:            "Improper Input Validation and Injection in Apache Log4j2",
+								CVSS: dtypes.VendorCVSS{
+									vulnerability.GHSA: {
+										V3Vector:  "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+										V3Score:   8.1,
+										V40Vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+										V40Score:  9.3,
+									},
+								},
 							},
 						},
 					},
