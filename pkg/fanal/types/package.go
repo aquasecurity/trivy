@@ -177,6 +177,13 @@ type BuildInfo struct {
 	Arch        string   `json:",omitempty"`
 }
 
+// JDKInfo represents runtime metadata from a <JAVA_HOME>/release file.
+type JDKInfo struct {
+	Implementor        string   `json:",omitempty"`
+	ImplementorVersion string   `json:",omitempty"`
+	Modules            []string `json:",omitempty"`
+}
+
 // RepositoryClass indicates the class of repository from which the package was distributed.
 type RepositoryClass string
 
@@ -212,6 +219,7 @@ type Package struct {
 
 	Modularitylabel string     `json:",omitempty"` // only for Red Hat based distributions
 	BuildInfo       *BuildInfo `json:",omitempty"` // only for Red Hat
+	JDKInfo         *JDKInfo   `json:",omitempty"` // only for JDK runtimes
 
 	// Repository indicates where the package was distributed from.
 	Repository PackageRepository `json:",omitzero"`
