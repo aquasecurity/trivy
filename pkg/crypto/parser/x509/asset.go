@@ -26,8 +26,8 @@ func objectToAssets(obj object) ([]ftypes.CryptoAsset, error) {
 		return describeStandaloneKey(obj, ftypes.CryptoKeyTypePrivate)
 	case objectEncryptedPrivateKey:
 		return describeEncryptedPrivateKey(obj)
-	case objectECAlgorithm:
-		algorithm := crypto.DescribeAlgorithm(oidECPublicKey.String(), 0, 0, obj.curve)
+	case objectAlgorithm:
+		algorithm := crypto.DescribeAlgorithm(obj.algorithm.String(), 0, 0, obj.curve)
 		// An algorithm has no format or encoding.
 		return []ftypes.CryptoAsset{{CryptoAssetInfo: algorithm}}, nil
 	default:

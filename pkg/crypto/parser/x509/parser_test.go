@@ -9,15 +9,19 @@ import (
 	"crypto/ed25519"
 	"crypto/elliptic"
 	"crypto/mldsa"
+	"crypto/mlkem"
 	"crypto/rand"
 	"crypto/rsa"
 	stdx509 "crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
 	"encoding/pem"
+	"errors"
+	"io/fs"
 	"math/big"
 	"net"
 	"net/url"
+	"path/filepath"
 	"sync"
 	"testing"
 	"time"
@@ -26,6 +30,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/aquasecurity/trivy/internal/testutil"
 	"github.com/aquasecurity/trivy/pkg/crypto"
 	cryptox509 "github.com/aquasecurity/trivy/pkg/crypto/parser/x509"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
@@ -572,6 +577,17 @@ func TestParse(t *testing.T) {
 			input: pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: fixtures.x25519PKCS8DER}),
 		},
 		{
+			name:  "ML-KEM PKCS8 DER",
+			input: readKeyFixture(t, "openssl-ml-kem-768.txtar").mlSeedAndExpanded,
+			want: []found{{
+				kind:     ftypes.CryptoKindKey,
+				keyType:  ftypes.CryptoKeyTypePrivate,
+				method:   ftypes.CryptoMethodSPKISHA256,
+				format:   ftypes.CryptoKeyFormatPKCS8,
+				encoding: ftypes.CryptoEncodingDER,
+			}},
+		},
+		{
 			name:  "X25519 PKIX public PEM",
 			input: pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: fixtures.x25519PKIXDER}),
 			want:  []found{pemPublicKey},
@@ -893,6 +909,13 @@ func TestParseAssets(t *testing.T) {
 			Type:         ftypes.CryptoRelationshipUsedWith,
 			RelatedAsset: x25519Algorithm.Descriptor(),
 		}},
+	}
+
+	slhdsaKeys := readKeyFixture(t, "openssl-slh-dsa-sha2-128s.txtar")
+	mlkemKeys := readKeyFixture(t, "openssl-ml-kem-768.txtar")
+	mldsaKeys := readKeyFixture(t, "openssl-ml-dsa-44.txtar")
+	privateKeyPEM := func(der []byte) []byte {
+		return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})
 	}
 
 	tests := []struct {
@@ -1463,6 +1486,43 @@ func TestParseAssets(t *testing.T) {
 				Encoding: ftypes.CryptoEncodingPEM,
 			}},
 		},
+		{
+			name:  "SLH-DSA private key",
+			input: privateKeyPEM(slhdsaKeys.privateKey),
+			want:  privateKeyAssets(t, slhdsaKeys.publicKey, "SLH-DSA-SHA2-128s private key"),
+		},
+		{
+			name:  "ML-KEM seed-only private key",
+			input: privateKeyPEM(mlkemKeys.mlSeedOnly),
+			want:  privateKeyAssets(t, mlkemKeys.publicKey, "ML-KEM-768 private key"),
+		},
+		{
+			name:  "ML-KEM expanded-only private key",
+			input: privateKeyPEM(mlkemKeys.mlExpandedOnly),
+			want:  privateKeyAssets(t, mlkemKeys.publicKey, "ML-KEM-768 private key"),
+		},
+		{
+			name:  "ML-KEM both private key",
+			input: privateKeyPEM(mlkemKeys.mlSeedAndExpanded),
+			want:  privateKeyAssets(t, mlkemKeys.publicKey, "ML-KEM-768 private key"),
+		},
+		{
+			name:  "ML-DSA seed-only private key",
+			input: privateKeyPEM(mldsaKeys.mlSeedOnly),
+			want:  privateKeyAssets(t, mldsaKeys.publicKey, "ML-DSA-44 private key"),
+		},
+		{
+			name:  "ML-DSA both private key",
+			input: privateKeyPEM(mldsaKeys.mlSeedAndExpanded),
+			want:  privateKeyAssets(t, mldsaKeys.publicKey, "ML-DSA-44 private key"),
+		},
+		{
+			// The public key cannot be read out of the expanded key, so only the algorithm is
+			// described.
+			name:  "ML-DSA expanded-only private key",
+			input: privateKeyPEM(mldsaKeys.mlExpandedOnly),
+			want:  []ftypes.CryptoAsset{publicKeyAlgorithm(t, mldsaKeys.publicKey)},
+		},
 	}
 
 	for _, tt := range tests {
@@ -1605,6 +1665,192 @@ func TestParseIdentity(t *testing.T) {
 	t.Run("a certificate and a key file agree on the key they share", func(t *testing.T) {
 		assert.Equal(t, publicKey[0].Identity, certificate[2].Identity)
 	})
+}
+
+func TestParsePostQuantumPrivateKeys(t *testing.T) {
+	var (
+		oidMLKEM512  = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 1}
+		oidMLKEM1024 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 3}
+		oidMLDSA65   = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 18}
+		oidMLDSA87   = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 19}
+	)
+
+	// The expanded ML-KEM key holds the encapsulation key after dk_PKE of 384k bytes.
+	mlkem512Expanded := randomBytes(t, 1632)
+	mlkem1024Expanded := randomBytes(t, 3168)
+	mlkem1024, err := mlkem.GenerateKey1024()
+	require.NoError(t, err)
+	mldsa65, err := mldsa.GenerateKey(mldsa.MLDSA65())
+	require.NoError(t, err)
+	mldsa87, err := mldsa.GenerateKey(mldsa.MLDSA87())
+	require.NoError(t, err)
+
+	type testCase struct {
+		name       string
+		oid        asn1.ObjectIdentifier
+		privateKey []byte
+		publicKey  []byte
+		wantName   string
+	}
+	tests := []testCase{
+		{
+			name:       "ML-KEM-512 expanded-only",
+			oid:        oidMLKEM512,
+			privateKey: expandedOnlyKey(t, mlkem512Expanded),
+			publicKey:  mlkem512Expanded[768:1568],
+			wantName:   "ML-KEM-512 private key",
+		},
+		{
+			name:       "ML-KEM-512 both",
+			oid:        oidMLKEM512,
+			privateKey: bothKey(t, randomBytes(t, 64), mlkem512Expanded),
+			publicKey:  mlkem512Expanded[768:1568],
+			wantName:   "ML-KEM-512 private key",
+		},
+		{
+			name:       "ML-KEM-1024 seed-only",
+			oid:        oidMLKEM1024,
+			privateKey: seedOnlyKey(t, mlkem1024.Bytes()),
+			publicKey:  mlkem1024.EncapsulationKey().Bytes(),
+			wantName:   "ML-KEM-1024 private key",
+		},
+		{
+			name:       "ML-KEM-1024 expanded-only",
+			oid:        oidMLKEM1024,
+			privateKey: expandedOnlyKey(t, mlkem1024Expanded),
+			publicKey:  mlkem1024Expanded[1536:3104],
+			wantName:   "ML-KEM-1024 private key",
+		},
+		{
+			name:       "ML-KEM-1024 both",
+			oid:        oidMLKEM1024,
+			privateKey: bothKey(t, randomBytes(t, 64), mlkem1024Expanded),
+			publicKey:  mlkem1024Expanded[1536:3104],
+			wantName:   "ML-KEM-1024 private key",
+		},
+		{
+			name:       "ML-DSA-65 both",
+			oid:        oidMLDSA65,
+			privateKey: bothKey(t, mldsa65.Bytes(), randomBytes(t, 4032)),
+			publicKey:  mldsa65.PublicKey().Bytes(),
+			wantName:   "ML-DSA-65 private key",
+		},
+		{
+			name:       "ML-DSA-87 both",
+			oid:        oidMLDSA87,
+			privateKey: bothKey(t, mldsa87.Bytes(), randomBytes(t, 4896)),
+			publicKey:  mldsa87.PublicKey().Bytes(),
+			wantName:   "ML-DSA-87 private key",
+		},
+	}
+
+	// An SLH-DSA private key of 4n bytes ends with its public key of 2n bytes.
+	slhdsaParameterSets := []struct {
+		name string
+		arc  int
+		n    int
+	}{
+		{name: "SLH-DSA-SHA2-128f", arc: 21, n: 16},
+		{name: "SLH-DSA-SHA2-192s", arc: 22, n: 24},
+		{name: "SLH-DSA-SHA2-192f", arc: 23, n: 24},
+		{name: "SLH-DSA-SHA2-256s", arc: 24, n: 32},
+		{name: "SLH-DSA-SHA2-256f", arc: 25, n: 32},
+		{name: "SLH-DSA-SHAKE-128s", arc: 26, n: 16},
+		{name: "SLH-DSA-SHAKE-128f", arc: 27, n: 16},
+		{name: "SLH-DSA-SHAKE-192s", arc: 28, n: 24},
+		{name: "SLH-DSA-SHAKE-192f", arc: 29, n: 24},
+		{name: "SLH-DSA-SHAKE-256s", arc: 30, n: 32},
+		{name: "SLH-DSA-SHAKE-256f", arc: 31, n: 32},
+		{name: "HashSLH-DSA-SHA2-128s-SHA-256", arc: 35, n: 16},
+		{name: "HashSLH-DSA-SHA2-128f-SHA-256", arc: 36, n: 16},
+		{name: "HashSLH-DSA-SHA2-192s-SHA-512", arc: 37, n: 24},
+		{name: "HashSLH-DSA-SHA2-192f-SHA-512", arc: 38, n: 24},
+		{name: "HashSLH-DSA-SHA2-256s-SHA-512", arc: 39, n: 32},
+		{name: "HashSLH-DSA-SHA2-256f-SHA-512", arc: 40, n: 32},
+		{name: "HashSLH-DSA-SHAKE-128s-SHAKE128", arc: 41, n: 16},
+		{name: "HashSLH-DSA-SHAKE-128f-SHAKE128", arc: 42, n: 16},
+		{name: "HashSLH-DSA-SHAKE-192s-SHAKE256", arc: 43, n: 24},
+		{name: "HashSLH-DSA-SHAKE-192f-SHAKE256", arc: 44, n: 24},
+		{name: "HashSLH-DSA-SHAKE-256s-SHAKE256", arc: 45, n: 32},
+		{name: "HashSLH-DSA-SHAKE-256f-SHAKE256", arc: 46, n: 32},
+	}
+	for _, p := range slhdsaParameterSets {
+		key := randomBytes(t, 4*p.n)
+		tests = append(tests, testCase{
+			name:       p.name,
+			oid:        asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, p.arc},
+			privateKey: key,
+			publicKey:  key[2*p.n:],
+			wantName:   p.name + " private key",
+		})
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := parse(t, pem.EncodeToMemory(&pem.Block{
+				Type:  "PRIVATE KEY",
+				Bytes: pkcs8Key(t, tt.oid, tt.privateKey),
+			}))
+			assert.Equal(t, privateKeyAssets(t, marshalSPKI(t, tt.oid, tt.publicKey), tt.wantName), got)
+		})
+	}
+}
+
+// TestParseAlgorithmOnlyPrivateKeys covers private keys whose public key the standard library
+// cannot derive. Each gives the algorithm its public key gives.
+func TestParseAlgorithmOnlyPrivateKeys(t *testing.T) {
+	var (
+		oidX448     = asn1.ObjectIdentifier{1, 3, 101, 111}
+		oidEd448    = asn1.ObjectIdentifier{1, 3, 101, 113}
+		oidMLKEM512 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 1}
+		oidMLDSA44  = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 17}
+	)
+
+	mldsa44, err := mldsa.GenerateKey(mldsa.MLDSA44())
+	require.NoError(t, err)
+
+	tests := []struct {
+		name       string
+		oid        asn1.ObjectIdentifier
+		privateKey []byte
+		publicKey  []byte
+	}{
+		{
+			name:       "ML-KEM-512 seed-only",
+			oid:        oidMLKEM512,
+			privateKey: seedOnlyKey(t, randomBytes(t, 64)),
+			publicKey:  randomBytes(t, 800),
+		},
+		{
+			name:       "ML-DSA-44 expanded-only",
+			oid:        oidMLDSA44,
+			privateKey: expandedOnlyKey(t, randomBytes(t, 2560)),
+			publicKey:  mldsa44.PublicKey().Bytes(),
+		},
+		{
+			name:       "Ed448",
+			oid:        oidEd448,
+			privateKey: curvePrivateKey(t, randomBytes(t, 57)),
+			publicKey:  randomBytes(t, 57),
+		},
+		{
+			name:       "X448",
+			oid:        oidX448,
+			privateKey: curvePrivateKey(t, randomBytes(t, 56)),
+			publicKey:  randomBytes(t, 56),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := parse(t, pem.EncodeToMemory(&pem.Block{
+				Type:  "PRIVATE KEY",
+				Bytes: pkcs8Key(t, tt.oid, tt.privateKey),
+			}))
+			want := publicKeyAlgorithm(t, marshalSPKI(t, tt.oid, tt.publicKey))
+			assert.Equal(t, []ftypes.CryptoAsset{want}, got)
+		})
+	}
 }
 
 // parse describes a file and checks the assets it reports.
@@ -1957,6 +2203,146 @@ func parseCertificatePEM(t *testing.T, content string) *stdx509.Certificate {
 	certificate, err := stdx509.ParseCertificate(decodePEM(t, content))
 	require.NoError(t, err)
 	return certificate
+}
+
+// keyFixture holds the keys of a testdata file in DER.
+type keyFixture struct {
+	privateKey        []byte
+	publicKey         []byte
+	mlSeedOnly        []byte
+	mlExpandedOnly    []byte
+	mlSeedAndExpanded []byte
+}
+
+// readKeyFixture reads a key fixture from testdata. The fixtures are generated from this
+// directory:
+//
+//	docker run --rm --entrypoint sh -v "$PWD/testdata:/out" -w /tmp alpine/openssl:3.5.4@sha256:42c7389ef077aed0eb4e96d0abbd094083d701bbaff1313073b061c0c9cd8278 -euc '
+//	openssl genpkey -algorithm SLH-DSA-SHA2-128s -out slh-dsa.pem
+//	{
+//	  echo "-- private.pem --"; cat slh-dsa.pem
+//	  echo "-- public.pem --"; openssl pkey -in slh-dsa.pem -pubout
+//	} > /out/openssl-slh-dsa-sha2-128s.txtar
+//	openssl genpkey -algorithm ML-KEM-768 -provparam ml-kem.output_formats=seed-priv -out ml-kem.pem
+//	{
+//	  echo "-- seed-only.pem --"; openssl pkey -in ml-kem.pem -provparam ml-kem.output_formats=seed-only
+//	  echo "-- expanded-only.pem --"; openssl pkey -in ml-kem.pem -provparam ml-kem.output_formats=priv-only
+//	  echo "-- seed-and-expanded.pem --"; openssl pkey -in ml-kem.pem -provparam ml-kem.output_formats=seed-priv
+//	  echo "-- public.pem --"; openssl pkey -in ml-kem.pem -pubout
+//	} > /out/openssl-ml-kem-768.txtar
+//	openssl genpkey -algorithm ML-DSA-44 -provparam ml-dsa.output_formats=seed-priv -out ml-dsa.pem
+//	{
+//	  echo "-- seed-only.pem --"; openssl pkey -in ml-dsa.pem -provparam ml-dsa.output_formats=seed-only
+//	  echo "-- expanded-only.pem --"; openssl pkey -in ml-dsa.pem -provparam ml-dsa.output_formats=priv-only
+//	  echo "-- seed-and-expanded.pem --"; openssl pkey -in ml-dsa.pem -provparam ml-dsa.output_formats=seed-priv
+//	  echo "-- public.pem --"; openssl pkey -in ml-dsa.pem -pubout
+//	} > /out/openssl-ml-dsa-44.txtar
+//	'
+func readKeyFixture(t *testing.T, name string) keyFixture {
+	t.Helper()
+
+	fsys := testutil.TxtarToFS(t, filepath.Join("testdata", name))
+	fixture := keyFixture{
+		privateKey:        readKeyFile(t, fsys, "private.pem"),
+		publicKey:         readKeyFile(t, fsys, "public.pem"),
+		mlSeedOnly:        readKeyFile(t, fsys, "seed-only.pem"),
+		mlExpandedOnly:    readKeyFile(t, fsys, "expanded-only.pem"),
+		mlSeedAndExpanded: readKeyFile(t, fsys, "seed-and-expanded.pem"),
+	}
+	require.NotNil(t, fixture.publicKey)
+	return fixture
+}
+
+// readKeyFile returns the DER of a PEM file in fsys, or nil if the file does not exist.
+func readKeyFile(t *testing.T, fsys fs.FS, name string) []byte {
+	t.Helper()
+
+	data, err := fs.ReadFile(fsys, name)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	require.NoError(t, err)
+	block, _ := pem.Decode(data)
+	require.NotNil(t, block, name)
+	return block.Bytes
+}
+
+func privateKeyAssets(t *testing.T, spki []byte, name string) []ftypes.CryptoAsset {
+	t.Helper()
+
+	assets := parse(t, pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: spki}))
+	require.Len(t, assets, 2)
+	assets[0].KeyType = ftypes.CryptoKeyTypePrivate
+	assets[0].Name = name
+	assets[0].Format = ftypes.CryptoKeyFormatPKCS8
+	return assets
+}
+
+// publicKeyAlgorithm returns the algorithm asset of the public key in spki.
+func publicKeyAlgorithm(t *testing.T, spki []byte) ftypes.CryptoAsset {
+	t.Helper()
+
+	assets := parse(t, pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: spki}))
+	require.Len(t, assets, 2)
+	require.Equal(t, ftypes.CryptoKindAlgorithm, assets[1].Kind)
+	return assets[1]
+}
+
+func pkcs8Key(t *testing.T, oid asn1.ObjectIdentifier, privateKey []byte) []byte {
+	t.Helper()
+
+	der, err := asn1.Marshal(struct {
+		Version    int
+		Algorithm  pkix.AlgorithmIdentifier
+		PrivateKey []byte
+	}{
+		Algorithm:  pkix.AlgorithmIdentifier{Algorithm: oid},
+		PrivateKey: privateKey,
+	})
+	require.NoError(t, err)
+	return der
+}
+
+func seedOnlyKey(t *testing.T, seed []byte) []byte {
+	t.Helper()
+
+	der, err := asn1.Marshal(asn1.RawValue{Class: asn1.ClassContextSpecific, Tag: 0, Bytes: seed})
+	require.NoError(t, err)
+	return der
+}
+
+func expandedOnlyKey(t *testing.T, expanded []byte) []byte {
+	t.Helper()
+
+	der, err := asn1.Marshal(expanded)
+	require.NoError(t, err)
+	return der
+}
+
+func bothKey(t *testing.T, seed, expanded []byte) []byte {
+	t.Helper()
+
+	der, err := asn1.Marshal(struct{ Seed, ExpandedKey []byte }{seed, expanded})
+	require.NoError(t, err)
+	return der
+}
+
+// curvePrivateKey encodes an X448 or Ed448 key as the CurvePrivateKey of RFC 8410.
+func curvePrivateKey(t *testing.T, key []byte) []byte {
+	t.Helper()
+
+	der, err := asn1.Marshal(key)
+	require.NoError(t, err)
+	return der
+}
+
+func randomBytes(t *testing.T, n int) []byte {
+	t.Helper()
+
+	b := make([]byte, n)
+	_, err := rand.Read(b)
+	require.NoError(t, err)
+	return b
 }
 
 // decodePEM returns the DER of the first PEM block in content.

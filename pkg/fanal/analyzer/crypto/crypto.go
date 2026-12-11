@@ -24,7 +24,7 @@ func init() {
 }
 
 const (
-	version = 7
+	version = 9
 
 	// maxFileSize bounds what is read into memory. The eligible extensions are shared with
 	// unrelated formats, such as Keynote presentations, which grow far beyond any file of

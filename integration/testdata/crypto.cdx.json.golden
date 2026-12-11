@@ -481,6 +481,10 @@
             "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
           },
           {
+            "location": "etc/ssl/private/x448.key",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          },
+          {
             "location": "etc/ssl/public/x448.pem",
             "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
           }

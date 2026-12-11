@@ -244,9 +244,12 @@ $ trivy image --scanners crypto --format cyclonedx --file-patterns "crypto:etc/a
 - Certificate signing requests, certificate revocation lists (CRLs), and PKCS#7 bundles.
 - OpenSSH keys, JCEKS keystores, and OpenPGP keyrings.
 - Certificates and keys that use explicit EC curve parameters instead of a named curve.
-- X25519, X448, Ed448, ML-KEM and SLH-DSA private keys. Trivy reports their public keys.
+- X25519 private keys. Trivy reports their public keys.
+- ML-KEM and ML-DSA private keys that hold a bare seed or expanded key without the structure of RFC 9935 and RFC 9881, such as the `bare-seed` and `bare-priv` forms of OpenSSL.
 
 From certificates and keys on the curve P-192, only the `EC-P-192` algorithm is extracted.
+
+From X448 and Ed448 private keys, ML-KEM-512 private keys that hold only the seed, and ML-DSA private keys that hold only the expanded key, only the algorithm is extracted, because Trivy cannot derive their public keys.
 
 ### Keystore limitations
 
