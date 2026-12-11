@@ -84,12 +84,34 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Package-4d85e10da4437afa",
+      "relationshipType": "hasAssociatedVulnerability",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Relationship-36b2c051660c80af",
+      "to": [
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Vulnerability-8f42b90705eeba9",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Vulnerability-956b6ee5e9b4a65"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
       "from": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Repository-8a758a78c0d17c3b",
       "relationshipType": "contains",
       "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Relationship-c2f5e3e00de5f0c7",
       "to": [
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Package-4d85e10da4437afa",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Package-4ee6f197f4811213"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Package-4ee6f197f4811213",
+      "relationshipType": "hasAssociatedVulnerability",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Relationship-d81cdd91e026c467",
+      "to": [
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Vulnerability-11ebd1907589549d",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Vulnerability-8f42b90705eeba9"
       ],
       "type": "Relationship"
     },
@@ -110,7 +132,9 @@
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Organization-e95ddbd3c7e9d3fb",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Package-4d85e10da4437afa",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Package-4ee6f197f4811213",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Relationship-36b2c051660c80af",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Relationship-c2f5e3e00de5f0c7",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Relationship-d81cdd91e026c467",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Repository-8a758a78c0d17c3b",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Tool-trivy",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-fe5d0e56eebeca9c#Vulnerability-11ebd1907589549d",
