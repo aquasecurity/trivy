@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	version      = 1
+	version      = 2
 	requiredFile = "release"
 )
 
@@ -30,7 +30,8 @@ func init() {
 type parser struct{}
 
 func (parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]types.Package, []types.Dependency, error) {
-	var javaVer, runtimeVer string
+	var javaVer, runtimeVer, implementor, implementorVer string
+	var modules []string
 	var hasMarker bool
 
 	scanner := bufio.NewScanner(r)
@@ -49,9 +50,20 @@ func (parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]types.Package, []t
 			if v != "" {
 				hasMarker = true
 			}
-		case "IMPLEMENTOR", "MODULES":
+		case "IMPLEMENTOR":
+			implementor = v
 			if v != "" {
 				hasMarker = true
+			}
+		case "IMPLEMENTOR_VERSION":
+			implementorVer = v
+			if v != "" {
+				hasMarker = true
+			}
+		case "MODULES":
+			if v != "" {
+				hasMarker = true
+				modules = strings.Fields(v)
 			}
 		}
 	}
@@ -67,10 +79,20 @@ func (parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]types.Package, []t
 		return nil, nil, err
 	}
 
+	var jdkInfo *types.JDKInfo
+	if implementor != "" || implementorVer != "" || len(modules) > 0 {
+		jdkInfo = &types.JDKInfo{
+			Implementor:        implementor,
+			ImplementorVersion: implementorVer,
+			Modules:            modules,
+		}
+	}
+
 	return []types.Package{{
 		ID:      dependency.ID(types.JDK, "openjdk", ver),
 		Name:    "openjdk",
 		Version: ver,
+		JDKInfo: jdkInfo,
 	}}, nil, nil
 }
 
