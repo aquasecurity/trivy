@@ -5,10 +5,10 @@
       "@id": "_:creationinfo",
       "created": "2021-08-25T12:20:30Z",
       "createdBy": [
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Organization-e95ddbd3c7e9d3fb"
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Organization-e95ddbd3c7e9d3fb"
       ],
       "createdUsing": [
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Tool-trivy"
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Tool-trivy"
       ],
       "specVersion": "3.0.1",
       "type": "CreationInfo"
@@ -18,42 +18,60 @@
       "name": "https://github.com/aquasecurity/trivy-ci-test",
       "namespaceMap": [
         {
-          "namespace": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#",
+          "namespace": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#",
           "prefix": "SPDXRef",
           "type": "NamespaceMap"
         }
       ],
       "profileConformance": [
         "core",
-        "software"
+        "software",
+        "security"
       ],
       "rootElement": [
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Sbom"
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Sbom"
       ],
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334",
       "type": "SpdxDocument"
     },
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-7fbf051016c3656e",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-6a99342bae2acd3c",
       "statement": "SchemaVersion: 2",
-      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Repository-8a758a78c0d17c3b",
+      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Repository-8a758a78c0d17c3b",
       "type": "Annotation"
     },
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-a91775b6fdaed47f",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-d4a0967ac572a1c5",
       "statement": "PkgType: jar",
-      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Package-4ee6f197f4811213",
+      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4ee6f197f4811213",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-ecc11521b367ae68",
+      "statement": "PkgType: jar",
+      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4d85e10da4437afa",
       "type": "Annotation"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "aquasecurity",
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Organization-e95ddbd3c7e9d3fb",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Organization-e95ddbd3c7e9d3fb",
       "type": "Organization"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "org.apache.logging.log4j:log4j-api",
+      "software_packageUrl": "pkg:maven/org.apache.logging.log4j/log4j-api@2.17.0",
+      "software_packageVersion": "2.17.0",
+      "software_primaryPurpose": "library",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4d85e10da4437afa",
+      "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
@@ -61,16 +79,17 @@
       "software_packageUrl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.17.0",
       "software_packageVersion": "2.17.0",
       "software_primaryPurpose": "library",
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Package-4ee6f197f4811213",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4ee6f197f4811213",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Repository-8a758a78c0d17c3b",
+      "from": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Repository-8a758a78c0d17c3b",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Relationship-b94dc612ed47ccd8",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Relationship-545867fe40a6fde8",
       "to": [
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Package-4ee6f197f4811213"
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4d85e10da4437afa",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4ee6f197f4811213"
       ],
       "type": "Relationship"
     },
@@ -79,34 +98,108 @@
       "name": "https://github.com/aquasecurity/trivy-ci-test",
       "software_downloadLocation": "git+https://github.com/aquasecurity/trivy-ci-test",
       "software_primaryPurpose": "source",
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Repository-8a758a78c0d17c3b",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Repository-8a758a78c0d17c3b",
       "type": "software_Package"
     },
     {
       "creationInfo": "_:creationinfo",
       "element": [
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-7fbf051016c3656e",
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-a91775b6fdaed47f",
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Organization-e95ddbd3c7e9d3fb",
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Package-4ee6f197f4811213",
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Relationship-b94dc612ed47ccd8",
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Repository-8a758a78c0d17c3b",
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Tool-trivy"
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-6a99342bae2acd3c",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-d4a0967ac572a1c5",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Annotation-ecc11521b367ae68",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Organization-e95ddbd3c7e9d3fb",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4d85e10da4437afa",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4ee6f197f4811213",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Relationship-545867fe40a6fde8",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Repository-8a758a78c0d17c3b",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Tool-trivy",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-11ebd1907589549d",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-8f42b90705eeba9",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-956b6ee5e9b4a65"
       ],
       "rootElement": [
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Repository-8a758a78c0d17c3b"
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Repository-8a758a78c0d17c3b"
       ],
       "software_sbomType": [
         "source"
       ],
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Sbom",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Sbom",
       "type": "software_Sbom"
     },
     {
       "creationInfo": "_:creationinfo",
       "name": "trivy-0.56.2",
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Tool-trivy",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Tool-trivy",
       "type": "Tool"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "externalIdentifier": [
+        {
+          "externalIdentifierType": "cve",
+          "identifier": "CVE-2021-45105",
+          "type": "ExternalIdentifier"
+        }
+      ],
+      "name": "CVE-2021-45105",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-11ebd1907589549d",
+      "type": "security_Vulnerability"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "description": "Apache Log4j2 allows RCE via JDBC Appender.",
+      "externalIdentifier": [
+        {
+          "externalIdentifierType": "cve",
+          "identifier": "CVE-2021-44832",
+          "type": "ExternalIdentifier"
+        }
+      ],
+      "externalRef": [
+        {
+          "externalRefType": "securityAdvisory",
+          "locator": [
+            "https://avd.aquasec.com/nvd/cve-2021-44832"
+          ],
+          "type": "ExternalRef"
+        },
+        {
+          "externalRefType": "securityOther",
+          "locator": [
+            "https://logging.apache.org/log4j/2.x/security.html"
+          ],
+          "type": "ExternalRef"
+        }
+      ],
+      "name": "CVE-2021-44832",
+      "security_modifiedTime": "2023-11-07T03:39:00Z",
+      "security_publishedTime": "2021-12-28T20:15:07Z",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-8f42b90705eeba9",
+      "summary": "log4j-core: remote code execution",
+      "type": "security_Vulnerability"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "externalIdentifier": [
+        {
+          "externalIdentifierType": "securityOther",
+          "identifier": "GHSA-8489-44mv-ggj8",
+          "type": "ExternalIdentifier"
+        }
+      ],
+      "externalRef": [
+        {
+          "externalRefType": "securityAdvisory",
+          "locator": [
+            "https://github.com/advisories/GHSA-8489-44mv-ggj8"
+          ],
+          "type": "ExternalRef"
+        }
+      ],
+      "name": "GHSA-8489-44mv-ggj8",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Vulnerability-956b6ee5e9b4a65",
+      "summary": "Improper Input Validation and Injection in Apache Log4j2",
+      "type": "security_Vulnerability"
     }
   ]
 }

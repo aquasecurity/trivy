@@ -34,13 +34,14 @@ const (
 
 	// Prefixes of the element IDs, e.g. "Agent-<hash>".
 	// They are not SPDX type names: the type of a license text is "simplelicensing_SimpleLicensingText".
-	elementOrganization = "Organization"
-	elementAgent        = "Agent"
-	elementTool         = "Tool"
-	elementRelationship = "Relationship"
-	elementAnnotation   = "Annotation"
-	elementLicenseExpr  = "LicenseExpression"
-	elementLicenseText  = "LicenseText"
+	elementOrganization  = "Organization"
+	elementAgent         = "Agent"
+	elementTool          = "Tool"
+	elementRelationship  = "Relationship"
+	elementAnnotation    = "Annotation"
+	elementLicenseExpr   = "LicenseExpression"
+	elementLicenseText   = "LicenseText"
+	elementVulnerability = "Vulnerability"
 )
 
 type Marshaler struct {
@@ -133,6 +134,8 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v3_0.Document,
 		}
 	}
 
+	state.addVulnerabilities(bom.Vulnerabilities())
+
 	return state.document(root), nil
 }
 
@@ -145,13 +148,14 @@ type docState struct {
 	namespace    string
 	creationInfo *v3_0.CreationInfo
 
-	packages      map[string]*v3_0.Package // core component ID => package
-	agents        map[string]*v3_0.Agent
-	files         map[string]*v3_0.File
-	licenseExprs  map[string]*v3_0.LicenseExpression
-	licenseTexts  map[string]*v3_0.SimpleLicensingText
-	relationships map[relationshipKey]*v3_0.Relationship
-	annotations   map[string]*v3_0.Annotation
+	packages        map[string]*v3_0.Package // core component ID => package
+	agents          map[string]*v3_0.Agent
+	files           map[string]*v3_0.File
+	licenseExprs    map[string]*v3_0.LicenseExpression
+	licenseTexts    map[string]*v3_0.SimpleLicensingText
+	relationships   map[relationshipKey]*v3_0.Relationship
+	annotations     map[string]*v3_0.Annotation
+	vulnerabilities map[string]*v3_0.Vulnerability // vulnerability ID => vulnerability
 }
 
 type relationshipKey struct {
@@ -161,16 +165,17 @@ type relationshipKey struct {
 
 func (m *Marshaler) newDocState(ctx context.Context, namespace string) *docState {
 	s := &docState{
-		hasher:        m.hasher,
-		logger:        m.logger,
-		namespace:     namespace,
-		packages:      make(map[string]*v3_0.Package),
-		agents:        make(map[string]*v3_0.Agent),
-		files:         make(map[string]*v3_0.File),
-		licenseExprs:  make(map[string]*v3_0.LicenseExpression),
-		licenseTexts:  make(map[string]*v3_0.SimpleLicensingText),
-		relationships: make(map[relationshipKey]*v3_0.Relationship),
-		annotations:   make(map[string]*v3_0.Annotation),
+		hasher:          m.hasher,
+		logger:          m.logger,
+		namespace:       namespace,
+		packages:        make(map[string]*v3_0.Package),
+		agents:          make(map[string]*v3_0.Agent),
+		files:           make(map[string]*v3_0.File),
+		licenseExprs:    make(map[string]*v3_0.LicenseExpression),
+		licenseTexts:    make(map[string]*v3_0.SimpleLicensingText),
+		relationships:   make(map[relationshipKey]*v3_0.Relationship),
+		annotations:     make(map[string]*v3_0.Annotation),
+		vulnerabilities: make(map[string]*v3_0.Vulnerability),
 	}
 	s.creationInfo = &v3_0.CreationInfo{
 		ID:          creationInfoID,
@@ -222,14 +227,34 @@ func (m *Marshaler) documentNamespace(bom *core.BOM, ids map[uuid.UUID]string) (
 		return cmp.Or(cmp.Compare(a.From, b.From), cmp.Compare(a.Type, b.Type), cmp.Compare(a.To, b.To))
 	})
 
+	// The vulnerabilities detected in the packages
+	type detection struct {
+		Package       string
+		Vulnerability string
+	}
+	var detections []detection
+	for id, vulns := range bom.Vulnerabilities() {
+		for _, v := range vulns {
+			detections = append(detections, detection{
+				Package:       ids[id],
+				Vulnerability: v.ID,
+			})
+		}
+	}
+	slices.SortFunc(detections, func(a, b detection) int {
+		return cmp.Or(cmp.Compare(a.Package, b.Package), cmp.Compare(a.Vulnerability, b.Vulnerability))
+	})
+
 	content := struct {
-		ToolVersion   string
-		Components    []string
-		Relationships []relationship
+		ToolVersion     string
+		Components      []string
+		Relationships   []relationship
+		Vulnerabilities []detection
 	}{
-		ToolVersion:   m.appVersion,
-		Components:    components,
-		Relationships: relationships,
+		ToolVersion:     m.appVersion,
+		Components:      components,
+		Relationships:   relationships,
+		Vulnerabilities: detections,
 	}
 	hash, err := spdx.CalcID(m.hasher, content)
 	if err != nil {
@@ -479,6 +504,7 @@ func (s *docState) document(root *core.Component) *v3_0.Document {
 	elements = append(elements, elementsOf(s.licenseExprs)...)
 	elements = append(elements, elementsOf(s.licenseTexts)...)
 	elements = append(elements, elementsOf(s.annotations)...)
+	elements = append(elements, elementsOf(s.vulnerabilities)...)
 
 	for _, rel := range s.finalizeRelationships() {
 		elements = append(elements, rel)
@@ -514,6 +540,9 @@ func (s *docState) profiles() []v3_0.ProfileIdentifierType {
 	}
 	if len(s.licenseExprs) > 0 || len(s.licenseTexts) > 0 {
 		profiles = append(profiles, v3_0.ProfileIdentifierType_SimpleLicensing)
+	}
+	if len(s.vulnerabilities) > 0 {
+		profiles = append(profiles, v3_0.ProfileIdentifierType_Security)
 	}
 	return profiles
 }
