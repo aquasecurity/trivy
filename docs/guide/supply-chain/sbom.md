@@ -1805,11 +1805,14 @@ The `@graph` is sorted by `spdxId`, so the output of the same scan is stable.
 When vulnerability scanning is enabled (`--scanners vuln`), every detected vulnerability is a `security_Vulnerability` element, and the document declares the `security` profile.
 A vulnerability detected in several packages is one element.
 Every package with vulnerabilities has a `hasAssociatedVulnerability` relationship to them.
+The CVSS scores of a vulnerability are `security_CvssV2VulnAssessmentRelationship`, `security_CvssV3VulnAssessmentRelationship` and `security_CvssV4VulnAssessmentRelationship` elements, one per source and CVSS version.
+Each of them is a `hasAssessmentFor` relationship from the vulnerability to the packages where it is detected, and the source of the score is an `Organization` in `suppliedBy`.
+The `severity` of an assessment is calculated from the score as defined by the CVSS specification, so it can differ from the severity that Trivy shows.
 The element has the vulnerability ID in `name` and `externalIdentifier` (`cve` for CVE IDs, `securityOther` for others), the title in `summary`, the description, the published and modified times, and the references in `externalRef`: the primary URL is `securityAdvisory`, the other references are `securityOther`.
 
 The following limitations apply:
 
-- The severities and CVSS scores of vulnerabilities are not written yet.
+- The severity that Trivy selects for a vulnerability and the fixed version are not written yet.
 - The dependencies are written as `dependsOn` relationships without a scope.
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
 - SPDX 3.0 attestations are not supported yet.

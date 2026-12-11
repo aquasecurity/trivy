@@ -42,6 +42,9 @@ const (
 	elementLicenseExpr   = "LicenseExpression"
 	elementLicenseText   = "LicenseText"
 	elementVulnerability = "Vulnerability"
+	elementCvssV2        = "CvssV2"
+	elementCvssV3        = "CvssV3"
+	elementCvssV4        = "CvssV4"
 )
 
 type Marshaler struct {
@@ -150,12 +153,14 @@ type docState struct {
 
 	packages        map[string]*v3_0.Package // core component ID => package
 	agents          map[string]*v3_0.Agent
+	organizations   map[string]*v3_0.Organization
 	files           map[string]*v3_0.File
 	licenseExprs    map[string]*v3_0.LicenseExpression
 	licenseTexts    map[string]*v3_0.SimpleLicensingText
 	relationships   map[relationshipKey]*v3_0.Relationship
 	annotations     map[string]*v3_0.Annotation
 	vulnerabilities map[string]*v3_0.Vulnerability // vulnerability ID => vulnerability
+	assessments     map[string]v3_0.AnyElement     // element ID => vulnerability assessment
 }
 
 type relationshipKey struct {
@@ -170,12 +175,14 @@ func (m *Marshaler) newDocState(ctx context.Context, namespace string) *docState
 		namespace:       namespace,
 		packages:        make(map[string]*v3_0.Package),
 		agents:          make(map[string]*v3_0.Agent),
+		organizations:   make(map[string]*v3_0.Organization),
 		files:           make(map[string]*v3_0.File),
 		licenseExprs:    make(map[string]*v3_0.LicenseExpression),
 		licenseTexts:    make(map[string]*v3_0.SimpleLicensingText),
 		relationships:   make(map[relationshipKey]*v3_0.Relationship),
 		annotations:     make(map[string]*v3_0.Annotation),
 		vulnerabilities: make(map[string]*v3_0.Vulnerability),
+		assessments:     make(map[string]v3_0.AnyElement),
 	}
 	s.creationInfo = &v3_0.CreationInfo{
 		ID:          creationInfoID,
@@ -183,10 +190,7 @@ func (m *Marshaler) newDocState(ctx context.Context, namespace string) *docState
 		// All elements share the creation info, so they have the same creation time.
 		Created: clock.Now(ctx).UTC().Truncate(time.Second),
 		CreatedBy: v3_0.AgentList{
-			&v3_0.Organization{
-				ID:   s.elementIRI(elementOrganization, spdx.CreatorOrganization),
-				Name: spdx.CreatorOrganization,
-			},
+			s.organization(spdx.CreatorOrganization),
 		},
 		CreatedUsing: v3_0.ToolList{
 			&v3_0.Tool{
@@ -284,6 +288,18 @@ func (s *docState) agent(name string) *v3_0.Agent {
 	}
 	s.agents[name] = a
 	return a
+}
+
+func (s *docState) organization(name string) *v3_0.Organization {
+	if o, ok := s.organizations[name]; ok {
+		return o
+	}
+	o := &v3_0.Organization{
+		ID:   s.elementIRI(elementOrganization, name),
+		Name: name,
+	}
+	s.organizations[name] = o
+	return o
 }
 
 // elementIRI returns the IRI of the element whose local ID is built from the element type and the value that identifies it.
@@ -505,6 +521,7 @@ func (s *docState) document(root *core.Component) *v3_0.Document {
 	elements = append(elements, elementsOf(s.licenseTexts)...)
 	elements = append(elements, elementsOf(s.annotations)...)
 	elements = append(elements, elementsOf(s.vulnerabilities)...)
+	elements = append(elements, elementsOf(s.assessments)...)
 
 	for _, rel := range s.finalizeRelationships() {
 		elements = append(elements, rel)
@@ -555,12 +572,7 @@ func (s *docState) profiles() []v3_0.ProfileIdentifierType {
 func (s *docState) finalizeRelationships() []*v3_0.Relationship {
 	rels := lo.Values(s.relationships)
 	for _, rel := range rels {
-		sort.Slice(rel.To, func(i, j int) bool {
-			return rel.To[i].GetID() < rel.To[j].GetID()
-		})
-		rel.To = slices.CompactFunc(rel.To, func(a, b v3_0.AnyElement) bool {
-			return a.GetID() == b.GetID()
-		})
+		rel.To = sortedElements(rel.To)
 
 		hash := struct {
 			From string
@@ -574,6 +586,16 @@ func (s *docState) finalizeRelationships() []*v3_0.Relationship {
 		rel.ID = s.elementIRI(elementRelationship, hash)
 	}
 	return rels
+}
+
+// sortedElements sorts the elements by their IDs and removes the duplicates.
+func sortedElements(elements v3_0.ElementList) v3_0.ElementList {
+	sort.Slice(elements, func(i, j int) bool {
+		return elements[i].GetID() < elements[j].GetID()
+	})
+	return slices.CompactFunc(elements, func(a, b v3_0.AnyElement) bool {
+		return a.GetID() == b.GetID()
+	})
 }
 
 func elementsOf[V v3_0.AnyElement](m map[string]V) []v3_0.AnyElement {
