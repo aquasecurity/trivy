@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.78.0](https://github.com/aquasecurity/trivy/compare/v0.77.0...v0.78.0) (2026-12-11)
+
+
+### Features
+
+* **amazon:** add support for Amazon Linux 2027 ([#11724](https://github.com/aquasecurity/trivy/issues/11724)) ([7856e21](https://github.com/aquasecurity/trivy/commit/7856e2171f9101dd565c5569f465ad95038d0d85))
+* **crypto:** describe ML-KEM and SLH-DSA keys and signature algorithms ([#11635](https://github.com/aquasecurity/trivy/issues/11635)) ([f6c5b0d](https://github.com/aquasecurity/trivy/commit/f6c5b0d9716193d3477e80be808eede14452281f))
+* **misconf:** read version of azurerm_postgresql_flexible_server ([#11781](https://github.com/aquasecurity/trivy/issues/11781)) ([1346f75](https://github.com/aquasecurity/trivy/commit/1346f752bb6944b1be20e25422579be41a7e1f1d))
+
+
+### Bug Fixes
+
+* **amazon:** don't skip official packages with an unrecognized vendor ([#11774](https://github.com/aquasecurity/trivy/issues/11774)) ([775a5e4](https://github.com/aquasecurity/trivy/commit/775a5e4b4ce7cf30904ef7fda1ad0701be15d868))
+* **arm:** read database firewall rules from child and top-level resources ([#11664](https://github.com/aquasecurity/trivy/issues/11664)) ([bf10001](https://github.com/aquasecurity/trivy/commit/bf100010f98ef58e75f5657cf9b36ee74fbd0841))
+* **echo:** retain upstream advisories for Echo packages ([#11652](https://github.com/aquasecurity/trivy/issues/11652)) ([947ecbc](https://github.com/aquasecurity/trivy/commit/947ecbc53287dc7d5d6ae68674bee2a409bab3b3))
+* **misconf:** accept numeric cpu and memory in ECS container definitions ([#11804](https://github.com/aquasecurity/trivy/issues/11804)) ([6e9f177](https://github.com/aquasecurity/trivy/commit/6e9f1773c2204ba911895383f928b65580cd7f2c))
+* **misconf:** adapt ip_endpoints_config of google_container_cluster ([#11769](https://github.com/aquasecurity/trivy/issues/11769)) ([439b7ee](https://github.com/aquasecurity/trivy/commit/439b7ee50ead114f6f14cd5b6704c313e0be2f31))
+* **misconf:** resolve Terraform file paths from the root module directory ([#11820](https://github.com/aquasecurity/trivy/issues/11820)) ([4670659](https://github.com/aquasecurity/trivy/commit/4670659fafa2770aa1b3d27e06b10cd4b3f175e9))
+* **misconf:** support templatefile in Terraform ([#11802](https://github.com/aquasecurity/trivy/issues/11802)) ([ad5e976](https://github.com/aquasecurity/trivy/commit/ad5e976ec4472948596b3fbc86a2603282e284c3))
+* **python:** resolve uv dependencies by version when a package is locked in several versions ([#11314](https://github.com/aquasecurity/trivy/issues/11314)) ([02c2308](https://github.com/aquasecurity/trivy/commit/02c2308a21eeabe54f913486e3977db9e3969d67))
+* **rapidfort:** expand dpkg rf-marker coverage for debian rebuilds ([#11645](https://github.com/aquasecurity/trivy/issues/11645)) ([568ebeb](https://github.com/aquasecurity/trivy/commit/568ebeb9094c910e0e80c329c5756434f248a97a))
+
+
+### Performance Improvements
+
+* **java:** decode only the licenses of embedded pom.xml files ([#11647](https://github.com/aquasecurity/trivy/issues/11647)) ([7f931f4](https://github.com/aquasecurity/trivy/commit/7f931f458b60a2d1c6cd696b7f02e0b0b4fdfba8))
+
 ## [0.77.0](https://github.com/aquasecurity/trivy/compare/v0.76.0...v0.77.0) (2026-12-01)
 
 
