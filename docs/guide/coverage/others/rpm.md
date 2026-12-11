@@ -22,7 +22,7 @@ TRIVY_EXPERIMENTAL_RPM_ARCHIVE=true trivy fs ./rpms --format cyclonedx --output 
 ```
 
 !!! note
-    Currently, it works with `--format cyclonedx`, `--format spdx` or `--format spdx-json`.
+    Currently, it works with `--format cyclonedx`, `--format spdx`, `--format spdx-json` or `--format spdx3-json`.
 
 
 ## Vulnerability
