@@ -392,13 +392,18 @@ func (s *docState) addComponentPackage(c *core.Component, id string) (*v3_0.Pack
 // addAnnotations adds the properties of the component that are not in other fields as annotations of the package.
 func (s *docState) addAnnotations(pkg *v3_0.Package, c *core.Component) {
 	for _, statement := range spdx.PropertyStatements(c) {
-		id := s.elementIRI(elementAnnotation, annotationIDFields{Subject: pkg.ID, Statement: statement})
-		s.annotations[id] = &v3_0.Annotation{
-			ID:        id,
-			Type:      v3_0.AnnotationType_Other,
-			Subject:   pkg,
-			Statement: statement,
-		}
+		s.addAnnotation(pkg, statement)
+	}
+}
+
+// addAnnotation adds the annotation with the "Key: Value" statement to the element.
+func (s *docState) addAnnotation(subject v3_0.AnyElement, statement string) {
+	id := s.elementIRI(elementAnnotation, annotationIDFields{Subject: subject.GetID(), Statement: statement})
+	s.annotations[id] = &v3_0.Annotation{
+		ID:        id,
+		Type:      v3_0.AnnotationType_Other,
+		Subject:   subject,
+		Statement: statement,
 	}
 }
 
