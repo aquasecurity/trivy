@@ -26,6 +26,10 @@ Below is a list of additional resources from the community.
 
 - [Using Trivy Kubernetes in OVHCloud documentation.](https://docs.ovh.com/gb/en/kubernetes/installing-trivy/)
 
+## Container Security
+
+- [Container Escape: Privilege Escalation Docker and Kubernetes](https://en.hackita.it/articoli/container-escape/) — A practical guide to Docker and Kubernetes isolation risks, including privileged containers, exposed Docker sockets, excessive Linux capabilities, runtime vulnerabilities, and defensive checks. It also discusses Trivy for container image vulnerability scanning alongside runtime security tools.
+
 ## Comparisons
 
 - [the vulnerability remediation lifecycle of Alpine containers](https://ariadne.space/2021/06/08/the-vulnerability-remediation-lifecycle-of-alpine-containers/)
