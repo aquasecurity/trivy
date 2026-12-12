@@ -22,6 +22,7 @@ trivy module uninstall [flags] REPOSITORY
       --enable-modules strings                 [EXPERIMENTAL] module names to enable
       --generate-default-config[=true|false]   write the default config to trivy-default.yaml
       --insecure[=true|false]                  allow insecure server connections
+      --log-format string                      log output format (allowed values: text,json) (default "text")
       --module-dir string                      specify the directory of the WASM modules to load (default "$HOME/.trivy/modules")
   -q, --quiet[=true|false]                     suppress progress bar and log output
       --timeout duration                       timeout (default 5m0s)
