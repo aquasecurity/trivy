@@ -304,6 +304,7 @@ type Vulnerability struct {
 	PkgName          string
 	InstalledVersion string
 	FixedVersion     string
+	Status           dtypes.Status
 	PrimaryURL       string
 	DataSource       *dtypes.DataSource
 }
