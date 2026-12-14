@@ -492,7 +492,7 @@ func (s *docState) document(root *core.Component) *v3_0.Document {
 	if root != nil {
 		rootName = root.Name
 		sbom.RootElements = v3_0.ElementList{s.packages[root.ID().String()]}
-		sbom.SbomTypes = []v3_0.SbomType{sbomType(root.Type)}
+		sbom.SbomTypes = sbomTypes(root.Type)
 	}
 
 	return &v3_0.Document{
@@ -573,13 +573,17 @@ func primaryPurpose(t core.ComponentType) v3_0.SoftwarePurpose {
 	}
 }
 
-// sbomType returns the type of the SBOM by the type of the scanned target.
-func sbomType(t core.ComponentType) v3_0.SbomType {
+// sbomTypes returns the type of the SBOM by the type of the scanned target.
+// A filesystem root comes from a project directory, an unpacked system (rootfs) or another SBOM,
+// so its SBOM type is unknown and it is not written.
+func sbomTypes(t core.ComponentType) []v3_0.SbomType {
 	switch t {
-	case core.TypeFilesystem, core.TypeRepository:
-		return v3_0.SbomType_Source
+	case core.TypeContainerImage, core.TypeVM:
+		return []v3_0.SbomType{v3_0.SbomType_Analyzed}
+	case core.TypeRepository:
+		return []v3_0.SbomType{v3_0.SbomType_Source}
 	default:
-		return v3_0.SbomType_Analyzed
+		return nil
 	}
 }
 

@@ -333,9 +333,6 @@
       "rootElement": [
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Filesystem-fe0cebd5ff9d7a1c"
       ],
-      "software_sbomType": [
-        "source"
-      ],
       "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Sbom",
       "type": "software_Sbom"
     },

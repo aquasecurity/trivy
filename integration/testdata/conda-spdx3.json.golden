@@ -242,9 +242,6 @@
       "rootElement": [
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Filesystem-2e2426fd0f2580ef"
       ],
-      "software_sbomType": [
-        "source"
-      ],
       "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Sbom",
       "type": "software_Sbom"
     },
