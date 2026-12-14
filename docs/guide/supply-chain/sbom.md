@@ -1817,12 +1817,18 @@ Each of them is a `hasAssessmentFor` relationship from the vulnerability to the 
 The `severity` of a CVSS v3 or v4 assessment is the severity from the source of the score, or it is calculated from the score when the source has no severity.
 CVSS v2 assessments have no severity in SPDX 3.0.
 The severities of the sources that are not written in the CVSS v3 or v4 assessments, e.g. of the sources without CVSS scores or with CVSS v2 scores only, are `VendorSeverity: <source>:<severity>` annotations of the vulnerability.
-The fixed version of a package is a `Recommendation: Upgrade <package> to version <fixed version>` annotation of the vulnerability.
+The status of a vulnerability in a package is a VEX assessment from the vulnerability to the package, and the source of the vulnerability data is an `Organization` in `suppliedBy`:
+
+- A vulnerability that the vendor is still investigating is a `security_VexUnderInvestigationVulnAssessmentRelationship` with the `underInvestigationFor` relationship type.
+- Any other vulnerability is a `security_VexAffectedVulnAssessmentRelationship` with the `affects` relationship type.
+  Its `actionStatement` tells how to fix the vulnerability: `Upgrade <package> to version <fixed version>` when there is a fixed version, otherwise the status of the vulnerability, e.g. `The vendor will not fix this vulnerability`.
+
+The VEX assessments come from matching the package versions against the vulnerability data, not from an analysis of whether the vulnerability is exploitable.
 
 The following limitations apply:
 
 - The severity that Trivy selects for a vulnerability is not written, only the severities of the sources.
-- VEX statuses and suppressed vulnerabilities are not written yet.
+- Suppressed vulnerabilities are not written yet.
 - The dependencies are written as `dependsOn` relationships without a scope.
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
 - If the scanned SBOM has no root component, e.g. an SPDX 2.3 document without a `DESCRIBES` relationship, the `software_Sbom` has no `rootElement`.
