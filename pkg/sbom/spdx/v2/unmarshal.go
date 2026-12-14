@@ -185,7 +185,7 @@ func (s *SPDX) parsePackage(spdxPkg v2_3.Package) (*core.Component, error) {
 	}
 
 	// License
-	if !spdx.IsNoLicense(spdxPkg.PackageLicenseDeclared) {
+	if spdxPkg.PackageLicenseDeclared != "NONE" {
 		component.Licenses = strings.Split(spdxPkg.PackageLicenseDeclared, ",")
 	}
 
