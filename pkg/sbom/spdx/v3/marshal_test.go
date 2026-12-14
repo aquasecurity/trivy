@@ -350,6 +350,12 @@ func TestMarshaler_Marshal(t *testing.T) {
 								Status:           dtypes.StatusFixed,
 								PrimaryURL:       "https://avd.aquasec.com/nvd/cve-2021-44832",
 								Vulnerability:    log4jVulnerability(),
+								// The data source is the supplier of the VEX assessment
+								DataSource: &dtypes.DataSource{
+									ID:   vulnerability.GHSA,
+									Name: "GitHub Security Advisory Maven",
+									URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven",
+								},
 							},
 							{
 								// The vulnerability detected in several packages is one element

@@ -304,6 +304,7 @@
       "relationshipType": "affects",
       "security_actionStatement": "Upgrade org.apache.logging.log4j:log4j-core to version 2.3.2, 2.12.4, 2.17.1",
       "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#VexAffected-f87d3c3273019a44",
+      "suppliedBy": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Organization-fba53c7edebb7dc8",
       "to": [
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-81f310190f7bf334#Package-4ee6f197f4811213"
       ],

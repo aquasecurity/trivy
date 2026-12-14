@@ -246,7 +246,7 @@ func (m *Marshaler) documentNamespace(bom *core.BOM, ids map[uuid.UUID]string) (
 		return cmp.Or(cmp.Compare(a.From, b.From), cmp.Compare(a.Type, b.Type), cmp.Compare(a.To, b.To))
 	})
 
-	// The vulnerabilities detected in the packages
+	// The vulnerabilities detected in the packages.
 	type detection struct {
 		Package       string
 		Vulnerability string
