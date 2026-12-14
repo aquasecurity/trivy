@@ -245,15 +245,18 @@ func Test_rpmPkgAnalyzer_listPkgs(t *testing.T) {
 			},
 		},
 		{
-			name: "invalid source rpm",
+			name: "third-party package with invalid source rpm",
 			mock: mock{
 				packages: []*rpmdb.PackageInfo{
 					{
-						Name:      "glibc",
-						Version:   "2.17",
-						Release:   "307.el7.1",
-						Arch:      "x86_64",
-						SourceRpm: "invalid",
+						Name:       "glibc",
+						Version:    "2.17",
+						Release:    "307.el7.1",
+						Arch:       "x86_64",
+						SourceRpm:  "invalid",
+						DirNames:   []string{"/usr/lib64/"},
+						DirIndexes: []int32{0},
+						BaseNames:  []string{"libc.so.6"},
 					},
 				},
 			},
