@@ -36,17 +36,17 @@
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-7fbf051016c3656e",
-      "statement": "SchemaVersion: 2",
-      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Repository-8a758a78c0d17c3b",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-3fce32fb3338936c",
+      "statement": "PkgType: jar",
+      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Package-4ee6f197f4811213",
       "type": "Annotation"
     },
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-a91775b6fdaed47f",
-      "statement": "PkgType: jar",
-      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Package-4ee6f197f4811213",
+      "spdxId": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-9536fbbbf3e3297d",
+      "statement": "SchemaVersion: 2",
+      "subject": "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Repository-8a758a78c0d17c3b",
       "type": "Annotation"
     },
     {
@@ -85,8 +85,8 @@
     {
       "creationInfo": "_:creationinfo",
       "element": [
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-7fbf051016c3656e",
-        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-a91775b6fdaed47f",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-3fce32fb3338936c",
+        "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Annotation-9536fbbbf3e3297d",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Organization-e95ddbd3c7e9d3fb",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Package-4ee6f197f4811213",
         "http://trivy.dev/repository/github.com/aquasecurity/trivy-ci-test-32963c5a85dc2875#Relationship-b94dc612ed47ccd8",

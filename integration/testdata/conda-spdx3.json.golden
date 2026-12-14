@@ -37,7 +37,7 @@
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-112edb17002edc1d",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-35d4132602683c3",
       "statement": "SourcedDigest: file-content:sha1:237db0da53131e4548cb1181337fa0f420299e1f",
       "subject": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-710ea94d91d730ae",
       "type": "Annotation"
@@ -45,15 +45,15 @@
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-231692e4c1a4cdf9",
-      "statement": "SchemaVersion: 2",
-      "subject": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Filesystem-2e2426fd0f2580ef",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-6efcffc968736d5c",
+      "statement": "PkgType: conda-pkg",
+      "subject": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-ddf70708b454a209",
       "type": "Annotation"
     },
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-9252eb203b78789",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-8dd4727b2ac07036",
       "statement": "PkgType: conda-pkg",
       "subject": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-710ea94d91d730ae",
       "type": "Annotation"
@@ -61,16 +61,16 @@
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-e504c51596a0441b",
-      "statement": "SourcedDigest: file-content:sha1:a6a2db7668f1ad541d704369fc66c96a4415aa24",
-      "subject": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-ddf70708b454a209",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-ac9866c88e42c71b",
+      "statement": "SchemaVersion: 2",
+      "subject": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Filesystem-2e2426fd0f2580ef",
       "type": "Annotation"
     },
     {
       "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-fcdf4beaf1cdbc73",
-      "statement": "PkgType: conda-pkg",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-c9b14c8270b0aede",
+      "statement": "SourcedDigest: file-content:sha1:a6a2db7668f1ad541d704369fc66c96a4415aa24",
       "subject": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-ddf70708b454a209",
       "type": "Annotation"
     },
@@ -145,9 +145,29 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-ddf70708b454a209",
+      "relationshipType": "hasDeclaredLicense",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-330af5ddcb5b275",
+      "to": [
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#LicenseExpression-d847ad186b315839"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
       "from": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-710ea94d91d730ae",
       "relationshipType": "hasDeclaredLicense",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-100368d0ab0a51da",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-4bb0c9126def886d",
+      "to": [
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#LicenseExpression-c17f032323f454f5"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-710ea94d91d730ae",
+      "relationshipType": "hasConcludedLicense",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-b80fbc0cfbedf4ea",
       "to": [
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#LicenseExpression-c17f032323f454f5"
       ],
@@ -157,7 +177,7 @@
       "creationInfo": "_:creationinfo",
       "from": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Filesystem-2e2426fd0f2580ef",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-51291268acb195fb",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-c284ef48d19d3cea",
       "to": [
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-710ea94d91d730ae",
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-ddf70708b454a209"
@@ -168,7 +188,7 @@
       "creationInfo": "_:creationinfo",
       "from": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-ddf70708b454a209",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-6d82cfe294402b17",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-cecb3deb4eedadb6",
       "to": [
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#File-7eb62e2a3edddc0a"
       ],
@@ -178,7 +198,7 @@
       "creationInfo": "_:creationinfo",
       "from": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-710ea94d91d730ae",
       "relationshipType": "contains",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-92172b1c6a9266e4",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-d4337ed7ad22f8a7",
       "to": [
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#File-600e5e0110a84891"
       ],
@@ -187,41 +207,21 @@
     {
       "creationInfo": "_:creationinfo",
       "from": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-ddf70708b454a209",
-      "relationshipType": "hasDeclaredLicense",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-962b5d9972d57704",
+      "relationshipType": "hasConcludedLicense",
+      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-f740470300abb3d4",
       "to": [
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#LicenseExpression-d847ad186b315839"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-ddf70708b454a209",
-      "relationshipType": "hasConcludedLicense",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-a41bb72576ebcfc7",
-      "to": [
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#LicenseExpression-d847ad186b315839"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-710ea94d91d730ae",
-      "relationshipType": "hasConcludedLicense",
-      "spdxId": "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-e60fd58ba2def539",
-      "to": [
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#LicenseExpression-c17f032323f454f5"
       ],
       "type": "Relationship"
     },
     {
       "creationInfo": "_:creationinfo",
       "element": [
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-112edb17002edc1d",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-231692e4c1a4cdf9",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-9252eb203b78789",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-e504c51596a0441b",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-fcdf4beaf1cdbc73",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-35d4132602683c3",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-6efcffc968736d5c",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-8dd4727b2ac07036",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-ac9866c88e42c71b",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Annotation-c9b14c8270b0aede",
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#File-600e5e0110a84891",
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#File-7eb62e2a3edddc0a",
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Filesystem-2e2426fd0f2580ef",
@@ -230,13 +230,13 @@
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Organization-e95ddbd3c7e9d3fb",
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-710ea94d91d730ae",
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Package-ddf70708b454a209",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-100368d0ab0a51da",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-51291268acb195fb",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-6d82cfe294402b17",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-92172b1c6a9266e4",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-962b5d9972d57704",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-a41bb72576ebcfc7",
-        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-e60fd58ba2def539",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-330af5ddcb5b275",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-4bb0c9126def886d",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-b80fbc0cfbedf4ea",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-c284ef48d19d3cea",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-cecb3deb4eedadb6",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-d4337ed7ad22f8a7",
+        "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Relationship-f740470300abb3d4",
         "http://trivy.dev/filesystem/testdata/fixtures/repo/conda-4ba2f34615bd95e0#Tool-trivy"
       ],
       "rootElement": [

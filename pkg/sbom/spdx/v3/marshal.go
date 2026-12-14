@@ -159,6 +159,19 @@ type relationshipKey struct {
 	typ  v3_0.RelationshipType
 }
 
+// relationshipIDFields are the fields that identify a relationship; their hash is the local ID of the element.
+type relationshipIDFields struct {
+	From string
+	Type string
+	To   []string
+}
+
+// annotationIDFields are the fields that identify an annotation; their hash is the local ID of the element.
+type annotationIDFields struct {
+	Subject   string
+	Statement string
+}
+
 func (m *Marshaler) newDocState(ctx context.Context, namespace string) *docState {
 	s := &docState{
 		hasher:        m.hasher,
@@ -345,7 +358,7 @@ func (s *docState) addPackage(c *core.Component, id string) error {
 // addAnnotations adds the properties of the component that are not in other fields as annotations of the package.
 func (s *docState) addAnnotations(pkg *v3_0.Package, c *core.Component) {
 	for _, statement := range spdx.PropertyStatements(c) {
-		id := s.elementIRI(elementAnnotation, []string{pkg.ID, statement})
+		id := s.elementIRI(elementAnnotation, annotationIDFields{Subject: pkg.ID, Statement: statement})
 		s.annotations[id] = &v3_0.Annotation{
 			ID:        id,
 			Type:      v3_0.AnnotationType_Other,
@@ -533,16 +546,12 @@ func (s *docState) finalizeRelationships() []*v3_0.Relationship {
 			return a.GetID() == b.GetID()
 		})
 
-		hash := struct {
-			From string
-			Type string
-			To   []string
-		}{
+		id := relationshipIDFields{
 			From: rel.From.GetID(),
 			Type: rel.Type.GetID(),
 			To:   lo.Map(rel.To, func(e v3_0.AnyElement, _ int) string { return e.GetID() }),
 		}
-		rel.ID = s.elementIRI(elementRelationship, hash)
+		rel.ID = s.elementIRI(elementRelationship, id)
 	}
 	return rels
 }
