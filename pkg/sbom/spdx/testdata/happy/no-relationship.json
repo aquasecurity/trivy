@@ -67,8 +67,8 @@
       "versionInfo": "1.36.0",
       "supplier": "NOASSERTION",
       "downloadLocation": "NONE",
-      "licenseConcluded": "NONE",
-      "licenseDeclared": "NONE",
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
       "copyrightText": "",
       "externalRefs": [
         {
