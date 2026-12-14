@@ -665,6 +665,229 @@ func Test_yarnLibraryAnalyzer_Analyze(t *testing.T) {
 			},
 		},
 		{
+			name: "alias declared by a dependency",
+			dir:  "testdata/alias-transitive",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Yarn,
+						FilePath: "yarn.lock",
+						Packages: types.Packages{
+							{
+								ID:           "test@1.0.0",
+								Name:         "test",
+								Version:      "1.0.0",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"dep@1.0.0",
+								},
+							},
+							{
+								ID:           "dep@1.0.0",
+								Name:         "dep",
+								Version:      "1.0.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   9,
+									},
+								},
+								DependsOn: []string{
+									"lodash-old@4.17.15",
+								},
+							},
+							{
+								ID:           "lodash-old@4.17.15",
+								Name:         "lodash",
+								Version:      "4.17.15",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 11,
+										EndLine:   14,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "alias declared by a dependency (yarn v2+)",
+			dir:  "testdata/alias-transitive-berry",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Yarn,
+						FilePath: "yarn.lock",
+						Packages: types.Packages{
+							{
+								ID:           "test@1.0.0",
+								Name:         "test",
+								Version:      "1.0.0",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"dep@1.0.0",
+								},
+							},
+							{
+								ID:           "dep@1.0.0",
+								Name:         "dep",
+								Version:      "1.0.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 8,
+										EndLine:   15,
+									},
+								},
+								DependsOn: []string{
+									"lodash-old@4.17.15",
+								},
+							},
+							{
+								ID:           "lodash-old@4.17.15",
+								Name:         "lodash",
+								Version:      "4.17.15",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 17,
+										EndLine:   22,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "direct alias (yarn v2+)",
+			dir:  "testdata/alias-direct-berry",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Yarn,
+						FilePath: "yarn.lock",
+						Packages: types.Packages{
+							{
+								ID:           "test@1.0.0",
+								Name:         "test",
+								Version:      "1.0.0",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"dep@1.0.0",
+									"foo-ms@2.1.3",
+									"lodash@4.17.21",
+								},
+							},
+							{
+								ID:           "dep@1.0.0",
+								Name:         "dep",
+								Version:      "1.0.0",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 8,
+										EndLine:   15,
+									},
+								},
+								DependsOn: []string{
+									"lodash-old@4.17.15",
+								},
+							},
+							{
+								ID:           "lodash@4.17.21",
+								Name:         "lodash",
+								Version:      "4.17.21",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 31,
+										EndLine:   36,
+									},
+								},
+							},
+							{
+								ID:           "foo-ms@2.1.3",
+								Name:         "ms",
+								Version:      "2.1.3",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 17,
+										EndLine:   22,
+									},
+								},
+							},
+							{
+								ID:           "lodash-old@4.17.15",
+								Name:         "lodash",
+								Version:      "4.17.15",
+								Indirect:     true,
+								Relationship: types.RelationshipIndirect,
+								Locations: []types.Location{
+									{
+										StartLine: 24,
+										EndLine:   29,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "alias declared by a workspace",
+			dir:  "testdata/alias-workspace",
+			want: &analyzer.AnalysisResult{
+				Applications: []types.Application{
+					{
+						Type:     types.Yarn,
+						FilePath: "yarn.lock",
+						Packages: types.Packages{
+							{
+								ID:           "test@1.0.0",
+								Name:         "test",
+								Version:      "1.0.0",
+								Relationship: types.RelationshipRoot,
+								DependsOn: []string{
+									"app@1.0.0",
+								},
+							},
+							{
+								ID:           "app@1.0.0",
+								Name:         "app",
+								Version:      "1.0.0",
+								Relationship: types.RelationshipWorkspace,
+								DependsOn: []string{
+									"lodash-old@4.17.15",
+								},
+							},
+							{
+								ID:           "lodash-old@4.17.15",
+								Name:         "lodash",
+								Version:      "4.17.15",
+								Relationship: types.RelationshipDirect,
+								Locations: []types.Location{
+									{
+										StartLine: 5,
+										EndLine:   8,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
 			name: "monorepo",
 			dir:  "testdata/monorepo",
 			want: &analyzer.AnalysisResult{

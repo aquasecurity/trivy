@@ -37,7 +37,7 @@ func init() {
 	analyzer.RegisterPostAnalyzer(analyzer.TypeYarn, newYarnAnalyzer)
 }
 
-const version = 3
+const version = 4
 
 // Taken from Yarn
 // cf. https://github.com/yarnpkg/yarn/blob/328fd596de935acc6c3e134741748fcc62ec3739/src/resolvers/exotics/registry-resolver.js#L12
@@ -283,7 +283,13 @@ func (a yarnAnalyzer) walkDependencies(parent *types.Package, pkgs map[string]ty
 	// Identify direct dependencies
 	seenIDs := set.New[string]()
 	for _, pkg := range pkgs {
-		constraint, ok := directDeps[pkg.Name]
+		// package.json lists npm aliases by the alias, while Name holds the real package name.
+		// The package ID keeps the alias (e.g. `foo-ms@2.1.3` for `ms`).
+		installedName := pkg.Name
+		if name, found := strings.CutSuffix(pkg.ID, "@"+pkg.Version); found && pkg.Version != "" {
+			installedName = name
+		}
+		constraint, ok := directDeps[installedName]
 		if !ok {
 			continue
 		}
