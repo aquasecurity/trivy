@@ -141,6 +141,36 @@ const (
 			"signatures": []
 		}
 	}`
+
+	// Sigstore bundle with SPDX 2.3 SBOM and the versioned predicate type
+	// dsseEnvelope.payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document/v2.3","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"SPDXID":"SPDXRef-DOCUMENT","spdxVersion":"SPDX-2.3","name":"test","dataLicense":"CC0-1.0","documentNamespace":"http://example.invalid/test","creationInfo":{"creators":["Tool: test"],"created":"2025-01-01T00:00:00Z"},"packages":[]}}
+	sigstoreBundleSPDXV23 = `{
+		"mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+		"dsseEnvelope": {
+			"payloadType": "application/vnd.in-toto+json",
+			"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50L3YyLjMiLCJzdWJqZWN0IjpbeyJuYW1lIjoidGVzdCIsImRpZ2VzdCI6eyJzaGEyNTYiOiJhYmMxMjMifX1dLCJwcmVkaWNhdGUiOnsiU1BEWElEIjoiU1BEWFJlZi1ET0NVTUVOVCIsInNwZHhWZXJzaW9uIjoiU1BEWC0yLjMiLCJuYW1lIjoidGVzdCIsImRhdGFMaWNlbnNlIjoiQ0MwLTEuMCIsImRvY3VtZW50TmFtZXNwYWNlIjoiaHR0cDovL2V4YW1wbGUuaW52YWxpZC90ZXN0IiwiY3JlYXRpb25JbmZvIjp7ImNyZWF0b3JzIjpbIlRvb2w6IHRlc3QiXSwiY3JlYXRlZCI6IjIwMjUtMDEtMDFUMDA6MDA6MDBaIn0sInBhY2thZ2VzIjpbXX19",
+			"signatures": []
+		}
+	}`
+
+	// Sigstore bundle with an SPDX predicate type and an invalid predicate (string instead of object)
+	// dsseEnvelope.payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":"invalid"}
+	sigstoreBundleSPDXInvalidPredicate = `{
+		"mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
+		"dsseEnvelope": {
+			"payloadType": "application/vnd.in-toto+json",
+			"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50Iiwic3ViamVjdCI6W3sibmFtZSI6InRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiYWJjMTIzIn19XSwicHJlZGljYXRlIjoiaW52YWxpZCJ9",
+			"signatures": []
+		}
+	}`
+
+	// SPDX attestation with the SPDX 3.0 predicate type and an SPDX 2.3 document; the version is taken from the document
+	// payload decoded: {"_type":"https://in-toto.io/Statement/v0.1","predicateType":"https://spdx.dev/Document/v3","subject":[{"name":"test","digest":{"sha256":"abc123"}}],"predicate":{"SPDXID":"SPDXRef-DOCUMENT","spdxVersion":"SPDX-2.3","name":"test","dataLicense":"CC0-1.0","documentNamespace":"http://example.invalid/test","creationInfo":{"creators":["Tool: test"],"created":"2025-01-01T00:00:00Z"},"packages":[]}}
+	spdxAttestationV3PredicateWithSPDX23 = `{
+		"payloadType": "application/vnd.in-toto+json",
+		"payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjAuMSIsInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3NwZHguZGV2L0RvY3VtZW50L3YzIiwic3ViamVjdCI6W3sibmFtZSI6InRlc3QiLCJkaWdlc3QiOnsic2hhMjU2IjoiYWJjMTIzIn19XSwicHJlZGljYXRlIjp7IlNQRFhJRCI6IlNQRFhSZWYtRE9DVU1FTlQiLCJzcGR4VmVyc2lvbiI6IlNQRFgtMi4zIiwibmFtZSI6InRlc3QiLCJkYXRhTGljZW5zZSI6IkNDMC0xLjAiLCJkb2N1bWVudE5hbWVzcGFjZSI6Imh0dHA6Ly9leGFtcGxlLmludmFsaWQvdGVzdCIsImNyZWF0aW9uSW5mbyI6eyJjcmVhdG9ycyI6WyJUb29sOiB0ZXN0Il0sImNyZWF0ZWQiOiIyMDI1LTAxLTAxVDAwOjAwOjAwWiJ9LCJwYWNrYWdlcyI6W119fQ==",
+		"signatures": []
+	}`
 )
 
 func TestDetectFormat(t *testing.T) {
@@ -173,6 +203,11 @@ func TestDetectFormat(t *testing.T) {
 			name:  "SPDX 3.0 attestation with the unversioned predicate type",
 			input: spdx3AttestationUnversioned,
 			want:  sbom.FormatAttestSPDX3JSON,
+		},
+		{
+			name:  "SPDX attestation with the SPDX 3.0 predicate type and an SPDX 2.3 document",
+			input: spdxAttestationV3PredicateWithSPDX23,
+			want:  sbom.FormatAttestSPDXJSON,
 		},
 		{
 			name:  "SPDX attestation with an unknown document",
@@ -262,6 +297,11 @@ func TestDetectFormat(t *testing.T) {
 			want:  sbom.FormatSigstoreBundleSPDXJSON,
 		},
 		{
+			name:  "Sigstore bundle with SPDX 2.3 and the versioned predicate type",
+			input: sigstoreBundleSPDXV23,
+			want:  sbom.FormatSigstoreBundleSPDXJSON,
+		},
+		{
 			name:  "Sigstore bundle with SPDX 3.0",
 			input: sigstoreBundleSPDX3,
 			want:  sbom.FormatSigstoreBundleSPDX3JSON,
@@ -274,6 +314,11 @@ func TestDetectFormat(t *testing.T) {
 		{
 			name:  "Sigstore bundle with an unknown SPDX document",
 			input: sigstoreBundleSPDXUnknownDocument,
+			want:  sbom.FormatUnknown,
+		},
+		{
+			name:  "Sigstore bundle with an invalid SPDX predicate",
+			input: sigstoreBundleSPDXInvalidPredicate,
 			want:  sbom.FormatUnknown,
 		},
 		{
