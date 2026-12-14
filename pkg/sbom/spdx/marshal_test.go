@@ -60,6 +60,34 @@ func bomWithoutRoot() *core.BOM {
 	return bom
 }
 
+// bomWithPlatform returns a BOM with components of types other than OS, application and library,
+// e.g. a KBOM in CycloneDX scanned with `trivy sbom`.
+func bomWithPlatform() *core.BOM {
+	bom := core.NewBOM(core.Options{})
+	cluster := &core.Component{
+		Root:    true,
+		Type:    core.TypePlatform,
+		Name:    "k8s.io/kubernetes",
+		Version: "1.29.0",
+	}
+	node := &core.Component{
+		Type:    core.TypePlatform,
+		Name:    "node-1",
+		Version: "1.29.0",
+	}
+	image := &core.Component{
+		Type:    core.TypeContainerImage,
+		Name:    "registry.k8s.io/kube-proxy",
+		Version: "v1.29.0",
+	}
+	bom.AddComponent(cluster)
+	bom.AddComponent(node)
+	bom.AddComponent(image)
+	bom.AddRelationship(cluster, node, core.RelationshipContains)
+	bom.AddRelationship(node, image, core.RelationshipContains)
+	return bom
+}
+
 func TestMarshaler_Marshal(t *testing.T) {
 	testCases := []struct {
 		name        string
@@ -1574,6 +1602,78 @@ func TestMarshaler_Marshal(t *testing.T) {
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
 						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+					},
+				},
+			},
+		},
+		{
+			name: "components of other types",
+			inputReport: types.Report{
+				SchemaVersion: report.SchemaVersion,
+				ArtifactName:  "kbom.cdx.json",
+				ArtifactType:  ftypes.TypeCycloneDX,
+				BOM:           bomWithPlatform(),
+			},
+			wantSBOM: &spdx.Document{
+				SPDXVersion:       spdx.Version,
+				DataLicense:       spdx.DataLicense,
+				SPDXIdentifier:    tspdx.DocumentSPDXIdentifier,
+				DocumentName:      "k8s.io/kubernetes",
+				DocumentNamespace: "http://trivy.dev/platform/k8s.io/kubernetes-3ff14136-e09f-4df9-80ea-000000000001",
+				CreationInfo: &spdx.CreationInfo{
+					Creators: []common.Creator{
+						{
+							Creator:     "aquasecurity",
+							CreatorType: "Organization",
+						},
+						{
+							Creator:     "trivy-0.56.2",
+							CreatorType: "Tool",
+						},
+					},
+					Created: "2021-08-25T12:20:30Z",
+				},
+				Packages: []*spdx.Package{
+					{
+						PackageSPDXIdentifier:   spdx.ElementID("Platform-f7be2d2872971663"),
+						PackageName:             "node-1",
+						PackageVersion:          "1.29.0",
+						PackageDownloadLocation: "NONE",
+						PackageLicenseConcluded: "NOASSERTION",
+						PackageLicenseDeclared:  "NOASSERTION",
+					},
+					{
+						PackageSPDXIdentifier:   spdx.ElementID("ContainerImage-73e45c3dd003d997"),
+						PackageName:             "registry.k8s.io/kube-proxy",
+						PackageVersion:          "v1.29.0",
+						PackageDownloadLocation: "NONE",
+						PackageLicenseConcluded: "NOASSERTION",
+						PackageLicenseDeclared:  "NOASSERTION",
+					},
+					{
+						PackageSPDXIdentifier:   spdx.ElementID("Platform-fcd7d26eaa39e782"),
+						PackageName:             "k8s.io/kubernetes",
+						PackageDownloadLocation: "NONE",
+						PackageLicenseConcluded: "NOASSERTION",
+						PackageLicenseDeclared:  "NOASSERTION",
+						PrimaryPackagePurpose:   tspdx.PackagePurposeSource,
+					},
+				},
+				Relationships: []*spdx.Relationship{
+					{
+						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         spdx.DocElementID{ElementRefID: "Platform-fcd7d26eaa39e782"},
+						Relationship: "DESCRIBES",
+					},
+					{
+						RefA:         spdx.DocElementID{ElementRefID: "Platform-f7be2d2872971663"},
+						RefB:         spdx.DocElementID{ElementRefID: "ContainerImage-73e45c3dd003d997"},
+						Relationship: "CONTAINS",
+					},
+					{
+						RefA:         spdx.DocElementID{ElementRefID: "Platform-fcd7d26eaa39e782"},
+						RefB:         spdx.DocElementID{ElementRefID: "Platform-f7be2d2872971663"},
+						Relationship: "CONTAINS",
 					},
 				},
 			},
