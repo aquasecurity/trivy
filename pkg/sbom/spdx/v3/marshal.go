@@ -34,17 +34,19 @@ const (
 
 	// Prefixes of the element IDs, e.g. "Agent-<hash>".
 	// They are not SPDX type names: the type of a license text is "simplelicensing_SimpleLicensingText".
-	elementOrganization  = "Organization"
-	elementAgent         = "Agent"
-	elementTool          = "Tool"
-	elementRelationship  = "Relationship"
-	elementAnnotation    = "Annotation"
-	elementLicenseExpr   = "LicenseExpression"
-	elementLicenseText   = "LicenseText"
-	elementVulnerability = "Vulnerability"
-	elementCvssV2        = "CvssV2"
-	elementCvssV3        = "CvssV3"
-	elementCvssV4        = "CvssV4"
+	elementOrganization          = "Organization"
+	elementAgent                 = "Agent"
+	elementTool                  = "Tool"
+	elementRelationship          = "Relationship"
+	elementAnnotation            = "Annotation"
+	elementLicenseExpr           = "LicenseExpression"
+	elementLicenseText           = "LicenseText"
+	elementVulnerability         = "Vulnerability"
+	elementCvssV2                = "CvssV2"
+	elementCvssV3                = "CvssV3"
+	elementCvssV4                = "CvssV4"
+	elementVexAffected           = "VexAffected"
+	elementVexUnderInvestigation = "VexUnderInvestigation"
 )
 
 type Marshaler struct {

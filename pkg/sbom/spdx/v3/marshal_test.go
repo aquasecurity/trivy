@@ -382,6 +382,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 								PkgIdentifier:    ftypes.PkgIdentifier{UID: "7a5f9c2e8b1d4036"},
 								InstalledVersion: "2.17.0",
 								FixedVersion:     "2.3.2, 2.12.4, 2.17.1",
+								Status:           dtypes.StatusFixed,
 								PrimaryURL:       "https://avd.aquasec.com/nvd/cve-2021-44832",
 								Vulnerability:    log4jVulnerability(),
 							},
@@ -401,6 +402,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 								PkgName:          "org.apache.logging.log4j:log4j-core",
 								PkgIdentifier:    ftypes.PkgIdentifier{UID: "7a5f9c2e8b1d4036"},
 								InstalledVersion: "2.17.0",
+								Status:           dtypes.StatusWillNotFix,
 							},
 							{
 								// Not a CVE
@@ -408,6 +410,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 								PkgName:          "org.apache.logging.log4j:log4j-api",
 								PkgIdentifier:    ftypes.PkgIdentifier{UID: "c31e6b09d4a8f725"},
 								InstalledVersion: "2.17.0",
+								Status:           dtypes.StatusUnderInvestigation,
 								PrimaryURL:       "https://github.com/advisories/GHSA-8489-44mv-ggj8",
 								Title:            "Improper Input Validation and Injection in Apache Log4j2",
 								CVSS: dtypes.VendorCVSS{
