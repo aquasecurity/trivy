@@ -1802,19 +1802,27 @@ The component type is in `software_primaryPurpose`.
 The properties that Trivy adds to the components are `Annotation` elements with the `Key: Value` statement.
 The `@graph` is sorted by `spdxId`, so the output of the same scan is stable.
 
-When vulnerability scanning is enabled (`--scanners vuln`), every detected vulnerability is a `security_Vulnerability` element, and the document declares the `security` profile.
+If you want to include vulnerabilities, you can enable vulnerability scanning via `--scanners vuln`.
+
+```
+$ trivy image --scanners vuln --format spdx3-json --output result.spdx3.json alpine:3.15
+```
+
+Every detected vulnerability is a `security_Vulnerability` element, and the document declares the `security` profile.
 A vulnerability detected in several packages is one element.
 The element has the vulnerability ID in `name` and `externalIdentifier` (`cve` for CVE IDs, `securityOther` for others), the title in `summary`, the description, the published and modified times, and the references in `externalRef`: the primary URL is `securityAdvisory`, the other references are `securityOther`.
 Every package with vulnerabilities has a `hasAssociatedVulnerability` relationship to them.
 The CVSS scores of a vulnerability are `security_CvssV2VulnAssessmentRelationship`, `security_CvssV3VulnAssessmentRelationship` and `security_CvssV4VulnAssessmentRelationship` elements, one per source and CVSS version.
 Each of them is a `hasAssessmentFor` relationship from the vulnerability to the packages where it is detected, and the source of the score is an `Organization` in `suppliedBy`.
-The `severity` of an assessment is the severity from the source of the score, or it is calculated from the score when the source has no severity.
-The severities of the sources that are not written in the assessments, e.g. of the sources without CVSS scores, are `VendorSeverity: <source>:<severity>` annotations of the vulnerability.
+The `severity` of a CVSS v3 or v4 assessment is the severity from the source of the score, or it is calculated from the score when the source has no severity.
+CVSS v2 assessments have no severity in SPDX 3.0.
+The severities of the sources that are not written in the CVSS v3 or v4 assessments, e.g. of the sources without CVSS scores or with CVSS v2 scores only, are `VendorSeverity: <source>:<severity>` annotations of the vulnerability.
 The fixed version of a package is a `Recommendation: Upgrade <package> to version <fixed version>` annotation of the vulnerability.
 
 The following limitations apply:
 
 - The severity that Trivy selects for a vulnerability is not written, only the severities of the sources.
+- VEX statuses and suppressed vulnerabilities are not written yet.
 - The dependencies are written as `dependsOn` relationships without a scope.
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
 - If the scanned SBOM has no root component, e.g. an SPDX 2.3 document without a `DESCRIBES` relationship, the `software_Sbom` has no `rootElement`.
