@@ -65,7 +65,7 @@ $ cosign verify-attestation --type cyclonedx \
 
 ## Scanning
 
-Trivy can take an SBOM attestation as input and scan for vulnerabilities. Currently, Trivy supports CycloneDX-type and SPDX-type (SPDX 2.3 and SPDX 3.0, experimental) attestations.
+Trivy can take an SBOM attestation as input and scan for vulnerabilities. Currently, Trivy supports CycloneDX-type and SPDX-type attestations: SPDX 2.3 and SPDX 3.0 (experimental).
 
 In the following example, Cosign can get an CycloneDX-type attestation and trivy scan it.
 You must create CycloneDX-type attestation before trying the example.
