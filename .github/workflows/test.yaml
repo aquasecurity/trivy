@@ -255,7 +255,10 @@ jobs:
       uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
       with:
         version: v2.16.0
-        args: build --snapshot --clean --timeout 90m ${{ steps.goreleaser_id.outputs.id }}
+        args: >-
+          build --snapshot --clean --timeout 90m
+          ${{ steps.goreleaser_id.outputs.id }}
+          ${{ matrix.operating-system == 'macos-latest' && '--parallelism 1' || '' }}
 
   # This job intentionally runs on all PRs (not scoped to .github/ path changes)
   # to keep all checks in one place. The scan itself is scoped to .github/ via the action input.
