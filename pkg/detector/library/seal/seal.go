@@ -6,6 +6,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/aquasecurity/go-version/pkg/version"
 	"github.com/aquasecurity/trivy-db/pkg/db"
 	"github.com/aquasecurity/trivy-db/pkg/ecosystem"
 	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
@@ -25,7 +26,7 @@ import (
 // https://docs.sealsecurity.io/reference/naming-and-versioning/sp-model and
 // https://docs.sealsecurity.io/reference/naming-and-versioning/per-ecosystem
 var (
-	// Maven and PyPI: "$version+spN[pM]" (e.g. "9.4.48+sp1", "4.2.8+sp1p1").
+	// Maven, PyPI and Composer: "$version+spN[pM]" (e.g. "9.4.48+sp1", "4.2.8+sp1p1").
 	plusSealSuffix = regexp.MustCompile(`\+sp\d+(?:p\d+)?$`)
 	// npm: "$version-spN[pM]" (e.g. "3.1.8-sp1", "3.1.8-sp1p1").
 	npmSealSuffix = regexp.MustCompile(`-sp\d+(?:p\d+)?$`)
@@ -35,11 +36,14 @@ var (
 	goSealSuffix = regexp.MustCompile(`-sp\d+(?:p\d+)?(?:\+incompatible)?$`)
 	// RubyGems: "$version.0.1.spN[pM]" (e.g. "2.0.7.0.1.sp1", "2.0.7.0.1.sp1p1").
 	rubySealSuffix = regexp.MustCompile(`\.0\.1\.sp\d+(?:p\d+)?$`)
+	// NuGet: "$version-spN[pM]" (e.g. "2.0.5-sp1", "2.0.5-sp1p1").
+	nugetSealSuffix = regexp.MustCompile(`-sp\d+(?:p\d+)?$`)
 )
 
 func init() {
 	library.RegisterSupplier(sealSecurity{
-		pipComparer: pep440.NewComparer(pep440.AllowLocalSpecifier()),
+		pipComparer:      pep440.NewComparer(pep440.AllowLocalSpecifier()),
+		composerComparer: compare.NewGenericComparer(compare.WithBuildMetadata(version.BuildMetadataOrderNodeSemver)),
 	})
 }
 
@@ -56,15 +60,18 @@ func init() {
 //
 // No-prefix packages keep the upstream name and only add a version suffix
 // (e.g. "+sp1"/"-sp1"/".sp1"). They are detected by that suffix:
-//   - Maven/PyPI: the "+spN" suffix cannot collide with real versions, so a
-//     suffix match is authoritative (Matched).
-//   - Go/npm/Ruby: the "-spN"/".spN" suffix can also appear on real packages,
-//     so a suffix match is only a Candidate, confirmed against the Seal
-//     advisory bucket (see library.Driver.advisories).
+//   - Maven/PyPI/Composer: the "+spN" suffix cannot collide with real versions,
+//     so a suffix match is authoritative (Matched).
+//   - Go/npm/Ruby/NuGet: the "-spN"/".spN" suffix can also appear on real
+//     packages, so a suffix match is only a Candidate, confirmed against the
+//     Seal advisory bucket (see library.Driver.advisories).
+//
+// NuGet and Composer packages are only shipped under the no-prefix scheme.
 //
 // See also: pkg/detector/ospkg/seal/ for the OS package equivalent.
 type sealSecurity struct {
-	pipComparer compare.Comparer
+	pipComparer      compare.Comparer
+	composerComparer compare.Comparer
 }
 
 func (sealSecurity) Name() string {
@@ -124,6 +131,18 @@ func (sealSecurity) Match(eco ecosystem.Type, pkgName, pkgVer string) library.Ma
 		if rubySealSuffix.MatchString(pkgVer) {
 			return library.Candidate
 		}
+	case ecosystem.NuGet:
+		// No-prefix only: the "-spN" version suffix is also a valid NuGet
+		// prerelease label, so confirm it against the Seal advisory bucket.
+		if nugetSealSuffix.MatchString(pkgVer) {
+			return library.Candidate
+		}
+	case ecosystem.Composer:
+		// No-prefix only: the "+spN" version suffix cannot collide with real
+		// Composer versions.
+		if plusSealSuffix.MatchString(pkgVer) {
+			return library.Matched
+		}
 	}
 	return library.NoMatch
 }
@@ -140,10 +159,15 @@ func (s sealSecurity) Advisories(dbc db.Config, eco ecosystem.Type, pkgName stri
 // Comparer returns a version comparer for the given ecosystem.
 // For pip (Python), it enables local version specifiers to correctly handle
 // Seal Security version suffixes (e.g. "4.2.8+sp1").
+// For Composer, it makes the "+spN" build metadata significant, since SemVer
+// otherwise ignores it and "3.0.23+sp1" would equal "3.0.23+sp999".
 // For other ecosystems, it returns the default comparer unchanged.
 func (s sealSecurity) Comparer(eco ecosystem.Type, defaultComparer compare.Comparer) compare.Comparer {
-	if eco == ecosystem.Pip {
+	switch eco {
+	case ecosystem.Pip:
 		return s.pipComparer
+	case ecosystem.Composer:
+		return s.composerComparer
 	}
 	return defaultComparer
 }

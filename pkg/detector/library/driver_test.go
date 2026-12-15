@@ -425,6 +425,115 @@ func TestDriver_Detect(t *testing.T) {
 			},
 		},
 		{
+			// No-prefix NuGet candidate ("-spN") confirmed against the seal bucket.
+			name: "seal security nuget no-prefix package",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.NuGet,
+			args: args{
+				pkgName: "log4net",
+				pkgVer:  "2.0.5-sp1",
+			},
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2026-40021",
+					PkgName:          "log4net",
+					InstalledVersion: "2.0.5-sp1",
+					FixedVersion:     "2.0.5-sp999",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+			},
+		},
+		{
+			// A "-spN" NuGet package that is NOT in the seal bucket falls back to
+			// the default ecosystem bucket (a real prerelease with the same label).
+			name: "nuget package with sp suffix falls back to default bucket",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/echo.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.NuGet,
+			args: args{
+				pkgName: "System.Security.Cryptography.Xml",
+				pkgVer:  "7.0.2-sp1",
+			},
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2026-10403",
+					PkgName:          "System.Security.Cryptography.Xml",
+					InstalledVersion: "7.0.2-sp1",
+					FixedVersion:     "7.0.3",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory NuGet",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anuget",
+					},
+				},
+				{
+					VulnerabilityID:  "CVE-2026-26171",
+					PkgName:          "System.Security.Cryptography.Xml",
+					InstalledVersion: "7.0.2-sp1",
+					FixedVersion:     "7.0.3",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory NuGet",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anuget",
+					},
+				},
+			},
+		},
+		{
+			// No-prefix Composer package detected by the "+spN" version suffix.
+			// Also exercises the build-metadata-aware comparer and confirms a
+			// definitive Seal match does not include the upstream advisory stored
+			// in the same fixture.
+			name: "seal security composer no-prefix package",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.Composer,
+			args: args{
+				pkgName: "phpseclib/phpseclib",
+				pkgVer:  "3.0.23+sp1",
+			},
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2024-27354",
+					PkgName:          "phpseclib/phpseclib",
+					InstalledVersion: "3.0.23+sp1",
+					FixedVersion:     "3.0.23+sp999",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+			},
+		},
+		{
+			// "+sp999" sorts above the vulnerable "+sp1" range only when build
+			// metadata is significant, so the fixed version reports nothing.
+			name: "seal security composer no-prefix package at fixed version",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.Composer,
+			args: args{
+				pkgName: "phpseclib/phpseclib",
+				pkgVer:  "3.0.23+sp999",
+			},
+			want: nil,
+		},
+		{
 			// A "-spN" Go package that is NOT in the seal bucket falls back to the
 			// default ecosystem bucket (e.g. a real package that happens to use the
 			// same suffix). Confirms the candidate fallback behavior.
