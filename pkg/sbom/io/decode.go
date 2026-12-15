@@ -275,6 +275,22 @@ func (m *Decoder) fillSrcPkg(ctx context.Context, c *core.Component, pkg *ftypes
 	}
 	m.parseSrcVersion(ctx, pkg, c.SrcVersion)
 
+	if pkg.SrcName == "" || pkg.SrcVersion == "" {
+		for _, q := range pkg.Identifier.PURL.Qualifiers {
+			if q.Key != "upstream" {
+				continue
+			}
+			srcName, srcVersion, _ := strings.Cut(q.Value, "@")
+			if pkg.SrcName == "" {
+				pkg.SrcName = srcName
+			}
+			if pkg.SrcVersion == "" {
+				m.parseSrcVersion(ctx, pkg, srcVersion)
+			}
+			break
+		}
+	}
+
 	// Source info was added from component or properties
 	if pkg.SrcName != "" && pkg.SrcVersion != "" {
 		return
@@ -315,6 +331,8 @@ func (m *Decoder) parseSrcVersion(ctx context.Context, pkg *ftypes.Package, ver 
 		pkg.SrcEpoch = v.Epoch()
 		pkg.SrcVersion = v.Version()
 		pkg.SrcRelease = v.Revision()
+	case packageurl.TypeApk:
+		pkg.SrcVersion = ver
 	}
 }
 

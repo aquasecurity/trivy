@@ -526,3 +526,89 @@ func TestDecoder_Decode_OSPackages(t *testing.T) {
 		})
 	}
 }
+
+func TestDecoder_Decode_OSSourcePackageFromUpstreamQualifier(t *testing.T) {
+	tests := []struct {
+		name       string
+		purlType   string
+		pkgName    string
+		pkgVersion string
+		upstream   string
+		srcName    string
+		srcVersion string
+		srcRelease string
+	}{
+		{
+			name:       "Debian source version defaults to binary version",
+			purlType:   packageurl.TypeDebian,
+			pkgName:    "libc6",
+			pkgVersion: "2.36-9",
+			upstream:   "glibc",
+			srcName:    "glibc",
+			srcVersion: "2.36-9",
+		},
+		{
+			name:       "Debian source version differs from binary version",
+			purlType:   packageurl.TypeDebian,
+			pkgName:    "bsdutils",
+			pkgVersion: "1:2.38.1-5+b1",
+			upstream:   "util-linux@2.38.1-5",
+			srcName:    "util-linux",
+			srcVersion: "2.38.1",
+			srcRelease: "5",
+		},
+		{
+			name:       "Alpine source package",
+			purlType:   packageurl.TypeApk,
+			pkgName:    "busybox",
+			pkgVersion: "1.37.0-r43",
+			upstream:   "busybox@1.37.0-r42",
+			srcName:    "busybox",
+			srcVersion: "1.37.0-r42",
+		},
+		{
+			name:       "RPM source version differs from binary version",
+			purlType:   packageurl.TypeRPM,
+			pkgName:    "glibc",
+			pkgVersion: "2.34-125.el9.1",
+			upstream:   "glibc@2.34-125.el9",
+			srcName:    "glibc",
+			srcVersion: "2.34",
+			srcRelease: "125.el9",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			component := &core.Component{
+				Type:    core.TypeLibrary,
+				Name:    tt.pkgName,
+				Version: tt.pkgVersion,
+				PkgIdentifier: ftypes.PkgIdentifier{
+					PURL: &packageurl.PackageURL{
+						Type:    tt.purlType,
+						Name:    tt.pkgName,
+						Version: tt.pkgVersion,
+						Qualifiers: packageurl.Qualifiers{
+							{Key: "upstream", Value: tt.upstream},
+						},
+					},
+				},
+			}
+			bom := core.NewBOM(core.Options{})
+			bom.AddComponent(component)
+
+			var got types.SBOM
+			err := sbomio.NewDecoder(bom).Decode(t.Context(), &got)
+			require.NoError(t, err)
+			require.Len(t, got.Packages, 1)
+			require.Len(t, got.Packages[0].Packages, 1)
+
+			pkg := got.Packages[0].Packages[0]
+			assert.Equal(t, tt.pkgName, pkg.Name)
+			assert.Equal(t, tt.srcName, pkg.SrcName)
+			assert.Equal(t, tt.srcVersion, pkg.SrcVersion)
+			assert.Equal(t, tt.srcRelease, pkg.SrcRelease)
+		})
+	}
+}
