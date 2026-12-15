@@ -1807,6 +1807,8 @@ The following limitations apply:
 - Vulnerabilities are not written yet.
 - The dependencies are written as `dependsOn` relationships without a scope.
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
+- If the scanned SBOM has no root component, e.g. an SPDX 2.3 document without a `DESCRIBES` relationship, the `software_Sbom` has no `rootElement`.
+  SPDX 3.0.1 requires a `rootElement` in a collection with elements, but Trivy doesn't pick a root that the input doesn't state.
 - SPDX 3.0 attestations are not supported yet.
   See [SPDX 3.0 input](../target/sbom.md#spdx-30) for the sources that Trivy reads SPDX 3.0 from.
 

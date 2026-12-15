@@ -115,8 +115,8 @@ func (s *SPDX) parseRelationships(doc *v3_0.Document, components map[string]*cor
 
 		for _, to := range rel.GetTo() {
 			switch rel.GetType() {
-			// TODO: map the other dependency types (hasStaticLink, hasDynamicLink, hasOptionalDependency,
-			// hasProvidedDependency, hasPrerequisite) to RelationshipDependsOn and hasOptionalComponent to RelationshipContains.
+			// Other dependency types (hasStaticLink, hasDynamicLink, hasOptionalDependency, hasProvidedDependency,
+			// hasPrerequisite) and hasOptionalComponent are not read.
 			case v3_0.RelationshipType_HasDeclaredLicense:
 				if license, ok := to.(*v3_0.LicenseExpression); ok && !spdx.IsNoLicense(license.LicenseExpression) {
 					parent.Licenses = append(parent.Licenses, license.LicenseExpression)
@@ -138,8 +138,8 @@ func (s *SPDX) parseRelationships(doc *v3_0.Document, components map[string]*cor
 
 // findRootID returns the ID of the package that the document describes.
 // The root element of the document is either an SBOM that has the package as the root element or the package itself.
-// If there are several root packages, the first one is the root and the others are regular components.
-// TODO: decide how to handle documents with several root packages; core.BOM supports only one root.
+// If there are several root packages, the first one is the root and the others are regular components,
+// because core.BOM supports only one root.
 func findRootID(doc *v3_0.Document) string {
 	for _, elem := range doc.RootElements {
 		switch e := elem.(type) {
