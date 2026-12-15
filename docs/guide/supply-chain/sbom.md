@@ -1759,7 +1759,7 @@ $ trivy image --format spdx3-json --output result.spdx3.json alpine:3.15
 The output is a JSON-LD document with the SPDX 3.0.1 context and a flat `@graph` of elements.
 It contains the packages, files, relationships, licenses, checksums and package URLs, as the SPDX 2.3 output does.
 The `spdxId` of an element is `http://trivy.dev/<target type>/<target name>-<hash>#<element ID>`, e.g. `http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Package-652652be8b6dd1b9`.
-The hash is calculated from the packages, the relationships and the Trivy version, so scanning the same target with the same content gives the same IDs, and a different content gives different IDs.
+The hash is calculated from the packages, the relationships, the vulnerabilities detected in the packages and the Trivy version, so scanning the same target with the same content gives the same IDs, and a different content gives different IDs.
 The characters that are not allowed in an IRI, such as spaces, `#` and `?` in the name of the target, are percent-encoded.
 The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDXRef-` prefix, so the elements of both documents can be matched.
 
@@ -1833,6 +1833,7 @@ The following limitations apply:
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
 - If the scanned SBOM has no root component, e.g. an SPDX 2.3 document without a `DESCRIBES` relationship, the `software_Sbom` has no `rootElement`.
   SPDX 3.0.1 requires a `rootElement` in a collection with elements, but Trivy doesn't pick a root that the input doesn't state.
+- The vulnerabilities in an SPDX 3.0 document are not read: when Trivy scans the document, it ignores the elements of the Security profile and detects the vulnerabilities in the packages again.
 
 See [SPDX 3.0 input](../target/sbom.md#spdx-30) for the sources that Trivy reads SPDX 3.0 from, including attestations.
 
