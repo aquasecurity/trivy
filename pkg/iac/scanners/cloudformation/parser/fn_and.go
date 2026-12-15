@@ -1,6 +1,8 @@
 package parser
 
 import (
+	"github.com/samber/lo"
+
 	"github.com/aquasecurity/trivy/pkg/iac/scanners/cloudformation/cftypes"
 )
 
@@ -26,15 +28,6 @@ func ResolveAnd(property *Property) (resolved *Property, success bool) {
 		results[i] = r
 	}
 
-	return property.deriveResolved(cftypes.Bool, allTrue(results)), true
-}
-
-func allTrue(a []bool) bool {
-	for _, b := range a {
-		if !b {
-			return false
-		}
-	}
-
-	return true
+	allTrue := lo.EveryBy(results, func(b bool) bool { return b })
+	return property.deriveResolved(cftypes.Bool, allTrue), true
 }
