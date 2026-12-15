@@ -28,7 +28,7 @@ jobs:
   upload-binaries:
     name: Upload binaries
     needs: build-binaries # run this job after 'build-binaries' job completes
-    runs-on: ubuntu-2404-2core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_2CORE || 'ubuntu-24.04' }}
     permissions:
       actions: write # Required to delete caches
     steps:
