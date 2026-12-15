@@ -9178,7 +9178,7 @@ If <code>PostScan</code> returns an empty, Trivy will not delete anything.</p>
 $<span class="w"> </span>cp<span class="w"> </span>wordpress.wasm<span class="w"> </span>~/.trivy/modules
 </code></pre></div>
 <h2 id="distribute-your-module">Distribute Your Module<a class="headerlink" href="#distribute-your-module" title="Permanent link">&para;</a></h2>
-<p>You can distribute your own module in OCI registries. Please follow <a href="https://oras.land/cli/">the oras installation instruction</a>.</p>
+<p>You can distribute your own module in OCI registries. Please follow <a href="https://oras.land/docs/installation">the oras installation instruction</a>.</p>
 <div class="highlight"><pre><span></span><code>oras<span class="w"> </span>push<span class="w"> </span>ghcr.io/aquasecurity/trivy-module-wordpress:latest<span class="w"> </span>wordpress.wasm:application/vnd.module.wasm.content.layer.v1+wasm
 Uploading<span class="w"> </span>3daa3dac086b<span class="w"> </span>wordpress.wasm
 Pushed<span class="w"> </span>ghcr.io/aquasecurity/trivy-module-wordpress:latest
