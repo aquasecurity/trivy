@@ -1056,6 +1056,23 @@
           }
         },
         {
+          "AssetID": "ede4b93710bf14e3",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.3.101.111"
+          },
+          "Name": "1.3.101.111",
+          "Algorithm": {
+            "Primitive": "unknown"
+          },
+          "FilePath": "etc/ssl/private/x448.key",
+          "Layer": {
+            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
+            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        },
+        {
           "AssetID": "e35942331c5cd2fd",
           "Kind": "algorithm",
           "Identity": {
@@ -2453,6 +2470,36 @@
             }
           ],
           "FilePath": "etc/ssl/private/rsa.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
+            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        },
+        {
+          "AssetID": "379d8fd2979a20d",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+          },
+          "Name": "1.3.101.111 private key",
+          "Key": {
+            "Size": 448
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.3.101.111"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+            }
+          ],
+          "FilePath": "etc/ssl/private/x448.key",
           "Format": "PKCS#8",
           "Encoding": "PEM",
           "Layer": {

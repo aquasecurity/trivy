@@ -54,6 +54,8 @@ var (
 	oidSLHDSASHA2128s = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 20}
 	oidMLKEM768       = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 2}
 	oidMLDSA44        = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 17}
+	oidX448           = asn1.ObjectIdentifier{1, 3, 101, 111}
+	oidEd448          = asn1.ObjectIdentifier{1, 3, 101, 113}
 )
 
 func TestPKCS8PrivateKeyObjectMalformed(t *testing.T) {
@@ -121,6 +123,32 @@ func TestPKCS8PrivateKeyObjectMalformed(t *testing.T) {
 			name:       "ML-DSA key with a truncated seed next to the expanded key",
 			oid:        oidMLDSA44,
 			privateKey: bothKeyDER(t, 31, 2560),
+		},
+		{
+			name:       "Ed448 key shorter than 57 bytes",
+			oid:        oidEd448,
+			privateKey: marshalDER(t, make([]byte, 56)),
+		},
+		{
+			name:       "Ed448 key with a byte after the key",
+			oid:        oidEd448,
+			privateKey: append(marshalDER(t, make([]byte, 57)), 0),
+		},
+		{
+			name:       "Ed448 key without the OCTET STRING",
+			oid:        oidEd448,
+			privateKey: make([]byte, 57),
+		},
+		{
+			name:       "X448 key longer than 56 bytes",
+			oid:        oidX448,
+			privateKey: marshalDER(t, make([]byte, 57)),
+		},
+		{
+			name:       "X448 key with parameters",
+			oid:        oidX448,
+			parameters: asn1.NullRawValue,
+			privateKey: marshalDER(t, make([]byte, 56)),
 		},
 	}
 
