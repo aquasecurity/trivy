@@ -74,6 +74,7 @@ var (
 	CategoryAzure                = types.SecretRuleCategory("Azure")
 	CategoryMaven                = types.SecretRuleCategory("Maven")
 	CategoryOpenAI               = types.SecretRuleCategory("OpenAI")
+	CategoryPerplexity           = types.SecretRuleCategory("Perplexity")
 )
 
 // Reusable regex patterns
@@ -197,6 +198,16 @@ var builtinRules = []Rule{
 		Regex:           MustCompileWithBoundaries(`?P<secret>hf_[A-Za-z0-9]{34,40}`),
 		SecretGroupName: "secret",
 		Keywords:        []string{"hf_"},
+	},
+	{
+		// cf. https://docs.perplexity.ai/guides/getting-started (API keys are prefixed "pplx-")
+		ID:              "perplexity-api-key",
+		Category:        CategoryPerplexity,
+		Severity:        "CRITICAL",
+		Title:           "Perplexity API Key",
+		Regex:           MustCompileWithBoundaries(`?P<secret>pplx-[a-zA-Z0-9]{48}`),
+		SecretGroupName: "secret",
+		Keywords:        []string{"pplx-"},
 	},
 	{
 		ID:              "private-key",
