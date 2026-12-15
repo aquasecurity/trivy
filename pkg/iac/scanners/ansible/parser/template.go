@@ -52,9 +52,9 @@ func init() {
 //		},
 //	})
 
-// evaluateTemplateSafe executes a Gonja template with given variables safely.
-// It prevents infinite loops and recovers from panics.
-// Added due to infinite loop issue: https://github.com/NikolaLohinski/gonja/issues/52
+// evaluateTemplate renders a Gonja template and converts panics to errors.
+// The caller waits up to two seconds for a result. Rendering may continue
+// after the timeout. See https://github.com/NikolaLohinski/gonja/issues/52.
 func evaluateTemplate(input string, variables vars.Vars) (string, error) {
 	type result struct {
 		res string
@@ -63,8 +63,6 @@ func evaluateTemplate(input string, variables vars.Vars) (string, error) {
 
 	resultCh := make(chan result, 1)
 
-	// Run the template evaluation in a separate goroutine
-	// to prevent infinite loops or long-running evaluation
 	go func() {
 		// Catch any panic that may occur during template evaluation
 		defer func() {
@@ -87,7 +85,8 @@ func evaluateTemplate(input string, variables vars.Vars) (string, error) {
 	}
 }
 
-// evaluateTemplate evaluates a template with given variables.
+// evaluateTemplateUnsafe parses and renders a Gonja template directly.
+// Use evaluateTemplate for a bounded wait and panic recovery.
 func evaluateTemplateUnsafe(input string, variables vars.Vars) (string, error) {
 	tpl, err := newTemplate(input)
 	if err != nil {
