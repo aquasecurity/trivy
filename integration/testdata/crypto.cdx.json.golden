@@ -457,6 +457,10 @@
       "evidence": {
         "occurrences": [
           {
+            "location": "etc/ssl/private/x25519.key",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          },
+          {
             "location": "etc/ssl/public/x25519.pem",
             "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
           }
@@ -1348,6 +1352,40 @@
       }
     },
     {
+      "bom-ref": "crypto:key:private:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035",
+      "type": "cryptographic-asset",
+      "name": "1.3.101.110 private key",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "etc/ssl/private/x25519.key",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 256,
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto:algorithm:oid:1.3.101.110"
+            },
+            {
+              "type": "publicKey",
+              "ref": "crypto:key:public:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+            }
+          ]
+        }
+      }
+    },
+    {
       "bom-ref": "crypto:key:private:spki-sha256:69b776bd378b3c5ec602916b9e22c83af81abb5b5643f410b0afb60a7d115f35",
       "type": "cryptographic-asset",
       "name": "RSA-2048 private key",
@@ -2171,6 +2209,10 @@
     },
     {
       "ref": "crypto:key:private:encrypted-rfc1423-sha256:33c4a55d07866eacf22e834ea182d9eaef9260271a77573d0525c5bba44064ac",
+      "dependsOn": []
+    },
+    {
+      "ref": "crypto:key:private:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035",
       "dependsOn": []
     },
     {

@@ -577,8 +577,9 @@ func TestParse(t *testing.T) {
 			input: pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: fixtures.csrDER}),
 		},
 		{
-			name:  "unsupported PKCS8 key under PRIVATE KEY",
+			name:  "X25519 PKCS8 private PEM",
 			input: pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: fixtures.x25519PKCS8DER}),
+			want:  []found{pemPKCS8PrivateKey},
 		},
 		{
 			name:  "ML-KEM PKCS8 DER",
@@ -1631,6 +1632,15 @@ func TestParseIdentity(t *testing.T) {
 	t.Run("a private key and its public counterpart are one key of two kinds", func(t *testing.T) {
 		assert.Equal(t, publicKey[0].Identity, privateKey[0].Identity)
 		assert.NotEqual(t, publicKey[0].KeyType, privateKey[0].KeyType)
+	})
+
+	t.Run("X25519 private and public keys share an identity", func(t *testing.T) {
+		privateKey := parse(t, fixtures.x25519PKCS8DER)
+		publicKey := parse(t, fixtures.x25519PKIXDER)
+		require.Len(t, privateKey, 2)
+		require.Len(t, publicKey, 2)
+		assert.Equal(t, ftypes.CryptoKeyTypePrivate, privateKey[0].KeyType)
+		assert.Equal(t, publicKey[0].Identity, privateKey[0].Identity)
 	})
 
 	t.Run("an encrypted container is identified on its own", func(t *testing.T) {

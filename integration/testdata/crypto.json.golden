@@ -1005,6 +1005,23 @@
           }
         },
         {
+          "AssetID": "1ab5aeb50542eb4a",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.3.101.110"
+          },
+          "Name": "1.3.101.110",
+          "Algorithm": {
+            "Primitive": "unknown"
+          },
+          "FilePath": "etc/ssl/private/x25519.key",
+          "Layer": {
+            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
+            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        },
+        {
           "AssetID": "44bf5e1b2f104666",
           "Kind": "algorithm",
           "Identity": {
@@ -2290,6 +2307,36 @@
           },
           "FilePath": "etc/ssl/private/legacy-encrypted.key",
           "Format": "PKCS#1",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
+            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        },
+        {
+          "AssetID": "6b1af34f7071acfb",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+          },
+          "Name": "1.3.101.110 private key",
+          "Key": {
+            "Size": 256
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.3.101.110"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+            }
+          ],
+          "FilePath": "etc/ssl/private/x25519.key",
+          "Format": "PKCS#8",
           "Encoding": "PEM",
           "Layer": {
             "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
