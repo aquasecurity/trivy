@@ -22,15 +22,17 @@ var gonjaConfig *config.Config
 var gonjaEnv *exec.Environment
 
 // TODO: implement support for a subset of popular Ansible filter plugins.
-// https://docs.ansible.com/ansible/latest/collections/ansible/builtin/index.html#filter-plugins
-// Example: see dirnameFilter for how the "dirname" filter is implemented.
-func init() {
-	gonjaConfig = gonja.DefaultConfig.Inherit()
-	gonjaConfig.StrictUndefined = true
+	// https://docs.ansible.com/ansible/latest/collections/ansible/builtin/index.html#filter-plugins
+	// Example: see dirnameFilter for how the "dirname" filter is implemented.
+	func init() {
+		gonjaConfig = gonja.DefaultConfig.Inherit()
+		gonjaConfig.StrictUndefined = true
 
-	gonjaEnv = gonja.DefaultEnvironment
-	gonjaEnv.Filters.Register("dirname", dirnameFilter)
-}
+		gonjaEnv = gonja.DefaultEnvironment
+		if err := gonjaEnv.Filters.Register("dirname", dirnameFilter); err != nil {
+			panic(fmt.Sprintf("failed to register dirname filter: %v", err))
+		}
+	}
 
 // TODO: add support for a subset of popular Ansible lookup plugins.
 // Reference: https://docs.ansible.com/ansible/latest/collections/ansible/builtin/index.html#lookup-plugins
