@@ -202,6 +202,10 @@ func TestFilter(t *testing.T) {
 	uuid.SetFakeUUID(t, "3ff14136-e09f-4df9-80ea-%012d")
 	testCycloneDXSBOM := createCycloneDXBOMWithSpringComponent()
 
+	// A scanned SBOM whose root component is the `debian:12` container image.
+	testImageSBOM := core.NewBOM(core.Options{})
+	testImageSBOM.AddComponent(sbomRootComponent())
+
 	// Set up an OCI registry serving a VEX attestation for the `--vex oci` case.
 	registryHost, subjectDigest := setUpRegistry(t)
 
@@ -642,6 +646,34 @@ repositories:
 			}),
 		},
 		{
+			name: "OpenVEX, scanned SBOM keeps the original root component",
+			args: args{
+				// The root component of the scanned SBOM is `pkg:oci/debian`, so the
+				// statement below applies even though the artifact is a JSON file.
+				// - oci:debian (from the SBOM root component)
+				//     - pkg:deb/debian/bash@5.3
+				report: sbomReport(testImageSBOM, []types.Result{
+					bashResult(types.Result{
+						Vulnerabilities: []types.DetectedVulnerability{vuln3},
+					}),
+				}),
+				opts: vex.Options{
+					Sources: []vex.Source{
+						{
+							Type:     vex.TypeFile,
+							FilePath: "testdata/openvex-oci.json",
+						},
+					},
+				},
+			},
+			want: sbomReport(testImageSBOM, []types.Result{
+				bashResult(types.Result{
+					Vulnerabilities:  []types.DetectedVulnerability{},
+					ModifiedFindings: []types.ModifiedFinding{modifiedFinding(vuln3, vulnerableCodeNotInExecutePath, "testdata/openvex-oci.json")},
+				}),
+			}),
+		},
+		{
 			name: "check one parent from multiple dependency paths",
 			args: args{
 				// - oci:debian?tag=12
@@ -847,6 +879,39 @@ func fsReport(results types.Results) *types.Report {
 	return &types.Report{
 		ArtifactName: ".",
 		ArtifactType: ftypes.TypeFilesystem,
+		Results:      results,
+	}
+}
+
+// sbomRootComponent returns the root component of a scanned CycloneDX SBOM file for the
+// `debian:12` container image. The regenerated root component must inherit its type and
+// PURL so that VEX statements about `pkg:oci/debian` still apply.
+func sbomRootComponent() *core.Component {
+	return &core.Component{
+		Root: true,
+		Type: core.TypeContainerImage,
+		Name: "debian:12",
+		PkgIdentifier: ftypes.PkgIdentifier{
+			PURL: &packageurl.PackageURL{
+				Type:    packageurl.TypeOCI,
+				Name:    "debian",
+				Version: "sha256:4482958b4461ff7d9fabc24b3a9ab1e9a2c85ece07b2db1840c7cbc01d053e90",
+				Qualifiers: packageurl.Qualifiers{
+					{
+						Key:   "repository_url",
+						Value: "index.docker.io/library/debian",
+					},
+				},
+			},
+		},
+	}
+}
+
+func sbomReport(bom *core.BOM, results types.Results) *types.Report {
+	return &types.Report{
+		ArtifactName: "debian.cdx.json",
+		ArtifactType: ftypes.TypeCycloneDX,
+		BOM:          bom,
 		Results:      results,
 	}
 }
