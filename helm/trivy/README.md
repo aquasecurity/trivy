@@ -98,8 +98,7 @@ Specify each parameter using the `--set key=value[,key=value]` argument to `helm
 ```
 $ helm install my-release . \
        --namespace my-namespace \
-       --set "service.port=9090" \
-       --set "trivy.vulnType=os\,library"
+       --set "service.port=9090"
 ```
 
 ## Storage
