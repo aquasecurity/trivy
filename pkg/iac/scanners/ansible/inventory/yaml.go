@@ -24,9 +24,7 @@ func ParseYAML(data []byte) (*Inventory, error) {
 	inv := newInventory()
 
 	for groupName, groupRaw := range raw.Iter() {
-		if err := parseGroup(groupName, groupRaw, inv, nil); err != nil {
-			return nil, err
-		}
+		parseGroup(groupName, groupRaw, inv, nil)
 	}
 
 	inv.initDefaultGroups()
@@ -34,7 +32,7 @@ func ParseYAML(data []byte) (*Inventory, error) {
 }
 
 // parseGroup recursively parses a rawGroup and adds it to Inventory
-func parseGroup(name string, rg rawGroup, inv *Inventory, parents []string) error {
+func parseGroup(name string, rg rawGroup, inv *Inventory, parents []string) {
 	// Add group
 	groupVars := vars.NewVars(rg.Vars, vars.InvFileGroupPriority)
 	newGroup := newGroup(groupVars, set.New(parents...))
@@ -55,5 +53,4 @@ func parseGroup(name string, rg rawGroup, inv *Inventory, parents []string) erro
 	for childName, childRg := range rg.Children.Iter() {
 		parseGroup(childName, childRg, inv, append(parents, name))
 	}
-	return nil
 }
