@@ -31,7 +31,7 @@ func NewPipeline[T, U any](numWorkers int, progress bool, items []T,
 		// In case where there is no need to process the return values
 		fn2 = func(_ U) error { return nil }
 	}
-	if numWorkers <= 0 {
+	if numWorkers == 0 {
 		numWorkers = defaultWorkers
 	}
 	return Pipeline[T, U]{
