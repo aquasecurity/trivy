@@ -9180,7 +9180,8 @@ Total: 4 (UNKNOWN: 0, LOW: 0, MEDIUM: 1, HIGH: 3, CRITICAL: 0)
 <li>Certificate signing requests, certificate revocation lists (CRLs), and PKCS#7 bundles.</li>
 <li>OpenSSH keys, JCEKS keystores, and OpenPGP keyrings.</li>
 <li>Certificates and keys that use explicit EC curve parameters instead of a named curve.</li>
-<li>X25519, X448, Ed448, ML-KEM and SLH-DSA private keys. Trivy reports their public keys.</li>
+<li>X25519, X448 and Ed448 private keys. Trivy reports their public keys.</li>
+<li>ML-KEM and ML-DSA private keys that hold a bare seed or expanded key without the structure of RFC 9935 and RFC 9881, such as the <code>bare-seed</code> and <code>bare-priv</code> forms of OpenSSL.</li>
 </ul>
 <p>From certificates and keys on the curve P-192, only the <code>EC-P-192</code> algorithm is extracted.</p>
 <h3 id="keystore-limitations">Keystore limitations<a class="headerlink" href="#keystore-limitations" title="Permanent link">&para;</a></h3>
