@@ -173,6 +173,21 @@ func Test_ToHcl(t *testing.T) {
 }
 `,
 		},
+		{
+			name: "string with control characters",
+			block: PlanBlock{
+				BlockType: "resource",
+				Type:      "foo",
+				Name:      "bar",
+				Attributes: map[string]any{
+					"str": "a\x1bb\x07c\fd\te\x7f\"\\",
+				},
+			},
+			expected: `resource "foo" "bar" {
+  str = "a\u001bb\u0007c\u000cd\te\u007f\"\\"
+}
+`,
+		},
 	}
 
 	for _, tt := range tests {
@@ -180,6 +195,24 @@ func Test_ToHcl(t *testing.T) {
 			var sb strings.Builder
 			tt.block.toHCL(&sb)
 			assert.Equal(t, tt.expected, sb.String())
+
+			_, diags := hclsyntax.ParseConfig([]byte(sb.String()), "main.tf", hcl.InitialPos)
+			require.False(t, diags.HasErrors(), diags.Error())
 		})
+	}
+}
+
+func Test_QuoteString(t *testing.T) {
+	inputs := []string{"", "plain", "a\x1bb", "\x00\x01\a\b\f\v\x7f", "tab\tcr\r", `quote" back\`, "unicode \u00e9 \u200b", "${var.x}"}
+	for _, inp := range inputs {
+		quoted := quoteString(inp)
+		expr, diags := hclsyntax.ParseExpression([]byte(quoted), "", hcl.InitialPos)
+		require.False(t, diags.HasErrors(), "%q: %s", quoted, diags.Error())
+		if inp == "${var.x}" {
+			continue // template interpolation is escaped separately by escapeSpecialSequences
+		}
+		val, diags := expr.Value(nil)
+		require.False(t, diags.HasErrors(), diags.Error())
+		assert.Equal(t, inp, val.AsString())
 	}
 }
