@@ -493,6 +493,9 @@ func (ag AnalyzerGroup) AnalyzeFile(ctx context.Context, eg *errgroup.Group, lim
 		if errors.Is(err, fs.ErrPermission) {
 			ag.logger.Debug("Permission error", log.FilePath(filePath))
 			break
+		} else if errors.Is(err, fs.ErrNotExist) {
+			ag.logger.Debug("File disappeared during analysis", log.FilePath(filePath))
+			break
 		} else if err != nil {
 			return xerrors.Errorf("unable to open %s: %w", filePath, err)
 		}
