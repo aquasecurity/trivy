@@ -410,7 +410,7 @@ func (p *Property) GetJsonBytes(squashList ...bool) []byte {
 		return nil
 	}
 	jsonBody := convert(body)
-	policyJson, err := json.Marshal(jsonBody)
+	policyJson, err := json.Marshal(jsonBody, json.Deterministic(true))
 	if err != nil {
 		return nil
 	}

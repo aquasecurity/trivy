@@ -18,9 +18,7 @@ func getSecurityConfigurations(ctx parser.FileContext) []emr.SecurityConfigurati
 	return configs
 }
 
-// getConfiguration returns the security configuration as a JSON string,
-// the same form that the Terraform adapter produces from aws_emr_security_configuration.
-// The checks decode it with json.unmarshal.
+// getConfiguration returns the security configuration as a JSON string.
 // cf. https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-emr-securityconfiguration.html
 func getConfiguration(r *parser.Resource) iacTypes.StringValue {
 	prop := r.GetProperty("SecurityConfiguration")
