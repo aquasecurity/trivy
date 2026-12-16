@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 
+	"github.com/hashicorp/go-multierror"
 	lru "github.com/hashicorp/golang-lru/v2"
 	"github.com/opencontainers/go-digest"
 	"golang.org/x/xerrors"
@@ -44,7 +45,11 @@ func newFile(filePath string, storage Storage) (imgFile *ImageFile, err error) {
 	// Close file on error
 	defer func() {
 		if err != nil && f != nil {
-			f.Close()
+			var closeErr error
+			closeErr = multierror.Append(closeErr, f.Close())
+			if closeErr != nil {
+				err = multierror.Append(err, xerrors.Errorf("failed to close file: %w", closeErr))
+			}
 		}
 	}()
 
