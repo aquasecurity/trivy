@@ -189,13 +189,17 @@ func (p *Property) Metadata() iacTypes.Metadata {
 }
 
 func (p *Property) isFunction() bool {
-	if p == nil {
+	if p == nil || p.Type != cftypes.Map {
 		return false
 	}
-	if p.Type == cftypes.Map {
-		for n := range p.AsMap() {
-			return IsIntrinsic(n)
-		}
+	m := p.AsMap()
+	// A function call always has exactly one key. A map with more keys is not a call,
+	// even if one of them is named like a function, e.g. Condition in a policy statement.
+	if len(m) != 1 {
+		return false
+	}
+	for n := range m {
+		return IsIntrinsic(n)
 	}
 	return false
 }
@@ -397,8 +401,8 @@ func (p *Property) GetJsonBytes(squashList ...bool) []byte {
 		return []byte(s)
 	}
 	if p.ctx.SourceFormat == JsonSourceFormat {
-		// In a JSON template, the range of a property starts at its key,
-		// so its source lines are not a valid JSON document.
+		// The source lines of a property in a JSON template can also hold
+		// its key or the comma after it, so they are not a valid JSON document.
 		// Encode the parsed value instead.
 		b, err := json.Marshal(p.jsonValue(), json.Deterministic(true))
 		if err != nil {
@@ -434,18 +438,11 @@ func (p *Property) GetJsonBytesAsString(squashList ...bool) string {
 	return string(p.GetJsonBytes(squashList...))
 }
 
-// isFunctionCall reports whether the property is a call of an intrinsic function.
-// A call is a map with a single key. isFunction checks only one key, picked at random,
-// so a policy statement can look like a call of the Condition function.
-func (p *Property) isFunctionCall() bool {
-	return p.isFunction() && len(p.AsMap()) == 1
-}
-
 // stringValue returns the value of the property if it is a string
 // or an intrinsic function that resolves to a string.
 func (p *Property) stringValue() (string, bool) {
 	prop := p
-	if p.isFunctionCall() {
+	if p.isFunction() {
 		resolved, ok := p.resolveValue()
 		if !ok {
 			return "", false
@@ -464,7 +461,7 @@ func (p *Property) jsonValue() any {
 	if p.IsNil() {
 		return nil
 	}
-	if p.isFunctionCall() {
+	if p.isFunction() {
 		if resolved, ok := p.resolveValue(); ok && resolved != p {
 			return resolved.jsonValue()
 		}

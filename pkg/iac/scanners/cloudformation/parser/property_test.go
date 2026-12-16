@@ -212,3 +212,33 @@ Resources:
 		})
 	}
 }
+
+func TestProperty_GetProperty_ConditionKey(t *testing.T) {
+	source := `Resources:
+  MyPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyDocument:
+        Statement:
+          - Sid: Test
+            Effect: Allow
+            Action: 's3:GetObject'
+            Resource: '*'
+            Condition:
+              Bool:
+                aws:SecureTransport: true
+`
+	fsys := testutil.CreateFS(map[string]string{"main.yaml": source})
+	fctx, err := New().ParseFile(t.Context(), fsys, "main.yaml")
+	require.NoError(t, err)
+
+	res := fctx.GetResourceByLogicalID("MyPolicy")
+	require.NotNil(t, res)
+
+	statements := res.GetProperty("PolicyDocument.Statement").AsList()
+	require.Len(t, statements, 1)
+
+	// Condition is also the name of an intrinsic function, but the statement is not a call of it.
+	assert.False(t, statements[0].isFunction())
+	assert.Equal(t, "Test", statements[0].GetStringProperty("Sid").Value())
+}
