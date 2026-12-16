@@ -69,6 +69,22 @@ func TestPipeline_Do(t *testing.T) {
 			wantErr: require.NoError,
 		},
 		{
+			name: "negative workers fall back to the default",
+			field: field{
+				numWorkers: -1,
+				items: []int{
+					1,
+					2,
+					3,
+				},
+				onItem: func(_ context.Context, i int) (int, error) {
+					return i * 2, nil
+				},
+			},
+			want:    12,
+			wantErr: require.NoError,
+		},
+		{
 			name: "error in series",
 			field: field{
 				numWorkers: 1,
