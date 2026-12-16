@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/go-viper/mapstructure/v2"
+	"github.com/hashicorp/go-multierror"
 	"github.com/samber/lo"
 	"github.com/spf13/cast"
 	"github.com/spf13/cobra"
@@ -637,11 +638,15 @@ func (o *Options) outputPluginWriter(ctx context.Context) (writer io.Writer, cle
 	// Close pipes on error
 	defer func() {
 		if err != nil {
+			var closeErr error
 			if pr != nil {
-				pr.Close()
+				closeErr = multierror.Append(closeErr, pr.Close())
 			}
 			if pw != nil {
-				pw.Close()
+				closeErr = multierror.Append(closeErr, pw.Close())
+			}
+			if closeErr != nil {
+				err = multierror.Append(err, xerrors.Errorf("failed to close pipes: %w", closeErr))
 			}
 		}
 	}()
