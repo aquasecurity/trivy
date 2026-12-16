@@ -4,6 +4,7 @@ import (
 	"golang.org/x/xerrors"
 	"gopkg.in/yaml.v3"
 
+	"github.com/hashicorp/go-multierror"
 	"github.com/aquasecurity/trivy/pkg/iac/scanners/ansible/orderedmap"
 	"github.com/aquasecurity/trivy/pkg/iac/scanners/ansible/vars"
 	"github.com/aquasecurity/trivy/pkg/set"
@@ -52,8 +53,11 @@ func parseGroup(name string, rg rawGroup, inv *Inventory, parents []string) erro
 	}
 
 	// Recursively parse children groups
+	var childErr error
 	for childName, childRg := range rg.Children.Iter() {
-		parseGroup(childName, childRg, inv, append(parents, name))
+		if err := parseGroup(childName, childRg, inv, append(parents, name)); err != nil {
+			childErr = multierror.Append(childErr, err)
+		}
 	}
-	return nil
+	return childErr
 }
