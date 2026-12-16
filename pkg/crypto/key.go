@@ -56,13 +56,12 @@ func DescribeRawPublicKey(
 }
 
 // fixedKeySizes holds the key size in bits for the algorithms whose OID fixes it. The size
-// is the length of the encoded key, defined by RFC 8032 as the parameter b for EdDSA, by
-// RFC 7748 for X25519 and X448, by FIPS 203 for ML-KEM and by FIPS 205 as 2n for SLH-DSA and
-// HashSLH-DSA.
-// See https://www.rfc-editor.org/rfc/rfc8032#section-5.2
-// See https://www.rfc-editor.org/rfc/rfc7748#section-5
-// See https://www.rfc-editor.org/rfc/rfc9935#section-4
-// See https://www.rfc-editor.org/rfc/rfc9909#section-5
+// is the length of the encoded key, defined by these documents:
+//   - Ed448 by the parameter b of RFC 8032, https://www.rfc-editor.org/rfc/rfc8032#section-5.2
+//   - X25519 and X448 by RFC 7748, https://www.rfc-editor.org/rfc/rfc7748#section-5
+//   - ML-KEM by FIPS 203, https://csrc.nist.gov/pubs/fips/203/final
+//   - ML-DSA by FIPS 204, https://csrc.nist.gov/pubs/fips/204/final
+//   - SLH-DSA and HashSLH-DSA as 2n by FIPS 205, https://csrc.nist.gov/pubs/fips/205/final
 var fixedKeySizes = map[string]int{
 	"1.3.101.110":             256,      // X25519
 	"1.3.101.111":             448,      // X448
@@ -70,6 +69,9 @@ var fixedKeySizes = map[string]int{
 	"2.16.840.1.101.3.4.4.1":  800 * 8,  // ML-KEM-512
 	"2.16.840.1.101.3.4.4.2":  1184 * 8, // ML-KEM-768
 	"2.16.840.1.101.3.4.4.3":  1568 * 8, // ML-KEM-1024
+	"2.16.840.1.101.3.4.3.17": 1312 * 8, // ML-DSA-44
+	"2.16.840.1.101.3.4.3.18": 1952 * 8, // ML-DSA-65
+	"2.16.840.1.101.3.4.3.19": 2592 * 8, // ML-DSA-87
 	"2.16.840.1.101.3.4.3.20": 32 * 8,   // SLH-DSA-SHA2-128s
 	"2.16.840.1.101.3.4.3.21": 32 * 8,   // SLH-DSA-SHA2-128f
 	"2.16.840.1.101.3.4.3.22": 48 * 8,   // SLH-DSA-SHA2-192s
