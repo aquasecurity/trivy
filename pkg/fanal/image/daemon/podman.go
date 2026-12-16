@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/hashicorp/go-multierror"
 	dimage "github.com/moby/moby/api/types/image"
 	"github.com/moby/moby/client"
 	"golang.org/x/xerrors"
@@ -107,7 +108,11 @@ func (p podmanClient) imageSave(ctx context.Context, imageNames []string, _ ...c
 	resp, err := p.get(ctx, url)
 	if err != nil {
 		if resp != nil {
-			resp.Body.Close()
+			var closeErr error
+			closeErr = multierror.Append(closeErr, resp.Body.Close())
+			if closeErr != nil {
+				err = multierror.Append(err, xerrors.Errorf("failed to close response body: %w", closeErr))
+			}
 		}
 		return nil, xerrors.Errorf("http error: %w", err)
 	}
