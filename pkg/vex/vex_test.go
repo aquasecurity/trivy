@@ -612,6 +612,8 @@ repositories:
 		{
 			name: "infinity loop for OS packages",
 			args: args{
+				// OS packages are always attached directly to the OS component, so the
+				// dependency cycle between them no longer hides `bash` from the root.
 				// - oci:debian?tag=12
 				//     - pkg:deb/debian/bash@5.3
 				//        - pkg:deb/debian/base-files@5.3
@@ -635,8 +637,41 @@ repositories:
 			},
 			want: imageReport([]types.Result{
 				infinityLoopOSPackagesResult(types.Result{
+					Vulnerabilities:  []types.DetectedVulnerability{},
+					ModifiedFindings: []types.ModifiedFinding{modifiedFinding(vuln3, vulnerableCodeNotInExecutePath, "testdata/openvex-oci.json")},
+				}),
+			}),
+		},
+		{
+			name: "infinity loop for language-specific packages",
+			args: args{
+				// The packages form a cycle that is not reachable from the root component,
+				// so `reachRoot` must fail safe and keep the vulnerability.
+				// - .
+				//     - pkg:golang/github.com/aquasecurity/go-direct2@v3.0.0
+				//        - pkg:golang/github.com/aquasecurity/go-transitive@v4.0.0
+				//     - pkg:golang/github.com/aquasecurity/go-transitive@v4.0.0
+				//        - pkg:golang/github.com/aquasecurity/go-direct2@v3.0.0
+				report: fsReport([]types.Result{
+					infinityLoopLangPackagesResult(types.Result{
+						Vulnerabilities: []types.DetectedVulnerability{
+							vuln5,
+						},
+					}),
+				}),
+				opts: vex.Options{
+					Sources: []vex.Source{
+						{
+							Type:     vex.TypeFile,
+							FilePath: "testdata/openvex-nested.json",
+						},
+					},
+				},
+			},
+			want: fsReport([]types.Result{
+				infinityLoopLangPackagesResult(types.Result{
 					Vulnerabilities: []types.DetectedVulnerability{
-						vuln3,
+						vuln5,
 					},
 				}),
 			}),
@@ -899,6 +934,35 @@ func infinityLoopOSPackagesResult(result types.Result) types.Result {
 	result.Packages = []ftypes.Package{
 		bashPkg,
 		baseFilesPkg,
+	}
+
+	return result
+}
+
+// infinityLoopLangPackagesResult builds a language-specific result whose packages form
+// a dependency cycle that is not reachable from the root component. Unlike OS packages,
+// these packages are not attached directly to the parent component, so this still
+// exercises the fail-safe in `reachRoot`.
+func infinityLoopLangPackagesResult(result types.Result) types.Result {
+	result.Type = ftypes.GoModule
+	result.Class = types.ClassLangPkg
+
+	// - pkg:golang/github.com/aquasecurity/go-direct2@v3.0.0
+	//     - pkg:golang/github.com/aquasecurity/go-transitive@v4.0.0
+	//         - pkg:golang/github.com/aquasecurity/go-direct2@v3.0.0
+	goDirect2 := clonePackage(goDirectPackage2)
+	goTransitive := clonePackage(goTransitivePackage)
+
+	// Both packages are indirect so that neither is attached to the parent component.
+	goDirect2.Relationship = ftypes.RelationshipIndirect
+	goTransitive.Relationship = ftypes.RelationshipIndirect
+
+	goDirect2.DependsOn = []string{goTransitive.ID}
+	goTransitive.DependsOn = []string{goDirect2.ID}
+
+	result.Packages = []ftypes.Package{
+		goDirect2,
+		goTransitive,
 	}
 
 	return result
