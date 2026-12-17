@@ -28,7 +28,7 @@ type algorithm struct {
 // as well.
 //
 // A name follows the naming pattern the CycloneDX cryptography vocabulary defines for
-// the family: RSASSA-PKCS1 carries the pattern RSA-PKCS1-1.5[-{digestAlgorithm}][-{keyLength}],
+// the family: RSASSA-PKCS1 carries the pattern RSA-PKCS1-1.5[-{hashAlgorithm}][-{keyLength}],
 // which yields RSA-PKCS1-1.5-SHA-256 for sha256WithRSAEncryption. A signature name stops
 // at the digest: the key length in the pattern describes the key that produced the
 // signature, and that key belongs to the issuer, while a certificate carries the key of
