@@ -1011,9 +1011,12 @@
             "Method": "oid",
             "Value": "1.3.101.110"
           },
-          "Name": "1.3.101.110",
+          "Name": "x25519",
           "Algorithm": {
-            "Primitive": "unknown"
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 128,
+            "NISTQuantumSecurityLevel": 0
           },
           "FilePath": "etc/ssl/private/x25519.key",
           "Layer": {
@@ -1028,9 +1031,12 @@
             "Method": "oid",
             "Value": "1.3.101.110"
           },
-          "Name": "1.3.101.110",
+          "Name": "x25519",
           "Algorithm": {
-            "Primitive": "unknown"
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 128,
+            "NISTQuantumSecurityLevel": 0
           },
           "FilePath": "etc/ssl/public/x25519.pem",
           "Layer": {
@@ -1045,9 +1051,12 @@
             "Method": "oid",
             "Value": "1.3.101.111"
           },
-          "Name": "1.3.101.111",
+          "Name": "x448",
           "Algorithm": {
-            "Primitive": "unknown"
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 224,
+            "NISTQuantumSecurityLevel": 0
           },
           "FilePath": "etc/ssl/certs/x448.pem",
           "Layer": {
@@ -1062,9 +1071,12 @@
             "Method": "oid",
             "Value": "1.3.101.111"
           },
-          "Name": "1.3.101.111",
+          "Name": "x448",
           "Algorithm": {
-            "Primitive": "unknown"
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 224,
+            "NISTQuantumSecurityLevel": 0
           },
           "FilePath": "etc/ssl/private/x448.key",
           "Layer": {
@@ -1079,9 +1091,12 @@
             "Method": "oid",
             "Value": "1.3.101.111"
           },
-          "Name": "1.3.101.111",
+          "Name": "x448",
           "Algorithm": {
-            "Primitive": "unknown"
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 224,
+            "NISTQuantumSecurityLevel": 0
           },
           "FilePath": "etc/ssl/public/x448.pem",
           "Layer": {
@@ -2338,7 +2353,7 @@
             "Method": "spki-sha256",
             "Value": "3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
           },
-          "Name": "1.3.101.110 private key",
+          "Name": "x25519 private key",
           "Key": {
             "Size": 256
           },
@@ -2485,7 +2500,7 @@
             "Method": "spki-sha256",
             "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
           },
-          "Name": "1.3.101.111 private key",
+          "Name": "x448 private key",
           "Key": {
             "Size": 448
           },
@@ -2600,7 +2615,7 @@
             "Method": "spki-sha256",
             "Value": "3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
           },
-          "Name": "1.3.101.110 public key",
+          "Name": "x25519 public key",
           "Key": {
             "Size": 256
           },
@@ -3139,7 +3154,7 @@
             "Method": "spki-sha256",
             "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
           },
-          "Name": "1.3.101.111 public key",
+          "Name": "x448 public key",
           "Key": {
             "Size": 448
           },
@@ -3163,7 +3178,7 @@
             "Method": "spki-sha256",
             "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
           },
-          "Name": "1.3.101.111 public key",
+          "Name": "x448 public key",
           "Key": {
             "Size": 448
           },

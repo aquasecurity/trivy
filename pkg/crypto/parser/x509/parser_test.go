@@ -65,8 +65,8 @@ Vx7bhgEA
 -----END CERTIFICATE-----
 `
 
-// x448CertificatePEM is a certificate for an X448 key, signed with an Ed25519 key. Neither
-// crypto/x509 nor the catalog knows X448, and the certificate comes from OpenSSL:
+// x448CertificatePEM is a certificate for an X448 key, signed with an Ed25519 key. It comes
+// from OpenSSL because crypto/x509 does not support X448.
 //
 //	docker run --rm alpine:3.22 sh -c '
 //	  apk add -q openssl &&
@@ -872,16 +872,17 @@ func TestParseAssets(t *testing.T) {
 			Method: ftypes.CryptoMethodOID,
 			Value:  "1.3.101.111",
 		},
-		Name: "1.3.101.111",
+		Name: "x448",
 		Algorithm: &ftypes.CryptoAlgorithm{
-			Primitive: ftypes.CryptoPrimitiveUnknown,
+			Family:    "ECDH",
+			Primitive: ftypes.CryptoPrimitiveKeyAgree,
 		},
 	}
 	x448CertificateKey := ftypes.CryptoAssetInfo{
 		Kind:     ftypes.CryptoKindKey,
 		KeyType:  ftypes.CryptoKeyTypePublic,
 		Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, fixtures.x448Certificate.RawSubjectPublicKeyInfo),
-		Name:     "1.3.101.111 public key",
+		Name:     "x448 public key",
 		Key: &ftypes.CryptoKey{
 			Size: 448,
 		},
@@ -897,16 +898,17 @@ func TestParseAssets(t *testing.T) {
 			Method: ftypes.CryptoMethodOID,
 			Value:  "1.3.101.110",
 		},
-		Name: "1.3.101.110",
+		Name: "x25519",
 		Algorithm: &ftypes.CryptoAlgorithm{
-			Primitive: ftypes.CryptoPrimitiveUnknown,
+			Family:    "ECDH",
+			Primitive: ftypes.CryptoPrimitiveKeyAgree,
 		},
 	}
 	x25519CertificateKey := ftypes.CryptoAssetInfo{
 		Kind:     ftypes.CryptoKindKey,
 		KeyType:  ftypes.CryptoKeyTypePublic,
 		Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, fixtures.x25519Certificate.RawSubjectPublicKeyInfo),
-		Name:     "1.3.101.110 public key",
+		Name:     "x25519 public key",
 		Key: &ftypes.CryptoKey{
 			Size: 256,
 		},
@@ -1536,7 +1538,7 @@ func TestParseAssets(t *testing.T) {
 		{
 			name:  "X448 private key",
 			input: privateKeyPEM(x448Keys.privateKey),
-			want:  privateKeyAssets(t, x448Keys.publicKey, "1.3.101.111 private key"),
+			want:  privateKeyAssets(t, x448Keys.publicKey, "x448 private key"),
 		},
 	}
 
