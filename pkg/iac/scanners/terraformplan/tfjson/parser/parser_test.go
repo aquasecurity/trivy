@@ -89,6 +89,102 @@ resource "aws_security_group" "sg" {
 }
 `,
 		},
+		{
+			// cd testdata/instances
+			// docker run --rm -v "$PWD:/src:ro" -w /w --entrypoint sh \
+			//   hashicorp/terraform:1.17.2@sha256:6e9c1e647c31a960dc9b59e13272f9111d90010c10b717f77ffb324767660475 \
+			//   -c 'cp -r /src/. . &&
+			//     terraform init >&2 &&
+			//     terraform plan -out tfplan >&2 &&
+			//     terraform show -json tfplan' > plan.json
+			name: "resource and module instances",
+			path: "../testdata/instances/plan.json",
+			expected: `resource "aws_s3_bucket" "counted" {
+  bucket = "counted"
+  force_destroy = false
+  region = "us-east-1"
+}
+
+resource "aws_s3_bucket" "keyed" {
+  bucket = "keyed"
+  force_destroy = false
+  region = "us-east-1"
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "counted" {
+  bucket = aws_s3_bucket.counted.id
+  region = "us-east-1"
+  rule {
+    apply_server_side_encryption_by_default {
+      kms_master_key_id = "arn:aws:kms:us-east-1:123456789012:key/test"
+      sse_algorithm = "aws:kms"
+    }
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "keyed" {
+  bucket = aws_s3_bucket.keyed.id
+  region = "us-east-1"
+  rule {
+    apply_server_side_encryption_by_default {
+      kms_master_key_id = "arn:aws:kms:us-east-1:123456789012:key/test"
+      sse_algorithm = "aws:kms"
+    }
+  }
+}
+
+resource "aws_s3_bucket" "this_c3f8128137ffa728f782d70f3376a670" {
+  bucket = "module-counted"
+  force_destroy = false
+  region = "us-east-1"
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "this_c3f8128137ffa728f782d70f3376a670" {
+  bucket = aws_s3_bucket.this_c3f8128137ffa728f782d70f3376a670.id
+  region = "us-east-1"
+  rule {
+    apply_server_side_encryption_by_default {
+      kms_master_key_id = "arn:aws:kms:us-east-1:123456789012:key/test"
+      sse_algorithm = "aws:kms"
+    }
+  }
+}
+
+resource "aws_s3_bucket" "this_33486258af45fe6cf301d5390bc9c5fe" {
+  bucket = "module-keyed"
+  force_destroy = false
+  region = "us-east-1"
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "this_33486258af45fe6cf301d5390bc9c5fe" {
+  bucket = aws_s3_bucket.this_33486258af45fe6cf301d5390bc9c5fe.id
+  region = "us-east-1"
+  rule {
+    apply_server_side_encryption_by_default {
+      kms_master_key_id = "arn:aws:kms:us-east-1:123456789012:key/test"
+      sse_algorithm = "aws:kms"
+    }
+  }
+}
+
+resource "aws_s3_bucket" "this_b796f2e72a952c5e14d2bb3afa4d029c" {
+  bucket = "plain"
+  force_destroy = false
+  region = "us-east-1"
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "this_b796f2e72a952c5e14d2bb3afa4d029c" {
+  bucket = aws_s3_bucket.this_b796f2e72a952c5e14d2bb3afa4d029c.id
+  region = "us-east-1"
+  rule {
+    apply_server_side_encryption_by_default {
+      kms_master_key_id = "arn:aws:kms:us-east-1:123456789012:key/test"
+      sse_algorithm = "aws:kms"
+    }
+  }
+}
+`,
+		},
 	}
 
 	for _, tt := range tests {
