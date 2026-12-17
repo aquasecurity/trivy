@@ -5,6 +5,37 @@
         - key: CVE-2019-16935
           value:
             FixedVersion: "3.6.8-31.el8.alma"
+            Entries:
+              - FixedVersion: "3.6.8-31.el8.alma"
+                Arches:
+                  - "x86_64"
+                  - "aarch64"
+                VendorIDs:
+                  - "ALSA-2020:4654"
         - key: CVE-2020-26116
           value:
             FixedVersion: "3.6.8-37.el8.alma"
+            Entries:
+              - FixedVersion: "3.6.8-37.el8.alma"
+                Arches:
+                  - "x86_64"
+                VendorIDs:
+                  - "ALSA-2021:1879"
+              - FixedVersion: "3.6.8-38.el8.alma"
+                Arches:
+                  - "aarch64"
+                VendorIDs:
+                  - "ALSA-2021:1879"
+- bucket: alma 9
+  pairs:
+    - bucket: grub2-efi-aa64
+      pairs:
+        - key: CVE-2025-0624
+          value:
+            FixedVersion: "0.0.0"
+            Entries:
+              - FixedVersion: "1:2.06-94.el9_5.alma.1"
+                Arches:
+                  - "aarch64"
+                VendorIDs:
+                  - "ALSA-2025:2867"
