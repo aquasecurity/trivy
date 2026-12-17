@@ -1657,6 +1657,19 @@ func TestParseIdentity(t *testing.T) {
 		assert.Equal(t, publicKey[0].Identity, privateKey[0].Identity)
 	})
 
+	t.Run("DSA private and public keys share an identity and algorithm", func(t *testing.T) {
+		dsaKeys := readKeyFixture(t, "openssl-dsa-2048.txtar")
+		privateKey := parse(t, dsaKeys.privateKey)
+		publicKey := parse(t, dsaKeys.publicKey)
+		require.Len(t, privateKey, 2)
+		require.Len(t, publicKey, 2)
+		assert.Equal(t, ftypes.CryptoKeyTypePrivate, privateKey[0].KeyType)
+		assert.Equal(t, ftypes.CryptoKeyFormatPKCS8, privateKey[0].Format)
+		assert.Equal(t, publicKey[0].Identity, privateKey[0].Identity)
+		assert.Equal(t, publicKey[1], privateKey[1])
+		assert.Equal(t, "key-size=2048,subgroup-size=224", privateKey[1].Identity.Parameters)
+	})
+
 	t.Run("an encrypted container is identified on its own", func(t *testing.T) {
 		assert.NotEqual(t, publicKey[0].Identity.Method, encryptedKey[0].Identity.Method)
 		assert.NotEqual(t, publicKey[0].Identity.Value, encryptedKey[0].Identity.Value)
@@ -2236,6 +2249,12 @@ type keyFixture struct {
 //	  echo "-- private.pem --"; cat x448.pem
 //	  echo "-- public.pem --"; openssl pkey -in x448.pem -pubout
 //	} > /out/openssl-x448.txtar
+//	openssl genpkey -genparam -algorithm DSA -pkeyopt dsa_paramgen_bits:2048 -out dsa.param
+//	openssl genpkey -paramfile dsa.param -out dsa.pem
+//	{
+//	  echo "-- private.pem --"; cat dsa.pem
+//	  echo "-- public.pem --"; openssl pkey -in dsa.pem -pubout
+//	} > /out/openssl-dsa-2048.txtar
 //	'
 func readKeyFixture(t *testing.T, name string) keyFixture {
 	t.Helper()
