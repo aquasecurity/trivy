@@ -45,11 +45,11 @@ func findPackage(e ftypes.Package, s []ftypes.Package) *ftypes.Package {
 	return nil
 }
 
-func lookupOriginLayerForPkg(pkg ftypes.Package, layers []ftypes.BlobInfo) (string, string, []string, *ftypes.BuildInfo) {
+func lookupOriginLayerForPkg(pkg ftypes.Package, layers []ftypes.BlobInfo, osFamily ftypes.OSType) (string, string, []string, *ftypes.BuildInfo) {
 	for i, layer := range layers {
 		for _, info := range layer.PackageInfos {
 			if p := findPackage(pkg, info.Packages); p != nil {
-				return layer.Digest, layer.DiffID, p.InstalledFiles, lookupBuildInfo(i, layers)
+				return layer.Digest, layer.DiffID, p.InstalledFiles, lookupBuildInfo(i, layers, osFamily)
 			}
 		}
 	}
@@ -57,7 +57,25 @@ func lookupOriginLayerForPkg(pkg ftypes.Package, layers []ftypes.BlobInfo) (stri
 }
 
 // lookupBuildInfo looks up Red Hat content sets from all layers
-func lookupBuildInfo(index int, layers []ftypes.BlobInfo) *ftypes.BuildInfo {
+func lookupBuildInfo(index int, layers []ftypes.BlobInfo, osFamily ftypes.OSType) *ftypes.BuildInfo {
+	if buildInfo := lookupBuildInfoBelow(index, layers); buildInfo != nil || osFamily != ftypes.Hummingbird {
+		return buildInfo
+	}
+
+	// Hummingbird images are rechunked after the build: files are grouped into layers by package,
+	// and content sets, which belong to no package, end up in a layer above the packages.
+	//   - they need to be shared from the nearest layer above which contains content sets
+	for i := index + 1; i < len(layers); i++ {
+		if layers[i].BuildInfo != nil {
+			return layers[i].BuildInfo
+		}
+	}
+	return nil
+}
+
+// lookupBuildInfoBelow looks up Red Hat content sets in the package's layer and the layers below it.
+// The base layer (layers[0]) is the exception and takes them from layers[1].
+func lookupBuildInfoBelow(index int, layers []ftypes.BlobInfo) *ftypes.BuildInfo {
 	if layers[index].BuildInfo != nil {
 		return layers[index].BuildInfo
 	}
@@ -245,7 +263,7 @@ func ApplyLayers(layers []ftypes.BlobInfo) ftypes.ArtifactDetail {
 	for i, pkg := range mergedLayer.Packages {
 		// Skip lookup for SBOMs obtained from container images (pkg.Layer is already set).
 		if lo.IsEmpty(pkg.Layer) {
-			originLayerDigest, originLayerDiffID, installedFiles, buildInfo := lookupOriginLayerForPkg(pkg, layers)
+			originLayerDigest, originLayerDiffID, installedFiles, buildInfo := lookupOriginLayerForPkg(pkg, layers, mergedLayer.OS.Family)
 			mergedLayer.Packages[i].Layer = ftypes.Layer{
 				Digest: originLayerDigest,
 				DiffID: originLayerDiffID,

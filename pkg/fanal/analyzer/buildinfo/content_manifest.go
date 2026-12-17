@@ -19,10 +19,11 @@ func init() {
 
 var contentSetsDirs = set.New[string](
 	"root/buildinfo/content_manifests/",
-	"usr/share/buildinfo/", // for RHCOS
+	"usr/share/buildinfo/",                   // for RHCOS
+	"usr/share/buildinfo/content_manifests/", // for Hummingbird
 )
 
-const contentManifestAnalyzerVersion = 1
+const contentManifestAnalyzerVersion = 2
 
 type contentManifest struct {
 	ContentSets []string `json:"content_sets"`
