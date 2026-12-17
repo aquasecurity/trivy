@@ -19,6 +19,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/cache"
 	"github.com/aquasecurity/trivy/pkg/db"
 	"github.com/aquasecurity/trivy/pkg/fanal/types"
+	"github.com/aquasecurity/trivy/pkg/javadb"
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/utils/fsutils"
 	"github.com/aquasecurity/trivy/pkg/version"
@@ -31,31 +32,33 @@ const updateInterval = 1 * time.Hour
 
 // Server represents Trivy server
 type Server struct {
-	appVersion     string
-	addr           string
-	cacheDir       string
-	dbDir          string
-	token          string
-	tokenHeader    string
-	pathPrefix     string
-	dbRepositories []name.Reference
+	appVersion       string
+	addr             string
+	cacheDir         string
+	dbDir            string
+	token            string
+	tokenHeader      string
+	pathPrefix       string
+	dbRepositories   []name.Reference
+	javaDBRepositories []name.Reference
 
 	// For OCI registries
 	types.RegistryOptions
 }
 
 // NewServer returns an instance of Server
-func NewServer(appVersion, addr, cacheDir, token, tokenHeader, pathPrefix string, dbRepositories []name.Reference, opt types.RegistryOptions) Server {
+func NewServer(appVersion, addr, cacheDir, token, tokenHeader, pathPrefix string, dbRepositories, javaDBRepositories []name.Reference, opt types.RegistryOptions) Server {
 	return Server{
-		appVersion:      appVersion,
-		addr:            addr,
-		cacheDir:        cacheDir,
-		dbDir:           db.Dir(cacheDir),
-		token:           token,
-		tokenHeader:     tokenHeader,
-		pathPrefix:      pathPrefix,
-		dbRepositories:  dbRepositories,
-		RegistryOptions: opt,
+		appVersion:        appVersion,
+		addr:              addr,
+		cacheDir:          cacheDir,
+		dbDir:             db.Dir(cacheDir),
+		token:             token,
+		tokenHeader:       tokenHeader,
+		pathPrefix:        pathPrefix,
+		dbRepositories:    dbRepositories,
+		javaDBRepositories: javaDBRepositories,
+		RegistryOptions:   opt,
 	}
 }
 
@@ -91,6 +94,32 @@ func (s Server) ListenAndServe(ctx context.Context, serverCache cache.Cache, ski
 			case <-ticker.C:
 				if err := worker.update(ctx, s.appVersion, s.dbDir, skipDBUpdate, dbUpdateWg, requestWg, s.RegistryOptions); err != nil {
 					log.Errorf("%+v\n", err)
+				}
+			}
+		}
+	}()
+
+	// Start Java DB update worker
+	go func() {
+		// Create a dedicated Java DB updater for the server
+		javaUpdater := &javadb.Updater{
+			Repos:          s.javaDBRepositories,
+			DBDir:          filepath.Join(s.cacheDir, "java-db"),
+			Skip:           skipDBUpdate,
+			Quiet:          false,
+			RegistryOption: s.RegistryOptions,
+		}
+		ticker := time.NewTicker(updateInterval)
+		defer ticker.Stop()
+
+		for {
+			select {
+			case <-ctx.Done():
+				log.Debug("Java DB server shutting down gracefully...")
+				return
+			case <-ticker.C:
+				if err := javaUpdater.UpdateWithContext(ctx); err != nil {
+					log.Errorf("Java DB update error: %v", err)
 				}
 			}
 		}

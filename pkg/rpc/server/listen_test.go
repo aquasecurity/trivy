@@ -173,7 +173,7 @@ func TestServer_newServeMux(t *testing.T) {
 			require.NoError(t, err)
 			defer func() { _ = c.Close() }()
 
-			s := NewServer("", "", "", tt.args.token, tt.args.tokenHeader, "", nil, ftypes.RegistryOptions{})
+			s := NewServer("", "", "", tt.args.token, tt.args.tokenHeader, "", nil, nil, ftypes.RegistryOptions{})
 			ts := httptest.NewServer(s.NewServeMux(t.Context(), c, dbUpdateWg, requestWg))
 			defer ts.Close()
 
@@ -204,7 +204,7 @@ func Test_VersionEndpoint(t *testing.T) {
 	require.NoError(t, err)
 	defer func() { _ = c.Close() }()
 
-	s := NewServer("", "", "testdata/testcache", "", "", "", nil, ftypes.RegistryOptions{})
+	s := NewServer("", "", "testdata/testcache", "", "", "", nil, nil, ftypes.RegistryOptions{})
 	ts := httptest.NewServer(s.NewServeMux(t.Context(), c, dbUpdateWg, requestWg))
 	defer ts.Close()
 
