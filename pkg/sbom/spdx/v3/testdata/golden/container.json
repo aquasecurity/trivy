@@ -221,16 +221,6 @@
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Package-5d43902b18ed2e2c",
-      "relationshipType": "hasConcludedLicense",
-      "spdxId": "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Relationship-924688265d927560",
-      "to": [
-        "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#LicenseExpression-18952773a7332d39"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
       "from": "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Application-9f48cdd13858abaf",
       "relationshipType": "contains",
       "spdxId": "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Relationship-b9817cf325979365",
@@ -275,7 +265,6 @@
         "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Package-fb5630bc7d55a21c",
         "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Relationship-48fdb87599e1889a",
         "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Relationship-69166be684539629",
-        "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Relationship-924688265d927560",
         "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Relationship-b9817cf325979365",
         "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Relationship-c656ffae6d6cc828",
         "http://trivy.dev/container_image/rails:latest-a3a08a7bb7b2ff9c#Tool-trivy"

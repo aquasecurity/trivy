@@ -348,9 +348,6 @@ func TestMarshaler_Marshal(t *testing.T) {
 			marshal := func(t *testing.T) string {
 				t.Helper()
 
-				// The document namespace contains a UUID
-				uuid.SetFakeUUID(t, "3ff14136-e09f-4df9-80ea-%012d")
-
 				spdxDoc, err := marshaler.Marshal(ctx, bom)
 				require.NoError(t, err)
 

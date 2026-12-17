@@ -398,8 +398,6 @@ func (s *docState) addLicenses(pkg *v3_0.Package, c *core.Component) error {
 
 	// The Declared License is what the authors of a project believe govern the package
 	s.addRelationship(pkg, v3_0.RelationshipType_HasDeclaredLicense, licenseExpr)
-	// The Concluded License is the license the SPDX file creator believes governs the package
-	s.addRelationship(pkg, v3_0.RelationshipType_HasConcludedLicense, licenseExpr)
 	return nil
 }
 

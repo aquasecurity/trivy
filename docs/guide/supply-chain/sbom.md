@@ -1884,6 +1884,7 @@ Trivy searches for SBOM files in container images with the following extensions:
 
 - `.spdx`
 - `.spdx.json`
+- `.spdx3.json`
 - `.cdx`
 - `.cdx.json`
 

@@ -228,36 +228,6 @@
     },
     {
       "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Package-dc59a71f8606f5db",
-      "relationshipType": "hasConcludedLicense",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-4971de94ab7057b2",
-      "to": [
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#LicenseExpression-d847ad186b315839"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Package-69cd7625c68537c7",
-      "relationshipType": "hasConcludedLicense",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-5e0540580dad9c6f",
-      "to": [
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#LicenseExpression-8e0f9788c911fd58"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
-      "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Package-68bd9e45fd54519f",
-      "relationshipType": "hasConcludedLicense",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-99ea60a21093553a",
-      "to": [
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#LicenseExpression-d847ad186b315839"
-      ],
-      "type": "Relationship"
-    },
-    {
-      "creationInfo": "_:creationinfo",
       "from": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Package-68bd9e45fd54519f",
       "relationshipType": "hasDeclaredLicense",
       "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-9eff4e1ff2c06709",
@@ -321,9 +291,6 @@
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Package-69cd7625c68537c7",
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Package-dc59a71f8606f5db",
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-3ecddb5fda4781b2",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-4971de94ab7057b2",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-5e0540580dad9c6f",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-99ea60a21093553a",
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-9eff4e1ff2c06709",
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-a060795f4f5b04de",
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-61ba9e1f2de57e75#Relationship-b54ad736706192e5",
