@@ -24,6 +24,12 @@ func TestParse(t *testing.T) {
 			wantDeps: npmDeps,
 		},
 		{
+			name:     "lock version v1 with bundled dependencies",
+			file:     "testdata/package-lock_v1_with_bundled_deps.json",
+			want:     npmV1WithBundledDepsPkgs,
+			wantDeps: npmV1WithBundledDepsDeps,
+		},
+		{
 			name:     "lock version v2",
 			file:     "testdata/package-lock_v2.json",
 			want:     npmV2Pkgs,
@@ -64,6 +70,12 @@ func TestParse(t *testing.T) {
 			file:     "testdata/package-lock_v3_without_root_deps_field.json",
 			want:     npmV3WithoutRootDepsField,
 			wantDeps: npmV3WithoutRootDepsFieldDeps,
+		},
+		{
+			name:     "lock version v3 with workspace path that prefixes another",
+			file:     "testdata/package-lock_v3_with_workspace_prefix.json",
+			want:     npmV3WithWorkspacePrefixPkgs,
+			wantDeps: nil,
 		},
 		{
 			name:     "lock version v3 with broken link",

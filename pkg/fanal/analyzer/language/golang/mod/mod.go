@@ -16,10 +16,14 @@ import (
 	"unicode"
 
 	"github.com/samber/lo"
+	"golang.org/x/mod/module"
+	"golang.org/x/mod/semver"
 	"golang.org/x/xerrors"
 
+	"github.com/aquasecurity/trivy/pkg/dependency"
 	"github.com/aquasecurity/trivy/pkg/dependency/parser/golang/mod"
 	"github.com/aquasecurity/trivy/pkg/dependency/parser/golang/sum"
+	"github.com/aquasecurity/trivy/pkg/digest"
 	"github.com/aquasecurity/trivy/pkg/fanal/analyzer"
 	"github.com/aquasecurity/trivy/pkg/fanal/analyzer/language"
 	"github.com/aquasecurity/trivy/pkg/fanal/types"
@@ -34,7 +38,7 @@ func init() {
 	analyzer.RegisterPostAnalyzer(analyzer.TypeGoMod, newGoModAnalyzer)
 }
 
-const version = 2
+const version = 3
 
 var (
 	requiredFiles = []string{
@@ -45,12 +49,11 @@ var (
 )
 
 type gomodAnalyzer struct {
-	// root go.mod/go.sum
-	modParser language.Parser
-	sumParser language.Parser
+	// root go.mod
+	modParser *mod.Parser
 
-	// go.mod/go.sum in dependencies
-	leafModParser language.Parser
+	// go.mod in dependencies
+	leafModParser *mod.Parser
 
 	licenseClassifierConfidenceLevel float64
 
@@ -64,12 +67,23 @@ type gomodAnalyzer struct {
 func newGoModAnalyzer(opt analyzer.AnalyzerOptions) (analyzer.PostAnalyzer, error) {
 	return &gomodAnalyzer{
 		modParser:                        mod.NewParser(true, opt.DetectionPriority == types.PriorityComprehensive), // Only the root module should replace
-		sumParser:                        sum.NewParser(),
-		leafModParser:                    mod.NewParser(false, false), // Don't detect stdlib for non-root go.mod files
+		leafModParser:                    mod.NewParser(false, false),                                               // Don't detect stdlib for non-root go.mod files
 		licenseClassifierConfidenceLevel: opt.LicenseScannerOption.ClassifierConfidenceLevel,
 		gopathFS:                         os.DirFS(cmp.Or(os.Getenv("GOPATH"), build.Default.GOPATH)),
 		logger:                           log.WithPrefix("golang"),
 	}, nil
+}
+
+// parserWithSkipIndirect is created a new for each go.mod, because the flag belongs to that file alone.
+type parserWithSkipIndirect struct {
+	*mod.Parser
+	skipIndirect bool
+}
+
+func (p *parserWithSkipIndirect) Parse(ctx context.Context, r xio.ReadSeekerAt) ([]types.Package, []types.Dependency, error) {
+	pkgs, deps, skipIndirect, err := p.Parser.Parse(ctx, r)
+	p.skipIndirect = skipIndirect
+	return pkgs, deps, err
 }
 
 func (a *gomodAnalyzer) PostAnalyze(ctx context.Context, input analyzer.PostAnalysisInput) (*analyzer.AnalysisResult, error) {
@@ -80,22 +94,27 @@ func (a *gomodAnalyzer) PostAnalyze(ctx context.Context, input analyzer.PostAnal
 	}
 
 	err := fsutils.WalkDir(input.FS, ".", required, func(path string, _ fs.DirEntry, _ io.Reader) error {
+		parser := &parserWithSkipIndirect{
+			Parser: a.modParser,
+		}
 		// Parse go.mod
-		gomod, err := parse(ctx, input.FS, path, a.modParser)
+		gomod, err := parse(ctx, input.FS, path, parser)
 		if err != nil {
 			return xerrors.Errorf("parse error: %w", err)
 		} else if gomod == nil {
 			return nil
 		}
 
-		if lessThanGo117(gomod) {
-			// e.g. /app/go.mod => /app/go.sum
-			sumPath := filepath.Join(filepath.Dir(path), types.GoSum)
-			gosum, err := parse(ctx, input.FS, sumPath, a.sumParser)
-			if err != nil && !errors.Is(err, fs.ErrNotExist) {
-				return xerrors.Errorf("parse error: %w", err)
+		// e.g. /app/go.mod => /app/go.sum
+		sumPath := filepath.Join(filepath.Dir(path), types.GoSum)
+		gosum, err := parseGoSum(input.FS, sumPath)
+		if err != nil {
+			a.logger.Warn("Unable to parse go.sum", log.FilePath(sumPath), log.Err(err))
+		} else {
+			if parser.skipIndirect {
+				mergeGoSum(gomod, gosum)
 			}
-			mergeGoSum(gomod, gosum)
+			fillDigests(gomod, gosum)
 		}
 
 		apps = append(apps, *gomod)
@@ -243,7 +262,7 @@ func (a *gomodAnalyzer) resolveDeps(ctx context.Context, modDir fs.FS) ([]string
 	}
 
 	// Parse go.mod under $GOPATH/pkg/mod
-	pkgs, _, err := a.leafModParser.Parse(ctx, file)
+	pkgs, _, _, err := a.leafModParser.Parse(ctx, file)
 	if err != nil {
 		return nil, xerrors.Errorf("parse error: %w", err)
 	}
@@ -303,22 +322,24 @@ func parse(ctx context.Context, fsys fs.FS, path string, parser language.Parser)
 		return nil, xerrors.Errorf("type assertion error: %w", err)
 	}
 
-	// Parse go.mod or go.sum
+	// Parse go.mod
 	return language.Parse(ctx, types.GoModule, path, file, parser)
 }
 
-func lessThanGo117(gomod *types.Application) bool {
-	for _, lib := range gomod.Packages {
-		// The indirect field is populated only in Go 1.17+
-		if lib.Relationship == types.RelationshipIndirect {
-			return false
-		}
+func parseGoSum(fsys fs.FS, path string) ([]sum.Entry, error) {
+	f, err := fsys.Open(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	} else if err != nil {
+		return nil, xerrors.Errorf("file open error: %w", err)
 	}
-	return true
+	defer f.Close()
+
+	return sum.Parse(f)
 }
 
-func mergeGoSum(gomod, gosum *types.Application) {
-	if gomod == nil || gosum == nil {
+func mergeGoSum(gomod *types.Application, gosum []sum.Entry) {
+	if len(gosum) == 0 {
 		return
 	}
 	uniq := make(map[string]types.Package)
@@ -327,20 +348,50 @@ func mergeGoSum(gomod, gosum *types.Application) {
 		uniq[lib.Name] = lib
 	}
 
+	// go.sum may list several versions of a module, the highest one is taken.
+	latest := make(map[string]string)
+	for _, e := range gosum {
+		if v, ok := latest[e.Module.Path]; !ok || semver.Compare(e.Module.Version, v) > 0 {
+			latest[e.Module.Path] = e.Module.Version
+		}
+	}
+
 	// For Go 1.16 or less, we need to merge go.sum into go.mod.
-	for _, lib := range gosum.Packages {
+	for name, ver := range latest {
 		// Skip dependencies in go.mod so that go.mod should be preferred.
-		if _, ok := uniq[lib.Name]; ok {
+		if _, ok := uniq[name]; ok {
 			continue
 		}
 
 		// This dependency doesn't exist in go.mod, so it must be an indirect dependency.
-		lib.Indirect = true
-		lib.Relationship = types.RelationshipIndirect
-		uniq[lib.Name] = lib
+		uniq[name] = types.Package{
+			ID:           dependency.ID(types.GoModule, name, ver),
+			Name:         name,
+			Version:      ver,
+			Indirect:     true,
+			Relationship: types.RelationshipIndirect,
+		}
 	}
 
 	gomod.Packages = lo.Values(uniq)
+}
+
+func fillDigests(gomod *types.Application, gosum []sum.Entry) {
+	digests := make(map[module.Version]digest.SourcedDigest)
+	for _, e := range gosum {
+		if d, ok := digest.ParseGoModuleH1(e.ModuleSum); ok {
+			digests[e.Module] = d
+		}
+	}
+
+	for i := range gomod.Packages {
+		pkg := &gomod.Packages[i]
+		d, ok := digests[module.Version{Path: pkg.Name, Version: pkg.Version}]
+		if !ok {
+			continue
+		}
+		pkg.AddDigests(d)
+	}
 }
 
 func findLicense(searchDirs []searchDir, pkg types.Package, licenses map[string][]string, classifierConfidenceLevel float64) ([]string, error) {

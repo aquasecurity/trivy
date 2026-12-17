@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/aquasecurity/trivy/pkg/iac/scanners/azure"
-	"github.com/aquasecurity/trivy/pkg/iac/scanners/azure/resolver"
 	"github.com/aquasecurity/trivy/pkg/iac/types"
 )
 
@@ -45,9 +44,44 @@ func TestParser_Parse(t *testing.T) {
   "resources": []
 }`,
 			want: func(fsys fs.FS) azure.Deployment {
-				root := createMetadata(fsys, filename, 0, 0, "", nil).WithInternal(resolver.NewResolver())
+				root := createMetadata(fsys, filename, 0, 0, "", nil)
 				metadata := createMetadata(fsys, filename, 1, 13, "", &root)
 				storageMetadata := createMetadata(fsys, filename, 5, 10, "parameters.storagePrefix", &metadata)
+
+				return azure.Deployment{
+					Metadata:    metadata,
+					TargetScope: azure.ScopeResourceGroup,
+					Parameters: []azure.Parameter{
+						{
+							Variable: azure.Variable{
+								Name:  "storagePrefix",
+								Value: azure.NewValue("x", createMetadata(fsys, filename, 7, 7, "parameters.storagePrefix.defaultValue", &storageMetadata)),
+							},
+							Default:    azure.NewValue("x", createMetadata(fsys, filename, 7, 7, "parameters.storagePrefix.defaultValue", &storageMetadata)),
+							Decorators: nil,
+						},
+					},
+				}
+			},
+		},
+		{
+			name: "param with Metadata key",
+			input: `{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "storagePrefix": {
+      "type": "string",
+      "defaultValue": "x",
+      "Metadata": {"ref": 5, "parent": "x"}
+    }
+  },
+  "resources": []
+}`,
+			want: func(fsys fs.FS) azure.Deployment {
+				root := createMetadata(fsys, filename, 0, 0, "", nil)
+				metadata := createMetadata(fsys, filename, 1, 12, "", &root)
+				storageMetadata := createMetadata(fsys, filename, 5, 9, "parameters.storagePrefix", &metadata)
 
 				return azure.Deployment{
 					Metadata:    metadata,
@@ -114,7 +148,7 @@ func TestParser_Parse(t *testing.T) {
 ]
 }`,
 			want: func(fsys fs.FS) azure.Deployment {
-				rootMetadata := createMetadata(fsys, filename, 0, 0, "", nil).WithInternal(resolver.NewResolver())
+				rootMetadata := createMetadata(fsys, filename, 0, 0, "", nil)
 				fileMetadata := createMetadata(fsys, filename, 1, 46, "", &rootMetadata)
 
 				resourceMetadata := createMetadata(fsys, filename, 6, 44, "resources[0]", &fileMetadata)
@@ -202,7 +236,7 @@ func TestParser_Parse(t *testing.T) {
   }
 }`,
 			want: func(fsys fs.FS) azure.Deployment {
-				rootMetadata := createMetadata(fsys, filename, 0, 0, "", nil).WithInternal(resolver.NewResolver())
+				rootMetadata := createMetadata(fsys, filename, 0, 0, "", nil)
 				fileMetadata := createMetadata(fsys, filename, 1, 14, "", &rootMetadata)
 				resourceMetadata := createMetadata(fsys, filename, 6, 12, "resources.myacc", &fileMetadata)
 				return azure.Deployment{
@@ -231,6 +265,7 @@ func TestParser_Parse(t *testing.T) {
 								"location",
 								createMetadata(fsys, filename, 10, 10, "resources.myacc.location", &resourceMetadata),
 							),
+							Properties: azure.NewValue(nil, resourceMetadata),
 						},
 					},
 				}

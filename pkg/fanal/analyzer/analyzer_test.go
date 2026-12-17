@@ -13,6 +13,8 @@ import (
 	"golang.org/x/sync/semaphore"
 	"golang.org/x/xerrors"
 
+	"github.com/aquasecurity/trivy/internal/cryptotest"
+	"github.com/aquasecurity/trivy/pkg/digest"
 	"github.com/aquasecurity/trivy/pkg/fanal/analyzer"
 	"github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/javadb"
@@ -38,6 +40,7 @@ func TestAnalysisResult_Merge(t *testing.T) {
 		OS           types.OS
 		PackageInfos []types.PackageInfo
 		Applications []types.Application
+		CryptoAssets []types.CryptoAsset
 	}
 	type args struct {
 		new *analyzer.AnalysisResult
@@ -343,6 +346,27 @@ func TestAnalysisResult_Merge(t *testing.T) {
 				},
 			},
 		},
+		{
+			name: "merge crypto assets",
+			fields: fields{
+				CryptoAssets: []types.CryptoAsset{cryptotest.CertificateAsset()},
+			},
+			args: args{
+				new: &analyzer.AnalysisResult{
+					CryptoAssets: []types.CryptoAsset{cryptotest.CertificateAsset(cryptotest.WithMutate(func(asset *types.CryptoAsset) {
+						asset.FilePath = "/etc/second.pem"
+					}))},
+				},
+			},
+			want: analyzer.AnalysisResult{
+				CryptoAssets: []types.CryptoAsset{
+					cryptotest.CertificateAsset(),
+					cryptotest.CertificateAsset(cryptotest.WithMutate(func(asset *types.CryptoAsset) {
+						asset.FilePath = "/etc/second.pem"
+					})),
+				},
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -350,6 +374,7 @@ func TestAnalysisResult_Merge(t *testing.T) {
 				OS:           tt.fields.OS,
 				PackageInfos: tt.fields.PackageInfos,
 				Applications: tt.fields.Applications,
+				CryptoAssets: tt.fields.CryptoAssets,
 			}
 			r.Merge(tt.args.new)
 			assert.Equal(t, tt.want, r)
@@ -413,6 +438,12 @@ func TestAnalyzerGroup_AnalyzeFile(t *testing.T) {
 								Maintainer: "Timo Teräs <timo.teras@iki.fi>",
 								Arch:       "x86_64",
 								Digest:     "sha1:cb2316a189ebee5282c4a9bd98794cc2477a74c6",
+								Digests: []digest.SourcedDigest{
+									{
+										Digest: "sha1:cb2316a189ebee5282c4a9bd98794cc2477a74c6",
+										Source: digest.SourceAPKInstalledDB,
+									},
+								},
 								InstalledFiles: []string{
 									"lib/libc.musl-x86_64.so.1",
 									"lib/ld-musl-x86_64.so.1",
@@ -745,15 +776,15 @@ func TestAnalyzerGroup_AnalyzerVersions(t *testing.T) {
 				Analyzers: map[string]int{
 					"alpine":       1,
 					"apk-repo":     1,
-					"apk":          3,
+					"apk":          5,
 					"bundler":      1,
 					"dpkg-license": 1,
 					"ubuntu":       1,
 					"ubuntu-esm":   1,
 				},
 				PostAnalyzers: map[string]int{
-					"dpkg":   6,
-					"jar":    1,
+					"dpkg":   7,
+					"jar":    2,
 					"poetry": 1,
 				},
 			},
@@ -771,7 +802,7 @@ func TestAnalyzerGroup_AnalyzerVersions(t *testing.T) {
 			},
 			want: analyzer.Versions{
 				Analyzers: map[string]int{
-					"apk":     3,
+					"apk":     5,
 					"bundler": 1,
 				},
 				PostAnalyzers: map[string]int{

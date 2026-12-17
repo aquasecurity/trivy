@@ -286,7 +286,9 @@ func IsTerraformFile(path string) bool {
 		return true
 	}
 
-	for _, ext := range []string{".tf", ".tf.json", ".tfvars", ".tofu", ".tofu.json"} {
+	// .tftpl is the extension Terraform recommends for templatefile() templates.
+	// Template files are collected so that templatefile() can read them.
+	for _, ext := range []string{".tf", ".tf.json", ".tfvars", ".tofu", ".tofu.json", ".tftpl"} {
 		if strings.HasSuffix(path, ext) {
 			return true
 		}

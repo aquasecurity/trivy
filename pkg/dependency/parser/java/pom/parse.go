@@ -32,12 +32,14 @@ import (
 	xhttp "github.com/aquasecurity/trivy/pkg/x/http"
 	xio "github.com/aquasecurity/trivy/pkg/x/io"
 	xslices "github.com/aquasecurity/trivy/pkg/x/slices"
+	xsync "github.com/aquasecurity/trivy/pkg/x/sync"
 )
 
 type options struct {
-	offline       bool
-	defaultRepo   repository
-	settingsRepos []repository
+	offline           bool
+	defaultRepo       repository
+	settingsRepos     []repository
+	configFileMirrors map[string][]string
 }
 
 type option func(*options)
@@ -45,6 +47,14 @@ type option func(*options)
 func WithOffline(offline bool) option {
 	return func(opts *options) {
 		opts.offline = offline
+	}
+}
+
+// WithConfigFileMirrors injects Maven mirrors from Trivy's config file:
+// each source repository URL maps to an ordered list of fallback mirror URLs.
+func WithConfigFileMirrors(mirrors map[string][]string) option {
+	return func(opts *options) {
+		opts.configFileMirrors = mirrors
 	}
 }
 
@@ -86,11 +96,13 @@ type Parser struct {
 	logger          *log.Logger
 	rootPath        string
 	cache           pomCache
+	importCache     pomCache        // POMs imported into dependencyManagement are resolved without dependencies, so they are cached separately
+	notFoundPOMs    set.Set[string] // POMs for which remote repositories returned a 4xx response other than 429, keyed by repository URL and POM path
 	localRepository string
 	remoteRepos     repositories
 	offline         bool
 	servers         []Server
-	mirrors         []mirror
+	mirrors         mirrors
 	httpClient      *http.Client
 }
 
@@ -148,33 +160,59 @@ func NewParser(filePath string, opts ...option) *Parser {
 		logger:          log.WithPrefix("pom"),
 		rootPath:        filepath.Clean(filePath),
 		cache:           newPOMCache(),
+		importCache:     newPOMCache(),
+		notFoundPOMs:    set.New[string](),
 		localRepository: localRepository,
 		remoteRepos:     remoteRepos,
 		offline:         o.offline,
 		servers:         s.Servers,
-		mirrors:         resolveMirrors(s.Mirrors, s.Servers),
+		mirrors:         resolveMirrors(s.Mirrors, s.Servers, o.configFileMirrors),
 		httpClient: &http.Client{
 			Transport: tr.Build(),
 		},
 	}
 }
 
-// mirrorFor returns a mirrored repository for repo if one of the configured
-// mirrors matches; otherwise repo is returned unchanged. The first matching
-// mirror wins — Maven does not chain mirrors.
-func (p *Parser) mirrorFor(repo repository) repository {
-	for _, m := range p.mirrors {
+// mirrorFor returns the ordered list of repositories to try for repo, after applying
+// the configured mirrors in two passes:
+//
+//  1. settings.xml <mirror> entries — the first matching mirror replaces repo (Maven
+//     first-match; no chaining within this source).
+//  2. config-file mirrors — if an entry matches repo's URL, repo expands into one
+//     candidate per listed mirror, in order (fallbacks).
+//
+// The two passes chain: pass 2 runs on the URL rewritten by pass 1, so a settings.xml
+// mapping repo1->repo2 followed by a config-file mapping repo2->repo3 resolves repo1 to
+// repo3. When both map the same repo, settings.xml wins (it rewrites first, so pass 2 no
+// longer matches). With no match, the single element repo is returned unchanged.
+func (p *Parser) mirrorFor(repo repository) []repository {
+	// Pass 1: settings.xml mirrors (a single mirror, Maven first-match).
+	for _, m := range p.mirrors.settings {
 		if !m.matches(repo.id, &repo.url) {
 			continue
 		}
-		return repository{
+		repo = repository{
 			id:              m.id,
 			url:             m.url,
 			releaseEnabled:  repo.releaseEnabled,
 			snapshotEnabled: repo.snapshotEnabled,
 		}
+		break
 	}
-	return repo
+
+	// Pass 2: config-file mirrors, looked up by the current repository URL.
+	// Each listed mirror becomes a fallback candidate.
+	if len(p.mirrors.configFile) > 0 {
+		if targets, ok := p.mirrors.configFile[mirrorKey(repo.url)]; ok {
+			return lo.Map(targets, func(target url.URL, _ int) repository {
+				r := repo
+				r.url = target
+				return r
+			})
+		}
+	}
+
+	return []repository{repo}
 }
 
 func (p *Parser) Parse(ctx context.Context, r xio.ReadSeekerAt) ([]ftypes.Package, []ftypes.Dependency, error) {
@@ -269,14 +307,14 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 			}
 		}
 
-		result, err := p.resolve(ctx, art, rootDepManagement)
+		result, err := p.resolve(ctx, art, rootDepManagement, false)
 		if err != nil {
 			return nil, nil, xerrors.Errorf("resolve error (%s): %w", art, err)
 		}
 
 		if art.Relationship == ftypes.RelationshipRoot || art.Relationship == ftypes.RelationshipWorkspace {
 			// Managed dependencies in the root POM affect transitive dependencies
-			rootDepManagement, err = p.resolveDepManagement(ctx, result.properties, result.dependencyManagement)
+			rootDepManagement, err = p.resolveDepManagement(ctx, result.properties, result.dependencyManagement, result.artifact.Repositories, set.New[string]())
 			if err != nil {
 				return nil, nil, xerrors.Errorf("unable to resolve dep management: %w", err)
 			}
@@ -290,7 +328,7 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 
 		// Parse, cache, and enqueue modules.
 		for _, relativePath := range result.modules {
-			moduleArtifact, err := p.parseModule(ctx, result.filePath, relativePath, root.Repositories)
+			moduleArtifact, err := p.parseModule(ctx, result.filePath, relativePath)
 			if err != nil {
 				p.logger.Debug("Unable to parse the module",
 					log.FilePath(result.filePath), log.Err(err))
@@ -369,16 +407,17 @@ func depVersion(depName string, uniqArtifacts map[string]artifact) string {
 	return ""
 }
 
-func (p *Parser) parseModule(ctx context.Context, currentPath, relativePath string, repos []repository) (artifact, error) {
+func (p *Parser) parseModule(ctx context.Context, currentPath, relativePath string) (artifact, error) {
 	// modulePath: "root/" + "module/" => "root/module"
 	module, err := p.openRelativePom(currentPath, relativePath)
 	if err != nil {
 		return artifact{}, xerrors.Errorf("unable to open the relative path: %w", err)
 	}
 
+	// As in Maven, repositories of an aggregator POM are not used for its modules,
+	// unless the module inherits them from the aggregator POM as its parent.
 	result, err := p.analyze(ctx, module, analysisOptions{
 		rootFilePath: module.filePath,
-		repositories: repos,
 	})
 	if err != nil {
 		return artifact{}, xerrors.Errorf("analyze error: %w", err)
@@ -394,9 +433,14 @@ func (p *Parser) parseModule(ctx context.Context, currentPath, relativePath stri
 	return moduleArtifact, nil
 }
 
-func (p *Parser) resolve(ctx context.Context, art artifact, rootDepManagement []pomDependency) (analysisResult, error) {
+func (p *Parser) resolve(ctx context.Context, art artifact, rootDepManagement []pomDependency, isImportedArt bool) (analysisResult, error) {
+	cache := p.cache
+	if isImportedArt {
+		cache = p.importCache
+	}
+
 	// If the artifact is found in cache, it is returned.
-	if result := p.cache.get(art); result != nil {
+	if result := cache.get(art); result != nil {
 		return *result, nil
 	}
 
@@ -419,16 +463,21 @@ func (p *Parser) resolve(ctx context.Context, art artifact, rootDepManagement []
 	}
 
 	result, err := p.analyze(ctx, pomContent, analysisOptions{
-		exclusions:    art.Exclusions,
-		depManagement: rootDepManagement,
-		rootFilePath:  art.RootFilePath,
-		repositories:  art.Repositories,
+		exclusions:       art.Exclusions,
+		depManagement:    rootDepManagement,
+		rootFilePath:     art.RootFilePath,
+		repositories:     art.Repositories,
+		skipDependencies: isImportedArt,
 	})
 	if err != nil {
 		return analysisResult{}, xerrors.Errorf("analyze error: %w", err)
 	}
 
-	p.cache.put(art, result)
+	// As in Maven, an imported (from depManagement) POM that was not found is not cached,
+	// because another POM importing it may declare other repositories where it can be found.
+	if pomContent != nil || !isImportedArt {
+		cache.put(art, result)
+	}
 	return result, nil
 }
 
@@ -442,10 +491,11 @@ type analysisResult struct {
 }
 
 type analysisOptions struct {
-	exclusions    set.Set[string]
-	depManagement []pomDependency // from the root POM
-	rootFilePath  string          // File path of the root POM or module POM
-	repositories  []repository    // Repositories inherited from parent
+	exclusions       set.Set[string]
+	depManagement    []pomDependency // from the root POM
+	rootFilePath     string          // File path of the root POM or module POM
+	repositories     []repository    // Repositories from upper-level POMs
+	skipDependencies bool            // skipDependencies skips resolving dependencies, e.g. for POMs imported into dependencyManagement
 }
 
 func (p *Parser) analyze(ctx context.Context, pom *pom, opts analysisOptions) (analysisResult, error) {
@@ -456,30 +506,37 @@ func (p *Parser) analyze(ctx context.Context, pom *pom, opts analysisOptions) (a
 		opts.exclusions = set.New[string]()
 	}
 
-	// Get repositories from current POM and merge with inherited ones
-	pomRepos := pom.repositories(p.servers)
-	opts.repositories = lo.UniqBy(append(pomRepos, opts.repositories...), func(r repository) url.URL {
-		return r.url
-	})
-
 	// Resolve parent POM
-	// TODO handle repos from parents
 	if err := p.resolveParent(ctx, pom, opts.repositories); err != nil {
 		return analysisResult{}, xerrors.Errorf("pom resolve error: %w", err)
 	}
 
+	// Repositories of this POM, including the ones from its parent POMs
+	pomRepos := pom.repositories(p.servers)
+
+	// As in Maven, repositories of this POM take precedence over the ones with the same ID from upper-level POMs
+	// when resolving the POMs it imports, but not when resolving its dependencies.
+	// cf. https://github.com/apache/maven/blob/maven-3.9.9/maven-model-builder/src/main/java/org/apache/maven/model/building/DefaultModelBuilder.java#L402
+	// cf. https://github.com/apache/maven-resolver/blob/maven-resolver-1.9.22/maven-resolver-impl/src/main/java/org/eclipse/aether/internal/impl/collect/df/DfDependencyCollector.java#L329-L332
+	importRepos := mergeRepositories(pomRepos, opts.repositories)
+	opts.repositories = mergeRepositories(opts.repositories, pomRepos)
+
 	// Resolve dependencies
 	props := pom.properties()
 	depManagement := pom.content.DependencyManagement.Dependencies.Dependency
-	deps, err := p.parseDependencies(ctx, pom.content.Dependencies.Dependency, props, depManagement, opts)
-	if err != nil {
-		return analysisResult{}, xerrors.Errorf("unable to parse dependencies: %w", err)
+	var deps []artifact
+	if !opts.skipDependencies {
+		var err error
+		deps, err = p.parseDependencies(ctx, pom.content.Dependencies.Dependency, props, depManagement, importRepos, opts)
+		if err != nil {
+			return analysisResult{}, xerrors.Errorf("unable to parse dependencies: %w", err)
+		}
+		deps = p.filterDependencies(deps, opts.exclusions)
 	}
-	deps = p.filterDependencies(deps, opts.exclusions)
 
 	art := pom.artifact()
 	art.RootFilePath = opts.rootFilePath
-	art.Repositories = opts.repositories
+	art.Repositories = importRepos // used to resolve the POMs imported by this POM
 
 	return analysisResult{
 		filePath:             pom.filePath,
@@ -498,6 +555,9 @@ func (p *Parser) resolveParent(ctx context.Context, pom *pom, pomRepos []reposit
 	}
 
 	// Parse parent POM
+	// The parent POM is also searched in the repositories of this POM.
+	// Repositories from child POMs take precedence over parent repositories with the same ID.
+	pomRepos = mergeRepositories(pomRepos, pom.repositories(p.servers))
 	parent, err := p.parseParent(ctx, pom.filePath, pom.content.Parent, pomRepos)
 	if err != nil {
 		return xerrors.Errorf("parent error: %w", err)
@@ -521,6 +581,10 @@ func (p *Parser) resolveParent(ctx context.Context, pom *pom, pomRepos []reposit
 		pom.content.Dependencies.Dependency,
 		parent.content.Dependencies.Dependency)
 
+	// Merge repositories.
+	// A repository disabled in this POM also hides the one with the same ID from the parent POM.
+	pom.content.Repositories = mergePomRepositories(pom.content.Repositories, parent.content.Repositories)
+
 	return nil
 }
 
@@ -541,7 +605,7 @@ func (p *Parser) mergeDependencyManagements(depManagements ...[]pomDependency) [
 }
 
 func (p *Parser) parseDependencies(ctx context.Context, deps []pomDependency, props map[string]string, depManagement []pomDependency,
-	opts analysisOptions,
+	importRepos []repository, opts analysisOptions,
 ) ([]artifact, error) {
 	// Imported POMs often have no dependencies, so dependencyManagement resolution can be skipped.
 	if len(deps) == 0 {
@@ -550,7 +614,7 @@ func (p *Parser) parseDependencies(ctx context.Context, deps []pomDependency, pr
 
 	var err error
 	// Resolve dependencyManagement
-	depManagement, err = p.resolveDepManagement(ctx, props, depManagement)
+	depManagement, err = p.resolveDepManagement(ctx, props, depManagement, importRepos, set.New[string]())
 	if err != nil {
 		return nil, xerrors.Errorf("unable to resolve dep management: %w", err)
 	}
@@ -572,9 +636,16 @@ func (p *Parser) parseDependencies(ctx context.Context, deps []pomDependency, pr
 
 // resolveDepManagement resolves depManagement, including imported POMs.
 // It returns resolved depManagement with variables evaluated.
+// imported tracks POMs in the current chain of imports to break import cycles.
+// As in Maven, a POM is removed from it after its import is resolved,
+// so a previously not found POM can be resolved again when imported by another POM
+// (e.g. with other repositories).
+// cf. https://github.com/apache/maven/blob/maven-3.9.9/maven-model-builder/src/main/java/org/apache/maven/model/building/DefaultModelBuilder.java#L1259
 // It continues to resolve even if an error occurs while resolving an imported POM,
 // but it returns an error if a context is canceled or the deadline is exceeded.
-func (p *Parser) resolveDepManagement(ctx context.Context, props map[string]string, depManagement []pomDependency) ([]pomDependency, error) {
+func (p *Parser) resolveDepManagement(ctx context.Context, props map[string]string, depManagement []pomDependency,
+	repos []repository, imported set.Set[string],
+) ([]pomDependency, error) {
 	var newDepManagement, imports []pomDependency
 	for _, dep := range depManagement {
 		// cf. https://howtodoinjava.com/maven/maven-dependency-scopes/#import
@@ -590,20 +661,34 @@ func (p *Parser) resolveDepManagement(ctx context.Context, props map[string]stri
 	// cf. https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html#importing-dependencies
 	for _, imp := range imports {
 		art := newArtifact(imp.GroupID, imp.ArtifactID, imp.Version, nil, props)
-		result, err := p.resolve(ctx, art, nil)
+		if imported.Contains(art.String()) {
+			p.logger.Debug("Skipping import cycle", log.String("artifact", art.String()))
+			continue
+		}
+		imported.Append(art.String())
+		art.Repositories = slices.Clone(repos) // avoid sharing
+
+		// As in Maven, only dependencyManagement of the imported POM is used,
+		// so its dependencies, including ones inherited from parent POMs, are not resolved.
+		// Resolving them would resolve their dependencyManagement and could import the same POM again,
+		// bypassing the check for import cycles.
+		// cf. https://github.com/apache/maven/blob/maven-3.9.9/maven-model-builder/src/main/java/org/apache/maven/model/building/DefaultModelBuilder.java#L1241
+		result, err := p.resolve(ctx, art, nil, true)
 		if shouldReturnError(err) {
 			return nil, err
-		} else if err != nil {
+		} else if err != nil || result.artifact.IsEmpty() {
+			imported.Remove(art.String())
 			continue
 		}
 
 		// We need to recursively check all nested depManagements,
 		// so that we don't miss dependencies on nested depManagements with `Import` scope.
 		newProps := utils.MergeMaps(props, result.properties)
-		result.dependencyManagement, err = p.resolveDepManagement(ctx, newProps, result.dependencyManagement)
+		result.dependencyManagement, err = p.resolveDepManagement(ctx, newProps, result.dependencyManagement, result.artifact.Repositories, imported)
 		if err != nil {
 			return nil, err
 		}
+		imported.Remove(art.String())
 		for k, dd := range result.dependencyManagement {
 			// Evaluate variables and overwrite dependencyManagement
 			result.dependencyManagement[k] = dd.Resolve(newProps, nil, nil)
@@ -620,6 +705,30 @@ func (p *Parser) mergeProperties(child, parent properties) properties {
 func (p *Parser) mergeDependencies(child, parent []pomDependency) []pomDependency {
 	return lo.UniqBy(append(child, parent...), func(d pomDependency) string {
 		return d.Name()
+	})
+}
+
+// mergeRepositories merges repositories in order of priority and removes repositories with duplicate IDs.
+// Repositories without an ID are deduplicated by URL.
+func mergeRepositories(repos ...[]repository) []repository {
+	return lo.UniqBy(slices.Concat(repos...), func(r repository) string {
+		// Maven requires the repository ID, so fall back to the URL to keep repositories without one
+		if r.id == "" {
+			return r.url.String()
+		}
+		return r.id
+	})
+}
+
+// mergePomRepositories merges repository declarations of a child POM and its parent POM by ID, the child taking precedence.
+// cf. https://github.com/apache/maven/blob/maven-3.9.9/maven-model-builder/src/main/java/org/apache/maven/model/merge/MavenModelMerger.java#L237
+func mergePomRepositories(child, parent []pomRepository) []pomRepository {
+	return lo.UniqBy(slices.Concat(child, parent), func(r pomRepository) string {
+		// Maven requires the repository ID, so fall back to the URL to keep repositories without one
+		if r.ID == "" {
+			return r.URL
+		}
+		return r.ID
 	})
 }
 
@@ -812,48 +921,80 @@ func (p *Parser) fetchPOMFromRemoteRepositories(ctx context.Context, paths []str
 	}
 
 	seen := set.New[string]()
+	// A 429 only skips the rate-limited mirror; all rate-limited targets are collected so they can
+	// be returned if no other mirror serves the POM. A rate-limited mirror leaves the result unknown,
+	// so the 429 wins over the "not found" that the remaining mirrors may have returned.
+	var rateLimitTargets []rateLimitTarget
 	// Try all remoteRepositories by following order:
 	// 1. remoteRepositories from settings.xml
 	// 2. remoteRepositories from pom.xml (passed as parameter)
 	// 3. default remoteRepository (Maven Central for Release repository)
 	for _, repo := range slices.Concat(p.remoteRepos.settings, pomRepos, []repository{p.remoteRepos.defaultRepo}) {
-		// Apply <mirrors> from settings.xml so that settings/pom-declared/default
-		// repositories are all routed through a matching mirror at request time.
-		repo = p.mirrorFor(repo)
-
-		// After mirrorFor different source repositories may collapse to the same URL
-		// (e.g. mirrorOf=*). Maven's aggregateRepositories deduplicates the post-mirror
-		// set so a not-found artifact is fetched from each mirror only once; mirror by URL.
-		if seen.Contains(repo.url.String()) {
-			continue
-		}
-		seen.Append(repo.url.String())
-
-		// Skip Release only repositories for snapshot artifacts and vice versa
-		if snapshot && !repo.snapshotEnabled || !snapshot && !repo.releaseEnabled {
-			continue
-		}
-
-		repoPaths := slices.Clone(paths) // Clone slice to avoid overwriting last element of `paths`
-		if snapshot {
-			pomFileName, err := p.fetchPomFileNameFromMavenMetadata(ctx, repo.url, repoPaths)
-			if err != nil {
-				return nil, xerrors.Errorf("fetch maven-metadata.xml error: %w", err)
+		// Route each repository through its mirrors; a config-file mirror may expand
+		// one repository into several ordered fallback candidates.
+		for _, candidate := range p.mirrorFor(repo) {
+			// Skip Release only repositories for snapshot artifacts and vice versa.
+			// This is checked before the URL is marked as seen, because repositories with
+			// different policies may share a mirror.
+			if snapshot && !candidate.snapshotEnabled || !snapshot && !candidate.releaseEnabled {
+				continue
 			}
-			// Use file name from `maven-metadata.xml` if it exists
-			if pomFileName != "" {
-				repoPaths[len(repoPaths)-1] = pomFileName
+
+			// After mirrorFor different source repositories may collapse to the same URL
+			// (e.g. mirrorOf=*). Maven's aggregateRepositories deduplicates the post-mirror
+			// set so a not-found artifact is fetched from each mirror only once; mirror by URL.
+			if seen.Contains(candidate.url.String()) {
+				continue
 			}
+			seen.Append(candidate.url.String())
+
+			// As in Maven Resolver, a POM that a repository did not serve is not requested from it again.
+			// cf. https://github.com/apache/maven-resolver/blob/maven-resolver-1.9.22/maven-resolver-impl/src/main/java/org/eclipse/aether/internal/impl/DefaultUpdateCheckManager.java#L183
+			// Maven Resolver also remembers transfer errors, and Maven fails the build on them. Trivy
+			// continues resolution without the POM instead, so only 4xx responses other than 429 are
+			// remembered, while 429 and 5xx responses and network errors are not, and a later lookup can
+			// succeed once the repository recovers.
+			notFoundKey := candidate.url.String() + "|" + path.Join(paths...)
+			if p.notFoundPOMs.Contains(notFoundKey) {
+				continue
+			}
+
+			repoPaths := slices.Clone(paths) // Clone slice to avoid overwriting last element of `paths`
+			if snapshot {
+				pomFileName, err := p.fetchPomFileNameFromMavenMetadata(ctx, candidate, repoPaths)
+				if err != nil {
+					if target, ok := errors.AsType[*rateLimitTarget](err); ok {
+						rateLimitTargets = append(rateLimitTargets, *target)
+						continue
+					}
+					return nil, wrapWithRateLimitTargets(xerrors.Errorf("fetch maven-metadata.xml error: %w", err), rateLimitTargets)
+				}
+				// Use file name from `maven-metadata.xml` if it exists
+				if pomFileName != "" {
+					repoPaths[len(repoPaths)-1] = pomFileName
+				}
+			}
+			fetched, err := p.fetchPOMFromRemoteRepository(ctx, candidate, repoPaths)
+			switch {
+			case errors.Is(err, errPOMNotFound):
+				p.notFoundPOMs.Append(notFoundKey)
+				continue
+			case err != nil:
+				if target, ok := errors.AsType[*rateLimitTarget](err); ok {
+					rateLimitTargets = append(rateLimitTargets, *target)
+					continue
+				}
+				return nil, wrapWithRateLimitTargets(xerrors.Errorf("fetch repository error: %w", err), rateLimitTargets)
+			case fetched == nil:
+				continue
+			}
+			return fetched, nil
 		}
-		fetched, err := p.fetchPOMFromRemoteRepository(ctx, repo.url, repoPaths)
-		if err != nil {
-			return nil, xerrors.Errorf("fetch repository error: %w", err)
-		} else if fetched == nil {
-			continue
-		}
-		return fetched, nil
 	}
-	return nil, xerrors.Errorf("the POM was not found in remote remoteRepositories")
+	if len(rateLimitTargets) > 0 {
+		return nil, newRateLimitError(rateLimitTargets)
+	}
+	return nil, xerrors.Errorf("the POM was not found in remote repositories")
 }
 
 func (p *Parser) remoteRepoRequest(ctx context.Context, repoURL url.URL, paths []string) (*http.Request, error) {
@@ -872,15 +1013,33 @@ func (p *Parser) remoteRepoRequest(ctx context.Context, repoURL url.URL, paths [
 	return req, nil
 }
 
+// rejectedCredentialsRepos holds the repositories (by mirrorKey) already warned about.
+// It is package-level because a parser is created per pom.xml, and lives as long as the process.
+var rejectedCredentialsRepos xsync.Map[string, struct{}]
+
+// logUnexpectedStatus logs a response other than 200 and 429.
+// A 401/403 to a request with credentials is additionally warned about, once per repository.
+func (p *Parser) logUnexpectedStatus(repo repository, reqURL *url.URL, statusCode int) {
+	p.logger.Debug("Failed to fetch", log.String("url", reqURL.Redacted()), log.Int("statusCode", statusCode))
+
+	if !repo.hasCredentials() || (statusCode != http.StatusUnauthorized && statusCode != http.StatusForbidden) {
+		return
+	}
+	if _, warned := rejectedCredentialsRepos.LoadOrStore(mirrorKey(repo.url), struct{}{}); !warned {
+		p.logger.Warn("Maven repository denied access with the configured credentials",
+			log.String("id", repo.id), log.String("url", displayURL(repo.url)), log.Int("statusCode", statusCode))
+	}
+}
+
 // fetchPomFileNameFromMavenMetadata fetches `maven-metadata.xml` file to detect file name of pom file.
-func (p *Parser) fetchPomFileNameFromMavenMetadata(ctx context.Context, repoURL url.URL, paths []string) (string, error) {
+func (p *Parser) fetchPomFileNameFromMavenMetadata(ctx context.Context, repo repository, paths []string) (string, error) {
 	// Overwrite pom file name to `maven-metadata.xml`
 	mavenMetadataPaths := slices.Clone(paths[:len(paths)-1]) // Clone slice to avoid shadow overwriting last element of `paths`
 	mavenMetadataPaths = append(mavenMetadataPaths, "maven-metadata.xml")
 
-	req, err := p.remoteRepoRequest(ctx, repoURL, mavenMetadataPaths)
+	req, err := p.remoteRepoRequest(ctx, repo.url, mavenMetadataPaths)
 	if err != nil {
-		p.logger.Debug("Unable to create request", log.String("repo", repoURL.Redacted()), log.Err(err))
+		p.logger.Debug("Unable to create request", log.String("repo", repo.url.Redacted()), log.Err(err))
 		return "", nil
 	}
 
@@ -895,16 +1054,24 @@ func (p *Parser) fetchPomFileNameFromMavenMetadata(ctx context.Context, repoURL 
 	defer resp.Body.Close()
 
 	if resp.StatusCode == http.StatusTooManyRequests {
-		return "", rateLimitError(req, resp)
+		return "", newRateLimitTarget(req, resp)
 	}
 	if resp.StatusCode != http.StatusOK {
-		p.logger.Debug("Failed to fetch", log.String("url", req.URL.Redacted()), log.Int("statusCode", resp.StatusCode))
+		p.logUnexpectedStatus(repo, req.URL, resp.StatusCode)
 		return "", nil
 	}
 
 	mavenMetadata, err := parseMavenMetadata(resp.Body)
 	if err != nil {
-		return "", xerrors.Errorf("failed to parse maven-metadata.xml file: %w", err)
+		// A timeout while reading the body is not invalid metadata.
+		if shouldReturnError(err) {
+			return "", err
+		}
+		// Invalid metadata does not block resolution: as for a non-200 response, the non-timestamped
+		// POM is requested from this repository, and if it is not there, the remaining candidates,
+		// which may serve valid metadata for the same artifact, are tried.
+		p.logger.Warn("Invalid maven-metadata.xml", log.String("url", displayURL(*req.URL)), log.Err(err))
+		return "", nil
 	}
 
 	var pomFileName string
@@ -918,10 +1085,15 @@ func (p *Parser) fetchPomFileNameFromMavenMetadata(ctx context.Context, repoURL 
 	return pomFileName, nil
 }
 
-func (p *Parser) fetchPOMFromRemoteRepository(ctx context.Context, repoURL url.URL, paths []string) (*pom, error) {
-	req, err := p.remoteRepoRequest(ctx, repoURL, paths)
+// errPOMNotFound is returned when a repository answers with a 4xx response other than 429 for the POM, such as 404 or 403, which is not expected to change on a later request.
+var errPOMNotFound = xerrors.New("the POM was not found in the repository")
+
+// fetchPOMFromRemoteRepository fetches the POM from the repository.
+// It returns errPOMNotFound for a 4xx response other than 429, and a nil POM without an error for failures that may not persist, such as a 5xx response or a network error.
+func (p *Parser) fetchPOMFromRemoteRepository(ctx context.Context, repo repository, paths []string) (*pom, error) {
+	req, err := p.remoteRepoRequest(ctx, repo.url, paths)
 	if err != nil {
-		p.logger.Debug("Unable to create request", log.String("repo", repoURL.Redacted()), log.Err(err))
+		p.logger.Debug("Unable to create request", log.String("repo", repo.url.Redacted()), log.Err(err))
 		return nil, nil
 	}
 
@@ -936,15 +1108,21 @@ func (p *Parser) fetchPOMFromRemoteRepository(ctx context.Context, repoURL url.U
 	defer resp.Body.Close()
 
 	if resp.StatusCode == http.StatusTooManyRequests {
-		return nil, rateLimitError(req, resp)
+		return nil, newRateLimitTarget(req, resp)
 	}
 	if resp.StatusCode != http.StatusOK {
-		p.logger.Debug("Failed to fetch", log.String("url", req.URL.Redacted()), log.Int("statusCode", resp.StatusCode))
+		p.logUnexpectedStatus(repo, req.URL, resp.StatusCode)
+		if resp.StatusCode >= http.StatusBadRequest && resp.StatusCode < http.StatusInternalServerError {
+			return nil, errPOMNotFound
+		}
 		return nil, nil
 	}
 
 	content, err := parsePom(resp.Body, false)
 	if err != nil {
+		// An invalid POM is not retried against another repository: once a repository claims to
+		// have the artifact, Maven treats its (even broken) response as authoritative.
+		p.logger.Warn("Invalid POM", log.String("url", displayURL(*req.URL)), log.Err(err))
 		return nil, xerrors.Errorf("failed to parse the remote POM: %w", err)
 	}
 
@@ -1023,21 +1201,67 @@ func shouldReturnError(err error) bool {
 	return errors.As(err, &ue)
 }
 
-// rateLimitError builds a user-facing error for a 429 response from a remote Maven
-// repository. Rate limits are typically per-IP and apply to all subsequent requests
-// (including cached ones), so continuing the scan is pointless until the block clears.
-func rateLimitError(req *http.Request, resp *http.Response) *types.UserError {
-	var ra string
-	if v := resp.Header.Get("Retry-After"); v != "" {
-		ra = fmt.Sprintf(" Retry-After: %s.", v)
+// rateLimitTarget records a 429 response from a single remote request.
+type rateLimitTarget struct {
+	url        string
+	retryAfter string
+}
+
+func (t *rateLimitTarget) Error() string {
+	return fmt.Sprintf("429 Too Many Requests for %s", t.url)
+}
+
+func newRateLimitTarget(req *http.Request, resp *http.Response) *rateLimitTarget {
+	return &rateLimitTarget{
+		url:        displayURL(*req.URL),
+		retryAfter: resp.Header.Get("Retry-After"),
 	}
-	return &types.UserError{
-		Message: fmt.Sprintf(
-			"remote Maven repository returned 429 Too Many Requests for %s.%s\n"+
-				"The repository blocks all subsequent requests from this IP until the block clears.\n"+
-				"To avoid this, populate the local Maven cache before scanning "+
-				"(e.g. run `mvn dependency:resolve` and cache ~/.m2 in CI).",
-			req.URL.Redacted(), ra,
-		),
+}
+
+// rateLimitError wraps 429 Too Many Requests responses from remote Maven repositories.
+// The wrapped *types.UserError is exposed via Unwrap so the top level still prints the
+// clean 429 message.
+type rateLimitError struct {
+	err *types.UserError
+}
+
+func (e *rateLimitError) Error() string { return e.err.Error() }
+func (e *rateLimitError) Unwrap() error { return e.err }
+
+// formatRateLimitTargets lists the rate-limited URLs with their Retry-After values, one per line.
+func formatRateLimitTargets(targets []rateLimitTarget) string {
+	var lines []string
+	for _, t := range targets {
+		line := fmt.Sprintf("  - %s", t.url)
+		if t.retryAfter != "" {
+			line += fmt.Sprintf(" (Retry-After: %s)", t.retryAfter)
+		}
+		lines = append(lines, line)
+	}
+	return strings.Join(lines, "\n")
+}
+
+// wrapWithRateLimitTargets appends the 429 responses collected before a later failure to that failure.
+// Unlike newRateLimitError, it keeps the failure itself in the error chain, so that e.g. a timeout
+// is neither hidden behind the *types.UserError nor loses the diagnostics.
+func wrapWithRateLimitTargets(err error, targets []rateLimitTarget) error {
+	if len(targets) == 0 {
+		return err
+	}
+	return fmt.Errorf("%w\nBefore that, remote Maven repositories returned 429 Too Many Requests for:\n%s",
+		err, formatRateLimitTargets(targets))
+}
+
+func newRateLimitError(targets []rateLimitTarget) *rateLimitError {
+	return &rateLimitError{
+		err: &types.UserError{
+			Message: fmt.Sprintf(
+				"remote Maven repositories returned 429 Too Many Requests for:\n%s\n"+
+					"The repositories block all subsequent requests from this IP until the block clears.\n"+
+					"To avoid this, populate the local Maven cache before scanning "+
+					"(e.g. run `mvn dependency:resolve`, or `mvn install` for a multi-module project, and cache ~/.m2 in CI).",
+				formatRateLimitTargets(targets),
+			),
+		},
 	}
 }

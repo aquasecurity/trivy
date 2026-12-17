@@ -22,13 +22,13 @@ jobs:
   deploy-packages:
     name: Deploy rpm/deb packages
     needs: release # run this job after 'release' job completes
-    runs-on: ubuntu-2404-2core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_2CORE || 'ubuntu-24.04' }}
     steps:
       # GITHUB_TOKEN is scoped to the current repository and cannot trigger
       # workflows in other repos — generate a GitHub App installation token instead.
       - name: Generate token
         id: app-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.ACTIONS_MULTI_WRITE_GH_APP_CLIENT_ID }}
           private-key: ${{ secrets.TRIVY_WORKFLOW_TRIGGER_APP_PRIVATE_KEY }}
@@ -47,13 +47,13 @@ jobs:
   # `update-chart-version` creates a new PR for updating the helm chart
   update-chart-version:
     needs: release
-    runs-on: ubuntu-2404-2core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_2CORE || 'ubuntu-24.04' }}
     steps:
       # GITHUB_TOKEN cannot trigger workflows on PRs it creates, so the chart
       # version PR would not run CI — generate a GitHub App installation token instead.
       - name: Generate token
         id: app-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.REPO_TRIVY_WRITE_GH_APP_CLIENT_ID }}
           private-key: ${{ secrets.REPO_TRIVY_WRITE_GH_APP_PRIVATE_KEY }}
@@ -61,7 +61,7 @@ jobs:
           permission-pull-requests: write
 
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: true # mage helm:updateVersion runs git push
@@ -86,13 +86,13 @@ jobs:
   # `trigger-version-update` triggers workflows in the `aqua` repositories to update the Trivy version.
   trigger-version-update:
     needs: release
-    runs-on: ubuntu-2404-2core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_2CORE || 'ubuntu-24.04' }}
     steps:
       # GITHUB_TOKEN is scoped to the current repository and cannot trigger
       # workflows in other repos — generate a GitHub App installation token instead.
       - name: Generate token
         id: app-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.ACTIONS_MULTI_WRITE_GH_APP_CLIENT_ID }}
           private-key: ${{ secrets.TRIVY_WORKFLOW_TRIGGER_APP_PRIVATE_KEY }}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"maps"
+	"path/filepath"
 	"reflect"
 	"slices"
 
@@ -32,13 +33,23 @@ type evaluator struct {
 	blocks            terraform.Blocks
 	inputVars         map[string]cty.Value
 	moduleMetadata    *ModulesMetadata
-	projectRootPath   string // root of the current scan
+	projectRootPath   string // root module directory
 	modulePath        string
 	moduleName        string
 	ignores           ignore.Rules
 	parentParser      *Parser
 	allowDownloads    bool
 	skipCachedModules bool
+}
+
+// relativeModulePath returns the module directory relative to the root module
+// directory, which is the value of path.module in Terraform.
+func relativeModulePath(rootModuleDir, modulePath string) string {
+	rel, err := filepath.Rel(rootModuleDir, modulePath)
+	if err != nil {
+		return modulePath
+	}
+	return filepath.ToSlash(rel)
 }
 
 func newEvaluator(
@@ -60,13 +71,14 @@ func newEvaluator(
 
 	// create a context to store variables and make functions available
 	ctx := tfcontext.NewContext(&hcl.EvalContext{
-		Functions: Functions(target, modulePath),
+		// Like Terraform, file functions resolve relative paths from the root module directory.
+		Functions: Functions(target, projectRootPath),
 	}, nil)
 
 	// these variables are made available by terraform to each module
 	ctx.SetByDot(cty.StringVal(workspace), "terraform.workspace")
-	ctx.SetByDot(cty.StringVal(projectRootPath), "path.root")
-	ctx.SetByDot(cty.StringVal(modulePath), "path.module")
+	ctx.SetByDot(cty.StringVal("."), "path.root")
+	ctx.SetByDot(cty.StringVal(relativeModulePath(projectRootPath, modulePath)), "path.module")
 	ctx.SetByDot(cty.StringVal(workingDir), "path.cwd")
 
 	// each block gets its own scope to define variables in
@@ -114,7 +126,7 @@ func (e *evaluator) exportOutputs() cty.Value {
 		if attr.IsNil() {
 			continue
 		}
-		data[block.Label()] = attr.Value()
+		data[block.Label()] = attr.MarkedValue()
 		e.logger.Debug(
 			"Added module output",
 			log.String("block", block.Label()),
@@ -525,7 +537,7 @@ func (e *evaluator) evaluateOutput(b *terraform.Block) (cty.Value, error) {
 	if attribute.IsNil() {
 		return cty.NilVal, errors.New("cannot resolve output with no attributes")
 	}
-	return attribute.Value(), nil
+	return attribute.MarkedValue(), nil
 }
 
 // returns true if all evaluations were successful
@@ -669,6 +681,9 @@ func (e *evaluator) shouldDeferForEachExpansion(forEachAttr *terraform.Attribute
 }
 
 func (e *evaluator) localHasDynamicValues(localVal cty.Value) bool {
+	// Only the structure of the value matters here, so the marks are dropped.
+	localVal, _ = localVal.UnmarkDeep()
+
 	if !localVal.Type().IsObjectType() {
 		return false
 	}
@@ -680,6 +695,10 @@ func (e *evaluator) localHasDynamicValues(localVal cty.Value) bool {
 
 	// Check if the local contains DynamicVal which indicates unresolved references
 	for _, val := range valueMap {
+		if !val.IsKnown() {
+			return true
+		}
+
 		if val.Type() == cty.DynamicPseudoType {
 			return true
 		}

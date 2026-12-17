@@ -137,6 +137,43 @@ func TestScanner_Detect(t *testing.T) {
 			},
 		},
 		{
+			// ALAS2027-2026-007 (Important); "2027.0.20260903" is the release of the AL2027 image.
+			// The DB has the severity per package, so it is used for the scanned release.
+			name: "amazon linux 2027",
+			fixtures: []string{
+				"testdata/fixtures/amazon.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			args: args{
+				osVer: "2027.0.20260903",
+				pkgs: []ftypes.Package{
+					{
+						Name:    "libpcap",
+						Epoch:   14,
+						Version: "1.10.6",
+						Release: "1.amzn2027",
+					},
+				},
+			},
+			want: []types.DetectedVulnerability{
+				{
+					PkgName:          "libpcap",
+					VulnerabilityID:  "CVE-2026-6554",
+					InstalledVersion: "14:1.10.6-1.amzn2027",
+					FixedVersion:     "14:1.10.7-1.amzn2027",
+					SeveritySource:   vulnerability.Amazon,
+					Vulnerability: dbTypes.Vulnerability{
+						Severity: "HIGH",
+					},
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.Amazon,
+						Name: "Amazon Linux Security Center",
+						URL:  "https://alas.aws.amazon.com/",
+					},
+				},
+			},
+		},
+		{
 			name: "empty version",
 			fixtures: []string{
 				"testdata/fixtures/amazon.yaml",
@@ -147,6 +184,39 @@ func TestScanner_Detect(t *testing.T) {
 				pkgs: []ftypes.Package{
 					{
 						Name: "bash",
+					},
+				},
+			},
+		},
+		{
+			// A version-less "/etc/system-release" falls back to Amazon Linux 1.
+			// cf. #10976
+			name: "version-less system-release",
+			fixtures: []string{
+				"testdata/fixtures/amazon.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			args: args{
+				osVer: "",
+				pkgs: []ftypes.Package{
+					{
+						Name:    "bind",
+						Epoch:   32,
+						Version: "9.8.2",
+						Release: "0.68.rc1.85.amzn1",
+					},
+				},
+			},
+			want: []types.DetectedVulnerability{
+				{
+					PkgName:          "bind",
+					VulnerabilityID:  "CVE-2020-8625",
+					InstalledVersion: "32:9.8.2-0.68.rc1.85.amzn1",
+					FixedVersion:     "32:9.8.2-0.68.rc1.86.amzn1",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.Amazon,
+						Name: "Amazon Linux Security Center",
+						URL:  "https://alas.aws.amazon.com/",
 					},
 				},
 			},
@@ -243,6 +313,47 @@ func TestScanner_IsSupportedVersion(t *testing.T) {
 				osVer:    "2023",
 			},
 			want: true,
+		},
+		{
+			// Not read as Amazon Linux 1, which reached EOL in 2023.
+			name: "amazon linux 2027",
+			now:  time.Date(2026, 11, 23, 0, 0, 0, 0, time.UTC),
+			args: args{
+				osFamily: "amazon",
+				osVer:    "2027.0.20260903",
+			},
+			want: true,
+		},
+		{
+			// The end of support of the AL2027 public preview is 2027-03-31.
+			name: "amazon linux 2027 EOL",
+			now:  time.Date(2027, 4, 1, 0, 0, 0, 0, time.UTC),
+			args: args{
+				osFamily: "amazon",
+				osVer:    "2027.0.20260903",
+			},
+			want: false,
+		},
+		{
+			// A version-less "/etc/system-release" falls back to Amazon Linux 1,
+			// so the Amazon Linux 1 EOL date applies.
+			// cf. #10976
+			name: "empty version",
+			now:  time.Date(2020, 12, 1, 0, 0, 0, 0, time.UTC),
+			args: args{
+				osFamily: "amazon",
+				osVer:    "",
+			},
+			want: true,
+		},
+		{
+			name: "empty version after Amazon Linux 1 EOL",
+			now:  time.Date(2024, 5, 31, 23, 59, 59, 0, time.UTC),
+			args: args{
+				osFamily: "amazon",
+				osVer:    "",
+			},
+			want: false,
 		},
 	}
 	for _, tt := range tests {

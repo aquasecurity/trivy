@@ -1,5 +1,189 @@
 # Changelog
 
+## [0.77.0](https://github.com/aquasecurity/trivy/compare/v0.76.0...v0.77.0) (2026-12-01)
+
+
+### Features
+
+* **crypto:** add built-in checks of cryptographic assets ([#11394](https://github.com/aquasecurity/trivy/issues/11394)) ([78479c9](https://github.com/aquasecurity/trivy/commit/78479c92dd00b4a80bbcf1e2a27752aab09526fd))
+* **crypto:** add check for small EC private keys ([#11479](https://github.com/aquasecurity/trivy/issues/11479)) ([e2c05f7](https://github.com/aquasecurity/trivy/commit/e2c05f7ae66bedacd4a51594a71cbe95566cc838))
+* **crypto:** describe keys that crypto/x509 cannot parse ([#11404](https://github.com/aquasecurity/trivy/issues/11404)) ([53d77b9](https://github.com/aquasecurity/trivy/commit/53d77b9ee282913284dcfa6621f0a5cc9ce4e6c7))
+* **crypto:** read certificates from JKS keystores ([#11400](https://github.com/aquasecurity/trivy/issues/11400)) ([559ee38](https://github.com/aquasecurity/trivy/commit/559ee386546eab9dd829dd96ff5afd5c46164750))
+* **crypto:** read unencrypted certificates from PKCS[#12](https://github.com/aquasecurity/trivy/issues/12) keystores ([#11399](https://github.com/aquasecurity/trivy/issues/11399)) ([2f4aaf7](https://github.com/aquasecurity/trivy/commit/2f4aaf7e7caa9eb91fb6abefc05a78a899698b5b))
+* **crypto:** report private keys from PKCS[#12](https://github.com/aquasecurity/trivy/issues/12) and JKS keystores ([#11524](https://github.com/aquasecurity/trivy/issues/11524)) ([d8890ee](https://github.com/aquasecurity/trivy/commit/d8890eeda024bdda22c91a3cdc3cedd089327113))
+* **crypto:** report the EC-P-192 algorithm for P-192 keys and certificates ([#11431](https://github.com/aquasecurity/trivy/issues/11431)) ([6ec0da2](https://github.com/aquasecurity/trivy/commit/6ec0da294ff6501226a42a222a313938e79d95e0))
+* **crypto:** show findings in table output ([#11395](https://github.com/aquasecurity/trivy/issues/11395)) ([4cdb2db](https://github.com/aquasecurity/trivy/commit/4cdb2db63d52cfb5f6c9199e2d08196f2bb9dc77))
+* **crypto:** suppress findings via ignore files ([#11413](https://github.com/aquasecurity/trivy/issues/11413)) ([0bd8831](https://github.com/aquasecurity/trivy/commit/0bd8831e5d74eeea62ee9f11a95ba35f79b0cb49))
+* **echo:** support Echo Go package scanning ([#11438](https://github.com/aquasecurity/trivy/issues/11438)) ([0e40f81](https://github.com/aquasecurity/trivy/commit/0e40f8178a375c68aeca146e4dc4e89ff1009587))
+* **echo:** support Echo NuGet package scanning ([#11456](https://github.com/aquasecurity/trivy/issues/11456)) ([c22582a](https://github.com/aquasecurity/trivy/commit/c22582a1a226379b070041a9e76dcd615c343328))
+* **go:** collect h1 checksums of Go modules as package digests ([#11547](https://github.com/aquasecurity/trivy/issues/11547)) ([b12cc96](https://github.com/aquasecurity/trivy/commit/b12cc9634756eb6e425c24c05e568473e4cf608e))
+* **java:** include all 429 rate-limited URLs in POM resolution error ([#11527](https://github.com/aquasecurity/trivy/issues/11527)) ([c8885e9](https://github.com/aquasecurity/trivy/commit/c8885e9575576c059dee6bf6c47092f560697d89))
+* **java:** warn once per repository on rejected maven credentials ([#11530](https://github.com/aquasecurity/trivy/issues/11530)) ([e9f7876](https://github.com/aquasecurity/trivy/commit/e9f78769e9c3fceeb54f5649cfe8be5e45ccc00d))
+* **server:** add Custom field to secret findings ([#11672](https://github.com/aquasecurity/trivy/issues/11672)) ([82aee5e](https://github.com/aquasecurity/trivy/commit/82aee5ed037a4a4bf68e08396e37709bf52d7647))
+* support multiple package digests with acquisition sources ([#11216](https://github.com/aquasecurity/trivy/issues/11216)) ([d18962e](https://github.com/aquasecurity/trivy/commit/d18962e8f8177361e8397924f6aa6838c4a351aa))
+* **ubuntu:** support Ubuntu 26.10 ([#11460](https://github.com/aquasecurity/trivy/issues/11460)) ([201dda0](https://github.com/aquasecurity/trivy/commit/201dda06333414b44147f9b4a867d46d30590084))
+
+
+### Bug Fixes
+
+* **alpine:** preserve dependencies with fuzzy version requirements ([#11384](https://github.com/aquasecurity/trivy/issues/11384)) ([5ad7d8e](https://github.com/aquasecurity/trivy/commit/5ad7d8e15bd209b2732a65d2beb032a94a391983))
+* **arm:** decode base64 VM custom data ([#11668](https://github.com/aquasecurity/trivy/issues/11668)) ([938cb66](https://github.com/aquasecurity/trivy/commit/938cb6655b058e8eb4718d8e9123ee62368a806a))
+* **arm:** find blob containers and map their public access values ([#11662](https://github.com/aquasecurity/trivy/issues/11662)) ([c566097](https://github.com/aquasecurity/trivy/commit/c566097154228835c15bb9faf94c5d89f2c4fafc))
+* **arm:** give missing resource fields the resource location ([#11698](https://github.com/aquasecurity/trivy/issues/11698)) ([4feb155](https://github.com/aquasecurity/trivy/commit/4feb155fdd7d76803d31032113ed6ce2088267ee))
+* **arm:** read Key Vault network ACL default action from resource properties ([#11424](https://github.com/aquasecurity/trivy/issues/11424)) ([d811e7b](https://github.com/aquasecurity/trivy/commit/d811e7b34f163067e787a7cb5810e9bd25867ad7))
+* **arm:** read NSG rules from the securityRules property and child resources ([#11663](https://github.com/aquasecurity/trivy/issues/11663)) ([f320e69](https://github.com/aquasecurity/trivy/commit/f320e6920b687db2072e34baed9aab75152f84ef))
+* **cloudformation:** handle malformed Fn::Select and Fn::FindInMap ([#11711](https://github.com/aquasecurity/trivy/issues/11711)) ([a7b0d64](https://github.com/aquasecurity/trivy/commit/a7b0d649ea07bf957acdb7a742edc81d27358f2c))
+* **cloudformation:** read SqsManagedSseEnabled for SQS queues ([#11722](https://github.com/aquasecurity/trivy/issues/11722)) ([c14584a](https://github.com/aquasecurity/trivy/commit/c14584a6c49d9cf4cf62d54281437bf2d97864d6))
+* **cloudformation:** resolve short form of !Condition ([#11432](https://github.com/aquasecurity/trivy/issues/11432)) ([99878c0](https://github.com/aquasecurity/trivy/commit/99878c0026131a2e7cbf83d11abd8ec5b64ddbde))
+* **cloudformation:** set the file context on condition map entries ([#11429](https://github.com/aquasecurity/trivy/issues/11429)) ([a2a80d4](https://github.com/aquasecurity/trivy/commit/a2a80d42401106b9d16de2e7f89c1df7a9824c90))
+* **containerd:** export image by its stored name ([#11511](https://github.com/aquasecurity/trivy/issues/11511)) ([60b6903](https://github.com/aquasecurity/trivy/commit/60b69032794eb8003b64cb3267dfa10270736b5b))
+* fail on read errors in .trivyignore ([#11414](https://github.com/aquasecurity/trivy/issues/11414)) ([25c07ab](https://github.com/aquasecurity/trivy/commit/25c07ab70ce6a73244a70af0c7bf2762e318a830))
+* **flag:** load built-in compliance spec from --cache-dir ([#11675](https://github.com/aquasecurity/trivy/issues/11675)) ([13e05e7](https://github.com/aquasecurity/trivy/commit/13e05e7469dfe913488dcc06fabb28ea72c94880))
+* **go:** parse `-X` ldflags values without CSV splitting ([#11727](https://github.com/aquasecurity/trivy/issues/11727)) ([87ab02c](https://github.com/aquasecurity/trivy/commit/87ab02caa3bc338e70cf07285774b5ca3fdb2b4e))
+* **image:** export by full image ID with the containerd image store ([#11665](https://github.com/aquasecurity/trivy/issues/11665)) ([92f029f](https://github.com/aquasecurity/trivy/commit/92f029f9f591b9a9b4696dce96c7a2ce19672b80))
+* **image:** use ACR audience for Azure registry tokens ([#11598](https://github.com/aquasecurity/trivy/issues/11598)) ([38b8e97](https://github.com/aquasecurity/trivy/commit/38b8e97fe386e949a10db94d56cd15786be68491))
+* **java:** check repository policy before skipping a shared Maven mirror ([#11613](https://github.com/aquasecurity/trivy/issues/11613)) ([edf9f5c](https://github.com/aquasecurity/trivy/commit/edf9f5c13d27ba1f6b1bc747f2f41a383dc56dc9))
+* **java:** resolve repositories from pom.xml, parent POMs and imported BOMs as Maven does ([#11437](https://github.com/aquasecurity/trivy/issues/11437)) ([3fd6cca](https://github.com/aquasecurity/trivy/commit/3fd6cca8d34cf40ad969e59ddf890d070f22ffd6))
+* **java:** warn on invalid remote POM/metadata ([#11609](https://github.com/aquasecurity/trivy/issues/11609)) ([0bec99e](https://github.com/aquasecurity/trivy/commit/0bec99e09cad358e4ea77b0dab9d3e112e40130f))
+* **k8s:** accept tolerations without a value ([#11425](https://github.com/aquasecurity/trivy/issues/11425)) ([914b658](https://github.com/aquasecurity/trivy/commit/914b658c88d6413bea4a6233082a0abd6f4a9c8c))
+* **license:** categorize MIT-0 as unencumbered ([#11498](https://github.com/aquasecurity/trivy/issues/11498)) ([4918c34](https://github.com/aquasecurity/trivy/commit/4918c342b06b49892d6d4db43f1446f9b25be272))
+* **misconf:** adapt logging option of Ansible s3_bucket module ([#11624](https://github.com/aquasecurity/trivy/issues/11624)) ([8e97bd4](https://github.com/aquasecurity/trivy/commit/8e97bd43024ff0110e46c3589878caa0fcca9000))
+* **misconf:** apply checks with subtypes only to matching inputs ([#11501](https://github.com/aquasecurity/trivy/issues/11501)) ([decb934](https://github.com/aquasecurity/trivy/commit/decb934aa98f55ec351e8986c06bd2f84b254630))
+* **misconf:** keep all API Gateway v1 stages, resources and root methods ([#11408](https://github.com/aquasecurity/trivy/issues/11408)) ([40d866c](https://github.com/aquasecurity/trivy/commit/40d866c4b10122cc022f07968aa918d0645e9536))
+* **misconf:** use TLS_1_2 as the default security policy for API Gateway domain names ([#11124](https://github.com/aquasecurity/trivy/issues/11124)) ([239be7b](https://github.com/aquasecurity/trivy/commit/239be7b2671a3c9706bbfec2ba4677210cbdcdec))
+* **nodejs:** add dependency edges for Bun workspaces ([#11650](https://github.com/aquasecurity/trivy/issues/11650)) ([93f5509](https://github.com/aquasecurity/trivy/commit/93f550934528871ec678ee9e2ccaef1a29b96c7b))
+* **nodejs:** derive Bun package name and version from the identifier ([#11071](https://github.com/aquasecurity/trivy/issues/11071)) ([5c3eac0](https://github.com/aquasecurity/trivy/commit/5c3eac0c163c0a31ac4e6316da04dcc8a48db7b8))
+* **nodejs:** match npm link targets on a path boundary ([#11495](https://github.com/aquasecurity/trivy/issues/11495)) ([93e461b](https://github.com/aquasecurity/trivy/commit/93e461b7b74f2c970dca9b1af2c3a4735a9da060))
+* **nodejs:** read yarn.lock block fields by indent level ([#11496](https://github.com/aquasecurity/trivy/issues/11496)) ([a2a154d](https://github.com/aquasecurity/trivy/commit/a2a154d75f577508ff4b5f1312bc0f621806e428))
+* **oracle:** add Oracle Linux 10 EOL date ([#11601](https://github.com/aquasecurity/trivy/issues/11601)) ([6cd398d](https://github.com/aquasecurity/trivy/commit/6cd398d59b7f9e3bed6d6f11670dc79f3b443245))
+* **rocky:** add Rocky Linux 10 EOL date ([#11531](https://github.com/aquasecurity/trivy/issues/11531)) ([c5b87b7](https://github.com/aquasecurity/trivy/commit/c5b87b773ef61e266c31ca39b314172733e48889))
+* **rust:** retain direct dependencies declared without version ([#11248](https://github.com/aquasecurity/trivy/issues/11248)) ([482bbeb](https://github.com/aquasecurity/trivy/commit/482bbeb9fd84054d30ba33be96eaf63105f31270))
+* **sbom:** preserve third-party repository class in SBOM ([#11466](https://github.com/aquasecurity/trivy/issues/11466)) ([ca86fa8](https://github.com/aquasecurity/trivy/commit/ca86fa87e27be910dc488f035522b0fff91f3166))
+* **secret:** find AWS access key IDs followed by punctuation ([#11602](https://github.com/aquasecurity/trivy/issues/11602)) ([00b7394](https://github.com/aquasecurity/trivy/commit/00b73947fd14332e6648b0b38edbb1ca5380a222))
+* **server:** use the correct flag name in the --custom-headers warning ([#11673](https://github.com/aquasecurity/trivy/issues/11673)) ([a3f27af](https://github.com/aquasecurity/trivy/commit/a3f27af92c07b90fa527d18e3145563433100c44))
+* **swift:** trim a trailing slash from a Package.resolved location ([#11580](https://github.com/aquasecurity/trivy/issues/11580)) ([3c5c874](https://github.com/aquasecurity/trivy/commit/3c5c8746a4157e7b2d1a83024abdfb7bd6dd2ccc))
+* **terraform:** convert primitives to string in list attributes ([#11223](https://github.com/aquasecurity/trivy/issues/11223)) ([0231990](https://github.com/aquasecurity/trivy/commit/0231990f702f626e6981afaafcb0c97d43be28c7))
+* **terraform:** parse TF_VAR_ values for variables of complex types as HCL ([#11701](https://github.com/aquasecurity/trivy/issues/11701)) ([f94c2ef](https://github.com/aquasecurity/trivy/commit/f94c2ef22036ec1d3f2a85d34ce686b75a82ea41))
+
+
+### Performance Improvements
+
+* **vex:** open each VEX repository document once per repository set ([#11477](https://github.com/aquasecurity/trivy/issues/11477)) ([273e46e](https://github.com/aquasecurity/trivy/commit/273e46ebb8f55fee0ae9c1d912bef1ab0bfd1b7b))
+
+## [0.76.0](https://github.com/aquasecurity/trivy/compare/v0.75.0...v0.76.0) (2026-10-14)
+
+
+### Features
+
+* **crypto:** distinguish DSA algorithms by L and N ([#11366](https://github.com/aquasecurity/trivy/issues/11366)) ([bcc9bd4](https://github.com/aquasecurity/trivy/commit/bcc9bd47fa67dd251312d0b361fa568a108f0cac))
+* **crypto:** report nominal security levels of algorithms ([#11369](https://github.com/aquasecurity/trivy/issues/11369)) ([a67baa8](https://github.com/aquasecurity/trivy/commit/a67baa8d36f5307d5f9fbdfd9bc9977bf74228a7))
+* **echo:** support Echo Maven and npm package scanning ([#10883](https://github.com/aquasecurity/trivy/issues/10883)) ([7c1b1fa](https://github.com/aquasecurity/trivy/commit/7c1b1fa19f1628132a9e8377fed127682500d87d))
+* **vuln:** extend RapidFort scanner to Debian, Oracle, Rocky, Alma, and Amazon ([#11285](https://github.com/aquasecurity/trivy/issues/11285)) ([aaebec6](https://github.com/aquasecurity/trivy/commit/aaebec6cf772111b2bd1dca221e0c36e0a952817))
+
+
+### Bug Fixes
+
+* **echo:** match +echo.N local segment anywhere in pip versions ([#11367](https://github.com/aquasecurity/trivy/issues/11367)) ([bfb43a4](https://github.com/aquasecurity/trivy/commit/bfb43a49642fbdf60f5e794bba5982fdaa433136))
+* **php:** keep dependency edges to packages named like PHP extensions ([#11051](https://github.com/aquasecurity/trivy/issues/11051)) ([0900c7e](https://github.com/aquasecurity/trivy/commit/0900c7eb5a29f1169a3fdabd6ce4b45da2271400))
+* **vex:** avoid panic on CSAF advisory without a CVE ([#10990](https://github.com/aquasecurity/trivy/issues/10990)) ([431288f](https://github.com/aquasecurity/trivy/commit/431288f897ff543f19c49274dcc1df1a3bef8664))
+
+## [0.75.0](https://github.com/aquasecurity/trivy/compare/v0.74.0...v0.75.0) (2026-10-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **report:** remove getHostByName from templates ([#11206](https://github.com/aquasecurity/trivy/issues/11206))
+
+### Features
+
+* add cryptographic asset model and parser ([#10970](https://github.com/aquasecurity/trivy/issues/10970)) ([64e1715](https://github.com/aquasecurity/trivy/commit/64e17158b838f3154be3c75cd4799d058143ea92))
+* **cli:** allow disabling configuration files with empty paths ([#11210](https://github.com/aquasecurity/trivy/issues/11210)) ([5f00edd](https://github.com/aquasecurity/trivy/commit/5f00edd05931cb8034242668e3951aa9aa723db1))
+* **crypto:** add analyzer and pass assets to the scan report ([#11104](https://github.com/aquasecurity/trivy/issues/11104)) ([fb7ad28](https://github.com/aquasecurity/trivy/commit/fb7ad289bdf017e697d7633942774d2c91f7f298))
+* **crypto:** add the crypto scanner to the image command ([#11144](https://github.com/aquasecurity/trivy/issues/11144)) ([dc9a384](https://github.com/aquasecurity/trivy/commit/dc9a38453595894876b4c2290d3c61279da44c5d))
+* **crypto:** describe ML-DSA keys and signature algorithms ([#11137](https://github.com/aquasecurity/trivy/issues/11137)) ([20c3c35](https://github.com/aquasecurity/trivy/commit/20c3c3520b01a0083e6155e5e547f803d41ddfd8))
+* **crypto:** describe parsed material as cryptographic assets ([#11092](https://github.com/aquasecurity/trivy/issues/11092)) ([7d0a892](https://github.com/aquasecurity/trivy/commit/7d0a892930369a387c31c68f4390131be0741022))
+* **crypto:** output cryptographic assets in CycloneDX ([#11125](https://github.com/aquasecurity/trivy/issues/11125)) ([3897d5c](https://github.com/aquasecurity/trivy/commit/3897d5c35e2dfa4d8d0ed15bf958fe5e943a91b4))
+* **crypto:** transfer cryptographic assets in client/server mode ([#11141](https://github.com/aquasecurity/trivy/issues/11141)) ([4128b7f](https://github.com/aquasecurity/trivy/commit/4128b7f4ece535c1c0ca60ee5766f5016efd65e0))
+* **echo:** add vulnerability detection for Echo-patched Python packages ([#10555](https://github.com/aquasecurity/trivy/issues/10555)) ([98787b8](https://github.com/aquasecurity/trivy/commit/98787b870c109531416cea6019a9b55af224a101))
+
+
+### Bug Fixes
+
+* avoid panics on malformed dependency files and version-less Amazon Linux release ([#10996](https://github.com/aquasecurity/trivy/issues/10996)) ([ef28d95](https://github.com/aquasecurity/trivy/commit/ef28d95fea53a7456ec631635ef8556861faee8a))
+* correct grammar and typos in user-facing error messages ([#11211](https://github.com/aquasecurity/trivy/issues/11211)) ([a8c8409](https://github.com/aquasecurity/trivy/commit/a8c8409ef130b617524f71a12f6faa4cb44a04ab))
+* correct grammar and typos in user-facing error messages and CLI flags ([#11281](https://github.com/aquasecurity/trivy/issues/11281)) ([5ba5be0](https://github.com/aquasecurity/trivy/commit/5ba5be055fb0ad060403100c54b2aecae62c7e9e))
+* **crypto:** read RSA private keys without validating their math ([#11319](https://github.com/aquasecurity/trivy/issues/11319)) ([3683d7d](https://github.com/aquasecurity/trivy/commit/3683d7d497b60084057f8b332176a32b75cb473a))
+* **go:** honor go directive when merging go.sum ([#11169](https://github.com/aquasecurity/trivy/issues/11169)) ([71190a6](https://github.com/aquasecurity/trivy/commit/71190a68a9108aefa7131ad4249fa077e3d09816))
+* **go:** restore stdlib version parsing for vendor-patched Go toolchains ([#11119](https://github.com/aquasecurity/trivy/issues/11119)) ([a851889](https://github.com/aquasecurity/trivy/commit/a851889c930eb8a604dec96ad9a783d75e2b6ac6))
+* **license:** report unparsable license names with UNKNOWN severity ([#11254](https://github.com/aquasecurity/trivy/issues/11254)) ([7b598ab](https://github.com/aquasecurity/trivy/commit/7b598ab7a97bd01c4ad1ab1f80c23a2574915410))
+* **license:** use canonical SPDX casing for license.id ([#11165](https://github.com/aquasecurity/trivy/issues/11165)) ([89d3acf](https://github.com/aquasecurity/trivy/commit/89d3acfce93a34e2120dbff0f71c947aadce4c83))
+* **misconf:** report correct line numbers in multi-document manifests ([#11207](https://github.com/aquasecurity/trivy/issues/11207)) ([4eac9a0](https://github.com/aquasecurity/trivy/commit/4eac9a04f2c2b3ae990b9b361d14b65103278c7b))
+* **nodejs:** support boolean resolved field in package-lock.json ([#11156](https://github.com/aquasecurity/trivy/issues/11156)) ([a2474b8](https://github.com/aquasecurity/trivy/commit/a2474b8410166610633adc7a5a20be1618c63c19))
+* **os:** keep the fullest OS version when merging analyzer results ([#11039](https://github.com/aquasecurity/trivy/issues/11039)) ([0afeae0](https://github.com/aquasecurity/trivy/commit/0afeae01abcf4a4d6a1538a716a81dae7e2c203f))
+* **purl:** classify julia, bottlerocket and centos stream packages ([#11326](https://github.com/aquasecurity/trivy/issues/11326)) ([3a1b311](https://github.com/aquasecurity/trivy/commit/3a1b311e63a1b64ab3221bf52683581b77187198))
+* **python:** skip pip requirement lines with malformed extras brackets ([#11300](https://github.com/aquasecurity/trivy/issues/11300)) ([7e71d21](https://github.com/aquasecurity/trivy/commit/7e71d211f51f2599af7ded5fbfad96b50430446e))
+* **python:** support uv workspace lockfiles ([#10553](https://github.com/aquasecurity/trivy/issues/10553)) ([a072319](https://github.com/aquasecurity/trivy/commit/a072319acd27e4ef85d73ff7b4c980b5e0646671))
+* **report:** remove getHostByName from templates ([#11206](https://github.com/aquasecurity/trivy/issues/11206)) ([9b2b830](https://github.com/aquasecurity/trivy/commit/9b2b830877a78ab77999a9fe2c4526b8cd4b922a))
+* **repo:** strip credentials from remote repository URL in artifact name ([#11213](https://github.com/aquasecurity/trivy/issues/11213)) ([c961eeb](https://github.com/aquasecurity/trivy/commit/c961eebeab1fa21330792abfc818236867e6e5ac))
+* **sbom:** skip null entries in SPDX file and package arrays ([#11101](https://github.com/aquasecurity/trivy/issues/11101)) ([0aaaa71](https://github.com/aquasecurity/trivy/commit/0aaaa7174d978e04d75d39a9494ff5b0245cdc53))
+* **server:** propagate package modularity label, build info and installed files ([#11188](https://github.com/aquasecurity/trivy/issues/11188)) ([bf9f5b7](https://github.com/aquasecurity/trivy/commit/bf9f5b781ec7128e145367c8b5f9890117471fff))
+* set locations for JSON values sharing a line ([#11231](https://github.com/aquasecurity/trivy/issues/11231)) ([e5b5a3a](https://github.com/aquasecurity/trivy/commit/e5b5a3ac5876550eff50b1e14949589d91e01976))
+* **terraform:** do not override --skip-files with --skip-dirs ([#11191](https://github.com/aquasecurity/trivy/issues/11191)) ([1c8c54f](https://github.com/aquasecurity/trivy/commit/1c8c54fe9e2d18411cd997d5009a7771730f1481))
+* **vex:** avoid panic on CSAF relationships without a sub-component ([#11067](https://github.com/aquasecurity/trivy/issues/11067)) ([ae561f8](https://github.com/aquasecurity/trivy/commit/ae561f8cca36b4b11434b0a6d171b39ec1ad871e))
+
+
+### Performance Improvements
+
+* avoid regrowing the buffer when reading a cached file ([#11134](https://github.com/aquasecurity/trivy/issues/11134)) ([25521f4](https://github.com/aquasecurity/trivy/commit/25521f48ea415d3886d5f5cdc820937b25fb302d))
+* **crypto:** report repeated x509 material once per file ([#11263](https://github.com/aquasecurity/trivy/issues/11263)) ([f6423f6](https://github.com/aquasecurity/trivy/commit/f6423f6053ddbba178f99e1e8878ba1a46bb5d80))
+* reuse one JSON unmarshaler per document ([#11232](https://github.com/aquasecurity/trivy/issues/11232)) ([e97dfcc](https://github.com/aquasecurity/trivy/commit/e97dfcc1bd777cdc85a2aedb52b761ea543b9ae0))
+* **secret:** avoid cloning the logger for every rule ([#11133](https://github.com/aquasecurity/trivy/issues/11133)) ([ab3cf86](https://github.com/aquasecurity/trivy/commit/ab3cf8625cf461e5471259e50681d230017b2b65))
+* **secret:** replace per-rule keyword search with one Aho-Corasick pass ([#11179](https://github.com/aquasecurity/trivy/issues/11179)) ([f372e56](https://github.com/aquasecurity/trivy/commit/f372e564e5ad6d02bf820a90b477913f827e5a1e))
+* take JSON line numbers from decoder offsets ([#11233](https://github.com/aquasecurity/trivy/issues/11233)) ([7e21433](https://github.com/aquasecurity/trivy/commit/7e21433cb3cdb61118cc7d1704446541f35e8396))
+
+## [0.74.0](https://github.com/aquasecurity/trivy/compare/v0.73.0...v0.74.0) (2026-08-14)
+
+
+### Features
+
+* add RapidFort curated image scanner ([#10452](https://github.com/aquasecurity/trivy/issues/10452)) ([2c3b86c](https://github.com/aquasecurity/trivy/commit/2c3b86c9bba05beb8a0ad6ff06de9678dddc8a4e))
+* **java:** resolve JAR license URLs to SPDX IDs (Bundle-License, pom &lt;url&gt;) ([#10948](https://github.com/aquasecurity/trivy/issues/10948)) ([171e391](https://github.com/aquasecurity/trivy/commit/171e39168b1ad100f7c5ddc7bc65c1e796d8d2d5))
+
+
+### Bug Fixes
+
+* **java:** read artifact properties only from the MANIFEST.MF main section ([#11066](https://github.com/aquasecurity/trivy/issues/11066)) ([018bfbf](https://github.com/aquasecurity/trivy/commit/018bfbff1c37ccaff016973dd7c4468545edf3bf))
+* **misconf:** parse Azure flexible server parameters under their own names ([#11072](https://github.com/aquasecurity/trivy/issues/11072)) ([d59f0f8](https://github.com/aquasecurity/trivy/commit/d59f0f872fddca976c756d92e99caa817c11f741))
+* **misconf:** unmark cty values outside the evaluation context ([#11078](https://github.com/aquasecurity/trivy/issues/11078)) ([9e85b6b](https://github.com/aquasecurity/trivy/commit/9e85b6b9d8df113a134d425ba1ad70768345a516))
+* **python:** normalize dependency names in PEP 621 pyproject.toml ([#11050](https://github.com/aquasecurity/trivy/issues/11050)) ([0012281](https://github.com/aquasecurity/trivy/commit/0012281c8a8adad2eff1889f12fe08a0ca5a7bfc))
+* **server:** preserve check aliases and query in uploaded blobs ([#11080](https://github.com/aquasecurity/trivy/issues/11080)) ([0512d6d](https://github.com/aquasecurity/trivy/commit/0512d6dcdfac47622f1a15ded9bab9d0d5764c40))
+* **terraform:** avoid panic when for_each local has unknown object values ([#11019](https://github.com/aquasecurity/trivy/issues/11019)) ([199a126](https://github.com/aquasecurity/trivy/commit/199a12624b84d82aaa48a14f85b38c1a3ea3e9ca))
+* **terraform:** support OpenTofu language block ([#10923](https://github.com/aquasecurity/trivy/issues/10923)) ([bacf17f](https://github.com/aquasecurity/trivy/commit/bacf17fe52a45dda1adaec8c0bb04ccc3cd98c65))
+
+## [0.73.0](https://github.com/aquasecurity/trivy/compare/v0.72.0...v0.73.0) (2026-08-03)
+
+
+### Features
+
+* add bounded read helpers ([#10974](https://github.com/aquasecurity/trivy/issues/10974)) ([35384b4](https://github.com/aquasecurity/trivy/commit/35384b44ef87a7d0505f6814650fa905ff14cf1a))
+* **java:** read Jenkins plugin manifest licenses ([#10939](https://github.com/aquasecurity/trivy/issues/10939)) ([f065203](https://github.com/aquasecurity/trivy/commit/f06520353fc632e69eaf9d669ecdd785e770305a))
+* **java:** support user-defined Maven mirrors in trivy.yaml ([#11006](https://github.com/aquasecurity/trivy/issues/11006)) ([8e5509c](https://github.com/aquasecurity/trivy/commit/8e5509c940bd1baa9070344ea2386634b40f4c68))
+* **seal:** detect no-prefix packages by version suffix ([#10911](https://github.com/aquasecurity/trivy/issues/10911)) ([69da733](https://github.com/aquasecurity/trivy/commit/69da7331bb11f5f18e237aad3950aef52224ebf9))
+* **vex:** discover OpenVEX in generic in-toto OCI referrers ([#10986](https://github.com/aquasecurity/trivy/issues/10986)) ([990d765](https://github.com/aquasecurity/trivy/commit/990d76568ecab5583381facd112bfd5ac6f4266b))
+* **vex:** native discovery of VEX documents stored as OCI artifacts ([#10932](https://github.com/aquasecurity/trivy/issues/10932)) ([38d5dbd](https://github.com/aquasecurity/trivy/commit/38d5dbd226d201d7c7939713b601d261354f1dec))
+
+
+### Bug Fixes
+
+* **conda:** avoid panic on an all-operator dependency line ([#10955](https://github.com/aquasecurity/trivy/issues/10955)) ([f964fa2](https://github.com/aquasecurity/trivy/commit/f964fa2bb61e1b59088d2b35397ca8fd39045b00))
+* **dotnet:** identify deps.json root project from dependency graph ([#10954](https://github.com/aquasecurity/trivy/issues/10954)) ([3c6a1a2](https://github.com/aquasecurity/trivy/commit/3c6a1a2aca33893f231412a34d3dfddc4f64b456))
+* **java:** set per-file digest for nested JARs ([#10855](https://github.com/aquasecurity/trivy/issues/10855)) ([c3c7d17](https://github.com/aquasecurity/trivy/commit/c3c7d174f94649e4552275854dfdee3c4e7b7d5d))
+* **misconf:** guard nil Healthcheck when building Dockerfile from history ([#10899](https://github.com/aquasecurity/trivy/issues/10899)) ([824e2ed](https://github.com/aquasecurity/trivy/commit/824e2ed2a45e1e7fb0b70bcbfc243f4f48f229e0))
+* **nodejs:** support pnpm workspaces with overlapping packages ([#10894](https://github.com/aquasecurity/trivy/issues/10894)) ([19f2ddc](https://github.com/aquasecurity/trivy/commit/19f2ddc3752906b0602e2e739de41b945a49f495))
+* **vex:** handle 304 status code ([#10307](https://github.com/aquasecurity/trivy/issues/10307)) ([e73c76d](https://github.com/aquasecurity/trivy/commit/e73c76d83b609cd5c387833e2467dbb52df06e46))
+* **vex:** reject non-local VEX repository names ([#10987](https://github.com/aquasecurity/trivy/issues/10987)) ([2c64b8f](https://github.com/aquasecurity/trivy/commit/2c64b8f58b63dfd33f4bec32fc001662c705c002))
+* **vuln:** don't skip packages covered by a driver's own advisory feed ([#10980](https://github.com/aquasecurity/trivy/issues/10980)) ([86acabe](https://github.com/aquasecurity/trivy/commit/86acabe7c3357d3e0d5a7241a37f2b5de23bc0e5))
+
 ## [0.72.0](https://github.com/aquasecurity/trivy/compare/v0.71.0...v0.72.0) (2026-06-30)
 
 

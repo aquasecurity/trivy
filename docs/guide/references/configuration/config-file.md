@@ -375,6 +375,7 @@ license:
    - CC0-1.0
    - Unlicense
    - 0BSD
+   - MIT-0
 
 ```
 ## Misconfiguration options
@@ -612,6 +613,9 @@ scan:
 
   # Same as '--file-patterns'
   file-patterns: []
+
+  maven:
+    mirrors: []
 
   # Same as '--offline-scan'
   offline: false

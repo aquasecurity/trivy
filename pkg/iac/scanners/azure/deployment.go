@@ -1,7 +1,8 @@
 package azure
 
 import (
-	"os"
+	"slices"
+	"strings"
 
 	"github.com/aquasecurity/trivy/pkg/iac/types"
 )
@@ -77,103 +78,76 @@ func (r *Resource) GetResourcesByType(t string) []Resource {
 	return resources
 }
 
-func (d *Deployment) GetParameter(parameterName string) any {
-
-	for _, parameter := range d.Parameters {
-		if parameter.Name == parameterName {
-			return parameter.Value.Raw()
-		}
-	}
-	return nil
-}
-
-func (d *Deployment) GetVariable(variableName string) any {
-
-	for _, variable := range d.Variables {
-		if variable.Name == variableName {
-			return variable.Value.Raw()
-		}
-	}
-	return nil
-}
-
-func (d *Deployment) GetEnvVariable(envVariableName string) any {
-
-	if envVariable, exists := os.LookupEnv(envVariableName); exists {
-		return envVariable
-	}
-	return nil
-}
-
-func (d *Deployment) GetOutput(outputName string) any {
-
-	for _, output := range d.Outputs {
-		if output.Name == outputName {
-			return output.Value.Raw()
-		}
-	}
-	return nil
-}
-
-func (d *Deployment) GetDeployment() any {
-
-	type template struct {
-		Schema         string         `json:"$schema"`
-		ContentVersion string         `json:"contentVersion"`
-		Parameters     map[string]any `json:"parameters"`
-		Variables      map[string]any `json:"variables"`
-		Resources      []any          `json:"resources"`
-		Outputs        map[string]any `json:"outputs"`
-	}
-
-	type templateLink struct {
-		URI string `json:"uri"`
-	}
-
-	type properties struct {
-		TemplateLink      templateLink   `json:"templateLink"`
-		Template          template       `json:"template"`
-		TemplateHash      string         `json:"templateHash"`
-		Parameters        map[string]any `json:"parameters"`
-		Mode              string         `json:"mode"`
-		ProvisioningState string         `json:"provisioningState"`
-	}
-
-	deploymentShell := struct {
-		Name       string     `json:"name"`
-		Properties properties `json:"properties"`
-	}{
-		Name: "Placeholder Deployment",
-		Properties: properties{
-			TemplateLink: templateLink{
-				URI: "https://placeholder.com",
-			},
-			Template: template{
-				Schema:         "https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
-				ContentVersion: "",
-				Parameters:     make(map[string]any),
-				Variables:      make(map[string]any),
-				Resources:      make([]any, 0),
-				Outputs:        make(map[string]any),
-			},
-		},
-	}
-
-	for _, parameter := range d.Parameters {
-		deploymentShell.Properties.Template.Parameters[parameter.Name] = parameter.Value.Raw()
-	}
-
-	for _, variable := range d.Variables {
-		deploymentShell.Properties.Template.Variables[variable.Name] = variable.Value.Raw()
-	}
-
+// GetChildResources returns the resources of childType under parent. It
+// searches parent and the top-level resources named "<parent>/...", including
+// everything nested in them. childType is a full type or one relative to the
+// parent's type, such as "blobServices/containers". Types match
+// case-insensitively.
+//
+// GetChildResources skips a top-level resource when its name or the parent's
+// name is an expression, because the parser does not evaluate expressions.
+func (d *Deployment) GetChildResources(parent Resource, childType string) []Resource {
+	parentType := parent.Type.AsString()
+	fullType := qualifyType(parentType, childType)
+	resources := nestedResources(parent.Resources, parentType, fullType)
 	for _, resource := range d.Resources {
-		deploymentShell.Properties.Template.Resources = append(deploymentShell.Properties.Template.Resources, resource)
+		if isSubpath(resource.Type.AsString(), parentType) &&
+			isSubpath(resource.Name.AsString(), parent.Name.AsString()) {
+			resources = append(resources, nestedResources([]Resource{resource}, parentType, fullType)...)
+		}
 	}
+	return resources
+}
 
-	for _, output := range d.Outputs {
-		deploymentShell.Properties.Template.Outputs[output.Name] = output.Value.Raw()
+// GetOrphanResources returns the resources of childType whose parent of
+// parentType is not found in the deployment, for example because the name of
+// the child or the parent is an expression. childType is either a full type or
+// a type relative to parentType.
+func (d *Deployment) GetOrphanResources(parentType, childType string) []Resource {
+	fullType := qualifyType(parentType, childType)
+	parents := d.GetResourcesByType(parentType)
+	var orphans []Resource
+	for _, resource := range d.Resources {
+		if !isSubpath(resource.Type.AsString(), parentType) {
+			continue
+		}
+		hasParent := slices.ContainsFunc(parents, func(parent Resource) bool {
+			return isSubpath(resource.Name.AsString(), parent.Name.AsString())
+		})
+		if !hasParent {
+			orphans = append(orphans, nestedResources([]Resource{resource}, parentType, fullType)...)
+		}
 	}
+	return orphans
+}
 
-	return deploymentShell
+func nestedResources(resources []Resource, parentType, fullType string) []Resource {
+	var found []Resource
+	for _, resource := range resources {
+		typ := qualifyType(parentType, resource.Type.AsString())
+		if strings.EqualFold(typ, fullType) {
+			found = append(found, resource)
+		}
+		found = append(found, nestedResources(resource.Resources, typ, fullType)...)
+	}
+	return found
+}
+
+// qualifyType returns the full type of a resource declared with typ under a
+// parent of parentType. A full type starts with a resource provider namespace,
+// such as Microsoft.Storage, and only namespaces contain a dot.
+func qualifyType(parentType, typ string) string {
+	namespace, _, _ := strings.Cut(typ, "/")
+	if strings.Contains(namespace, ".") {
+		return typ
+	}
+	return parentType + "/" + typ
+}
+
+// isSubpath reports whether path continues parent with "/" and at least one
+// more character, ignoring case. An empty parent, such as the name of an
+// expression, contains no paths.
+func isSubpath(path, parent string) bool {
+	prefix := parent + "/"
+	return parent != "" && len(path) > len(prefix) && strings.EqualFold(path[:len(prefix)], prefix)
 }

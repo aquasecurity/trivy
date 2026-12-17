@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/go-viper/mapstructure/v2"
 	"github.com/samber/lo"
 	"github.com/spf13/cast"
 	"github.com/spf13/cobra"
@@ -30,7 +31,7 @@ import (
 )
 
 type FlagType interface {
-	int | string | []string | bool | time.Duration | float64 | map[string][]string
+	int | string | []string | bool | time.Duration | float64 | map[string][]string | []MavenMirror
 }
 
 type Flag[T FlagType] struct {
@@ -113,7 +114,8 @@ func (f *Flag[T]) Parse() error {
 
 	value, ok := f.cast(v).(T)
 	if !ok {
-		return xerrors.Errorf("failed to parse flag %s", f.Name)
+		// Config-only flags have no name, so the config file key is the only locator.
+		return xerrors.Errorf("failed to parse flag %s", lo.Ternary(f.Name != "", f.Name, f.ConfigName))
 	}
 
 	if f.ValueNormalize != nil {
@@ -178,6 +180,14 @@ func (f *Flag[T]) cast(val any) any {
 		return cast.ToDuration(val)
 	case map[string][]string:
 		return cast.ToStringMapStringSlice(val)
+	case []MavenMirror:
+		// cast doesn't support structs, so the config file value is decoded here.
+		var mirrors []MavenMirror
+		if err := mapstructure.Decode(val, &mirrors); err != nil {
+			// Parse turns the nil into an error, as the cast to T fails.
+			return nil
+		}
+		return mirrors
 	case []string:
 		if s, ok := val.(string); ok && strings.Contains(s, ",") {
 			// Split environmental variables by comma as it is not done by viper.
@@ -439,6 +449,9 @@ type Options struct {
 	usedFlags []Flagger
 }
 
+// cryptoFormats are the formats that show cryptographic assets or their findings.
+var cryptoFormats = slices.Concat([]types.Format{types.FormatCycloneDX}, types.CryptoFindingsFormats)
+
 // Align takes consistency of options
 func (o *Options) Align(f *Flags) error {
 	if scanFlagGroup, ok := findFlagGroup[*ScanFlagGroup](f); ok && scanFlagGroup.Scanners != nil {
@@ -478,6 +491,15 @@ func (o *Options) Align(f *Flags) error {
 		}
 	}
 
+	if o.Scanners.Enabled(types.CryptoScanner) && !slices.Contains(cryptoFormats, o.Format) {
+		return xerrors.Errorf("'--scanners crypto' can only be used with '--format cyclonedx', '--format json' or '--format table'")
+	}
+
+	// A remote SBOM replaces layer analysis, so cryptographic assets would not be collected
+	if o.Scanners.Enabled(types.CryptoScanner) && len(o.SBOMSources) > 0 {
+		return xerrors.Errorf("'--scanners crypto' cannot be used with '--sbom-sources'")
+	}
+
 	return nil
 }
 
@@ -512,6 +534,7 @@ func (o *Options) ScanOpts() types.ScanOptions {
 		ScanRemovedPackages: o.ScanRemovedPkgs,     // this is valid only for 'image' subcommand
 		LicenseCategories:   o.LicenseCategories,
 		LicenseFull:         o.LicenseFull,
+		CryptoChecks:        slices.Contains(types.CryptoFindingsFormats, o.Format),
 		FilePatterns:        o.FilePatterns,
 		IncludeDevDeps:      o.IncludeDevDeps,
 		Distro:              o.Distro,
@@ -684,7 +707,8 @@ func (f *Flags) Usages(cmd *cobra.Command) string {
 		}
 
 		fmt.Fprintf(&usages, "%s Flags\n", group.Name())
-		usages.WriteString(flags.FlagUsages() + "\n")
+		usages.WriteString(flags.FlagUsages())
+		usages.WriteByte('\n')
 	}
 	return strings.TrimSpace(usages.String())
 }

@@ -42,7 +42,8 @@ import (
 
 var update = flag.Bool("update", false, "update golden files")
 
-const SPDXSchema = "https://raw.githubusercontent.com/spdx/spdx-spec/support/v%s/schemas/spdx-schema.json"
+// Pin schemas to release tags so upstream branch changes do not affect validation.
+const SPDXSchema = "https://raw.githubusercontent.com/spdx/spdx-spec/v%s/schemas/spdx-schema.json"
 
 // Golden file paths
 const (
@@ -68,6 +69,8 @@ const (
 	goldenCentOS7                     = "testdata/centos-7.json.golden"
 	goldenCentOS7IgnoreUnfixed        = "testdata/centos-7-ignore-unfixed.json.golden"
 	goldenCentOS7Medium               = "testdata/centos-7-medium.json.golden"
+	goldenCryptoCDX                   = "testdata/crypto.cdx.json.golden"
+	goldenCryptoJSON                  = "testdata/crypto.json.golden"
 	goldenDebianBuster                = "testdata/debian-buster.json.golden"
 	goldenDebianBusterIgnoreUnfixed   = "testdata/debian-buster-ignore-unfixed.json.golden"
 	goldenDebianStretch               = "testdata/debian-stretch.json.golden"
@@ -84,6 +87,7 @@ const (
 	goldenOracleLinux8                = "testdata/oraclelinux-8.json.golden"
 	goldenPhoton30                    = "testdata/photon-30.json.golden"
 	goldenPom                         = "testdata/pom.json.golden"
+	goldenRapidFortUbuntu2204         = "testdata/rapidfort-ubuntu-2204.json.golden"
 	goldenRockyLinux8                 = "testdata/rockylinux-8.json.golden"
 	goldenSecrets                     = "testdata/secrets.json.golden"
 	goldenSecretsASFF                 = "testdata/secrets.asff.golden"
@@ -109,6 +113,7 @@ const (
 	goldenDockerfileFilePattern                  = "testdata/dockerfile_file_pattern.json.golden"
 	goldenDotNet                                 = "testdata/dotnet.json.golden"
 	goldenGoMod                                  = "testdata/gomod.json.golden"
+	goldenGoModCycloneDX                         = "testdata/gomod-cyclonedx.json.golden"
 	goldenGoModSkip                              = "testdata/gomod-skip.json.golden"
 	goldenGoModVEX                               = "testdata/gomod-vex.json.golden"
 	goldenGradle                                 = "testdata/gradle.json.golden"
@@ -308,13 +313,19 @@ func readCycloneDX(t *testing.T, filePath string) *cdx.BOM {
 			return (*bom.Components)[i].Name < (*bom.Components)[j].Name
 		})
 		for i := range *bom.Components {
-			sort.Slice(*(*bom.Components)[i].Properties, func(ii, jj int) bool {
-				return (*(*bom.Components)[i].Properties)[ii].Name < (*(*bom.Components)[i].Properties)[jj].Name
+			properties := (*bom.Components)[i].Properties
+			if properties == nil {
+				continue
+			}
+			sort.Slice(*properties, func(ii, jj int) bool {
+				return (*properties)[ii].Name < (*properties)[jj].Name
 			})
 		}
-		sort.Slice(*bom.Vulnerabilities, func(i, j int) bool {
-			return (*bom.Vulnerabilities)[i].ID < (*bom.Vulnerabilities)[j].ID
-		})
+		if bom.Vulnerabilities != nil {
+			sort.Slice(*bom.Vulnerabilities, func(i, j int) bool {
+				return (*bom.Vulnerabilities)[i].ID < (*bom.Vulnerabilities)[j].ID
+			})
+		}
 	}
 
 	return bom
