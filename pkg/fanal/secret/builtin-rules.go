@@ -74,6 +74,7 @@ var (
 	CategoryAzure                = types.SecretRuleCategory("Azure")
 	CategoryMaven                = types.SecretRuleCategory("Maven")
 	CategoryOpenAI               = types.SecretRuleCategory("OpenAI")
+	CategoryTailscale            = types.SecretRuleCategory("Tailscale")
 )
 
 // Reusable regex patterns
@@ -1069,5 +1070,57 @@ var builtinRules = []Rule{
 		Regex:           MustCompileWithBoundaries(`?P<secret>ek_[a-f0-9]{32}`),
 		SecretGroupName: "secret",
 		Keywords:        []string{"ek_"},
+	},
+	// Tailscale keys. Every generated key is case-sensitive and has the form
+	// `tskey-<type>-<id>CNTRL-<secret>`. The type is one of the prefixes in
+	// https://tailscale.com/kb/1277/key-prefixes (api, auth, client, scim, webhook).
+	// CNTRL is the discriminator, so a bare prefix does not match, and the wide
+	// length range does not raise false-positive risk. The bounds cover the
+	// documented example (7-char id, 18-char secret) and the longer keys of the
+	// same shape. The prefixes are distinct literals, so the rules do not overlap.
+	{
+		ID:              "tailscale-api-key",
+		Category:        CategoryTailscale,
+		Title:           "Tailscale API Access Token",
+		Severity:        "CRITICAL",
+		Regex:           MustCompileWithBoundaries(`?P<secret>tskey-api-[A-Za-z0-9]{4,32}CNTRL-[A-Za-z0-9]{18,80}`),
+		SecretGroupName: "secret",
+		Keywords:        []string{"tskey-api-"},
+	},
+	{
+		ID:              "tailscale-auth-key",
+		Category:        CategoryTailscale,
+		Title:           "Tailscale Auth Key",
+		Severity:        "CRITICAL",
+		Regex:           MustCompileWithBoundaries(`?P<secret>tskey-auth-[A-Za-z0-9]{4,32}CNTRL-[A-Za-z0-9]{18,80}`),
+		SecretGroupName: "secret",
+		Keywords:        []string{"tskey-auth-"},
+	},
+	{
+		ID:              "tailscale-oauth-client-key",
+		Category:        CategoryTailscale,
+		Title:           "Tailscale OAuth Client Key",
+		Severity:        "CRITICAL",
+		Regex:           MustCompileWithBoundaries(`?P<secret>tskey-client-[A-Za-z0-9]{4,32}CNTRL-[A-Za-z0-9]{18,80}`),
+		SecretGroupName: "secret",
+		Keywords:        []string{"tskey-client-"},
+	},
+	{
+		ID:              "tailscale-scim-key",
+		Category:        CategoryTailscale,
+		Title:           "Tailscale SCIM Key",
+		Severity:        "CRITICAL",
+		Regex:           MustCompileWithBoundaries(`?P<secret>tskey-scim-[A-Za-z0-9]{4,32}CNTRL-[A-Za-z0-9]{18,80}`),
+		SecretGroupName: "secret",
+		Keywords:        []string{"tskey-scim-"},
+	},
+	{
+		ID:              "tailscale-webhook-key",
+		Category:        CategoryTailscale,
+		Title:           "Tailscale Webhook Key",
+		Severity:        "CRITICAL",
+		Regex:           MustCompileWithBoundaries(`?P<secret>tskey-webhook-[A-Za-z0-9]{4,32}CNTRL-[A-Za-z0-9]{18,80}`),
+		SecretGroupName: "secret",
+		Keywords:        []string{"tskey-webhook-"},
 	},
 }
