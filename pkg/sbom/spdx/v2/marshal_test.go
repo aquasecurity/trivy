@@ -1,4 +1,4 @@
-package spdx_test
+package v2_test
 
 import (
 	"hash/fnv"
@@ -9,8 +9,8 @@ import (
 	v1 "github.com/google/go-containerregistry/pkg/v1"
 	"github.com/mitchellh/hashstructure/v2"
 	"github.com/package-url/packageurl-go"
-	"github.com/spdx/tools-golang/spdx"
 	"github.com/spdx/tools-golang/spdx/v2/common"
+	"github.com/spdx/tools-golang/spdx/v2/v2_3"
 	"github.com/spdx/tools-golang/spdxlib"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,18 +20,18 @@ import (
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/report"
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
-	tspdx "github.com/aquasecurity/trivy/pkg/sbom/spdx"
+	tspdx "github.com/aquasecurity/trivy/pkg/sbom/spdx/v2"
 	"github.com/aquasecurity/trivy/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/uuid"
 )
 
-func annotation(t *testing.T, comment string) spdx.Annotation {
+func annotation(t *testing.T, comment string) v2_3.Annotation {
 	t.Helper()
 
-	return spdx.Annotation{
+	return v2_3.Annotation{
 		AnnotationDate: "2021-08-25T12:20:30Z",
-		AnnotationType: spdx.CategoryOther,
-		Annotator: spdx.Annotator{
+		AnnotationType: common.CategoryOther,
+		Annotator: common.Annotator{
 			Annotator:     "trivy-0.56.2",
 			AnnotatorType: tspdx.PackageAnnotatorToolField,
 		},
@@ -64,7 +64,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 	testCases := []struct {
 		name        string
 		inputReport types.Report
-		wantSBOM    *spdx.Document
+		wantSBOM    *v2_3.Document
 	}{
 		{
 			name: "happy path for container scan",
@@ -196,13 +196,13 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:       spdx.Version,
-				DataLicense:       spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:       v2_3.Version,
+				DataLicense:       v2_3.DataLicense,
 				SPDXIdentifier:    "DOCUMENT",
 				DocumentName:      "rails:latest",
 				DocumentNamespace: "http://trivy.dev/container_image/rails:latest-3ff14136-e09f-4df9-80ea-000000000009",
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -215,43 +215,43 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 					Created: "2021-08-25T12:20:30Z",
 				},
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Application-9f48cdd13858abaf"),
+						PackageSPDXIdentifier:   common.ElementID("Application-9f48cdd13858abaf"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "app/Gemfile.lock",
 						PrimaryPackagePurpose:   tspdx.PackagePurposeApplication,
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "Class: lang-pkgs"),
 							annotation(t, "Type: bundler"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Application-692290f4b2235359"),
+						PackageSPDXIdentifier:   common.ElementID("Application-692290f4b2235359"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "app/subproject/Gemfile.lock",
 						PrimaryPackagePurpose:   tspdx.PackagePurposeApplication,
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "Class: lang-pkgs"),
 							annotation(t, "Type: bundler"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("ContainerImage-9396d894cd0cb6cb"),
+						PackageSPDXIdentifier:   common.ElementID("ContainerImage-9396d894cd0cb6cb"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "rails:latest",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
 								Locator:  "pkg:oci/rails@sha256:a27fd8080b517143cbbbab9dfb7c8571c40d67d534bbdee55bd6c473f432b177?arch=arm64&repository_url=index.docker.io%2Flibrary%2Frails",
 							},
 						},
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "DiffID: sha256:d871dadfb37b53ef1ca45be04fc527562b91989991a8f545345ae3be0b93f92a"),
 							annotation(t, "ImageID: sha256:5d0da3dc976460b72c77d94c8a1ad043720b0416bfc16c52c45d4847e53fadb6"),
 							annotation(t, "Labels:vendor: aquasecurity"),
@@ -265,16 +265,16 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageLicenseDeclared:  "NOASSERTION",
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-b8d4663e6d412e7"),
+						PackageSPDXIdentifier:   common.ElementID("Package-b8d4663e6d412e7"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "actioncontroller",
 						PackageVersion:          "7.0.1",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgType: bundler"),
 						},
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -282,20 +282,20 @@ func TestMarshaler_Marshal(t *testing.T) {
 							},
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						PackageSourceInfo:     "package found in: app/subproject/Gemfile.lock",
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-3b51e821f6796568"),
+						PackageSPDXIdentifier:   common.ElementID("Package-3b51e821f6796568"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "actionpack",
 						PackageVersion:          "7.0.1",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgType: bundler"),
 						},
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -303,20 +303,20 @@ func TestMarshaler_Marshal(t *testing.T) {
 							},
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						PackageSourceInfo:     "package found in: app/subproject/Gemfile.lock",
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-fb5630bc7d55a21c"),
+						PackageSPDXIdentifier:   common.ElementID("Package-fb5630bc7d55a21c"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "actionpack",
 						PackageVersion:          "7.0.1",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgType: bundler"),
 						},
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -324,26 +324,26 @@ func TestMarshaler_Marshal(t *testing.T) {
 							},
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						PackageSourceInfo:     "package found in: app/Gemfile.lock",
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-5d43902b18ed2e2c"),
+						PackageSPDXIdentifier:   common.ElementID("Package-5d43902b18ed2e2c"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "binutils",
 						PackageVersion:          "2.30-93.el8",
 						PackageLicenseConcluded: "GPL-3.0-or-later",
 						PackageLicenseDeclared:  "GPL-3.0-or-later",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgType: centos"),
 							annotation(t, "SourcedDigest: rpm-sigmd5:md5:7459cec61bb4d1b0ca8107e25e0dd005"),
 							annotation(t, "SourcedDigest: unknown:sha256:cf7b0f1d1a1e9b3e5b6b7e8f9a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3"),
 						},
-						PackageSupplier: &spdx.Supplier{
+						PackageSupplier: &common.Supplier{
 							SupplierType: tspdx.PackageSupplierOrganization,
 							Supplier:     "CentOS",
 						},
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -364,58 +364,58 @@ func TestMarshaler_Marshal(t *testing.T) {
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("OperatingSystem-20f7fa3049cc748c"),
+						PackageSPDXIdentifier:   common.ElementID("OperatingSystem-20f7fa3049cc748c"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "centos",
 						PackageVersion:          "8.3.2011",
 						PrimaryPackagePurpose:   tspdx.PackagePurposeOS,
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "Class: os-pkgs"),
 							annotation(t, "Type: centos"),
 						},
 					},
 				},
-				Relationships: []*spdx.Relationship{
+				Relationships: []*v2_3.Relationship{
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Application-692290f4b2235359"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-3b51e821f6796568"},
+						RefA:         common.DocElementID{ElementRefID: "Application-692290f4b2235359"},
+						RefB:         common.DocElementID{ElementRefID: "Package-3b51e821f6796568"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Application-692290f4b2235359"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-b8d4663e6d412e7"},
+						RefA:         common.DocElementID{ElementRefID: "Application-692290f4b2235359"},
+						RefB:         common.DocElementID{ElementRefID: "Package-b8d4663e6d412e7"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Application-9f48cdd13858abaf"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-fb5630bc7d55a21c"},
+						RefA:         common.DocElementID{ElementRefID: "Application-9f48cdd13858abaf"},
+						RefB:         common.DocElementID{ElementRefID: "Package-fb5630bc7d55a21c"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "ContainerImage-9396d894cd0cb6cb"},
-						RefB:         spdx.DocElementID{ElementRefID: "Application-692290f4b2235359"},
+						RefA:         common.DocElementID{ElementRefID: "ContainerImage-9396d894cd0cb6cb"},
+						RefB:         common.DocElementID{ElementRefID: "Application-692290f4b2235359"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "ContainerImage-9396d894cd0cb6cb"},
-						RefB:         spdx.DocElementID{ElementRefID: "Application-9f48cdd13858abaf"},
+						RefA:         common.DocElementID{ElementRefID: "ContainerImage-9396d894cd0cb6cb"},
+						RefB:         common.DocElementID{ElementRefID: "Application-9f48cdd13858abaf"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "ContainerImage-9396d894cd0cb6cb"},
-						RefB:         spdx.DocElementID{ElementRefID: "OperatingSystem-20f7fa3049cc748c"},
+						RefA:         common.DocElementID{ElementRefID: "ContainerImage-9396d894cd0cb6cb"},
+						RefB:         common.DocElementID{ElementRefID: "OperatingSystem-20f7fa3049cc748c"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
-						RefB:         spdx.DocElementID{ElementRefID: "ContainerImage-9396d894cd0cb6cb"},
+						RefA:         common.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         common.DocElementID{ElementRefID: "ContainerImage-9396d894cd0cb6cb"},
 						Relationship: "DESCRIBES",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "OperatingSystem-20f7fa3049cc748c"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-5d43902b18ed2e2c"},
+						RefA:         common.DocElementID{ElementRefID: "OperatingSystem-20f7fa3049cc748c"},
+						RefB:         common.DocElementID{ElementRefID: "Package-5d43902b18ed2e2c"},
 						Relationship: "CONTAINS",
 					},
 				},
@@ -532,13 +532,13 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:       spdx.Version,
-				DataLicense:       spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:       v2_3.Version,
+				DataLicense:       v2_3.DataLicense,
 				SPDXIdentifier:    "DOCUMENT",
 				DocumentName:      "centos:latest",
 				DocumentNamespace: "http://trivy.dev/container_image/centos:latest-3ff14136-e09f-4df9-80ea-000000000006",
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -551,12 +551,12 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 					Created: "2021-08-25T12:20:30Z",
 				},
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
 						PackageName:             "centos:latest",
 						PackageSPDXIdentifier:   "ContainerImage-413bfede37ad01fc",
 						PackageDownloadLocation: "NONE",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "ImageID: sha256:5d0da3dc976460b72c77d94c8a1ad043720b0416bfc16c52c45d4847e53fadb6"),
 							annotation(t, "RepoTag: centos:latest"),
 							annotation(t, "SchemaVersion: 2"),
@@ -567,17 +567,17 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageLicenseDeclared:  "NOASSERTION",
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-40c4059fe08523bf"),
+						PackageSPDXIdentifier:   common.ElementID("Package-40c4059fe08523bf"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "acl",
 						PackageVersion:          "1:2.2.53-1.el8",
 						PackageLicenseConcluded: "GPL-2.0-or-later",
 						PackageLicenseDeclared:  "GPL-2.0-or-later",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgType: centos"),
 							annotation(t, "SourcedDigest: unknown:md5:483792b8b5f9eb8be7dc4407733118d0"),
 						},
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -586,7 +586,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 						},
 						PackageSourceInfo:     "built package from: acl 1:2.2.53-1.el8",
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						PackageChecksums: []common.Checksum{
 							{
 								Algorithm: common.MD5,
@@ -595,78 +595,78 @@ func TestMarshaler_Marshal(t *testing.T) {
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-69f68dd639314edd"),
+						PackageSPDXIdentifier:   common.ElementID("Package-69f68dd639314edd"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "actionpack",
 						PackageVersion:          "7.0.1",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
 								Locator:  "pkg:gem/actionpack@7.0.1",
 							},
 						},
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "LayerDiffID: sha256:ccb64cf0b7ba2e50741d0b64cae324eb5de3b1e2f580bbf177e721b67df38488"),
 							annotation(t, "PkgType: gemspec"),
 							annotation(t, "SourcedDigest: unknown:sha512:bf690311ee7b95e713ba568322e3533f2dd1cb880b189e99d4edef13592b81764daec43e2c54c61d5c558dc5cfb35ecb85b65519e74026ff17675b6f8f916f4a"),
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						FilesAnalyzed:         true,
-						PackageVerificationCode: &spdx.PackageVerificationCode{
+						PackageVerificationCode: &common.PackageVerificationCode{
 							Value: "da39a3ee5e6b4b0d3255bfef95601890afd80709",
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-da2cda24d2ecbfe6"),
+						PackageSPDXIdentifier:   common.ElementID("Package-da2cda24d2ecbfe6"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "actionpack",
 						PackageVersion:          "7.0.1",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
 								Locator:  "pkg:gem/actionpack@7.0.1",
 							},
 						},
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "LayerDiffID: sha256:ccb64cf0b7ba2e50741d0b64cae324eb5de3b1e2f580bbf177e721b67df38488"),
 							annotation(t, "PkgType: gemspec"),
 							annotation(t, "SourcedDigest: unknown:sha1:d2f9f9aed5161f6e4116a3f9573f41cd832f137c"),
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						FilesAnalyzed:         true,
-						PackageVerificationCode: &spdx.PackageVerificationCode{
+						PackageVerificationCode: &common.PackageVerificationCode{
 							Value: "c7526b18eaaeb410e82cb0da9288dd02b38ea171",
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("OperatingSystem-20f7fa3049cc748c"),
+						PackageSPDXIdentifier:   common.ElementID("OperatingSystem-20f7fa3049cc748c"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "centos",
 						PackageVersion:          "8.3.2011",
 						PrimaryPackagePurpose:   tspdx.PackagePurposeOS,
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "Class: os-pkgs"),
 							annotation(t, "Type: centos"),
 						},
 					},
 				},
-				Files: []*spdx.File{
+				Files: []*v2_3.File{
 					{
 						FileSPDXIdentifier: "File-fa42187221d0d0a8",
 						FileName:           "tools/project-doe/specifications/actionpack.gemspec",
-						Checksums: []spdx.Checksum{
+						Checksums: []common.Checksum{
 							{
-								Algorithm: spdx.SHA512,
+								Algorithm: common.SHA512,
 								Value:     "bf690311ee7b95e713ba568322e3533f2dd1cb880b189e99d4edef13592b81764daec43e2c54c61d5c558dc5cfb35ecb85b65519e74026ff17675b6f8f916f4a",
 							},
 						},
@@ -674,48 +674,48 @@ func TestMarshaler_Marshal(t *testing.T) {
 					{
 						FileSPDXIdentifier: "File-6a540784b0dc6d55",
 						FileName:           "tools/project-john/specifications/actionpack.gemspec",
-						Checksums: []spdx.Checksum{
+						Checksums: []common.Checksum{
 							{
-								Algorithm: spdx.SHA1,
+								Algorithm: common.SHA1,
 								Value:     "d2f9f9aed5161f6e4116a3f9573f41cd832f137c",
 							},
 						},
 					},
 				},
-				Relationships: []*spdx.Relationship{
+				Relationships: []*v2_3.Relationship{
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "ContainerImage-413bfede37ad01fc"},
-						RefB:         spdx.DocElementID{ElementRefID: "OperatingSystem-20f7fa3049cc748c"},
+						RefA:         common.DocElementID{ElementRefID: "ContainerImage-413bfede37ad01fc"},
+						RefB:         common.DocElementID{ElementRefID: "OperatingSystem-20f7fa3049cc748c"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "ContainerImage-413bfede37ad01fc"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-69f68dd639314edd"},
+						RefA:         common.DocElementID{ElementRefID: "ContainerImage-413bfede37ad01fc"},
+						RefB:         common.DocElementID{ElementRefID: "Package-69f68dd639314edd"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "ContainerImage-413bfede37ad01fc"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-da2cda24d2ecbfe6"},
+						RefA:         common.DocElementID{ElementRefID: "ContainerImage-413bfede37ad01fc"},
+						RefB:         common.DocElementID{ElementRefID: "Package-da2cda24d2ecbfe6"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
-						RefB:         spdx.DocElementID{ElementRefID: "ContainerImage-413bfede37ad01fc"},
+						RefA:         common.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         common.DocElementID{ElementRefID: "ContainerImage-413bfede37ad01fc"},
 						Relationship: "DESCRIBES",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "OperatingSystem-20f7fa3049cc748c"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-40c4059fe08523bf"},
+						RefA:         common.DocElementID{ElementRefID: "OperatingSystem-20f7fa3049cc748c"},
+						RefB:         common.DocElementID{ElementRefID: "Package-40c4059fe08523bf"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Package-69f68dd639314edd"},
-						RefB:         spdx.DocElementID{ElementRefID: "File-fa42187221d0d0a8"},
+						RefA:         common.DocElementID{ElementRefID: "Package-69f68dd639314edd"},
+						RefB:         common.DocElementID{ElementRefID: "File-fa42187221d0d0a8"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Package-da2cda24d2ecbfe6"},
-						RefB:         spdx.DocElementID{ElementRefID: "File-6a540784b0dc6d55"},
+						RefA:         common.DocElementID{ElementRefID: "Package-da2cda24d2ecbfe6"},
+						RefB:         common.DocElementID{ElementRefID: "File-6a540784b0dc6d55"},
 						Relationship: "CONTAINS",
 					},
 				},
@@ -771,13 +771,13 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:       spdx.Version,
-				DataLicense:       spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:       v2_3.Version,
+				DataLicense:       v2_3.DataLicense,
 				SPDXIdentifier:    "DOCUMENT",
 				DocumentName:      "masahiro331/CVE-2021-41098",
 				DocumentNamespace: "http://trivy.dev/filesystem/masahiro331/CVE-2021-41098-3ff14136-e09f-4df9-80ea-000000000006",
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -790,39 +790,39 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 					Created: "2021-08-25T12:20:30Z",
 				},
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Application-ed046c4a6b4da30f"),
+						PackageSPDXIdentifier:   common.ElementID("Application-ed046c4a6b4da30f"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "Gemfile.lock",
 						PrimaryPackagePurpose:   tspdx.PackagePurposeApplication,
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "Class: lang-pkgs"),
 							annotation(t, "Type: bundler"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Application-800d9e6e0f88ab3a"),
+						PackageSPDXIdentifier:   common.ElementID("Application-800d9e6e0f88ab3a"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "pom.xml",
 						PrimaryPackagePurpose:   tspdx.PackagePurposeApplication,
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "Class: lang-pkgs"),
 							annotation(t, "Type: pom"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-e78eaf94802a53dc"),
+						PackageSPDXIdentifier:   common.ElementID("Package-e78eaf94802a53dc"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "actioncable",
 						PackageVersion:          "6.1.4.1",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -830,20 +830,20 @@ func TestMarshaler_Marshal(t *testing.T) {
 							},
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						PackageSourceInfo:     "package found in: Gemfile.lock",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgType: bundler"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-69cd7625c68537c7"),
+						PackageSPDXIdentifier:   common.ElementID("Package-69cd7625c68537c7"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "com.example:example",
 						PackageVersion:          "1.0.0",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -851,18 +851,18 @@ func TestMarshaler_Marshal(t *testing.T) {
 							},
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						PackageSourceInfo:     "package found in: pom.xml",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgID: com.example:example:1.0.0::abcdef1234567001"),
 							annotation(t, "PkgType: pom"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Filesystem-5af0f1f08c20909a"),
+						PackageSPDXIdentifier:   common.ElementID("Filesystem-5af0f1f08c20909a"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "masahiro331/CVE-2021-41098",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "SchemaVersion: 2"),
 						},
 						PrimaryPackagePurpose:   tspdx.PackagePurposeSource,
@@ -870,30 +870,30 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageLicenseDeclared:  "NOASSERTION",
 					},
 				},
-				Relationships: []*spdx.Relationship{
+				Relationships: []*v2_3.Relationship{
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Application-800d9e6e0f88ab3a"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-69cd7625c68537c7"},
+						RefA:         common.DocElementID{ElementRefID: "Application-800d9e6e0f88ab3a"},
+						RefB:         common.DocElementID{ElementRefID: "Package-69cd7625c68537c7"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Application-ed046c4a6b4da30f"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-e78eaf94802a53dc"},
+						RefA:         common.DocElementID{ElementRefID: "Application-ed046c4a6b4da30f"},
+						RefB:         common.DocElementID{ElementRefID: "Package-e78eaf94802a53dc"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
-						RefB:         spdx.DocElementID{ElementRefID: "Filesystem-5af0f1f08c20909a"},
+						RefA:         common.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         common.DocElementID{ElementRefID: "Filesystem-5af0f1f08c20909a"},
 						Relationship: "DESCRIBES",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Filesystem-5af0f1f08c20909a"},
-						RefB:         spdx.DocElementID{ElementRefID: "Application-800d9e6e0f88ab3a"},
+						RefA:         common.DocElementID{ElementRefID: "Filesystem-5af0f1f08c20909a"},
+						RefB:         common.DocElementID{ElementRefID: "Application-800d9e6e0f88ab3a"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Filesystem-5af0f1f08c20909a"},
-						RefB:         spdx.DocElementID{ElementRefID: "Application-ed046c4a6b4da30f"},
+						RefA:         common.DocElementID{ElementRefID: "Filesystem-5af0f1f08c20909a"},
+						RefB:         common.DocElementID{ElementRefID: "Application-ed046c4a6b4da30f"},
 						Relationship: "CONTAINS",
 					},
 				},
@@ -936,13 +936,13 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:       spdx.Version,
-				DataLicense:       spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:       v2_3.Version,
+				DataLicense:       v2_3.DataLicense,
 				SPDXIdentifier:    "DOCUMENT",
 				DocumentName:      "pom.xml",
 				DocumentNamespace: "http://trivy.dev/filesystem/pom.xml-3ff14136-e09f-4df9-80ea-000000000004",
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -955,27 +955,27 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 					Created: "2021-08-25T12:20:30Z",
 				},
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Application-800d9e6e0f88ab3a"),
+						PackageSPDXIdentifier:   common.ElementID("Application-800d9e6e0f88ab3a"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "pom.xml",
 						PrimaryPackagePurpose:   tspdx.PackagePurposeApplication,
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "Class: lang-pkgs"),
 							annotation(t, "Type: pom"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-69cd7625c68537c7"),
+						PackageSPDXIdentifier:   common.ElementID("Package-69cd7625c68537c7"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "com.example:example",
 						PackageVersion:          "1.0.0",
 						PackageLicenseConcluded: "LicenseRef-14b1606fb243e2b6 AND (BSD-4-Clause OR LGPL-2.0-only) AND LicenseRef-77bdf77d8292ce5b AND AFL-3.0 WITH Autoconf-exception-3.0 AND LicenseRef-229659393343e160 AND LicenseRef-a8d01765900624d3",
 						PackageLicenseDeclared:  "LicenseRef-14b1606fb243e2b6 AND (BSD-4-Clause OR LGPL-2.0-only) AND LicenseRef-77bdf77d8292ce5b AND AFL-3.0 WITH Autoconf-exception-3.0 AND LicenseRef-229659393343e160 AND LicenseRef-a8d01765900624d3",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -983,18 +983,18 @@ func TestMarshaler_Marshal(t *testing.T) {
 							},
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						PackageSourceInfo:     "package found in: pom.xml",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgID: com.example:example:1.0.0::abcdef1234567001"),
 							annotation(t, "PkgType: pom"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Filesystem-340a6f62df359d6a"),
+						PackageSPDXIdentifier:   common.ElementID("Filesystem-340a6f62df359d6a"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "pom.xml",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "SchemaVersion: 2"),
 						},
 						PrimaryPackagePurpose:   tspdx.PackagePurposeSource,
@@ -1002,24 +1002,24 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageLicenseDeclared:  "NOASSERTION",
 					},
 				},
-				Relationships: []*spdx.Relationship{
+				Relationships: []*v2_3.Relationship{
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Application-800d9e6e0f88ab3a"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-69cd7625c68537c7"},
+						RefA:         common.DocElementID{ElementRefID: "Application-800d9e6e0f88ab3a"},
+						RefB:         common.DocElementID{ElementRefID: "Package-69cd7625c68537c7"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
-						RefB:         spdx.DocElementID{ElementRefID: "Filesystem-340a6f62df359d6a"},
+						RefA:         common.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         common.DocElementID{ElementRefID: "Filesystem-340a6f62df359d6a"},
 						Relationship: "DESCRIBES",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Filesystem-340a6f62df359d6a"},
-						RefB:         spdx.DocElementID{ElementRefID: "Application-800d9e6e0f88ab3a"},
+						RefA:         common.DocElementID{ElementRefID: "Filesystem-340a6f62df359d6a"},
+						RefB:         common.DocElementID{ElementRefID: "Application-800d9e6e0f88ab3a"},
 						Relationship: "CONTAINS",
 					},
 				},
-				OtherLicenses: []*spdx.OtherLicense{
+				OtherLicenses: []*v2_3.OtherLicense{
 					{
 						LicenseIdentifier: "LicenseRef-14b1606fb243e2b6",
 						LicenseName:       "NOASSERTION",
@@ -1082,13 +1082,13 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:       spdx.Version,
-				DataLicense:       spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:       v2_3.Version,
+				DataLicense:       v2_3.DataLicense,
 				SPDXIdentifier:    "DOCUMENT",
 				DocumentName:      "log4j-core-2.17.0.jar",
 				DocumentNamespace: "http://trivy.dev/filesystem/log4j-core-2.17.0.jar-3ff14136-e09f-4df9-80ea-000000000003",
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -1101,15 +1101,15 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 					Created: "2021-08-25T12:20:30Z",
 				},
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-4ee6f197f4811213"),
+						PackageSPDXIdentifier:   common.ElementID("Package-4ee6f197f4811213"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "org.apache.logging.log4j:log4j-core",
 						PackageVersion:          "2.17.0",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -1122,16 +1122,16 @@ func TestMarshaler_Marshal(t *testing.T) {
 							},
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
-						Annotations: []spdx.Annotation{
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgType: jar"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Filesystem-121e7e7a43f02ab"),
+						PackageSPDXIdentifier:   common.ElementID("Filesystem-121e7e7a43f02ab"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "log4j-core-2.17.0.jar",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "SchemaVersion: 2"),
 						},
 						PrimaryPackagePurpose:   tspdx.PackagePurposeSource,
@@ -1139,15 +1139,15 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageLicenseDeclared:  "NOASSERTION",
 					},
 				},
-				Relationships: []*spdx.Relationship{
+				Relationships: []*v2_3.Relationship{
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
-						RefB:         spdx.DocElementID{ElementRefID: "Filesystem-121e7e7a43f02ab"},
+						RefA:         common.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         common.DocElementID{ElementRefID: "Filesystem-121e7e7a43f02ab"},
 						Relationship: "DESCRIBES",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Filesystem-121e7e7a43f02ab"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-4ee6f197f4811213"},
+						RefA:         common.DocElementID{ElementRefID: "Filesystem-121e7e7a43f02ab"},
+						RefB:         common.DocElementID{ElementRefID: "Package-4ee6f197f4811213"},
 						Relationship: "CONTAINS",
 					},
 				},
@@ -1186,13 +1186,13 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:       spdx.Version,
-				DataLicense:       spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:       v2_3.Version,
+				DataLicense:       v2_3.DataLicense,
 				SPDXIdentifier:    "DOCUMENT",
 				DocumentName:      "http://test-aggregate",
 				DocumentNamespace: "http://trivy.dev/repository/test-aggregate-3ff14136-e09f-4df9-80ea-000000000003",
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -1205,30 +1205,30 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 					Created: "2021-08-25T12:20:30Z",
 				},
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-52b8e939bac2d133"),
+						PackageSPDXIdentifier:   common.ElementID("Package-52b8e939bac2d133"),
 						PackageDownloadLocation: "git+http://test-aggregate",
 						PackageName:             "ruby-typeprof",
 						PackageVersion:          "0.20.1",
 						PackageLicenseConcluded: "MIT",
 						PackageLicenseDeclared:  "MIT",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
 								Locator:  "pkg:npm/ruby-typeprof@0.20.1",
 							},
 						},
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "LayerDiffID: sha256:661c3fd3cc16b34c070f3620ca6b03b6adac150f9a7e5d0e3c707a159990f88e"),
 							annotation(t, "PkgType: node-pkg"),
 							annotation(t, "SourcedDigest: unknown:sha256:a5efa82f08774597165e8c1a102d45d0406913b74c184883ac91f409ae26009d"),
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						FilesAnalyzed:         true,
-						PackageVerificationCode: &spdx.PackageVerificationCode{
+						PackageVerificationCode: &common.PackageVerificationCode{
 							Value: "da39a3ee5e6b4b0d3255bfef95601890afd80709",
 						},
 					},
@@ -1236,7 +1236,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageSPDXIdentifier:   "Repository-1a78857c1a6a759e",
 						PackageName:             "http://test-aggregate",
 						PackageDownloadLocation: "git+http://test-aggregate",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "SchemaVersion: 2"),
 						},
 						PrimaryPackagePurpose:   tspdx.PackagePurposeSource,
@@ -1244,7 +1244,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageLicenseDeclared:  "NOASSERTION",
 					},
 				},
-				Files: []*spdx.File{
+				Files: []*v2_3.File{
 					{
 						FileName:           "usr/local/lib/ruby/gems/3.1.0/gems/typeprof-0.21.1/vscode/package.json",
 						FileSPDXIdentifier: "File-a52825a3e5bc6dfe",
@@ -1256,20 +1256,20 @@ func TestMarshaler_Marshal(t *testing.T) {
 						},
 					},
 				},
-				Relationships: []*spdx.Relationship{
+				Relationships: []*v2_3.Relationship{
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
-						RefB:         spdx.DocElementID{ElementRefID: "Repository-1a78857c1a6a759e"},
+						RefA:         common.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         common.DocElementID{ElementRefID: "Repository-1a78857c1a6a759e"},
 						Relationship: "DESCRIBES",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Package-52b8e939bac2d133"},
-						RefB:         spdx.DocElementID{ElementRefID: "File-a52825a3e5bc6dfe"},
+						RefA:         common.DocElementID{ElementRefID: "Package-52b8e939bac2d133"},
+						RefB:         common.DocElementID{ElementRefID: "File-a52825a3e5bc6dfe"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Repository-1a78857c1a6a759e"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-52b8e939bac2d133"},
+						RefA:         common.DocElementID{ElementRefID: "Repository-1a78857c1a6a759e"},
+						RefB:         common.DocElementID{ElementRefID: "Package-52b8e939bac2d133"},
 						Relationship: "CONTAINS",
 					},
 				},
@@ -1283,14 +1283,14 @@ func TestMarshaler_Marshal(t *testing.T) {
 				ArtifactType:  ftypes.TypeFilesystem,
 				Results:       types.Results{},
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:       spdx.Version,
-				DataLicense:       spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:       v2_3.Version,
+				DataLicense:       v2_3.DataLicense,
 				SPDXIdentifier:    "DOCUMENT",
 				DocumentName:      "empty/path",
 				DocumentNamespace: "http://trivy.dev/filesystem/empty/path-3ff14136-e09f-4df9-80ea-000000000002",
 
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -1303,12 +1303,12 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 					Created: "2021-08-25T12:20:30Z",
 				},
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
 						PackageName:             "empty/path",
 						PackageSPDXIdentifier:   "Filesystem-70f34983067dba86",
 						PackageDownloadLocation: "NONE",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "SchemaVersion: 2"),
 						},
 						PrimaryPackagePurpose:   tspdx.PackagePurposeSource,
@@ -1316,10 +1316,10 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageLicenseDeclared:  "NOASSERTION",
 					},
 				},
-				Relationships: []*spdx.Relationship{
+				Relationships: []*v2_3.Relationship{
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
-						RefB:         spdx.DocElementID{ElementRefID: "Filesystem-70f34983067dba86"},
+						RefA:         common.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         common.DocElementID{ElementRefID: "Filesystem-70f34983067dba86"},
 						Relationship: "DESCRIBES",
 					},
 				},
@@ -1348,13 +1348,13 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:       spdx.Version,
-				DataLicense:       spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:       v2_3.Version,
+				DataLicense:       v2_3.DataLicense,
 				SPDXIdentifier:    "DOCUMENT",
 				DocumentName:      "secret",
 				DocumentNamespace: "http://trivy.dev/filesystem/secret-3ff14136-e09f-4df9-80ea-000000000002",
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -1367,12 +1367,12 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 					Created: "2021-08-25T12:20:30Z",
 				},
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
 						PackageName:             "secret",
 						PackageSPDXIdentifier:   "Filesystem-5c08d34162a2c5d3",
 						PackageDownloadLocation: "NONE",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "SchemaVersion: 2"),
 						},
 						PrimaryPackagePurpose:   tspdx.PackagePurposeSource,
@@ -1380,10 +1380,10 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageLicenseDeclared:  "NOASSERTION",
 					},
 				},
-				Relationships: []*spdx.Relationship{
+				Relationships: []*v2_3.Relationship{
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
-						RefB:         spdx.DocElementID{ElementRefID: "Filesystem-5c08d34162a2c5d3"},
+						RefA:         common.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         common.DocElementID{ElementRefID: "Filesystem-5c08d34162a2c5d3"},
 						Relationship: "DESCRIBES",
 					},
 				},
@@ -1422,13 +1422,13 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 				},
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:       spdx.Version,
-				DataLicense:       spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:       v2_3.Version,
+				DataLicense:       v2_3.DataLicense,
 				SPDXIdentifier:    "DOCUMENT",
 				DocumentName:      "go-artifact",
 				DocumentNamespace: "http://trivy.dev/filesystem/go-artifact-3ff14136-e09f-4df9-80ea-000000000005",
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -1441,40 +1441,40 @@ func TestMarshaler_Marshal(t *testing.T) {
 					},
 					Created: "2021-08-25T12:20:30Z",
 				},
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Application-aab0f4e8cf174c67"),
+						PackageSPDXIdentifier:   common.ElementID("Application-aab0f4e8cf174c67"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "/usr/local/bin/test",
 						PrimaryPackagePurpose:   tspdx.PackagePurposeApplication,
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "Class: lang-pkgs"),
 							annotation(t, "Type: gobinary"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-b1c3b9e2363f5ff7"),
+						PackageSPDXIdentifier:   common.ElementID("Package-b1c3b9e2363f5ff7"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "./private_repos/cnrm.googlesource.com/cnrm/",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
 						PrimaryPackagePurpose:   tspdx.PackagePurposeLibrary,
-						PackageSupplier:         &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:         &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						PackageSourceInfo:       "package found in: /usr/local/bin/test",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgType: gobinary"),
 						},
 					},
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-b9b7ae633941e083"),
+						PackageSPDXIdentifier:   common.ElementID("Package-b9b7ae633941e083"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "golang.org/x/crypto",
 						PackageVersion:          "v0.0.1",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -1482,9 +1482,9 @@ func TestMarshaler_Marshal(t *testing.T) {
 							},
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 						PackageSourceInfo:     "package found in: /usr/local/bin/test",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "PkgType: gobinary"),
 						},
 					},
@@ -1492,7 +1492,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageName:             "go-artifact",
 						PackageSPDXIdentifier:   "Filesystem-e340f27468b382be",
 						PackageDownloadLocation: "NONE",
-						Annotations: []spdx.Annotation{
+						Annotations: []v2_3.Annotation{
 							annotation(t, "SchemaVersion: 2"),
 						},
 						PrimaryPackagePurpose:   tspdx.PackagePurposeSource,
@@ -1500,25 +1500,25 @@ func TestMarshaler_Marshal(t *testing.T) {
 						PackageLicenseDeclared:  "NOASSERTION",
 					},
 				},
-				Relationships: []*spdx.Relationship{
+				Relationships: []*v2_3.Relationship{
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Application-aab0f4e8cf174c67"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-b1c3b9e2363f5ff7"},
+						RefA:         common.DocElementID{ElementRefID: "Application-aab0f4e8cf174c67"},
+						RefB:         common.DocElementID{ElementRefID: "Package-b1c3b9e2363f5ff7"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Application-aab0f4e8cf174c67"},
-						RefB:         spdx.DocElementID{ElementRefID: "Package-b9b7ae633941e083"},
+						RefA:         common.DocElementID{ElementRefID: "Application-aab0f4e8cf174c67"},
+						RefB:         common.DocElementID{ElementRefID: "Package-b9b7ae633941e083"},
 						Relationship: "CONTAINS",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "DOCUMENT"},
-						RefB:         spdx.DocElementID{ElementRefID: "Filesystem-e340f27468b382be"},
+						RefA:         common.DocElementID{ElementRefID: "DOCUMENT"},
+						RefB:         common.DocElementID{ElementRefID: "Filesystem-e340f27468b382be"},
 						Relationship: "DESCRIBES",
 					},
 					{
-						RefA:         spdx.DocElementID{ElementRefID: "Filesystem-e340f27468b382be"},
-						RefB:         spdx.DocElementID{ElementRefID: "Application-aab0f4e8cf174c67"},
+						RefA:         common.DocElementID{ElementRefID: "Filesystem-e340f27468b382be"},
+						RefB:         common.DocElementID{ElementRefID: "Application-aab0f4e8cf174c67"},
 						Relationship: "CONTAINS",
 					},
 				},
@@ -1536,14 +1536,14 @@ func TestMarshaler_Marshal(t *testing.T) {
 				ArtifactType:  ftypes.TypeFilesystem,
 				BOM:           bomWithoutRoot(),
 			},
-			wantSBOM: &spdx.Document{
-				SPDXVersion:    spdx.Version,
-				DataLicense:    spdx.DataLicense,
+			wantSBOM: &v2_3.Document{
+				SPDXVersion:    v2_3.Version,
+				DataLicense:    v2_3.DataLicense,
 				SPDXIdentifier: tspdx.DocumentSPDXIdentifier,
 				// DocumentName and DocumentNamespace fall back to "unknown" when there is no root.
 				DocumentName:      "unknown",
 				DocumentNamespace: "http://trivy.dev/unknown/3ff14136-e09f-4df9-80ea-000000000001",
-				CreationInfo: &spdx.CreationInfo{
+				CreationInfo: &v2_3.CreationInfo{
 					Creators: []common.Creator{
 						{
 							Creator:     "aquasecurity",
@@ -1557,15 +1557,15 @@ func TestMarshaler_Marshal(t *testing.T) {
 					Created: "2021-08-25T12:20:30Z",
 				},
 				// The component is still marshaled, but no root package and no DESCRIBES relationship are emitted.
-				Packages: []*spdx.Package{
+				Packages: []*v2_3.Package{
 					{
-						PackageSPDXIdentifier:   spdx.ElementID("Package-a6073b1f888c9899"),
+						PackageSPDXIdentifier:   common.ElementID("Package-a6073b1f888c9899"),
 						PackageDownloadLocation: "NONE",
 						PackageName:             "com.fasterxml.jackson.core:jackson-databind",
 						PackageVersion:          "2.13.4.1",
 						PackageLicenseConcluded: "NOASSERTION",
 						PackageLicenseDeclared:  "NOASSERTION",
-						PackageExternalReferences: []*spdx.PackageExternalReference{
+						PackageExternalReferences: []*v2_3.PackageExternalReference{
 							{
 								Category: tspdx.CategoryPackageManager,
 								RefType:  tspdx.RefTypePurl,
@@ -1573,7 +1573,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 							},
 						},
 						PrimaryPackagePurpose: tspdx.PackagePurposeLibrary,
-						PackageSupplier:       &spdx.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
+						PackageSupplier:       &common.Supplier{Supplier: tspdx.PackageSupplierNoAssertion},
 					},
 				},
 			},
@@ -1594,7 +1594,7 @@ func TestMarshaler_Marshal(t *testing.T) {
 					for _, f := range vv.Files {
 						str += f.Path
 					}
-				case spdx.OtherLicense:
+				case v2_3.OtherLicense:
 					str = vv.ExtractedText + vv.LicenseName
 				case string:
 					str = vv
@@ -1627,7 +1627,7 @@ func TestMarshaler_normalizeLicenses(t *testing.T) {
 		name              string
 		input             []string
 		wantLicenseName   string
-		wantOtherLicenses []*spdx.OtherLicense
+		wantOtherLicenses []*v2_3.OtherLicense
 	}{
 		{
 			name: "happy path",
@@ -1660,7 +1660,7 @@ func TestMarshaler_normalizeLicenses(t *testing.T) {
 				"wrong-license or unknown-license",
 			},
 			wantLicenseName: "GPL-2.0-or-later AND (LicenseRef-c581e42fe705aa48 OR LicenseRef-a0bb0951a6dfbdbe)",
-			wantOtherLicenses: []*spdx.OtherLicense{
+			wantOtherLicenses: []*v2_3.OtherLicense{
 				{
 					LicenseIdentifier: "LicenseRef-a0bb0951a6dfbdbe",
 					LicenseName:       "unknown-license",
@@ -1690,7 +1690,7 @@ func TestMarshaler_normalizeLicenses(t *testing.T) {
 				"AFL 3.0 with Autoconf-exception-3.0",
 			},
 			wantLicenseName: "GPL-2.0-only AND LicenseRef-51373b28fab165e9 AND LGPL-2.0-only AND LicenseRef-a0bb0951a6dfbdbe AND LGPL-2.1-only AND AFL-3.0 WITH Autoconf-exception-3.0",
-			wantOtherLicenses: []*spdx.OtherLicense{
+			wantOtherLicenses: []*v2_3.OtherLicense{
 				{
 					LicenseIdentifier: "LicenseRef-51373b28fab165e9",
 					LicenseName:       "AFL-3.0 WITH wrong-exceptions",
@@ -1710,7 +1710,7 @@ func TestMarshaler_normalizeLicenses(t *testing.T) {
 				"AFL 3.0 with wrong-exceptions",
 			},
 			wantLicenseName: "AFL-2.0 AND LicenseRef-51373b28fab165e9",
-			wantOtherLicenses: []*spdx.OtherLicense{
+			wantOtherLicenses: []*v2_3.OtherLicense{
 				{
 					LicenseIdentifier: "LicenseRef-51373b28fab165e9",
 					LicenseName:       "AFL-3.0 WITH wrong-exceptions",
@@ -1733,7 +1733,7 @@ func TestMarshaler_normalizeLicenses(t *testing.T) {
 				"unknown-license",
 			},
 			wantLicenseName: "LicenseRef-b5b4cc09bc5f0e16 AND AFL-2.0 AND LicenseRef-a0bb0951a6dfbdbe",
-			wantOtherLicenses: []*spdx.OtherLicense{
+			wantOtherLicenses: []*v2_3.OtherLicense{
 				{
 					LicenseIdentifier: "LicenseRef-a0bb0951a6dfbdbe",
 					LicenseName:       "unknown-license",

@@ -9,33 +9,41 @@ import (
 	"github.com/spdx/tools-golang/tagvalue"
 	"golang.org/x/xerrors"
 
-	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
+	spdxv2 "github.com/aquasecurity/trivy/pkg/sbom/spdx/v2"
+	spdxv3 "github.com/aquasecurity/trivy/pkg/sbom/spdx/v3"
 	"github.com/aquasecurity/trivy/pkg/types"
 )
 
 type Writer struct {
-	output    io.Writer
-	version   string
-	format    types.Format
-	marshaler *spdx.Marshaler
+	output      io.Writer
+	format      types.Format
+	marshalerV2 *spdxv2.Marshaler
+	marshalerV3 *spdxv3.Marshaler
 }
 
 func NewWriter(output io.Writer, version string, spdxFormat types.Format) Writer {
 	return Writer{
-		output:    output,
-		version:   version,
-		format:    spdxFormat,
-		marshaler: spdx.NewMarshaler(version),
+		output:      output,
+		format:      spdxFormat,
+		marshalerV2: spdxv2.NewMarshaler(version),
+		marshalerV3: spdxv3.NewMarshaler(version),
 	}
 }
 
 func (w Writer) Write(ctx context.Context, report types.Report) error {
-	spdxDoc, err := w.marshaler.MarshalReport(ctx, report)
+	if w.format == types.FormatSPDX3JSON {
+		return w.writeSPDX3(ctx, report)
+	}
+	return w.writeSPDX2(ctx, report)
+}
+
+func (w Writer) writeSPDX2(ctx context.Context, report types.Report) error {
+	spdxDoc, err := w.marshalerV2.MarshalReport(ctx, report)
 	if err != nil {
 		return xerrors.Errorf("failed to marshal spdx: %w", err)
 	}
 
-	if w.format == "spdx-json" {
+	if w.format == types.FormatSPDXJSON {
 		if err := writeSPDXJson(spdxDoc, w.output); err != nil {
 			return xerrors.Errorf("failed to save spdx json: %w", err)
 		}
@@ -44,7 +52,18 @@ func (w Writer) Write(ctx context.Context, report types.Report) error {
 			return xerrors.Errorf("failed to save spdx tag-value: %w", err)
 		}
 	}
+	return nil
+}
 
+func (w Writer) writeSPDX3(ctx context.Context, report types.Report) error {
+	spdxDoc, err := w.marshalerV3.MarshalReport(ctx, report)
+	if err != nil {
+		return xerrors.Errorf("failed to marshal spdx: %w", err)
+	}
+
+	if err = spdxv3.Write(spdxDoc, w.output); err != nil {
+		return xerrors.Errorf("failed to save spdx3 json: %w", err)
+	}
 	return nil
 }
 

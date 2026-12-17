@@ -628,7 +628,7 @@ func (r *runner) initScannerConfig(ctx context.Context, opts flag.Options) (Scan
 
 	// SPDX and CycloneDX need to calculate digests for package files
 	var fileChecksum bool
-	if opts.Format == types.FormatSPDXJSON || opts.Format == types.FormatSPDX || opts.Format == types.FormatCycloneDX {
+	if opts.Format == types.FormatCycloneDX || slices.Contains(types.SPDXFormats, opts.Format) {
 		fileChecksum = true
 	}
 
