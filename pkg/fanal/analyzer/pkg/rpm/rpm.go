@@ -53,7 +53,6 @@ var osVendors = []string{
 	"Amazon.com",            // Amazon Linux 2
 	"CentOS",                // CentOS
 	"Fedora Project",        // Fedora
-	"Hummingbird",           // Hummingbird OS
 	"Oracle America",        // Oracle Linux
 	"Red Hat",               // Red Hat
 	"AlmaLinux",             // AlmaLinux
@@ -264,7 +263,7 @@ func packageProvidedByVendor(pkg *rpmdb.PackageInfo) bool {
 		return true
 	}
 
-	// Hummingbird packages may not contain the `Vendor` field
+	// Hummingbird packages do not set the `Vendor` field, but always carry ".hum" in their release
 	if pkg.Vendor == "" && strings.Contains(pkg.Release, ".hum") {
 		return true
 	}
