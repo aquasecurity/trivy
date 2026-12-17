@@ -82,6 +82,10 @@ func (o OSType) PurlNamespace() string {
 	if o == OpenSUSETumbleweed || o == OpenSUSELeap {
 		return "opensuse"
 	}
+	// Hummingbird is a Red Hat distribution, and Red Hat uses the "redhat" namespace for its packages
+	if o == Hummingbird {
+		return "redhat"
+	}
 
 	return string(o)
 }
