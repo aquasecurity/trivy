@@ -237,19 +237,33 @@
       }
     },
     {
-      "bom-ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10",
+      "bom-ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-1%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20",
       "type": "cryptographic-asset",
-      "name": "RSA-PSS",
+      "name": "RSA-PSS-SHA-1-MGF1-20",
       "evidence": {
         "occurrences": [
           {
             "location": "etc/ssl/certs/rsa-pss-sha1.pem",
             "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
-          },
-          {
-            "location": "etc/ssl/certs/rsa-pss-sha256.pem",
-            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
-          },
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PSS",
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.10"
+      }
+    },
+    {
+      "bom-ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20",
+      "type": "cryptographic-asset",
+      "name": "RSA-PSS-SHA-256-MGF1-SHA-1-20",
+      "evidence": {
+        "occurrences": [
           {
             "location": "etc/ssl/certs/rsa-pss.pem",
             "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
@@ -267,13 +281,39 @@
       }
     },
     {
-      "bom-ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024",
+      "bom-ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-256%2Cmgf1-hash%3DSHA-256%2Csalt-length%3D32",
       "type": "cryptographic-asset",
-      "name": "RSA-PSS-1024",
+      "name": "RSA-PSS-SHA-256-MGF1-32",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "etc/ssl/certs/rsa-pss-sha256.pem",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PSS",
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.2.840.113549.1.1.10"
+      }
+    },
+    {
+      "bom-ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024%2Chash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20",
+      "type": "cryptographic-asset",
+      "name": "RSA-PSS-SHA-256-MGF1-SHA-1-20-1024",
       "evidence": {
         "occurrences": [
           {
             "location": "etc/ssl/certs/rsa-pss.pem",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          },
+          {
+            "location": "etc/ssl/private/rsa-pss.key",
             "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         ]
@@ -802,7 +842,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "algorithm",
-              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10"
+              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-1%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20"
             },
             {
               "type": "publicKey",
@@ -966,7 +1006,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "algorithm",
-              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10"
+              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-256%2Cmgf1-hash%3DSHA-256%2Csalt-length%3D32"
             },
             {
               "type": "publicKey",
@@ -1186,7 +1226,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "algorithm",
-              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10"
+              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20"
             },
             {
               "type": "publicKey",
@@ -1662,6 +1702,40 @@
             {
               "type": "publicKey",
               "ref": "crypto:key:public:spki-sha256:1c84584faa2faa34f07b8a62e6128306d78169dd43c87f4867943664e463b939"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bom-ref": "crypto:key:private:spki-sha256:3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f",
+      "type": "cryptographic-asset",
+      "name": "RSA-PSS-SHA-256-MGF1-SHA-1-20-1024 private key",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "etc/ssl/private/rsa-pss.key",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 1024,
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024%2Chash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20"
+            },
+            {
+              "type": "publicKey",
+              "ref": "crypto:key:public:spki-sha256:3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
             }
           ]
         }
@@ -2224,7 +2298,7 @@
     {
       "bom-ref": "crypto:key:public:spki-sha256:3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f",
       "type": "cryptographic-asset",
-      "name": "RSA-PSS-1024 public key",
+      "name": "RSA-PSS-SHA-256-MGF1-SHA-1-20-1024 public key",
       "evidence": {
         "occurrences": [
           {
@@ -2245,7 +2319,7 @@
           "relatedCryptographicAssets": [
             {
               "type": "algorithm",
-              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024"
+              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024%2Chash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20"
             }
           ]
         }
@@ -2736,11 +2810,19 @@
       "dependsOn": []
     },
     {
-      "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10",
+      "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-1%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20",
       "dependsOn": []
     },
     {
-      "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024",
+      "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20",
+      "dependsOn": []
+    },
+    {
+      "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-256%2Cmgf1-hash%3DSHA-256%2Csalt-length%3D32",
+      "dependsOn": []
+    },
+    {
+      "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024%2Chash%3DSHA-256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20",
       "dependsOn": []
     },
     {
@@ -2885,6 +2967,10 @@
     },
     {
       "ref": "crypto:key:private:spki-sha256:1c84584faa2faa34f07b8a62e6128306d78169dd43c87f4867943664e463b939",
+      "dependsOn": []
+    },
+    {
+      "ref": "crypto:key:private:spki-sha256:3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f",
       "dependsOn": []
     },
     {
