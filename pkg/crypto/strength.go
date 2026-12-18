@@ -18,9 +18,9 @@ type strengthBasis struct {
 	classicalStrengths map[string]int
 }
 
-// RSA, EC, DSA and EdDSA rest on integer factorization and discrete logarithms, which a
-// sufficiently capable quantum computer breaks, as FIPS 204 section 1.2 discusses, so they
-// meet none of the NIST categories.
+// RSA, EC, DSA, EdDSA, X25519 and X448 rest on integer factorization and discrete logarithms,
+// which a sufficiently capable quantum computer breaks, as FIPS 204 section 1.2 discusses,
+// so they meet none of the NIST categories.
 var (
 	// A signature algorithm has no classical strength, because the strength of a signature
 	// is limited by the key that produced it, and that key belongs to the issuer, which a
@@ -85,11 +85,26 @@ var (
 			"": 224,
 		},
 	}
+
+	// RFC 7748 section 1 gives X25519 and X448 nominal strengths of 128 and 224 bits.
+	// See https://www.rfc-editor.org/rfc/rfc7748.html#section-1
+	x25519StrengthBasis = strengthBasis{
+		nistCategory: new(0),
+		classicalStrengths: map[string]int{
+			"": 128,
+		},
+	}
+	x448StrengthBasis = strengthBasis{
+		nistCategory: new(0),
+		classicalStrengths: map[string]int{
+			"": 224,
+		},
+	}
 )
 
-// mldsaStrengthBasis is the basis of an ML-DSA parameter set, which FIPS 204 assigns a NIST
-// category without a classical strength to translate it into.
-func mldsaStrengthBasis(category int) strengthBasis {
+// postQuantumStrengthBasis is the basis of a parameter set whose standard assigns a NIST
+// category but no classical strength.
+func postQuantumStrengthBasis(category int) strengthBasis {
 	return strengthBasis{
 		nistCategory: new(category),
 	}

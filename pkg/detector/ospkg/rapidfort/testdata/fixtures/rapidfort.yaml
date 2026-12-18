@@ -287,8 +287,8 @@
             Severity: 2
 # RapidFort's own dpkg rebuilds inside a Debian image. The feed tags these
 # events with identifier: "rf", which trivy-db routes to this family bucket;
-# the scanner reaches the same bucket by matching the "+rf" / "rfubu" marker
-# in the installed version. The fix here is deliberately distinct from the
+# the scanner reaches the same bucket by matching an rf marker in the
+# installed version. The fix here is deliberately distinct from the
 # versioned "rapidfort debian 12" bucket's so a misroute is visible.
 - bucket: rapidfort debian
   pairs:

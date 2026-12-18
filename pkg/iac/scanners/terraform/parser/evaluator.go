@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"maps"
+	"path/filepath"
 	"reflect"
 	"slices"
 
@@ -32,13 +33,23 @@ type evaluator struct {
 	blocks            terraform.Blocks
 	inputVars         map[string]cty.Value
 	moduleMetadata    *ModulesMetadata
-	projectRootPath   string // root of the current scan
+	projectRootPath   string // root module directory
 	modulePath        string
 	moduleName        string
 	ignores           ignore.Rules
 	parentParser      *Parser
 	allowDownloads    bool
 	skipCachedModules bool
+}
+
+// relativeModulePath returns the module directory relative to the root module
+// directory, which is the value of path.module in Terraform.
+func relativeModulePath(rootModuleDir, modulePath string) string {
+	rel, err := filepath.Rel(rootModuleDir, modulePath)
+	if err != nil {
+		return modulePath
+	}
+	return filepath.ToSlash(rel)
 }
 
 func newEvaluator(
@@ -60,13 +71,14 @@ func newEvaluator(
 
 	// create a context to store variables and make functions available
 	ctx := tfcontext.NewContext(&hcl.EvalContext{
-		Functions: Functions(target, modulePath),
+		// Like Terraform, file functions resolve relative paths from the root module directory.
+		Functions: Functions(target, projectRootPath),
 	}, nil)
 
 	// these variables are made available by terraform to each module
 	ctx.SetByDot(cty.StringVal(workspace), "terraform.workspace")
-	ctx.SetByDot(cty.StringVal(projectRootPath), "path.root")
-	ctx.SetByDot(cty.StringVal(modulePath), "path.module")
+	ctx.SetByDot(cty.StringVal("."), "path.root")
+	ctx.SetByDot(cty.StringVal(relativeModulePath(projectRootPath, modulePath)), "path.module")
 	ctx.SetByDot(cty.StringVal(workingDir), "path.cwd")
 
 	// each block gets its own scope to define variables in

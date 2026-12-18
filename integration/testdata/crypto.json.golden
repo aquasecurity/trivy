@@ -1009,15 +1009,38 @@
           }
         },
         {
+          "AssetID": "1ab5aeb50542eb4a",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.3.101.110"
+          },
+          "Name": "x25519",
+          "Algorithm": {
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 128,
+            "NISTQuantumSecurityLevel": 0
+          },
+          "FilePath": "etc/ssl/private/x25519.key",
+          "Layer": {
+            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
+            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        },
+        {
           "AssetID": "44bf5e1b2f104666",
           "Kind": "algorithm",
           "Identity": {
             "Method": "oid",
             "Value": "1.3.101.110"
           },
-          "Name": "1.3.101.110",
+          "Name": "x25519",
           "Algorithm": {
-            "Primitive": "unknown"
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 128,
+            "NISTQuantumSecurityLevel": 0
           },
           "FilePath": "etc/ssl/public/x25519.pem",
           "Layer": {
@@ -1032,11 +1055,34 @@
             "Method": "oid",
             "Value": "1.3.101.111"
           },
-          "Name": "1.3.101.111",
+          "Name": "x448",
           "Algorithm": {
-            "Primitive": "unknown"
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 224,
+            "NISTQuantumSecurityLevel": 0
           },
           "FilePath": "etc/ssl/certs/x448.pem",
+          "Layer": {
+            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
+            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        },
+        {
+          "AssetID": "ede4b93710bf14e3",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.3.101.111"
+          },
+          "Name": "x448",
+          "Algorithm": {
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 224,
+            "NISTQuantumSecurityLevel": 0
+          },
+          "FilePath": "etc/ssl/private/x448.key",
           "Layer": {
             "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
             "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
@@ -1049,9 +1095,12 @@
             "Method": "oid",
             "Value": "1.3.101.111"
           },
-          "Name": "1.3.101.111",
+          "Name": "x448",
           "Algorithm": {
-            "Primitive": "unknown"
+            "Family": "ECDH",
+            "Primitive": "key-agree",
+            "ClassicalSecurityLevel": 224,
+            "NISTQuantumSecurityLevel": 0
           },
           "FilePath": "etc/ssl/public/x448.pem",
           "Layer": {
@@ -2301,6 +2350,36 @@
           }
         },
         {
+          "AssetID": "6b1af34f7071acfb",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+          },
+          "Name": "x25519 private key",
+          "Key": {
+            "Size": 256
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.3.101.110"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+            }
+          ],
+          "FilePath": "etc/ssl/private/x25519.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
+            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        },
+        {
           "AssetID": "253d9e4c63824b3d",
           "Kind": "key",
           "KeyType": "private",
@@ -2418,6 +2497,36 @@
           }
         },
         {
+          "AssetID": "379d8fd2979a20d",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+          },
+          "Name": "x448 private key",
+          "Key": {
+            "Size": 448
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.3.101.111"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+            }
+          ],
+          "FilePath": "etc/ssl/private/x448.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
+            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        },
+        {
           "AssetID": "52130ffd8c6ba14e",
           "Kind": "key",
           "KeyType": "private",
@@ -2510,7 +2619,7 @@
             "Method": "spki-sha256",
             "Value": "3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
           },
-          "Name": "1.3.101.110 public key",
+          "Name": "x25519 public key",
           "Key": {
             "Size": 256
           },
@@ -3049,7 +3158,7 @@
             "Method": "spki-sha256",
             "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
           },
-          "Name": "1.3.101.111 public key",
+          "Name": "x448 public key",
           "Key": {
             "Size": 448
           },
@@ -3073,7 +3182,7 @@
             "Method": "spki-sha256",
             "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
           },
-          "Name": "1.3.101.111 public key",
+          "Name": "x448 public key",
           "Key": {
             "Size": 448
           },

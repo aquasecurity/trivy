@@ -455,9 +455,13 @@
     {
       "bom-ref": "crypto:algorithm:oid:1.3.101.110",
       "type": "cryptographic-asset",
-      "name": "1.3.101.110",
+      "name": "x25519",
       "evidence": {
         "occurrences": [
+          {
+            "location": "etc/ssl/private/x25519.key",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          },
           {
             "location": "etc/ssl/public/x25519.pem",
             "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
@@ -467,7 +471,10 @@
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "unknown"
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
         },
         "oid": "1.3.101.110"
       }
@@ -475,11 +482,15 @@
     {
       "bom-ref": "crypto:algorithm:oid:1.3.101.111",
       "type": "cryptographic-asset",
-      "name": "1.3.101.111",
+      "name": "x448",
       "evidence": {
         "occurrences": [
           {
             "location": "etc/ssl/certs/x448.pem",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          },
+          {
+            "location": "etc/ssl/private/x448.key",
             "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
           },
           {
@@ -491,7 +502,10 @@
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "unknown"
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "classicalSecurityLevel": 224,
+          "nistQuantumSecurityLevel": 0
         },
         "oid": "1.3.101.111"
       }
@@ -1350,6 +1364,40 @@
       }
     },
     {
+      "bom-ref": "crypto:key:private:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035",
+      "type": "cryptographic-asset",
+      "name": "x25519 private key",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "etc/ssl/private/x25519.key",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 256,
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto:algorithm:oid:1.3.101.110"
+            },
+            {
+              "type": "publicKey",
+              "ref": "crypto:key:public:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+            }
+          ]
+        }
+      }
+    },
+    {
       "bom-ref": "crypto:key:private:spki-sha256:69b776bd378b3c5ec602916b9e22c83af81abb5b5643f410b0afb60a7d115f35",
       "type": "cryptographic-asset",
       "name": "RSA-2048 private key",
@@ -1482,6 +1530,40 @@
       }
     },
     {
+      "bom-ref": "crypto:key:private:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840",
+      "type": "cryptographic-asset",
+      "name": "x448 private key",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "etc/ssl/private/x448.key",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 448,
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto:algorithm:oid:1.3.101.111"
+            },
+            {
+              "type": "publicKey",
+              "ref": "crypto:key:public:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+            }
+          ]
+        }
+      }
+    },
+    {
       "bom-ref": "crypto:key:private:spki-sha256:ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777",
       "type": "cryptographic-asset",
       "name": "RSA-1024 private key",
@@ -1552,7 +1634,7 @@
     {
       "bom-ref": "crypto:key:public:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035",
       "type": "cryptographic-asset",
-      "name": "1.3.101.110 public key",
+      "name": "x25519 public key",
       "evidence": {
         "occurrences": [
           {
@@ -1926,7 +2008,7 @@
     {
       "bom-ref": "crypto:key:public:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840",
       "type": "cryptographic-asset",
-      "name": "1.3.101.111 public key",
+      "name": "x448 public key",
       "evidence": {
         "occurrences": [
           {
@@ -2176,6 +2258,10 @@
       "dependsOn": []
     },
     {
+      "ref": "crypto:key:private:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035",
+      "dependsOn": []
+    },
+    {
       "ref": "crypto:key:private:spki-sha256:69b776bd378b3c5ec602916b9e22c83af81abb5b5643f410b0afb60a7d115f35",
       "dependsOn": []
     },
@@ -2189,6 +2275,10 @@
     },
     {
       "ref": "crypto:key:private:spki-sha256:e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0",
+      "dependsOn": []
+    },
+    {
+      "ref": "crypto:key:private:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840",
       "dependsOn": []
     },
     {

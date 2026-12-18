@@ -34,7 +34,9 @@ The report lists three kinds of assets, which are certificates, keys and algorit
 
 A private key is reported with its size and algorithm, but the report never carries key values. Trivy does not decrypt an encrypted key, so the report records only its format and a digest.
 
-A public key that Trivy cannot decode, such as an Ed448, X25519, X448 or RSA-PSS key, is described from the algorithm OID in its encoding. The size of an Ed448, X25519 or X448 key is fixed by the OID, and the size of an RSA-PSS key is read from the modulus. An RSA-PSS private key is described the same way as its public key, and a private key of the other algorithms is not reported. An algorithm that Trivy does not recognize is named by its OID, such as `1.3.101.110` for X25519.
+Trivy describes a public key it cannot decode by the algorithm OID. The OID fixes the size of Ed448, X25519, X448, ML-KEM and SLH-DSA keys. For an RSA-PSS key Trivy reads the size from the modulus.
+
+Trivy names an algorithm it does not recognize by its OID.
 
 An asset is identified by its content. For a certificate this is the SHA-256 of the DER, for a key the SHA-256 of the `SubjectPublicKeyInfo`, and for an algorithm the OID with its parameters. In CycloneDX output the same asset found in several files and layers is reported once, with a list of the places it was found, and each place states the file path and the layer. In JSON output `CryptoAssets` has one entry per place.
 
@@ -52,7 +54,10 @@ The levels are estimates for an algorithm and its parameters, taken from NIST an
 | EC, curve P-192 / P-224 / P-256 / P-384 / P-521 | 80 / 112 / 128 / 192 / 256 | 0 |
 | DSA, (L, N) of (1024, 160) / (2048, 224) / (2048, 256) / (3072, 256) | 80 / 112 / 112 / 128 | 0 |
 | Ed25519 / Ed448 | 128 / 224 | 0 |
+| X25519 / X448 | 128 / 224 | 0 |
 | ML-DSA-44 / ML-DSA-65 / ML-DSA-87 | - | 2 / 3 / 5 |
+| ML-KEM-512 / ML-KEM-768 / ML-KEM-1024 | - | 1 / 3 / 5 |
+| SLH-DSA and HashSLH-DSA, parameter sets 128s and 128f / 192s and 192f / 256s and 256f, with SHA2 or SHAKE | - | 1 / 3 / 5 |
 | RSA, RSA-PSS, ECDSA and DSA signature algorithms | - | 0 |
 
 A dash means that the level is left out of the report.
@@ -63,15 +68,16 @@ The levels come from these publications:
 - EC takes the ECC strength ranges in Table 2 of NIST SP 800-57 Part 1 Rev. 5. The curve P-192 takes the nominal maximum of 80 from the Table 2 row that states at most 80 bits.
 - DSA takes the FFC entries in Table 2 of NIST SP 800-57 Part 1 Rev. 5 and the DSA strengths in Section 3 of [NIST SP 800-131A Rev. 2](https://csrc.nist.gov/pubs/sp/800/131/a/r2/final). The (1024, 160) pair takes the nominal maximum of 80 from the Table 2 row that states at most 80 bits.
 - Ed25519 and Ed448 take their strengths from [RFC 8032, Section 8.5](https://datatracker.ietf.org/doc/html/rfc8032#section-8.5).
-- ML-DSA takes its categories from [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final).
-- RSA, EC, DSA and EdDSA rest on integer factorization and discrete logarithms, which a sufficiently capable quantum computer breaks. Section 1.2 of FIPS 204 discusses this. They therefore meet none of the NIST categories.
+- X25519 and X448 take their strengths from [RFC 7748, Section 1](https://www.rfc-editor.org/rfc/rfc7748.html#section-1).
+- ML-DSA takes its categories from [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), ML-KEM from [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) and SLH-DSA from [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final). HashSLH-DSA uses the parameter sets of SLH-DSA and takes the same categories.
+- RSA, EC, DSA, EdDSA, X25519 and X448 rest on integer factorization and discrete logarithms, which a sufficiently capable quantum computer breaks. Section 1.2 of FIPS 204 discusses this. They therefore meet none of the NIST categories.
 
 A level is left out when it cannot be estimated:
 
 - An RSA, RSA-PSS, ECDSA or DSA signature algorithm gets no classical level. The strength of such a signature is limited by the key that signed it, and that key belongs to the issuer, which the certificate does not carry. Ed25519 and Ed448 are different, because each of their OIDs fixes the curve.
-- ML-DSA gets no classical level, because FIPS 204 assigns its parameter sets a NIST category but no classical strength in bits.
+- ML-DSA, ML-KEM and SLH-DSA get no classical level, because FIPS 203, FIPS 204 and FIPS 205 assign their parameter sets a NIST category but no classical strength in bits.
 - An algorithm whose parameters are not in the table, such as RSA with a key size of 2047 bits or a DSA pair that FIPS 186 does not define, gets no classical level, but still gets a NIST quantum security level of 0.
-- An algorithm that Trivy does not recognize, such as X25519, gets neither level. An encrypted private key has no algorithm in the report at all, because its algorithm stays inside the ciphertext.
+- An algorithm that Trivy does not recognize gets neither level. An encrypted private key has no algorithm in the report at all, because its algorithm stays inside the ciphertext.
 
 ### CycloneDX
 
@@ -122,8 +128,9 @@ Trivy runs built-in checks to find weak cryptographic assets and reports the fin
 | `CRYPTO-0003` | Weak elliptic curve | algorithm | the classical security level of an EC algorithm is below 112 bits | HIGH |
 | `CRYPTO-0004` | Expired certificate | certificate | `NotAfter` is before the time of the scan | MEDIUM |
 | `CRYPTO-0005` | Small EC private key | key | the public point of a P-256, P-384 or P-521 key equals k*G for k from 1 to 255, so the private key can be guessed | CRITICAL |
+| `CRYPTO-0006` | MD2, MD4 or MD5 certificate signature | certificate | the signature uses MD2, MD4 or MD5 | HIGH |
 
-A key of unknown size or a curve without a security level gives no finding. Certificates in system trust stores are checked too, including old roots signed with SHA-1.
+A key of unknown size or a curve without a security level gives no finding. Certificates in system trust stores are checked too, including old roots signed with SHA-1, MD2 or MD5.
 
 A small RSA key or a small EC private key gets the finding on its key asset. The weak curve finding points to the algorithm asset, which is reported once per file, so several keys on one weak curve in a file give one finding.
 
@@ -167,6 +174,7 @@ Every entry of `CryptoAssets` in JSON output has an `AssetID`, and a finding ref
 | `CRYPTO-0003` | `Curve`, `ClassicalSecurityLevel` |
 | `CRYPTO-0004` | `NotAfter` |
 | `CRYPTO-0005` | `Curve` |
+| `CRYPTO-0006` | `SignatureAlgorithm`, `SignatureAlgorithmOID` |
 
 Table output shows the findings without the inventory. Identical rows are merged and the asset name ends with their number, such as `x2`. `Total` counts every finding, and JSON output tells the assets apart.
 
@@ -242,7 +250,7 @@ $ trivy image --scanners crypto --format cyclonedx --file-patterns "crypto:etc/a
 - Certificate signing requests, certificate revocation lists (CRLs), and PKCS#7 bundles.
 - OpenSSH keys, JCEKS keystores, and OpenPGP keyrings.
 - Certificates and keys that use explicit EC curve parameters instead of a named curve.
-- X25519, X448, and Ed448 private keys. Trivy reports their public keys.
+- ML-KEM and ML-DSA private keys that hold a bare seed or expanded key without the structure of RFC 9935 and RFC 9881, such as the `bare-seed` and `bare-priv` forms of OpenSSL.
 
 From certificates and keys on the curve P-192, only the `EC-P-192` algorithm is extracted.
 
