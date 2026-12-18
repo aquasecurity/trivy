@@ -114,6 +114,40 @@ func TestDescribeAlgorithm(t *testing.T) {
 			},
 		},
 		{
+			name: "X25519",
+			oid:  "1.3.101.110",
+			size: 256,
+			want: ftypes.CryptoAssetInfo{
+				Kind: ftypes.CryptoKindAlgorithm,
+				Identity: ftypes.CryptoIdentity{
+					Method: ftypes.CryptoMethodOID,
+					Value:  "1.3.101.110",
+				},
+				Name: "x25519",
+				Algorithm: &ftypes.CryptoAlgorithm{
+					Family:    "ECDH",
+					Primitive: ftypes.CryptoPrimitiveKeyAgree,
+				},
+			},
+		},
+		{
+			name: "X448",
+			oid:  "1.3.101.111",
+			size: 448,
+			want: ftypes.CryptoAssetInfo{
+				Kind: ftypes.CryptoKindAlgorithm,
+				Identity: ftypes.CryptoIdentity{
+					Method: ftypes.CryptoMethodOID,
+					Value:  "1.3.101.111",
+				},
+				Name: "x448",
+				Algorithm: &ftypes.CryptoAlgorithm{
+					Family:    "ECDH",
+					Primitive: ftypes.CryptoPrimitiveKeyAgree,
+				},
+			},
+		},
+		{
 			// RSASSA-PSS is left out of the catalog because its variants share one OID.
 			name: "algorithm outside the catalog",
 			oid:  "1.2.840.113549.1.1.10",

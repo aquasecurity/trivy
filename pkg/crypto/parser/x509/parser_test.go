@@ -65,8 +65,8 @@ Vx7bhgEA
 -----END CERTIFICATE-----
 `
 
-// x448CertificatePEM is a certificate for an X448 key, signed with an Ed25519 key. Neither
-// crypto/x509 nor the catalog knows X448, and the certificate comes from OpenSSL:
+// x448CertificatePEM is a certificate for an X448 key, signed with an Ed25519 key. It comes
+// from OpenSSL because crypto/x509 does not support X448.
 //
 //	docker run --rm alpine:3.22 sh -c '
 //	  apk add -q openssl &&
@@ -872,16 +872,17 @@ func TestParseAssets(t *testing.T) {
 			Method: ftypes.CryptoMethodOID,
 			Value:  "1.3.101.111",
 		},
-		Name: "1.3.101.111",
+		Name: "x448",
 		Algorithm: &ftypes.CryptoAlgorithm{
-			Primitive: ftypes.CryptoPrimitiveUnknown,
+			Family:    "ECDH",
+			Primitive: ftypes.CryptoPrimitiveKeyAgree,
 		},
 	}
 	x448CertificateKey := ftypes.CryptoAssetInfo{
 		Kind:     ftypes.CryptoKindKey,
 		KeyType:  ftypes.CryptoKeyTypePublic,
 		Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, fixtures.x448Certificate.RawSubjectPublicKeyInfo),
-		Name:     "1.3.101.111 public key",
+		Name:     "x448 public key",
 		Key: &ftypes.CryptoKey{
 			Size: 448,
 		},
@@ -897,16 +898,17 @@ func TestParseAssets(t *testing.T) {
 			Method: ftypes.CryptoMethodOID,
 			Value:  "1.3.101.110",
 		},
-		Name: "1.3.101.110",
+		Name: "x25519",
 		Algorithm: &ftypes.CryptoAlgorithm{
-			Primitive: ftypes.CryptoPrimitiveUnknown,
+			Family:    "ECDH",
+			Primitive: ftypes.CryptoPrimitiveKeyAgree,
 		},
 	}
 	x25519CertificateKey := ftypes.CryptoAssetInfo{
 		Kind:     ftypes.CryptoKindKey,
 		KeyType:  ftypes.CryptoKeyTypePublic,
 		Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, fixtures.x25519Certificate.RawSubjectPublicKeyInfo),
-		Name:     "1.3.101.110 public key",
+		Name:     "x25519 public key",
 		Key: &ftypes.CryptoKey{
 			Size: 256,
 		},
@@ -919,6 +921,8 @@ func TestParseAssets(t *testing.T) {
 	slhdsaKeys := readKeyFixture(t, "openssl-slh-dsa-sha2-128s.txtar")
 	mlkemKeys := readKeyFixture(t, "openssl-ml-kem-768.txtar")
 	mldsaKeys := readKeyFixture(t, "openssl-ml-dsa-44.txtar")
+	ed448Keys := readKeyFixture(t, "openssl-ed448.txtar")
+	x448Keys := readKeyFixture(t, "openssl-x448.txtar")
 	privateKeyPEM := func(der []byte) []byte {
 		return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})
 	}
@@ -1526,6 +1530,16 @@ func TestParseAssets(t *testing.T) {
 			input: privateKeyPEM(mldsaKeys.mlExpandedOnly),
 			want:  privateKeyAssets(t, mldsaKeys.publicKey, "ML-DSA-44 private key"),
 		},
+		{
+			name:  "Ed448 private key",
+			input: privateKeyPEM(ed448Keys.privateKey),
+			want:  privateKeyAssets(t, ed448Keys.publicKey, "Ed448 private key"),
+		},
+		{
+			name:  "X448 private key",
+			input: privateKeyPEM(x448Keys.privateKey),
+			want:  privateKeyAssets(t, x448Keys.publicKey, "x448 private key"),
+		},
 	}
 
 	for _, tt := range tests {
@@ -1641,6 +1655,19 @@ func TestParseIdentity(t *testing.T) {
 		require.Len(t, publicKey, 2)
 		assert.Equal(t, ftypes.CryptoKeyTypePrivate, privateKey[0].KeyType)
 		assert.Equal(t, publicKey[0].Identity, privateKey[0].Identity)
+	})
+
+	t.Run("DSA private and public keys share an identity and algorithm", func(t *testing.T) {
+		dsaKeys := readKeyFixture(t, "openssl-dsa-2048.txtar")
+		privateKey := parse(t, dsaKeys.privateKey)
+		publicKey := parse(t, dsaKeys.publicKey)
+		require.Len(t, privateKey, 2)
+		require.Len(t, publicKey, 2)
+		assert.Equal(t, ftypes.CryptoKeyTypePrivate, privateKey[0].KeyType)
+		assert.Equal(t, ftypes.CryptoKeyFormatPKCS8, privateKey[0].Format)
+		assert.Equal(t, publicKey[0].Identity, privateKey[0].Identity)
+		assert.Equal(t, publicKey[1], privateKey[1])
+		assert.Equal(t, "key-size=2048,subgroup-size=224", privateKey[1].Identity.Parameters)
 	})
 
 	t.Run("an encrypted container is identified on its own", func(t *testing.T) {
@@ -2212,6 +2239,22 @@ type keyFixture struct {
 //	  echo "-- seed-and-expanded.pem --"; openssl pkey -in ml-dsa.pem -provparam ml-dsa.output_formats=seed-priv
 //	  echo "-- public.pem --"; openssl pkey -in ml-dsa.pem -pubout
 //	} > /out/openssl-ml-dsa-44.txtar
+//	openssl genpkey -algorithm Ed448 -out ed448.pem
+//	{
+//	  echo "-- private.pem --"; cat ed448.pem
+//	  echo "-- public.pem --"; openssl pkey -in ed448.pem -pubout
+//	} > /out/openssl-ed448.txtar
+//	openssl genpkey -algorithm X448 -out x448.pem
+//	{
+//	  echo "-- private.pem --"; cat x448.pem
+//	  echo "-- public.pem --"; openssl pkey -in x448.pem -pubout
+//	} > /out/openssl-x448.txtar
+//	openssl genpkey -genparam -algorithm DSA -pkeyopt dsa_paramgen_bits:2048 -out dsa.param
+//	openssl genpkey -paramfile dsa.param -out dsa.pem
+//	{
+//	  echo "-- private.pem --"; cat dsa.pem
+//	  echo "-- public.pem --"; openssl pkey -in dsa.pem -pubout
+//	} > /out/openssl-dsa-2048.txtar
 //	'
 func readKeyFixture(t *testing.T, name string) keyFixture {
 	t.Helper()

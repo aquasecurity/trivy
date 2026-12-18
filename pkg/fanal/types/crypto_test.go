@@ -272,6 +272,32 @@ func TestCryptoAssetValidate(t *testing.T) {
 			wantErr: `asset kind "algorithm" has no encoded form`,
 		},
 		{
+			name: "X25519 key agreement algorithm",
+			asset: cryptotest.AlgorithmAsset(cryptotest.WithMutate(func(a *types.CryptoAsset) {
+				a.Identity.Value = "1.3.101.110"
+				a.Name = "x25519"
+				a.Algorithm = &types.CryptoAlgorithm{
+					Family:                   "ECDH",
+					Primitive:                types.CryptoPrimitiveKeyAgree,
+					ClassicalSecurityLevel:   new(128),
+					NISTQuantumSecurityLevel: new(0),
+				}
+			})),
+		},
+		{
+			name: "X448 key agreement algorithm",
+			asset: cryptotest.AlgorithmAsset(cryptotest.WithMutate(func(a *types.CryptoAsset) {
+				a.Identity.Value = "1.3.101.111"
+				a.Name = "x448"
+				a.Algorithm = &types.CryptoAlgorithm{
+					Family:                   "ECDH",
+					Primitive:                types.CryptoPrimitiveKeyAgree,
+					ClassicalSecurityLevel:   new(224),
+					NISTQuantumSecurityLevel: new(0),
+				}
+			})),
+		},
+		{
 			name: "unknown primitive",
 			asset: cryptotest.AlgorithmAsset(cryptotest.WithMutate(func(a *types.CryptoAsset) {
 				a.Algorithm.Primitive = "hash"
