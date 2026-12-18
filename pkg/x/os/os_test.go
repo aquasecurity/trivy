@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,25 +18,62 @@ func resetForTest() {
 	initialized.Store(false)
 }
 
-func TestTempDir(t *testing.T) {
+// setTempDir points the system temp dir at dir for the test, stops the test
+// if os.TempDir ignores it, and resets the global state.
+func setTempDir(t *testing.T, dir string) {
+	t.Helper()
+	dir = filepath.Clean(dir)
+	for _, name := range []string{"TMPDIR", "TMP", "TEMP"} {
+		t.Setenv(name, dir)
+	}
+	require.Equal(t, dir, os.TempDir(), "os.TempDir ignores TMPDIR, TMP and TEMP")
 	resetForTest()
+	t.Cleanup(resetForTest)
+}
+
+func TestTempDir(t *testing.T) {
+	setTempDir(t, t.TempDir())
 	t.Cleanup(func() {
 		_ = Cleanup()
-		resetForTest()
 	})
 
-	got := TempDir()
+	got, err := TempDir()
+	require.NoError(t, err)
 
 	// Should be under system temp dir with trivy- prefix
 	assert.True(t, strings.HasPrefix(got, filepath.Join(os.TempDir(), "trivy-")))
 
 	// Directory should exist
-	_, err := os.Stat(got)
+	_, err = os.Stat(got)
 	require.NoError(t, err)
 }
 
+func TestTempDir_Error(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "file")
+	require.NoError(t, os.WriteFile(file, nil, 0o600))
+	setTempDir(t, file)
+
+	dir, err := TempDir()
+	require.Error(t, err)
+	assert.Empty(t, dir)
+
+	dir2, err2 := TempDir()
+	require.ErrorIs(t, err2, err)
+	assert.Empty(t, dir2)
+	assert.False(t, initialized.Load())
+	require.NoError(t, Cleanup())
+
+	_, err2 = CreateTemp("", "test-") //nolint: usetesting
+	require.ErrorIs(t, err2, err)
+	_, err2 = MkdirTemp("", "test-") //nolint: usetesting
+	require.ErrorIs(t, err2, err)
+
+	// The system temp dir should stay
+	assert.FileExists(t, file)
+}
+
 func TestCreateTemp(t *testing.T) {
-	resetForTest()
+	setTempDir(t, t.TempDir())
 
 	tests := []struct {
 		name    string
@@ -88,7 +126,7 @@ func TestCreateTemp(t *testing.T) {
 }
 
 func TestMkdirTemp(t *testing.T) {
-	resetForTest()
+	setTempDir(t, t.TempDir())
 
 	tests := []struct {
 		name    string
@@ -136,10 +174,15 @@ func TestMkdirTemp(t *testing.T) {
 }
 
 func TestCleanup(t *testing.T) {
-	resetForTest()
-	t.Cleanup(func() {
-		resetForTest()
-	})
+	tmp := t.TempDir()
+	setTempDir(t, tmp)
+	// A file, and an old directory named like that of another Trivy process
+	otherFile := filepath.Join(tmp, "trivy-keep")
+	require.NoError(t, os.WriteFile(otherFile, nil, 0o600))
+	otherDir := filepath.Join(tmp, "trivy-123456789")
+	require.NoError(t, os.Mkdir(otherDir, 0o700))
+	old := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
+	require.NoError(t, os.Chtimes(otherDir, old, old))
 
 	// Create a temp file
 	file, err := CreateTemp("", "test-") //nolint: usetesting
@@ -148,7 +191,8 @@ func TestCleanup(t *testing.T) {
 	require.NoError(t, file.Close())
 
 	// Get the trivy temp directory (parent of the file)
-	dir := TempDir()
+	dir, err := TempDir()
+	require.NoError(t, err)
 	_, err = os.Stat(dir)
 	require.NoError(t, err)
 
@@ -166,24 +210,23 @@ func TestCleanup(t *testing.T) {
 
 	// Directory should be gone
 	_, err = os.Stat(dir)
-	assert.ErrorIs(t, err, os.ErrNotExist)
+	require.ErrorIs(t, err, os.ErrNotExist)
+
+	// Other entries of the system temp dir should stay
+	assert.FileExists(t, otherFile)
+	assert.DirExists(t, otherDir)
 }
 
 func TestTempDirUniqueness(t *testing.T) {
 	// Each call to initTempDir should produce a unique directory
-	resetForTest()
-	dir1 := TempDir()
-	t.Cleanup(func() {
-		_ = os.RemoveAll(dir1)
-	})
+	setTempDir(t, t.TempDir())
+	dir1, err := TempDir()
+	require.NoError(t, err)
 
 	// Reset and get another dir
 	resetForTest()
-	dir2 := TempDir()
-	t.Cleanup(func() {
-		_ = os.RemoveAll(dir2)
-		resetForTest()
-	})
+	dir2, err := TempDir()
+	require.NoError(t, err)
 
 	assert.NotEqual(t, dir1, dir2, "two separate initializations should produce different directories")
 }
