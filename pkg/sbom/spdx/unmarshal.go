@@ -185,7 +185,7 @@ func (s *SPDX) parsePackage(spdxPkg spdx.Package) (*core.Component, error) {
 	}
 
 	// License
-	if spdxPkg.PackageLicenseDeclared != "NONE" {
+	if !isNoLicense(spdxPkg.PackageLicenseDeclared) {
 		component.Licenses = strings.Split(spdxPkg.PackageLicenseDeclared, ",")
 	}
 
@@ -339,4 +339,9 @@ func (s *SPDX) isTrivySBOM(spdxDocument *spdx.Document) bool {
 
 func isFile(elementID spdx.ElementID) bool {
 	return strings.HasPrefix(string(elementID), ElementFile)
+}
+
+// isNoLicense returns true if the license field has no license information.
+func isNoLicense(license string) bool {
+	return license == "" || license == noneField || license == noAssertionField
 }
