@@ -1648,6 +1648,112 @@ func TestSecretScanner(t *testing.T) {
 			},
 		},
 		{
+			name:          "find aws secret access keys next to punctuation",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "aws-secret-access-key-punctuation.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "aws-secret-access-key-punctuation.txt"),
+				Findings: []types.SecretFinding{
+					{
+						RuleID:    "aws-secret-access-key",
+						Category:  secret.CategoryAWS,
+						Title:     "AWS Secret Access Key",
+						Severity:  "CRITICAL",
+						StartLine: 1,
+						EndLine:   1,
+						Match:     `const AWS_SECRET_ACCESS_KEY = "****************************************";`,
+						Code: types.Code{
+							Lines: []types.Line{
+								{
+									Number:      1,
+									Content:     `const AWS_SECRET_ACCESS_KEY = "****************************************";`,
+									Highlighted: `const AWS_SECRET_ACCESS_KEY = "****************************************";`,
+									IsCause:     true,
+									FirstCause:  true,
+									LastCause:   true,
+								},
+								{
+									Number:      2,
+									Content:     `{"aws_secret_access_key":"****************************************","region":"us-east-1"}`,
+									Highlighted: `{"aws_secret_access_key":"****************************************","region":"us-east-1"}`,
+								},
+							},
+						},
+						Offset: 31,
+					},
+					{
+						RuleID:    "aws-secret-access-key",
+						Category:  secret.CategoryAWS,
+						Title:     "AWS Secret Access Key",
+						Severity:  "CRITICAL",
+						StartLine: 3,
+						EndLine:   3,
+						Match:     `creds = {'aws_secret_key': '****************************************'}`,
+						Code: types.Code{
+							Lines: []types.Line{
+								{
+									Number:      1,
+									Content:     `const AWS_SECRET_ACCESS_KEY = "****************************************";`,
+									Highlighted: `const AWS_SECRET_ACCESS_KEY = "****************************************";`,
+								},
+								{
+									Number:      2,
+									Content:     `{"aws_secret_access_key":"****************************************","region":"us-east-1"}`,
+									Highlighted: `{"aws_secret_access_key":"****************************************","region":"us-east-1"}`,
+								},
+								{
+									Number:      3,
+									Content:     `creds = {'aws_secret_key': '****************************************'}`,
+									Highlighted: `creds = {'aws_secret_key': '****************************************'}`,
+									IsCause:     true,
+									FirstCause:  true,
+									LastCause:   true,
+								},
+								{
+									Number:      4,
+									Content:     `too long: aws_secret_access_key="42ASD34qwe56CXZ78tyH10Tna543VBokN85RHCas/"`,
+									Highlighted: `too long: aws_secret_access_key="42ASD34qwe56CXZ78tyH10Tna543VBokN85RHCas/"`,
+								},
+							},
+						},
+						Offset: 192,
+					},
+					{
+						RuleID:    "aws-secret-access-key",
+						Category:  secret.CategoryAWS,
+						Title:     "AWS Secret Access Key",
+						Severity:  "CRITICAL",
+						StartLine: 2,
+						EndLine:   2,
+						Match:     `{"aws_secret_access_key":"****************************************","region":"us-east-1"}`,
+						Code: types.Code{
+							Lines: []types.Line{
+								{
+									Number:      1,
+									Content:     `const AWS_SECRET_ACCESS_KEY = "****************************************";`,
+									Highlighted: `const AWS_SECRET_ACCESS_KEY = "****************************************";`,
+								},
+								{
+									Number:      2,
+									Content:     `{"aws_secret_access_key":"****************************************","region":"us-east-1"}`,
+									Highlighted: `{"aws_secret_access_key":"****************************************","region":"us-east-1"}`,
+									IsCause:     true,
+									FirstCause:  true,
+									LastCause:   true,
+								},
+								{
+									Number:      3,
+									Content:     `creds = {'aws_secret_key': '****************************************'}`,
+									Highlighted: `creds = {'aws_secret_key': '****************************************'}`,
+								},
+							},
+						},
+						Offset: 100,
+					},
+				},
+			},
+		},
+		{
 			name:          "skip aws access key IDs only in signed requests",
 			configPath:    filepath.Join("testdata", "skip-test.yaml"),
 			inputFilePath: filepath.Join("testdata", "aws-access-key-id-signed-requests.txt"),
