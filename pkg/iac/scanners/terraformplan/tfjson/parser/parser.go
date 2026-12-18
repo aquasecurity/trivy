@@ -10,6 +10,8 @@ import (
 	"os"
 	"strings"
 
+	"github.com/hashicorp/hcl/v2/hclsyntax"
+
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/mapfs"
 )
@@ -125,7 +127,9 @@ func normalizeToSlice(v any) []any {
 
 func appendBlockOrAttribute(block *PlanBlock, name string, value any) {
 	if s, ok := value.([]any); ok && len(s) > 0 {
-		if m, ok := s[0].(map[string]any); ok {
+		// The keys of a block become argument names, which must be valid identifiers.
+		// Otherwise keep the value as an attribute, where map keys are quoted.
+		if m, ok := s[0].(map[string]any); ok && validIdentifiers(m) {
 			block.Blocks = append(block.Blocks, &PlanBlock{
 				BlockType:  name,
 				Attributes: m,
@@ -134,6 +138,15 @@ func appendBlockOrAttribute(block *PlanBlock, name string, value any) {
 		}
 	}
 	block.Attributes[name] = value
+}
+
+func validIdentifiers(m map[string]any) bool {
+	for k := range m {
+		if !hclsyntax.ValidIdentifier(k) {
+			return false
+		}
+	}
+	return true
 }
 
 func populateReferences(schema BlockSchema, block *PlanBlock) {
