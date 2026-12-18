@@ -194,6 +194,19 @@ var (
 		TypeRapidFortCurated,
 	}
 
+	// TypeOSPkgs has OS package analyzers.
+	// Unlike TypeOSes, it doesn't include analyzers that detect the OS itself.
+	TypeOSPkgs = []Type{
+		TypeApk,
+		TypeBottlerocketInventory,
+		TypeDpkg,
+		TypeDpkgLicense,
+		TypeRpm,
+		TypeRpmArchive,
+		TypeRpmqa,
+		TypeApkCommand,
+	}
+
 	// TypeLanguages has all language analyzers
 	TypeLanguages = []Type{
 		TypeBundler,
