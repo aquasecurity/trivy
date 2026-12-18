@@ -148,16 +148,15 @@ func TestDescribeAlgorithm(t *testing.T) {
 			},
 		},
 		{
-			// RSASSA-PSS is left out of the catalog because its variants share one OID.
 			name: "algorithm outside the catalog",
-			oid:  "1.2.840.113549.1.1.10",
+			oid:  "1.2.156.10197.1.301",
 			want: ftypes.CryptoAssetInfo{
 				Kind: ftypes.CryptoKindAlgorithm,
 				Identity: ftypes.CryptoIdentity{
 					Method: ftypes.CryptoMethodOID,
-					Value:  "1.2.840.113549.1.1.10",
+					Value:  "1.2.156.10197.1.301",
 				},
-				Name: "1.2.840.113549.1.1.10",
+				Name: "1.2.156.10197.1.301",
 				Algorithm: &ftypes.CryptoAlgorithm{
 					Primitive: ftypes.CryptoPrimitiveUnknown,
 				},
