@@ -172,13 +172,14 @@ func (p *Parser) scanBlocks(data []byte, atEOF bool) (advance int, token []byte,
 	return 0, nil, nil
 }
 
-func (p *Parser) parseBlock(block []byte, lineNum int) (lib Library, deps []string, newLine int, err error) {
+func (p *Parser) parseBlock(block []byte, lineNum int, lineBuf []byte) (lib Library, deps []string, newLine int, err error) {
 	var (
 		emptyLines int // lib can start with empty lines first
 		skipBlock  bool
 	)
 
 	scanner := NewLineScanner(bytes.NewReader(block))
+	scanner.Buffer(lineBuf, bufio.MaxScanTokenSize)
 	for scanner.Scan() {
 		line := scanner.Text()
 
@@ -293,9 +294,12 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 	scanner := bufio.NewScanner(r)
 	scanner.Split(p.scanBlocks)
 	dependsOn := make(map[string][]string)
+	// Each block is split into lines by its own scanner. They share one buffer,
+	// as the lines are copied out before the next block.
+	lineBuf := make([]byte, 4096)
 	for scanner.Scan() {
 		block := scanner.Bytes()
-		lib, deps, newLine, err := p.parseBlock(block, lineNumber)
+		lib, deps, newLine, err := p.parseBlock(block, lineNumber, lineBuf)
 		lineNumber = newLine + 2
 		if err != nil {
 			return nil, nil, nil, err
