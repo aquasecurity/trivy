@@ -306,6 +306,18 @@ func TestScanFlagGroup_ToOptions(t *testing.T) {
 	}
 }
 
+func TestScanFlagGroup_ToOptions_negativeParallel(t *testing.T) {
+	t.Cleanup(viper.Reset)
+	setValue(flag.ParallelFlag.ConfigName, -1)
+
+	f := &flag.ScanFlagGroup{
+		Parallel: flag.ParallelFlag.Clone(),
+	}
+	flags := flag.Flags{f}
+	_, err := flags.ToOptions([]string{"alpine:latest"})
+	require.ErrorContains(t, err, "'--parallel' must be 0 or greater")
+}
+
 // TestScanFlagGroup_ToOptions_mavenMirrorsYAML parses the Maven mirrors from a real config
 // file, since viper lowercases the keys it reads from one. A repository URL is a value here
 // rather than a key, so its case-sensitive path must survive the round trip.
