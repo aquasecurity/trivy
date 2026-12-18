@@ -453,7 +453,7 @@ func slhdsaPrivateKeyObject(key pkcs8PrivateKey, n int) (object, error) {
 	if len(key.Algo.Parameters.FullBytes) != 0 || len(key.PrivateKey) != 4*n {
 		return object{}, errMalformedCrypto
 	}
-	return rawPrivateKeyObject(key.Algo.Algorithm, key.PrivateKey[2*n:])
+	return rawPrivateKeyObject(key.Algo, key.PrivateKey[2*n:])
 }
 
 var mlkemSchemes = map[string]kem.Scheme{
@@ -488,7 +488,7 @@ func mlkemPrivateKeyObject(key pkcs8PrivateKey, scheme kem.Scheme) (object, erro
 	if err != nil {
 		return object{}, errMalformedCrypto
 	}
-	return rawPrivateKeyObject(key.Algo.Algorithm, encoded)
+	return rawPrivateKeyObject(key.Algo, encoded)
 }
 
 var mldsaSchemes = map[string]sign.Scheme{
@@ -523,7 +523,7 @@ func mldsaPrivateKeyObject(key pkcs8PrivateKey, scheme sign.Scheme) (object, err
 	if err != nil {
 		return object{}, errMalformedCrypto
 	}
-	return rawPrivateKeyObject(key.Algo.Algorithm, encoded)
+	return rawPrivateKeyObject(key.Algo, encoded)
 }
 
 // curvePublicKeys holds the function that derives the public key of an X448 or Ed448 private
@@ -546,7 +546,7 @@ func curvePrivateKeyObject(key pkcs8PrivateKey, derivePublicKey func([]byte) ([]
 	if err != nil {
 		return object{}, err
 	}
-	return rawPrivateKeyObject(key.Algo.Algorithm, publicKey)
+	return rawPrivateKeyObject(key.Algo, publicKey)
 }
 
 // x448PublicKey derives the public key of an X448 private key of 56 bytes.
@@ -644,11 +644,10 @@ func parseModuleLatticePrivateKey(der []byte, seedSize, expandedSize int) (modul
 }
 
 // rawPrivateKeyObject is the object of a private key whose public key is kept as an encoded
-// SubjectPublicKeyInfo. Its algorithm identifier has no parameters, as RFC 8410, RFC 9909 and
-// RFC 9935 require.
-func rawPrivateKeyObject(oid asn1.ObjectIdentifier, publicKey []byte) (object, error) {
+// SubjectPublicKeyInfo under algorithm, parameters included.
+func rawPrivateKeyObject(algorithm pkix.AlgorithmIdentifier, publicKey []byte) (object, error) {
 	spki, err := asn1.Marshal(subjectPublicKeyInfo{
-		Algorithm:        pkix.AlgorithmIdentifier{Algorithm: oid},
+		Algorithm:        algorithm,
 		SubjectPublicKey: asn1.BitString{Bytes: publicKey, BitLength: 8 * len(publicKey)},
 	})
 	if err != nil {
@@ -778,27 +777,16 @@ func rsaPSSPrivateKeyObject(key pkcs8PrivateKey) (object, error) {
 	if err != nil {
 		return object{}, err
 	}
-	pkcs1 := stdx509.MarshalPKCS1PublicKey(publicKey)
-	spki, err := asn1.Marshal(struct {
-		Algorithm        pkix.AlgorithmIdentifier
-		SubjectPublicKey asn1.BitString
-	}{
-		Algorithm:        key.Algo,
-		SubjectPublicKey: asn1.BitString{Bytes: pkcs1, BitLength: len(pkcs1) * 8},
-	})
+	obj, err := rawPrivateKeyObject(key.Algo, stdx509.MarshalPKCS1PublicKey(publicKey))
 	if err != nil {
-		return object{}, errMalformedCrypto
+		return object{}, err
 	}
 	// The key is described from this encoding, which rejects a public exponent over 2^31-1
 	// that a private key may carry.
-	if _, err := crypto.ParseSubjectPublicKeyInfo(spki); err != nil {
+	if _, err := crypto.ParseSubjectPublicKeyInfo(obj.rawPublicKey); err != nil {
 		return object{}, errMalformedCrypto
 	}
-	return object{
-		kind:         objectPrivateKey,
-		rawPublicKey: spki,
-		keyFormat:    ftypes.CryptoKeyFormatPKCS8,
-	}, nil
+	return obj, nil
 }
 
 // parseRSAPrivateKey reads an RSA private key in PKCS#1 and returns its public key. It
