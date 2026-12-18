@@ -98,6 +98,7 @@ const (
 	FormatCycloneDX  Format = "cyclonedx"
 	FormatSPDX       Format = "spdx"
 	FormatSPDXJSON   Format = "spdx-json"
+	FormatSPDX3JSON  Format = "spdx3-json"
 	FormatGitHub     Format = "github"
 	FormatCosignVuln Format = "cosign-vuln"
 )
@@ -120,6 +121,7 @@ var (
 		FormatCycloneDX,
 		FormatSPDX,
 		FormatSPDXJSON,
+		FormatSPDX3JSON,
 		FormatGitHub,
 		FormatCosignVuln,
 	}
@@ -127,7 +129,14 @@ var (
 		FormatCycloneDX,
 		FormatSPDX,
 		FormatSPDXJSON,
+		FormatSPDX3JSON,
 		FormatGitHub,
+	}
+	// SPDXFormats are the formats of all SPDX versions.
+	SPDXFormats = []Format{
+		FormatSPDX,
+		FormatSPDXJSON,
+		FormatSPDX3JSON,
 	}
 	CryptoFindingsFormats = []Format{
 		FormatJSON,

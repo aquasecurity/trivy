@@ -1,0 +1,61 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.1",
+      "created": "2024-03-06T00:00:00Z",
+      "createdBy": ["https://example.com/spdxdocs/apps-1#Org"]
+    },
+    {
+      "type": "Organization",
+      "spdxId": "https://example.com/spdxdocs/apps-1#Org",
+      "creationInfo": "_:creationinfo",
+      "name": "Example"
+    },
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://example.com/spdxdocs/apps-1",
+      "creationInfo": "_:creationinfo",
+      "profileConformance": ["core", "software"],
+      "rootElement": [
+        "https://example.com/spdxdocs/apps-1#AppA",
+        "https://example.com/spdxdocs/apps-1#AppB"
+      ]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.com/spdxdocs/apps-1#AppA",
+      "creationInfo": "_:creationinfo",
+      "name": "app-a",
+      "software_packageVersion": "1.0.0",
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.com/spdxdocs/apps-1#AppB",
+      "creationInfo": "_:creationinfo",
+      "name": "app-b",
+      "software_packageVersion": "2.0.0",
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.com/spdxdocs/apps-1#Lodash",
+      "creationInfo": "_:creationinfo",
+      "name": "lodash",
+      "software_packageVersion": "4.17.21",
+      "software_primaryPurpose": "library",
+      "software_packageUrl": "pkg:npm/lodash@4.17.21"
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://example.com/spdxdocs/apps-1#Rel1",
+      "creationInfo": "_:creationinfo",
+      "from": "https://example.com/spdxdocs/apps-1#AppB",
+      "relationshipType": "dependsOn",
+      "to": ["https://example.com/spdxdocs/apps-1#Lodash"]
+    }
+  ]
+}

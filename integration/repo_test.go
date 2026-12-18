@@ -507,6 +507,15 @@ func TestRepository(t *testing.T) {
 			golden: goldenCondaSPDX,
 		},
 		{
+			name: "conda generating SPDX 3.0 SBOM",
+			args: repoTestArgs{
+				command: "rootfs",
+				format:  "spdx3-json",
+				input:   "testdata/fixtures/repo/conda",
+			},
+			golden: goldenCondaSPDX3,
+		},
+		{
 			name: "julia generating SPDX SBOM",
 			args: repoTestArgs{
 				command: "rootfs",
