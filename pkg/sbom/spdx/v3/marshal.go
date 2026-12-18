@@ -107,7 +107,7 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v3_0.Document,
 		}
 	} else {
 		// Since we reuse the scanned SBOM, the root component can be empty.
-		m.logger.Debug("Root component not found")
+		m.logger.Warn("Root component not found, so the SPDX 3.0 SBOM has no root element")
 	}
 
 	for _, c := range bom.Components() {
@@ -292,25 +292,18 @@ func (s *docState) addRootPackage(root *core.Component) error {
 		return xerrors.Errorf("failed to get %s package ID: %w", root.Name, err)
 	}
 
-	pkg := &v3_0.Package{
-		ID:             s.iri(id),
-		Name:           root.Name,
-		PrimaryPurpose: primaryPurpose(root.Type),
+	// The root of a scanned SBOM can be a regular package, so it keeps the version, the licenses and the files.
+	pkg, err := s.addComponentPackage(root, id)
+	if err != nil {
+		return err
 	}
 	if location := spdx.PackageDownloadLocation(root); location != spdx.NoneField {
 		pkg.DownloadLocation = v3_0.URI(location)
 	}
-	// The root has a PURL if the target is a container image with a repo digest (pkg:oci) or a scanned SBOM.
-	if p := root.PkgIdentifier.PURL; p != nil {
-		pkg.PackageURL = v3_0.URI(p.String())
-	}
-	s.addAnnotations(pkg, root)
-	s.packages[root.ID().String()] = pkg
-
 	return nil
 }
 
-// addPackage adds the package of a non-root component of any type with its licenses and files.
+// addPackage adds the package of a non-root component of any type.
 func (s *docState) addPackage(c *core.Component, id string) error {
 	// PackageID has a prefix only for the OS, application and library types,
 	// so the ID of another type starts with "-", e.g. "-1bc9b21ab626a71" for a platform.
@@ -318,13 +311,19 @@ func (s *docState) addPackage(c *core.Component, id string) error {
 	if strings.HasPrefix(id, "-") {
 		id = lo.PascalCase(string(c.Type)) + id
 	}
+	_, err := s.addComponentPackage(c, id)
+	return err
+}
 
+// addComponentPackage adds the package of the component with its licenses and files.
+func (s *docState) addComponentPackage(c *core.Component, id string) (*v3_0.Package, error) {
 	pkg := &v3_0.Package{
 		ID:             s.iri(id),
 		Name:           spdx.PackageName(c),
 		Version:        c.Version,
 		PrimaryPurpose: primaryPurpose(c.Type),
 	}
+	// The root has a PURL if the target is a container image with a repo digest (pkg:oci) or a scanned SBOM.
 	if p := c.PkgIdentifier.PURL; p != nil {
 		pkg.PackageURL = v3_0.URI(p.String())
 	}
@@ -347,12 +346,12 @@ func (s *docState) addPackage(c *core.Component, id string) error {
 	s.packages[c.ID().String()] = pkg
 
 	if err := s.addLicenses(pkg, c); err != nil {
-		return xerrors.Errorf("spdx license error: %w", err)
+		return nil, xerrors.Errorf("spdx license error: %w", err)
 	}
 	if err := s.addFiles(pkg, c); err != nil {
-		return xerrors.Errorf("spdx files error: %w", err)
+		return nil, xerrors.Errorf("spdx files error: %w", err)
 	}
-	return nil
+	return pkg, nil
 }
 
 // addAnnotations adds the properties of the component that are not in other fields as annotations of the package.

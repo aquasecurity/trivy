@@ -47,6 +47,41 @@ func bomWithoutRoot() *core.BOM {
 	return bom
 }
 
+// bomWithPackageRoot returns a scanned SBOM whose root is a regular package with a version, a license and a file.
+func bomWithPackageRoot() *core.BOM {
+	bom := core.NewBOM(core.Options{})
+	root := &core.Component{
+		Type:     core.TypeLibrary,
+		Name:     "examplemaven",
+		Version:  "0.0.1",
+		Licenses: []string{"Apache-2.0"},
+		Root:     true,
+		Files: []core.File{
+			{
+				Path:    "src/main/java/com/example/App.java",
+				Digests: []digest.SourcedDigest{{Digest: "sha1:a3b5c7d9e1f3a5b7c9d1e3f5a7b9c1d3e5f7a9b1"}},
+			},
+		},
+	}
+	lib := &core.Component{
+		Type:    core.TypeLibrary,
+		Name:    "junit",
+		Group:   "junit",
+		Version: "3.8.1",
+		PkgIdentifier: ftypes.PkgIdentifier{
+			PURL: &packageurl.PackageURL{
+				Type:      packageurl.TypeMaven,
+				Namespace: "junit",
+				Name:      "junit",
+				Version:   "3.8.1",
+			},
+		},
+	}
+	bom.AddComponent(root)
+	bom.AddRelationship(root, lib, core.RelationshipDependsOn)
+	return bom
+}
+
 // bomWithAllTypes returns a BOM of a VM that has a component of every type.
 func bomWithAllTypes() *core.BOM {
 	bom := core.NewBOM(core.Options{})
@@ -308,6 +343,17 @@ func TestMarshaler_Marshal(t *testing.T) {
 				BOM:           bomWithoutRoot(),
 			},
 			wantFile: "testdata/golden/no-root.json",
+		},
+		{
+			// The root of a scanned SBOM can be a regular package.
+			name: "package as root component",
+			inputReport: types.Report{
+				SchemaVersion: report.SchemaVersion,
+				ArtifactName:  "examplemaven.spdx3.json",
+				ArtifactType:  ftypes.TypeSPDX,
+				BOM:           bomWithPackageRoot(),
+			},
+			wantFile: "testdata/golden/package-root.json",
 		},
 	}
 
