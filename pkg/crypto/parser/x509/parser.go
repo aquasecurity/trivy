@@ -160,6 +160,11 @@ type rawCertificate struct {
 var oidRSAEncryption = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 1}
 var oidDSA = asn1.ObjectIdentifier{1, 2, 840, 10040, 4, 1}
 
+// oidRSASSAPSS identifies an RSA key restricted to RSASSA-PSS signatures, defined by RFC 4055
+// section 1.2.
+// See https://www.rfc-editor.org/rfc/rfc4055#section-1.2
+var oidRSASSAPSS = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 10}
+
 // oidECPublicKey identifies an EC public key, defined by RFC 5480 section 2.1.1.
 // See https://www.rfc-editor.org/rfc/rfc5480#section-2.1.1
 var oidECPublicKey = asn1.ObjectIdentifier{1, 2, 840, 10045, 2, 1}
@@ -380,6 +385,8 @@ func pkcs8PrivateKeyObject(der []byte) (object, error) {
 		switch {
 		case key.Algo.Algorithm.Equal(oidRSAEncryption):
 			return rsaPrivateKeyObject(key.PrivateKey, ftypes.CryptoKeyFormatPKCS8)
+		case key.Algo.Algorithm.Equal(oidRSASSAPSS):
+			return rsaPSSPrivateKeyObject(key)
 		case key.Algo.Algorithm.Equal(oidDSA):
 			return dsaPrivateKeyObject(key.Algo.Parameters.FullBytes, key.PrivateKey)
 		case key.Algo.Algorithm.Equal(oidECPublicKey) && isP192(key.Algo.Parameters.FullBytes):
@@ -446,7 +453,7 @@ func slhdsaPrivateKeyObject(key pkcs8PrivateKey, n int) (object, error) {
 	if len(key.Algo.Parameters.FullBytes) != 0 || len(key.PrivateKey) != 4*n {
 		return object{}, errMalformedCrypto
 	}
-	return rawPrivateKeyObject(key.Algo.Algorithm, key.PrivateKey[2*n:])
+	return rawPrivateKeyObject(key.Algo, key.PrivateKey[2*n:])
 }
 
 var mlkemSchemes = map[string]kem.Scheme{
@@ -481,7 +488,7 @@ func mlkemPrivateKeyObject(key pkcs8PrivateKey, scheme kem.Scheme) (object, erro
 	if err != nil {
 		return object{}, errMalformedCrypto
 	}
-	return rawPrivateKeyObject(key.Algo.Algorithm, encoded)
+	return rawPrivateKeyObject(key.Algo, encoded)
 }
 
 var mldsaSchemes = map[string]sign.Scheme{
@@ -516,7 +523,7 @@ func mldsaPrivateKeyObject(key pkcs8PrivateKey, scheme sign.Scheme) (object, err
 	if err != nil {
 		return object{}, errMalformedCrypto
 	}
-	return rawPrivateKeyObject(key.Algo.Algorithm, encoded)
+	return rawPrivateKeyObject(key.Algo, encoded)
 }
 
 // curvePublicKeys holds the function that derives the public key of an X448 or Ed448 private
@@ -539,7 +546,7 @@ func curvePrivateKeyObject(key pkcs8PrivateKey, derivePublicKey func([]byte) ([]
 	if err != nil {
 		return object{}, err
 	}
-	return rawPrivateKeyObject(key.Algo.Algorithm, publicKey)
+	return rawPrivateKeyObject(key.Algo, publicKey)
 }
 
 // x448PublicKey derives the public key of an X448 private key of 56 bytes.
@@ -637,11 +644,10 @@ func parseModuleLatticePrivateKey(der []byte, seedSize, expandedSize int) (modul
 }
 
 // rawPrivateKeyObject is the object of a private key whose public key is kept as an encoded
-// SubjectPublicKeyInfo. Its algorithm identifier has no parameters, as RFC 8410, RFC 9909 and
-// RFC 9935 require.
-func rawPrivateKeyObject(oid asn1.ObjectIdentifier, publicKey []byte) (object, error) {
+// SubjectPublicKeyInfo under algorithm, parameters included.
+func rawPrivateKeyObject(algorithm pkix.AlgorithmIdentifier, publicKey []byte) (object, error) {
 	spki, err := asn1.Marshal(subjectPublicKeyInfo{
-		Algorithm:        pkix.AlgorithmIdentifier{Algorithm: oid},
+		Algorithm:        algorithm,
 		SubjectPublicKey: asn1.BitString{Bytes: publicKey, BitLength: 8 * len(publicKey)},
 	})
 	if err != nil {
@@ -750,39 +756,68 @@ func p192AlgorithmObject() object {
 }
 
 // rsaPrivateKeyObject reads an RSA private key in PKCS#1 and projects it to its public key.
-// It checks the structure of the key but not its math, because crypto/x509 validates a key
+func rsaPrivateKeyObject(der []byte, format ftypes.CryptoKeyFormat) (object, error) {
+	publicKey, err := parseRSAPrivateKey(der)
+	if err != nil {
+		return object{}, err
+	}
+	return object{
+		kind:      objectPrivateKey,
+		publicKey: publicKey,
+		keyFormat: format,
+	}, nil
+}
+
+// rsaPSSPrivateKeyObject reads an RSASSA-PSS private key in PKCS#8, which holds a PKCS#1
+// key, and projects it to its public key. The public key keeps the algorithm identifier of
+// the private key with its parameters, because the identity of the key is taken over that
+// encoding.
+func rsaPSSPrivateKeyObject(key pkcs8PrivateKey) (object, error) {
+	publicKey, err := parseRSAPrivateKey(key.PrivateKey)
+	if err != nil {
+		return object{}, err
+	}
+	obj, err := rawPrivateKeyObject(key.Algo, stdx509.MarshalPKCS1PublicKey(publicKey))
+	if err != nil {
+		return object{}, err
+	}
+	// The key is described from this encoding, which rejects a public exponent over 2^31-1
+	// that a private key may carry.
+	if _, err := crypto.ParseSubjectPublicKeyInfo(obj.rawPublicKey); err != nil {
+		return object{}, errMalformedCrypto
+	}
+	return obj, nil
+}
+
+// parseRSAPrivateKey reads an RSA private key in PKCS#1 and returns its public key. It
+// checks the structure of the key but not its math, because crypto/x509 validates a key
 // with arithmetic whose cost grows with the size of its values, and a crafted key picks
 // them freely.
-func rsaPrivateKeyObject(der []byte, format ftypes.CryptoKeyFormat) (object, error) {
+func parseRSAPrivateKey(der []byte) (*rsa.PublicKey, error) {
 	var key pkcs1PrivateKey
 	rest, err := asn1.Unmarshal(der, &key)
 	if err != nil || len(rest) > 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	if key.Version < 0 || key.Version > 1 || key.E <= 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	for _, v := range []*big.Int{key.N, key.D, key.P, key.Q} {
 		if v.Sign() <= 0 {
-			return object{}, errMalformedCrypto
+			return nil, errMalformedCrypto
 		}
 	}
 	for _, v := range []*big.Int{key.Dp, key.Dq, key.Qinv} {
 		if v != nil && v.Sign() <= 0 {
-			return object{}, errMalformedCrypto
+			return nil, errMalformedCrypto
 		}
 	}
 	for _, p := range key.AdditionalPrimes {
 		if p.Prime.Sign() <= 0 {
-			return object{}, errMalformedCrypto
+			return nil, errMalformedCrypto
 		}
 	}
-
-	return object{
-		kind:      objectPrivateKey,
-		publicKey: &rsa.PublicKey{N: key.N, E: key.E},
-		keyFormat: format,
-	}, nil
+	return &rsa.PublicKey{N: key.N, E: key.E}, nil
 }
 
 // dsaPrivateKeyObject reads Dss-Parms from RFC 3279 section 2.3.2 and derives the public key from x.

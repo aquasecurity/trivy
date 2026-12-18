@@ -842,6 +842,27 @@
           }
         },
         {
+          "AssetID": "22b177f3367473b8",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.2.840.113549.1.1.10",
+            "Parameters": "key-size=1024"
+          },
+          "Name": "RSA-PSS-1024",
+          "Algorithm": {
+            "Family": "RSASSA-PSS",
+            "Primitive": "signature",
+            "ClassicalSecurityLevel": 80,
+            "NISTQuantumSecurityLevel": 0
+          },
+          "FilePath": "etc/ssl/private/rsa-pss.key",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
           "AssetID": "3b97463c3e27aa10",
           "Kind": "algorithm",
           "Identity": {
@@ -2735,6 +2756,36 @@
           }
         },
         {
+          "AssetID": "953fc973086d4d8e",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
+          },
+          "Name": "RSA-PSS-1024 private key",
+          "Key": {
+            "Size": 1024
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
+            }
+          ],
+          "FilePath": "etc/ssl/private/rsa-pss.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
           "AssetID": "a6fe00bf7cdbe8d5",
           "Kind": "key",
           "KeyType": "private",
@@ -4087,6 +4138,15 @@
           "Evidence": {
             "Curve": "P-192",
             "ClassicalSecurityLevel": 80
+          }
+        },
+        {
+          "RuleID": "CRYPTO-0002",
+          "Title": "Small RSA key",
+          "Severity": "HIGH",
+          "AssetID": "953fc973086d4d8e",
+          "Evidence": {
+            "KeySize": 1024
           }
         },
         {

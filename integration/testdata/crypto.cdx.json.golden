@@ -275,6 +275,10 @@
           {
             "location": "etc/ssl/certs/rsa-pss.pem",
             "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          },
+          {
+            "location": "etc/ssl/private/rsa-pss.key",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         ]
       },
@@ -1668,6 +1672,40 @@
       }
     },
     {
+      "bom-ref": "crypto:key:private:spki-sha256:3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f",
+      "type": "cryptographic-asset",
+      "name": "RSA-PSS-1024 private key",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "etc/ssl/private/rsa-pss.key",
+            "additionalContext": "aquasecurity:trivy:LayerDiffID=sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 1024,
+          "fingerprint": {
+            "alg": "SHA-256",
+            "content": "3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024"
+            },
+            {
+              "type": "publicKey",
+              "ref": "crypto:key:public:spki-sha256:3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
+            }
+          ]
+        }
+      }
+    },
+    {
       "bom-ref": "crypto:key:private:spki-sha256:56a33ed414f2029d6e39b927b69f6163aeabc0c6c531f96e2b845de01a7262bb",
       "type": "cryptographic-asset",
       "name": "DSA-2048 private key",
@@ -2885,6 +2923,10 @@
     },
     {
       "ref": "crypto:key:private:spki-sha256:1c84584faa2faa34f07b8a62e6128306d78169dd43c87f4867943664e463b939",
+      "dependsOn": []
+    },
+    {
+      "ref": "crypto:key:private:spki-sha256:3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f",
       "dependsOn": []
     },
     {
