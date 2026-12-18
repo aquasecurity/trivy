@@ -5,31 +5,31 @@
   },
   "ReportID": "017b7d41-e09f-7000-80ea-000000000001",
   "CreatedAt": "2021-08-25T12:20:30.000000005Z",
-  "ArtifactID": "sha256:e926603ddccdd0d67ffc7008208f9515098611768e41b93cd898cf1b6a8d3c50",
-  "ArtifactName": "testdata/fixtures/images/crypto-v3.tar.gz",
+  "ArtifactID": "sha256:918f3986f278978d2d2c83e55c0bd3d98a153b1aacf187c79231fdfa0fcfc076",
+  "ArtifactName": "testdata/fixtures/images/crypto-v4.tar.gz",
   "ArtifactType": "container_image",
   "Metadata": {
-    "Size": 86016,
-    "ImageID": "sha256:f4e5886f82604a0e44cd2595fd0b12b696b81098b53ac40745563bfcb2a25751",
+    "Size": 129536,
+    "ImageID": "sha256:173a2a6a2df4f91a56051f1cdea3b9beb8f279fa00a43ea81d1ef8c51b7dba72",
     "DiffIDs": [
-      "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa",
-      "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+      "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4",
+      "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
     ],
     "RepoTags": [
-      "ghcr.io/aquasecurity/trivy-test-images:crypto-v3"
+      "ghcr.io/aquasecurity/trivy-test-images:crypto-v4"
     ],
-    "Reference": "ghcr.io/aquasecurity/trivy-test-images:crypto-v3",
+    "Reference": "ghcr.io/aquasecurity/trivy-test-images:crypto-v4",
     "ImageConfig": {
       "architecture": "amd64",
-      "created": "2026-11-02T12:27:11.448636542Z",
+      "created": "2026-12-17T11:22:58.39321414Z",
       "history": [
         {
-          "created": "2026-11-02T12:27:11.278188489Z",
+          "created": "2026-12-17T11:22:58.274263836Z",
           "created_by": "COPY rootfs/etc /etc # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-11-02T12:27:11.448636542Z",
+          "created": "2026-12-17T11:22:58.39321414Z",
           "created_by": "COPY rootfs/opt /opt # buildkit",
           "comment": "buildkit.dockerfile.v0"
         }
@@ -38,8 +38,8 @@
       "rootfs": {
         "type": "layers",
         "diff_ids": [
-          "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa",
-          "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+          "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4",
+          "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
         ]
       },
       "config": {
@@ -51,20 +51,20 @@
     },
     "Layers": [
       {
-        "Size": 58368,
-        "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-        "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+        "Size": 101888,
+        "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+        "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
       },
       {
         "Size": 27648,
-        "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-        "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+        "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+        "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
       }
     ]
   },
   "Results": [
     {
-      "Target": "testdata/fixtures/images/crypto-v3.tar.gz",
+      "Target": "testdata/fixtures/images/crypto-v4.tar.gz",
       "Class": "crypto",
       "CryptoAssets": [
         {
@@ -84,8 +84,29 @@
           },
           "FilePath": "etc/ssl/certs/dsa-sha1.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "cde00856d41c6972",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.2.840.10040.4.1",
+            "Parameters": "key-size=2048,subgroup-size=224"
+          },
+          "Name": "DSA-2048",
+          "Algorithm": {
+            "Family": "DSA",
+            "Primitive": "signature",
+            "ClassicalSecurityLevel": 112,
+            "NISTQuantumSecurityLevel": 0
+          },
+          "FilePath": "etc/ssl/private/dsa-sha1.key",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -103,8 +124,8 @@
           },
           "FilePath": "etc/ssl/certs/dsa-sha1.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -123,8 +144,8 @@
           },
           "FilePath": "etc/ssl/certs/p192.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -143,8 +164,8 @@
           },
           "FilePath": "etc/ssl/private/p192.key",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -163,8 +184,8 @@
           },
           "FilePath": "etc/ssl/public/p192.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -183,8 +204,8 @@
           },
           "FilePath": "etc/ssl/certs/ec.der",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -203,8 +224,8 @@
           },
           "FilePath": "etc/ssl/certs/ecdsa-sha1.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -223,8 +244,8 @@
           },
           "FilePath": "etc/ssl/private/ec.key",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -243,8 +264,8 @@
           },
           "FilePath": "opt/app/truststore.keystore",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -263,8 +284,8 @@
           },
           "FilePath": "opt/java/jdk-21/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -283,8 +304,8 @@
           },
           "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -302,8 +323,8 @@
           },
           "FilePath": "etc/ssl/certs/ecdsa-sha1.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -321,8 +342,8 @@
           },
           "FilePath": "etc/ssl/certs/ec.der",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -340,8 +361,8 @@
           },
           "FilePath": "opt/app/truststore.keystore",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -359,8 +380,8 @@
           },
           "FilePath": "opt/java/jdk-21/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -378,8 +399,8 @@
           },
           "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -398,8 +419,8 @@
           },
           "FilePath": "etc/ssl/certs/weak.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -418,8 +439,8 @@
           },
           "FilePath": "etc/ssl/private/weak.key",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -438,8 +459,8 @@
           },
           "FilePath": "opt/app/app.jks",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -458,8 +479,8 @@
           },
           "FilePath": "opt/app/plain.p12",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -478,8 +499,8 @@
           },
           "FilePath": "opt/app/weak.pem",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -498,8 +519,8 @@
           },
           "FilePath": "etc/ssl/certs/bundle.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -518,8 +539,8 @@
           },
           "FilePath": "etc/ssl/certs/rsa-pss-sha1.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -538,8 +559,8 @@
           },
           "FilePath": "etc/ssl/certs/rsa-pss-sha256.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -558,8 +579,8 @@
           },
           "FilePath": "etc/ssl/certs/rsa.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -578,8 +599,8 @@
           },
           "FilePath": "etc/ssl/private/pkcs1.key",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -598,8 +619,8 @@
           },
           "FilePath": "etc/ssl/private/rsa.key",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -618,8 +639,8 @@
           },
           "FilePath": "etc/ssl/public/rsa.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -638,8 +659,8 @@
           },
           "FilePath": "opt/app/app.jks",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -658,8 +679,8 @@
           },
           "FilePath": "opt/app/app.pfx",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -678,8 +699,8 @@
           },
           "FilePath": "opt/app/rsa.pem",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -698,8 +719,8 @@
           },
           "FilePath": "opt/app/truststore.p12",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -718,8 +739,8 @@
           },
           "FilePath": "opt/java/jdk-21/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -738,8 +759,8 @@
           },
           "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -757,8 +778,8 @@
           },
           "FilePath": "etc/ssl/certs/rsa-pss-sha1.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -776,8 +797,48 @@
           },
           "FilePath": "etc/ssl/certs/rsa-pss-sha256.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "2eb742047d47de7b",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.2.840.113549.1.1.10"
+          },
+          "Name": "RSA-PSS",
+          "Algorithm": {
+            "Family": "RSASSA-PSS",
+            "Primitive": "signature",
+            "NISTQuantumSecurityLevel": 0
+          },
+          "FilePath": "etc/ssl/certs/rsa-pss.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "dc324f48fc653ce",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.2.840.113549.1.1.10",
+            "Parameters": "key-size=1024"
+          },
+          "Name": "RSA-PSS-1024",
+          "Algorithm": {
+            "Family": "RSASSA-PSS",
+            "Primitive": "signature",
+            "ClassicalSecurityLevel": 80,
+            "NISTQuantumSecurityLevel": 0
+          },
+          "FilePath": "etc/ssl/certs/rsa-pss.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -795,8 +856,8 @@
           },
           "FilePath": "etc/ssl/certs/bundle.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -814,8 +875,8 @@
           },
           "FilePath": "etc/ssl/certs/rsa.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -833,8 +894,8 @@
           },
           "FilePath": "opt/app/app.jks",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -852,8 +913,8 @@
           },
           "FilePath": "opt/app/app.pfx",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -871,8 +932,8 @@
           },
           "FilePath": "opt/app/rsa.pem",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -890,8 +951,8 @@
           },
           "FilePath": "opt/app/truststore.p12",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -909,8 +970,8 @@
           },
           "FilePath": "opt/java/jdk-21/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -928,8 +989,8 @@
           },
           "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -947,8 +1008,8 @@
           },
           "FilePath": "etc/ssl/certs/weak.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -966,8 +1027,8 @@
           },
           "FilePath": "opt/app/app.jks",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -985,8 +1046,8 @@
           },
           "FilePath": "opt/app/plain.p12",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -1004,8 +1065,8 @@
           },
           "FilePath": "opt/app/weak.pem",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
@@ -1024,8 +1085,8 @@
           },
           "FilePath": "etc/ssl/private/x25519.key",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -1044,8 +1105,8 @@
           },
           "FilePath": "etc/ssl/public/x25519.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -1064,8 +1125,8 @@
           },
           "FilePath": "etc/ssl/certs/x448.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -1084,8 +1145,8 @@
           },
           "FilePath": "etc/ssl/private/x448.key",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -1104,8 +1165,8 @@
           },
           "FilePath": "etc/ssl/public/x448.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -1124,8 +1185,8 @@
           },
           "FilePath": "etc/ssl/certs/ed25519.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -1144,8 +1205,8 @@
           },
           "FilePath": "etc/ssl/certs/ed448.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -1164,8 +1225,28 @@
           },
           "FilePath": "etc/ssl/certs/x448.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "3665e32a9998959f",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "1.3.101.113"
+          },
+          "Name": "Ed448",
+          "Algorithm": {
+            "Family": "EdDSA",
+            "Primitive": "signature",
+            "ClassicalSecurityLevel": 224,
+            "NISTQuantumSecurityLevel": 0
+          },
+          "FilePath": "etc/ssl/private/ed448.key",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
@@ -1184,12 +1265,31 @@
           },
           "FilePath": "etc/ssl/public/ed448.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "a3e7a5f5479d49e1",
+          "AssetID": "3be2882040301bda",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "2.16.840.1.101.3.4.3.17"
+          },
+          "Name": "ML-DSA-44",
+          "Algorithm": {
+            "Family": "ML-DSA",
+            "Primitive": "signature",
+            "NISTQuantumSecurityLevel": 2
+          },
+          "FilePath": "etc/ssl/private/ml-dsa-44.key",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "46d3815cd6314b12",
           "Kind": "algorithm",
           "Identity": {
             "Method": "oid",
@@ -1201,24 +1301,176 @@
             "Primitive": "signature",
             "NISTQuantumSecurityLevel": 3
           },
-          "FilePath": "etc/ssl/certs/ml-dsa.pem",
+          "FilePath": "etc/ssl/certs/ml-dsa-65.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "1c82174669dbcdb1",
+          "AssetID": "ed51b489a46b12f2",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "2.16.840.1.101.3.4.3.18"
+          },
+          "Name": "ML-DSA-65",
+          "Algorithm": {
+            "Family": "ML-DSA",
+            "Primitive": "signature",
+            "NISTQuantumSecurityLevel": 3
+          },
+          "FilePath": "etc/ssl/certs/ml-kem-768.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "28cf0816220c4882",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "2.16.840.1.101.3.4.3.18"
+          },
+          "Name": "ML-DSA-65",
+          "Algorithm": {
+            "Family": "ML-DSA",
+            "Primitive": "signature",
+            "NISTQuantumSecurityLevel": 3
+          },
+          "FilePath": "etc/ssl/private/ml-dsa-65.key",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "beebb4d828230949",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "2.16.840.1.101.3.4.3.20"
+          },
+          "Name": "SLH-DSA-SHA2-128s",
+          "Algorithm": {
+            "Family": "SLH-DSA",
+            "Primitive": "signature",
+            "NISTQuantumSecurityLevel": 1
+          },
+          "FilePath": "etc/ssl/certs/slh-dsa-sha2-128s.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "8865915e5ab83ab2",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "2.16.840.1.101.3.4.3.20"
+          },
+          "Name": "SLH-DSA-SHA2-128s",
+          "Algorithm": {
+            "Family": "SLH-DSA",
+            "Primitive": "signature",
+            "NISTQuantumSecurityLevel": 1
+          },
+          "FilePath": "etc/ssl/private/slh-dsa-sha2-128s.key",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "1020a8496dba763d",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "2.16.840.1.101.3.4.4.1"
+          },
+          "Name": "ML-KEM-512",
+          "Algorithm": {
+            "Family": "ML-KEM",
+            "Primitive": "kem",
+            "NISTQuantumSecurityLevel": 1
+          },
+          "FilePath": "etc/ssl/private/ml-kem-512.key",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "a2a69e73a13ba8bf",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "2.16.840.1.101.3.4.4.2"
+          },
+          "Name": "ML-KEM-768",
+          "Algorithm": {
+            "Family": "ML-KEM",
+            "Primitive": "kem",
+            "NISTQuantumSecurityLevel": 3
+          },
+          "FilePath": "etc/ssl/certs/ml-kem-768.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "e37b08c222845847",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "2.16.840.1.101.3.4.4.2"
+          },
+          "Name": "ML-KEM-768",
+          "Algorithm": {
+            "Family": "ML-KEM",
+            "Primitive": "kem",
+            "NISTQuantumSecurityLevel": 3
+          },
+          "FilePath": "etc/ssl/private/ml-kem-768.key",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "54c75f70c9f307dd",
+          "Kind": "algorithm",
+          "Identity": {
+            "Method": "oid",
+            "Value": "2.16.840.1.101.3.4.4.2"
+          },
+          "Name": "ML-KEM-768",
+          "Algorithm": {
+            "Family": "ML-KEM",
+            "Primitive": "kem",
+            "NISTQuantumSecurityLevel": 3
+          },
+          "FilePath": "etc/ssl/public/ml-kem-768.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "5f5bfd4246495217",
           "Kind": "certificate",
           "Identity": {
             "Method": "sha256",
-            "Value": "05e5176f1fc41ccab60e7cb609e21aeb147a24acf912a1f647a2219843481cbc"
+            "Value": "0039c79699552d2579de8781f2e2df0b7df62a529aa874860dc775f4538ed04c"
           },
-          "Name": "jks.trivy.test",
+          "Name": "ml-kem.trivy.test",
           "Certificate": {
-            "Subject": "CN=jks.trivy.test",
-            "Issuer": "CN=jks.trivy.test",
-            "SerialNumber": "b0f67a2d9ac93eb4",
+            "Subject": "CN=ml-kem.trivy.test",
+            "Issuer": "CN=ml-dsa.trivy.test",
+            "SerialNumber": "10",
             "NotBefore": "2024-01-01T00:00:00Z",
             "NotAfter": "2034-01-01T00:00:00Z",
             "Format": "X.509"
@@ -1226,745 +1478,26 @@
           "Relationships": [
             {
               "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.3.18"
             },
             {
               "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:5a16df6acf68dac77c9535924698a01cc45e4eec765c0e95ddad1963c0124b20"
+              "RelatedAsset": "key:public:spki-sha256:84bee67123704bc0e511fcbf9de126cb9dd937ab76019021adaba28605c1be41"
             }
           ],
-          "FilePath": "opt/app/app.jks",
-          "Encoding": "DER",
-          "Keystore": "JKS",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "95e7f3c117e0f690",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "180a99e3955610eca08450110c1e840748bad3445864a0c548f0ecf3f326691e"
-          },
-          "Name": "dsa-sha1.trivy.test",
-          "Certificate": {
-            "Subject": "CN=dsa-sha1.trivy.test",
-            "Issuer": "CN=dsa-sha1.trivy.test",
-            "SerialNumber": "8",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.10040.4.3"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:f6548419aaf2c795a631b2a1de87bf347f49b09a48865f2e803310a41df66026"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/dsa-sha1.pem",
+          "FilePath": "etc/ssl/certs/ml-kem-768.pem",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "d963367d2e113905",
+          "AssetID": "a0dc358c9560a90d",
           "Kind": "certificate",
           "Identity": {
             "Method": "sha256",
-            "Value": "1c9de6711c0ada6a2c75dc20895e4220303a849e02e826a195b1369e35bcee64"
-          },
-          "Name": "ed448.trivy.test",
-          "Certificate": {
-            "Subject": "CN=ed448.trivy.test",
-            "Issuer": "CN=ed448.trivy.test",
-            "SerialNumber": "c",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.3.101.113"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:7741a6bd8599abd9daee9eff656050a4d9baab43b822c5ee163ab224510ec9af"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/ed448.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "ed4f97f94e7f3930",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "7a37295458a2474c5fa6871649fafc2d29d825c0a718286e589692f1a8493861"
-          },
-          "Name": "ec.trivy.test",
-          "Certificate": {
-            "Subject": "CN=ec.trivy.test",
-            "Issuer": "CN=ec.trivy.test",
-            "SerialNumber": "2",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.3.2"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/ec.der",
-          "Encoding": "DER",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "e738a1e7abb7cb4e",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "7a37295458a2474c5fa6871649fafc2d29d825c0a718286e589692f1a8493861"
-          },
-          "Name": "ec.trivy.test",
-          "Certificate": {
-            "Subject": "CN=ec.trivy.test",
-            "Issuer": "CN=ec.trivy.test",
-            "SerialNumber": "2",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.3.2"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
-            }
-          ],
-          "FilePath": "opt/app/truststore.keystore",
-          "Encoding": "DER",
-          "Keystore": "JKS",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "22ac51d1ab855ed1",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "7a37295458a2474c5fa6871649fafc2d29d825c0a718286e589692f1a8493861"
-          },
-          "Name": "ec.trivy.test",
-          "Certificate": {
-            "Subject": "CN=ec.trivy.test",
-            "Issuer": "CN=ec.trivy.test",
-            "SerialNumber": "2",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.3.2"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
-            }
-          ],
-          "FilePath": "opt/java/jdk-21/lib/security/cacerts",
-          "Encoding": "DER",
-          "Keystore": "PKCS#12",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "837da4fc85c49544",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "7a37295458a2474c5fa6871649fafc2d29d825c0a718286e589692f1a8493861"
-          },
-          "Name": "ec.trivy.test",
-          "Certificate": {
-            "Subject": "CN=ec.trivy.test",
-            "Issuer": "CN=ec.trivy.test",
-            "SerialNumber": "2",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.3.2"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
-            }
-          ],
-          "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
-          "Encoding": "DER",
-          "Keystore": "JKS",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "3d9b806af0c5735c",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "aa58a804b374d09465956db6e545e58976ae16ddc0449d091ee9f4bc63b814d4"
-          },
-          "Name": "rsa-pss-sha256.trivy.test",
-          "Certificate": {
-            "Subject": "CN=rsa-pss-sha256.trivy.test",
-            "Issuer": "CN=rsa-pss-sha256.trivy.test",
-            "SerialNumber": "e",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:9effb00691ec209a852669d85442db8beaca2e68e6e976ba63817a971cf77eee"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/rsa-pss-sha256.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "9fc78f63d337c9b3",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "afa3443dc8b93b8b8f05e2400bf3f8d3953b68ca17cfb591ddcbff95bcf8dea3"
-          },
-          "Name": "weak.trivy.test",
-          "Certificate": {
-            "Subject": "CN=weak.trivy.test",
-            "Issuer": "CN=weak.trivy.test",
-            "SerialNumber": "7",
-            "NotBefore": "2019-01-01T00:00:00Z",
-            "NotAfter": "2020-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.5"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/weak.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "b6136c295e187bbe",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "afa3443dc8b93b8b8f05e2400bf3f8d3953b68ca17cfb591ddcbff95bcf8dea3"
-          },
-          "Name": "weak.trivy.test",
-          "Certificate": {
-            "Subject": "CN=weak.trivy.test",
-            "Issuer": "CN=weak.trivy.test",
-            "SerialNumber": "7",
-            "NotBefore": "2019-01-01T00:00:00Z",
-            "NotAfter": "2020-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.5"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
-            }
-          ],
-          "FilePath": "opt/app/app.jks",
-          "Encoding": "DER",
-          "Keystore": "JKS",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "f9152942431a8a48",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "afa3443dc8b93b8b8f05e2400bf3f8d3953b68ca17cfb591ddcbff95bcf8dea3"
-          },
-          "Name": "weak.trivy.test",
-          "Certificate": {
-            "Subject": "CN=weak.trivy.test",
-            "Issuer": "CN=weak.trivy.test",
-            "SerialNumber": "7",
-            "NotBefore": "2019-01-01T00:00:00Z",
-            "NotAfter": "2020-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.5"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
-            }
-          ],
-          "FilePath": "opt/app/plain.p12",
-          "Encoding": "DER",
-          "Keystore": "PKCS#12",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "bc1420583b0070b5",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "afa3443dc8b93b8b8f05e2400bf3f8d3953b68ca17cfb591ddcbff95bcf8dea3"
-          },
-          "Name": "weak.trivy.test",
-          "Certificate": {
-            "Subject": "CN=weak.trivy.test",
-            "Issuer": "CN=weak.trivy.test",
-            "SerialNumber": "7",
-            "NotBefore": "2019-01-01T00:00:00Z",
-            "NotAfter": "2020-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.5"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
-            }
-          ],
-          "FilePath": "opt/app/weak.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "62d09a45c7de3447",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "b30ce6fe46b382b8c51ebde2d107999051f4815e61847a0c9a8a34c1bf701c54"
-          },
-          "Name": "rsa.trivy.test",
-          "Certificate": {
-            "Subject": "CN=rsa.trivy.test",
-            "Issuer": "CN=rsa.trivy.test",
-            "SerialNumber": "1",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "KeyUsage": [
-              "digitalSignature",
-              "keyEncipherment"
-            ],
-            "ExtendedKeyUsage": [
-              "serverAuth",
-              "clientAuth"
-            ],
-            "DNSNames": [
-              "rsa.trivy.test"
-            ],
-            "EmailAddresses": [
-              "crypto@trivy.test"
-            ],
-            "IPAddresses": [
-              "127.0.0.1"
-            ],
-            "URIs": [
-              "https://trivy.test/rsa"
-            ],
-            "BasicConstraintsValid": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/rsa.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "f5f5410c2668a0cf",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "b30ce6fe46b382b8c51ebde2d107999051f4815e61847a0c9a8a34c1bf701c54"
-          },
-          "Name": "rsa.trivy.test",
-          "Certificate": {
-            "Subject": "CN=rsa.trivy.test",
-            "Issuer": "CN=rsa.trivy.test",
-            "SerialNumber": "1",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "KeyUsage": [
-              "digitalSignature",
-              "keyEncipherment"
-            ],
-            "ExtendedKeyUsage": [
-              "serverAuth",
-              "clientAuth"
-            ],
-            "DNSNames": [
-              "rsa.trivy.test"
-            ],
-            "EmailAddresses": [
-              "crypto@trivy.test"
-            ],
-            "IPAddresses": [
-              "127.0.0.1"
-            ],
-            "URIs": [
-              "https://trivy.test/rsa"
-            ],
-            "BasicConstraintsValid": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-            }
-          ],
-          "FilePath": "opt/app/app.jks",
-          "Encoding": "DER",
-          "Keystore": "JKS",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "b3d775bab65abc36",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "b30ce6fe46b382b8c51ebde2d107999051f4815e61847a0c9a8a34c1bf701c54"
-          },
-          "Name": "rsa.trivy.test",
-          "Certificate": {
-            "Subject": "CN=rsa.trivy.test",
-            "Issuer": "CN=rsa.trivy.test",
-            "SerialNumber": "1",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "KeyUsage": [
-              "digitalSignature",
-              "keyEncipherment"
-            ],
-            "ExtendedKeyUsage": [
-              "serverAuth",
-              "clientAuth"
-            ],
-            "DNSNames": [
-              "rsa.trivy.test"
-            ],
-            "EmailAddresses": [
-              "crypto@trivy.test"
-            ],
-            "IPAddresses": [
-              "127.0.0.1"
-            ],
-            "URIs": [
-              "https://trivy.test/rsa"
-            ],
-            "BasicConstraintsValid": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-            }
-          ],
-          "FilePath": "opt/app/app.pfx",
-          "Encoding": "DER",
-          "Keystore": "PKCS#12",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "a13da5540b2788fb",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "b30ce6fe46b382b8c51ebde2d107999051f4815e61847a0c9a8a34c1bf701c54"
-          },
-          "Name": "rsa.trivy.test",
-          "Certificate": {
-            "Subject": "CN=rsa.trivy.test",
-            "Issuer": "CN=rsa.trivy.test",
-            "SerialNumber": "1",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "KeyUsage": [
-              "digitalSignature",
-              "keyEncipherment"
-            ],
-            "ExtendedKeyUsage": [
-              "serverAuth",
-              "clientAuth"
-            ],
-            "DNSNames": [
-              "rsa.trivy.test"
-            ],
-            "EmailAddresses": [
-              "crypto@trivy.test"
-            ],
-            "IPAddresses": [
-              "127.0.0.1"
-            ],
-            "URIs": [
-              "https://trivy.test/rsa"
-            ],
-            "BasicConstraintsValid": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-            }
-          ],
-          "FilePath": "opt/app/rsa.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "7405d299e0e9902e",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "b30ce6fe46b382b8c51ebde2d107999051f4815e61847a0c9a8a34c1bf701c54"
-          },
-          "Name": "rsa.trivy.test",
-          "Certificate": {
-            "Subject": "CN=rsa.trivy.test",
-            "Issuer": "CN=rsa.trivy.test",
-            "SerialNumber": "1",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "KeyUsage": [
-              "digitalSignature",
-              "keyEncipherment"
-            ],
-            "ExtendedKeyUsage": [
-              "serverAuth",
-              "clientAuth"
-            ],
-            "DNSNames": [
-              "rsa.trivy.test"
-            ],
-            "EmailAddresses": [
-              "crypto@trivy.test"
-            ],
-            "IPAddresses": [
-              "127.0.0.1"
-            ],
-            "URIs": [
-              "https://trivy.test/rsa"
-            ],
-            "BasicConstraintsValid": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-            }
-          ],
-          "FilePath": "opt/app/truststore.p12",
-          "Encoding": "DER",
-          "Keystore": "PKCS#12",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "f281d7100127cd3e",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "b30ce6fe46b382b8c51ebde2d107999051f4815e61847a0c9a8a34c1bf701c54"
-          },
-          "Name": "rsa.trivy.test",
-          "Certificate": {
-            "Subject": "CN=rsa.trivy.test",
-            "Issuer": "CN=rsa.trivy.test",
-            "SerialNumber": "1",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "KeyUsage": [
-              "digitalSignature",
-              "keyEncipherment"
-            ],
-            "ExtendedKeyUsage": [
-              "serverAuth",
-              "clientAuth"
-            ],
-            "DNSNames": [
-              "rsa.trivy.test"
-            ],
-            "EmailAddresses": [
-              "crypto@trivy.test"
-            ],
-            "IPAddresses": [
-              "127.0.0.1"
-            ],
-            "URIs": [
-              "https://trivy.test/rsa"
-            ],
-            "BasicConstraintsValid": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-            }
-          ],
-          "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
-          "Encoding": "DER",
-          "Keystore": "JKS",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "d84e1611f0437b4",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "b7b21762568d35512f963def41d804042b3f5d009aa5d78011956d6081992332"
+            "Value": "064d2fee642f9d9724f84097f27e7aa70aca440f56f7f4b485c236b1853c894c"
           },
           "Name": "rsa-pss-sha1.trivy.test",
           "Certificate": {
@@ -1984,206 +1517,22 @@
             },
             {
               "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:d396976662ab6ff083142bdb8e34d188fd09ad4dd12311f11f80119b72733129"
+              "RelatedAsset": "key:public:spki-sha256:5962db6d0499fb34927bab9b64ca43213b8193e6f8570f26bd376fe889b6f5f7"
             }
           ],
           "FilePath": "etc/ssl/certs/rsa-pss-sha1.pem",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "6e25fd3d115e6e24",
+          "AssetID": "108ae5a533b1f90",
           "Kind": "certificate",
           "Identity": {
             "Method": "sha256",
-            "Value": "c3c7562d8c32a8d322a625e7e467ba8e35b1c3a91a29f378d538dd14e9c33698"
-          },
-          "Name": "x448.trivy.test",
-          "Certificate": {
-            "Subject": "CN=x448.trivy.test",
-            "Issuer": "CN=ed448.trivy.test",
-            "SerialNumber": "d",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509"
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.3.101.113"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/x448.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "62e4c11b187bdaa4",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "cce1e82199c1d11d537922a946b51174d8c40074431437f5cfac9c79bd7d68a1"
-          },
-          "Name": "Trivy Crypto Test CA",
-          "Certificate": {
-            "Subject": "CN=Trivy Crypto Test CA",
-            "Issuer": "CN=Trivy Crypto Test CA",
-            "SerialNumber": "4",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "KeyUsage": [
-              "keyCertSign",
-              "cRLSign"
-            ],
-            "BasicConstraintsValid": true,
-            "IsCA": true,
-            "MaxPathLenZero": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:59c27ebbc5424ebbbb93166fc5e00d8f2bc3c24e7d423d5818f19e8f370b1339"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/bundle.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "be921def70e0bc5f",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "cce1e82199c1d11d537922a946b51174d8c40074431437f5cfac9c79bd7d68a1"
-          },
-          "Name": "Trivy Crypto Test CA",
-          "Certificate": {
-            "Subject": "CN=Trivy Crypto Test CA",
-            "Issuer": "CN=Trivy Crypto Test CA",
-            "SerialNumber": "4",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "KeyUsage": [
-              "keyCertSign",
-              "cRLSign"
-            ],
-            "BasicConstraintsValid": true,
-            "IsCA": true,
-            "MaxPathLenZero": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:59c27ebbc5424ebbbb93166fc5e00d8f2bc3c24e7d423d5818f19e8f370b1339"
-            }
-          ],
-          "FilePath": "opt/java/jdk-21/lib/security/cacerts",
-          "Encoding": "DER",
-          "Keystore": "PKCS#12",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "12791ce032340fa9",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "cd2a2edddbc8c8b164c464b3327b184cc684c16a9501c15034b6eebea20b1bb5"
-          },
-          "Name": "ecdsa-sha1.trivy.test",
-          "Certificate": {
-            "Subject": "CN=ecdsa-sha1.trivy.test",
-            "Issuer": "CN=ecdsa-sha1.trivy.test",
-            "SerialNumber": "9",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.1"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:9c437613e35f5a1c9f55713325b3e16db6754a6553aca2c9352a8a60d954fac3"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/ecdsa-sha1.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "58cefa8d76564183",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "cfeded381e5fff9837ebbe76a4cd86574ad70f58e47a3926a46cbc7aa33fac1c"
-          },
-          "Name": "ml-dsa.trivy.test",
-          "Certificate": {
-            "Subject": "CN=ml-dsa.trivy.test",
-            "Issuer": "CN=ml-dsa.trivy.test",
-            "SerialNumber": "6",
-            "NotBefore": "2024-01-01T00:00:00Z",
-            "NotAfter": "2034-01-01T00:00:00Z",
-            "Format": "X.509",
-            "BasicConstraintsValid": true,
-            "IsCA": true
-          },
-          "Relationships": [
-            {
-              "Type": "signed_with",
-              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.3.18"
-            },
-            {
-              "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:71236366915b2998270138fe360c4cd39eeb48fef7c3fa5d2a1944149c9b51d9"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/ml-dsa.pem",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "97f1cb67108291d0",
-          "Kind": "certificate",
-          "Identity": {
-            "Method": "sha256",
-            "Value": "f8e9f1e4a1aaf58997366f9e8490c95eff5b094d17b559f46dd1f57f817cc342"
+            "Value": "1229ac512341898247241161d3013b67973e81a620156d046b2d76e78ddaf963"
           },
           "Name": "ed25519.trivy.test",
           "Certificate": {
@@ -2203,22 +1552,771 @@
             },
             {
               "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:b408fe9452abc3e3513243b1a50dcbd3fe075346ab924ecd69ecce6a2238a65a"
+              "RelatedAsset": "key:public:spki-sha256:ee1841d0aa29805467794ad3a3c24f9ed8fc51b3cb3d5305f73e131af6acae7e"
             }
           ],
           "FilePath": "etc/ssl/certs/ed25519.pem",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "c8277d93edfb9ada",
+          "AssetID": "678586b855c908d2",
           "Kind": "certificate",
           "Identity": {
             "Method": "sha256",
-            "Value": "fac9029f4c719711c172e13e01566f1e4d631d024f8bb9cf2de9ae052b15ddee"
+            "Value": "13193e5d755379b0d5318ca4da987b4b99707a2baeda2f7e88f9f3ad2012a095"
+          },
+          "Name": "rsa.trivy.test",
+          "Certificate": {
+            "Subject": "CN=rsa.trivy.test",
+            "Issuer": "CN=rsa.trivy.test",
+            "SerialNumber": "1",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "KeyUsage": [
+              "digitalSignature",
+              "keyEncipherment"
+            ],
+            "ExtendedKeyUsage": [
+              "serverAuth",
+              "clientAuth"
+            ],
+            "DNSNames": [
+              "rsa.trivy.test"
+            ],
+            "EmailAddresses": [
+              "crypto@trivy.test"
+            ],
+            "IPAddresses": [
+              "127.0.0.1"
+            ],
+            "URIs": [
+              "https://trivy.test/rsa"
+            ],
+            "BasicConstraintsValid": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/rsa.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "e7d515d9e21a8f6a",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "13193e5d755379b0d5318ca4da987b4b99707a2baeda2f7e88f9f3ad2012a095"
+          },
+          "Name": "rsa.trivy.test",
+          "Certificate": {
+            "Subject": "CN=rsa.trivy.test",
+            "Issuer": "CN=rsa.trivy.test",
+            "SerialNumber": "1",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "KeyUsage": [
+              "digitalSignature",
+              "keyEncipherment"
+            ],
+            "ExtendedKeyUsage": [
+              "serverAuth",
+              "clientAuth"
+            ],
+            "DNSNames": [
+              "rsa.trivy.test"
+            ],
+            "EmailAddresses": [
+              "crypto@trivy.test"
+            ],
+            "IPAddresses": [
+              "127.0.0.1"
+            ],
+            "URIs": [
+              "https://trivy.test/rsa"
+            ],
+            "BasicConstraintsValid": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+            }
+          ],
+          "FilePath": "opt/app/app.jks",
+          "Encoding": "DER",
+          "Keystore": "JKS",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "36515e837e8687b7",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "13193e5d755379b0d5318ca4da987b4b99707a2baeda2f7e88f9f3ad2012a095"
+          },
+          "Name": "rsa.trivy.test",
+          "Certificate": {
+            "Subject": "CN=rsa.trivy.test",
+            "Issuer": "CN=rsa.trivy.test",
+            "SerialNumber": "1",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "KeyUsage": [
+              "digitalSignature",
+              "keyEncipherment"
+            ],
+            "ExtendedKeyUsage": [
+              "serverAuth",
+              "clientAuth"
+            ],
+            "DNSNames": [
+              "rsa.trivy.test"
+            ],
+            "EmailAddresses": [
+              "crypto@trivy.test"
+            ],
+            "IPAddresses": [
+              "127.0.0.1"
+            ],
+            "URIs": [
+              "https://trivy.test/rsa"
+            ],
+            "BasicConstraintsValid": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+            }
+          ],
+          "FilePath": "opt/app/app.pfx",
+          "Encoding": "DER",
+          "Keystore": "PKCS#12",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "26557cb623c62ae2",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "13193e5d755379b0d5318ca4da987b4b99707a2baeda2f7e88f9f3ad2012a095"
+          },
+          "Name": "rsa.trivy.test",
+          "Certificate": {
+            "Subject": "CN=rsa.trivy.test",
+            "Issuer": "CN=rsa.trivy.test",
+            "SerialNumber": "1",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "KeyUsage": [
+              "digitalSignature",
+              "keyEncipherment"
+            ],
+            "ExtendedKeyUsage": [
+              "serverAuth",
+              "clientAuth"
+            ],
+            "DNSNames": [
+              "rsa.trivy.test"
+            ],
+            "EmailAddresses": [
+              "crypto@trivy.test"
+            ],
+            "IPAddresses": [
+              "127.0.0.1"
+            ],
+            "URIs": [
+              "https://trivy.test/rsa"
+            ],
+            "BasicConstraintsValid": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+            }
+          ],
+          "FilePath": "opt/app/rsa.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "a0a47dfe1e471a7f",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "13193e5d755379b0d5318ca4da987b4b99707a2baeda2f7e88f9f3ad2012a095"
+          },
+          "Name": "rsa.trivy.test",
+          "Certificate": {
+            "Subject": "CN=rsa.trivy.test",
+            "Issuer": "CN=rsa.trivy.test",
+            "SerialNumber": "1",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "KeyUsage": [
+              "digitalSignature",
+              "keyEncipherment"
+            ],
+            "ExtendedKeyUsage": [
+              "serverAuth",
+              "clientAuth"
+            ],
+            "DNSNames": [
+              "rsa.trivy.test"
+            ],
+            "EmailAddresses": [
+              "crypto@trivy.test"
+            ],
+            "IPAddresses": [
+              "127.0.0.1"
+            ],
+            "URIs": [
+              "https://trivy.test/rsa"
+            ],
+            "BasicConstraintsValid": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+            }
+          ],
+          "FilePath": "opt/app/truststore.p12",
+          "Encoding": "DER",
+          "Keystore": "PKCS#12",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "a06d4374443e50df",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "13193e5d755379b0d5318ca4da987b4b99707a2baeda2f7e88f9f3ad2012a095"
+          },
+          "Name": "rsa.trivy.test",
+          "Certificate": {
+            "Subject": "CN=rsa.trivy.test",
+            "Issuer": "CN=rsa.trivy.test",
+            "SerialNumber": "1",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "KeyUsage": [
+              "digitalSignature",
+              "keyEncipherment"
+            ],
+            "ExtendedKeyUsage": [
+              "serverAuth",
+              "clientAuth"
+            ],
+            "DNSNames": [
+              "rsa.trivy.test"
+            ],
+            "EmailAddresses": [
+              "crypto@trivy.test"
+            ],
+            "IPAddresses": [
+              "127.0.0.1"
+            ],
+            "URIs": [
+              "https://trivy.test/rsa"
+            ],
+            "BasicConstraintsValid": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+            }
+          ],
+          "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
+          "Encoding": "DER",
+          "Keystore": "JKS",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "8c5cd617544605b3",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "13caf9b6c7c41d66664109d7dd1bc3436e344e6699fc37931f86ab6b837e0435"
+          },
+          "Name": "rsa-pss-sha256.trivy.test",
+          "Certificate": {
+            "Subject": "CN=rsa-pss-sha256.trivy.test",
+            "Issuer": "CN=rsa-pss-sha256.trivy.test",
+            "SerialNumber": "e",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:0dc2023853f290cd99d47d2f0d69ba7f86406895f39ee53539e85902db41898d"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/rsa-pss-sha256.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "6f12660c3c504d03",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "1f83a1ce5dd93e696022a5ab794b1ece03858baba9fef3d03fa7d8f105824914"
+          },
+          "Name": "slh-dsa.trivy.test",
+          "Certificate": {
+            "Subject": "CN=slh-dsa.trivy.test",
+            "Issuer": "CN=slh-dsa.trivy.test",
+            "SerialNumber": "11",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.3.20"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:abf011821e5bb7a22683114c60c65a7e78e32e6da89f43375fc3975c7d18c835"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/slh-dsa-sha2-128s.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "7b196be0cf282db2",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "297e4c8c61a086536c9fc51379712e53c22b2893d3c82f614558a25ff0733c74"
+          },
+          "Name": "ml-dsa.trivy.test",
+          "Certificate": {
+            "Subject": "CN=ml-dsa.trivy.test",
+            "Issuer": "CN=ml-dsa.trivy.test",
+            "SerialNumber": "6",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.3.18"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:1c84584faa2faa34f07b8a62e6128306d78169dd43c87f4867943664e463b939"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/ml-dsa-65.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "742e45ef889a23e3",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "2dca07cb05286dc765112ff77954732619a270549afb5f069f59ea83e195df47"
+          },
+          "Name": "dsa-sha1.trivy.test",
+          "Certificate": {
+            "Subject": "CN=dsa-sha1.trivy.test",
+            "Issuer": "CN=dsa-sha1.trivy.test",
+            "SerialNumber": "8",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.10040.4.3"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:56a33ed414f2029d6e39b927b69f6163aeabc0c6c531f96e2b845de01a7262bb"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/dsa-sha1.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "d2463db6c3285240",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "368ab745d445c2f18729f8f3087ca2f8b7c265c4687dacef10de505fac875ca1"
+          },
+          "Name": "ed448.trivy.test",
+          "Certificate": {
+            "Subject": "CN=ed448.trivy.test",
+            "Issuer": "CN=ed448.trivy.test",
+            "SerialNumber": "c",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.3.101.113"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:e9ce29c37e9f5e42265d73fd8dfc92e0e2459c750a68d9173ff05890e63ededd"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/ed448.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "b02d3eafd51f77aa",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "653f28c3bcf4a0373f00149ba2d0210a92638d129cbdd1c45d6dbf167b1e7f14"
+          },
+          "Name": "rsa-pss.trivy.test",
+          "Certificate": {
+            "Subject": "CN=rsa-pss.trivy.test",
+            "Issuer": "CN=rsa-pss.trivy.test",
+            "SerialNumber": "f",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/rsa-pss.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "2db7084d97c815bd",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "7dafb572cd4a8c82215d80a147a17148270f0c33e07737c7ac7c27ce534ebdc9"
+          },
+          "Name": "ecdsa-sha1.trivy.test",
+          "Certificate": {
+            "Subject": "CN=ecdsa-sha1.trivy.test",
+            "Issuer": "CN=ecdsa-sha1.trivy.test",
+            "SerialNumber": "9",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.1"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:5e86f7a907490728abccd99ac151274e9dbba1377f7d9fe819ef9d18b0489e31"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/ecdsa-sha1.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "8c8a9d20969be659",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "8d77375675ef965e587dc08c7206816d319540775325fadc8dd6b94a0a89ae54"
+          },
+          "Name": "x448.trivy.test",
+          "Certificate": {
+            "Subject": "CN=x448.trivy.test",
+            "Issuer": "CN=ed448.trivy.test",
+            "SerialNumber": "d",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509"
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.3.101.113"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:73ed5b8c6f959d5eb74729fc82c573ee13217c6dc48be3174a0891f56c8ba576"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/x448.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "7589042810c5a4a6",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "91e0e164c73e566a52b06a5ec1d33c561a27c8f257454647f704083f25c6b965"
+          },
+          "Name": "ec.trivy.test",
+          "Certificate": {
+            "Subject": "CN=ec.trivy.test",
+            "Issuer": "CN=ec.trivy.test",
+            "SerialNumber": "2",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.3.2"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/ec.der",
+          "Encoding": "DER",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "fae182215f1dfc28",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "91e0e164c73e566a52b06a5ec1d33c561a27c8f257454647f704083f25c6b965"
+          },
+          "Name": "ec.trivy.test",
+          "Certificate": {
+            "Subject": "CN=ec.trivy.test",
+            "Issuer": "CN=ec.trivy.test",
+            "SerialNumber": "2",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.3.2"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
+            }
+          ],
+          "FilePath": "opt/app/truststore.keystore",
+          "Encoding": "DER",
+          "Keystore": "JKS",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "3caf80c4421eb747",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "91e0e164c73e566a52b06a5ec1d33c561a27c8f257454647f704083f25c6b965"
+          },
+          "Name": "ec.trivy.test",
+          "Certificate": {
+            "Subject": "CN=ec.trivy.test",
+            "Issuer": "CN=ec.trivy.test",
+            "SerialNumber": "2",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.3.2"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
+            }
+          ],
+          "FilePath": "opt/java/jdk-21/lib/security/cacerts",
+          "Encoding": "DER",
+          "Keystore": "PKCS#12",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "40a2d68db057033e",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "91e0e164c73e566a52b06a5ec1d33c561a27c8f257454647f704083f25c6b965"
+          },
+          "Name": "ec.trivy.test",
+          "Certificate": {
+            "Subject": "CN=ec.trivy.test",
+            "Issuer": "CN=ec.trivy.test",
+            "SerialNumber": "2",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.10045.4.3.2"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
+            }
+          ],
+          "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
+          "Encoding": "DER",
+          "Keystore": "JKS",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "2e62e53d683f93b4",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "ac46e31dbbc70418b69ab1cf6ae17cc339626fa4c193b0357e49ba2b89afaf6f"
           },
           "Name": "leaf.trivy.test",
           "Certificate": {
@@ -2236,23 +2334,300 @@
             },
             {
               "Type": "contains",
-              "RelatedAsset": "key:public:spki-sha256:0e00d68712019b91e6499bc2fad370a9091eb9ebde6f5715b404a749f4e79dac"
+              "RelatedAsset": "key:public:spki-sha256:1e2a8e5370010e76fae55bcd7957f4b987bdde2736181e9b4627edd20473bf35"
             }
           ],
           "FilePath": "etc/ssl/certs/bundle.pem",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "2c9f8eea47c9dac8",
+          "AssetID": "fa1b797a7e5685e2",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "c0d29885ec5b7f1d223da5798ce3f1bd463ac6364034e892d54da23bcce91467"
+          },
+          "Name": "weak.trivy.test",
+          "Certificate": {
+            "Subject": "CN=weak.trivy.test",
+            "Issuer": "CN=weak.trivy.test",
+            "SerialNumber": "7",
+            "NotBefore": "2019-01-01T00:00:00Z",
+            "NotAfter": "2020-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.5"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/weak.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "113c6042091e9b1f",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "c0d29885ec5b7f1d223da5798ce3f1bd463ac6364034e892d54da23bcce91467"
+          },
+          "Name": "weak.trivy.test",
+          "Certificate": {
+            "Subject": "CN=weak.trivy.test",
+            "Issuer": "CN=weak.trivy.test",
+            "SerialNumber": "7",
+            "NotBefore": "2019-01-01T00:00:00Z",
+            "NotAfter": "2020-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.5"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
+            }
+          ],
+          "FilePath": "opt/app/app.jks",
+          "Encoding": "DER",
+          "Keystore": "JKS",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "4bf0bcce40f77c9",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "c0d29885ec5b7f1d223da5798ce3f1bd463ac6364034e892d54da23bcce91467"
+          },
+          "Name": "weak.trivy.test",
+          "Certificate": {
+            "Subject": "CN=weak.trivy.test",
+            "Issuer": "CN=weak.trivy.test",
+            "SerialNumber": "7",
+            "NotBefore": "2019-01-01T00:00:00Z",
+            "NotAfter": "2020-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.5"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
+            }
+          ],
+          "FilePath": "opt/app/plain.p12",
+          "Encoding": "DER",
+          "Keystore": "PKCS#12",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "5428056ce6bf7758",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "c0d29885ec5b7f1d223da5798ce3f1bd463ac6364034e892d54da23bcce91467"
+          },
+          "Name": "weak.trivy.test",
+          "Certificate": {
+            "Subject": "CN=weak.trivy.test",
+            "Issuer": "CN=weak.trivy.test",
+            "SerialNumber": "7",
+            "NotBefore": "2019-01-01T00:00:00Z",
+            "NotAfter": "2020-01-01T00:00:00Z",
+            "Format": "X.509",
+            "BasicConstraintsValid": true,
+            "IsCA": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.5"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
+            }
+          ],
+          "FilePath": "opt/app/weak.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "c396da8a6bb799c",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "ded132efde2ef0f9961cd81c5dee5900fc3ff7b4675c063cfc259be1407d6c29"
+          },
+          "Name": "Trivy Crypto Test CA",
+          "Certificate": {
+            "Subject": "CN=Trivy Crypto Test CA",
+            "Issuer": "CN=Trivy Crypto Test CA",
+            "SerialNumber": "4",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "KeyUsage": [
+              "keyCertSign",
+              "cRLSign"
+            ],
+            "BasicConstraintsValid": true,
+            "IsCA": true,
+            "MaxPathLenZero": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:b4340c038a60c7bcbc6f870d934540854eec3f837dcbd1e9867b160d63348008"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/bundle.pem",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "a3b947a83685fe67",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "ded132efde2ef0f9961cd81c5dee5900fc3ff7b4675c063cfc259be1407d6c29"
+          },
+          "Name": "Trivy Crypto Test CA",
+          "Certificate": {
+            "Subject": "CN=Trivy Crypto Test CA",
+            "Issuer": "CN=Trivy Crypto Test CA",
+            "SerialNumber": "4",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509",
+            "KeyUsage": [
+              "keyCertSign",
+              "cRLSign"
+            ],
+            "BasicConstraintsValid": true,
+            "IsCA": true,
+            "MaxPathLenZero": true
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:b4340c038a60c7bcbc6f870d934540854eec3f837dcbd1e9867b160d63348008"
+            }
+          ],
+          "FilePath": "opt/java/jdk-21/lib/security/cacerts",
+          "Encoding": "DER",
+          "Keystore": "PKCS#12",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "3a7cb201f72c205f",
+          "Kind": "certificate",
+          "Identity": {
+            "Method": "sha256",
+            "Value": "dfba8df3f27dcdfb9716db223f8a832dbbd3c4ec4081f11fc96e38eb07497cff"
+          },
+          "Name": "jks.trivy.test",
+          "Certificate": {
+            "Subject": "CN=jks.trivy.test",
+            "Issuer": "CN=jks.trivy.test",
+            "SerialNumber": "e7b553542a66eb3c",
+            "NotBefore": "2024-01-01T00:00:00Z",
+            "NotAfter": "2034-01-01T00:00:00Z",
+            "Format": "X.509"
+          },
+          "Relationships": [
+            {
+              "Type": "signed_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.11"
+            },
+            {
+              "Type": "contains",
+              "RelatedAsset": "key:public:spki-sha256:0b5e01c5efcec79b8ee22bfd83caa876a4adfb81da93b359fe768bb2247b39a2"
+            }
+          ],
+          "FilePath": "opt/app/app.jks",
+          "Encoding": "DER",
+          "Keystore": "JKS",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "177782a09210671b",
           "Kind": "key",
           "KeyType": "private",
           "Identity": {
             "Method": "encrypted-pkcs8-sha256",
-            "Value": "58493ba35bac946c6d59c3408412fd07cb02dd4344bbf5aae31d71b988b70a0f"
+            "Value": "79944ff2b88c65f06b8e55856d768a8a85ec7d476b18b44d08e8de3aeb8bf724"
+          },
+          "Name": "Encrypted PKCS#8 private key",
+          "Key": {
+            "Encrypted": true
+          },
+          "FilePath": "etc/ssl/private/encrypted.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "418cbcf6fefff64d",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "encrypted-pkcs8-sha256",
+            "Value": "820c32d539b529268908e36bc261226394aa952b043d5c15fb659f98aa16a04c"
           },
           "Name": "Encrypted PKCS#8 private key",
           "Key": {
@@ -2263,58 +2638,17 @@
           "Encoding": "DER",
           "Keystore": "JKS",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "d67d086d7b39efd9",
+          "AssetID": "d4f04b98ba71758b",
           "Kind": "key",
           "KeyType": "private",
           "Identity": {
             "Method": "encrypted-pkcs8-sha256",
-            "Value": "6087954afb9c1283a4aa085851d925a72431dbc51de920a6022181e402e8fa1a"
-          },
-          "Name": "Encrypted PKCS#8 private key",
-          "Key": {
-            "Encrypted": true
-          },
-          "FilePath": "opt/app/protected.p12",
-          "Format": "PKCS#8",
-          "Encoding": "DER",
-          "Keystore": "PKCS#12",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "a1be633ac2f18476",
-          "Kind": "key",
-          "KeyType": "private",
-          "Identity": {
-            "Method": "encrypted-pkcs8-sha256",
-            "Value": "ae83874b02777d57c79a6ac5876138dd104c48f9f7359f23f775a04a2eabb48e"
-          },
-          "Name": "Encrypted PKCS#8 private key",
-          "Key": {
-            "Encrypted": true
-          },
-          "FilePath": "etc/ssl/private/encrypted.key",
-          "Format": "PKCS#8",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "429a9e6ba07bac44",
-          "Kind": "key",
-          "KeyType": "private",
-          "Identity": {
-            "Method": "encrypted-pkcs8-sha256",
-            "Value": "b0e47e22029bf91df335e37ff1598b56d5eb71487520a1817af62fdc519eb2c7"
+            "Value": "98bd8065cf3b466525e55c406896cbc3b46743e659c7653e363a574542983188"
           },
           "Name": "Encrypted PKCS#8 private key",
           "Key": {
@@ -2325,17 +2659,38 @@
           "Encoding": "DER",
           "Keystore": "PKCS#12",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "77ab7a58f6bec89d",
+          "AssetID": "25e937811aae0dda",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "encrypted-pkcs8-sha256",
+            "Value": "a237b0a0dea52a9180892325454e4be9d9ca420f5730505be5666c048fcdc97c"
+          },
+          "Name": "Encrypted PKCS#8 private key",
+          "Key": {
+            "Encrypted": true
+          },
+          "FilePath": "opt/app/protected.p12",
+          "Format": "PKCS#8",
+          "Encoding": "DER",
+          "Keystore": "PKCS#12",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "6bd6fcee9c840953",
           "Kind": "key",
           "KeyType": "private",
           "Identity": {
             "Method": "encrypted-rfc1423-sha256",
-            "Value": "33c4a55d07866eacf22e834ea182d9eaef9260271a77573d0525c5bba44064ac"
+            "Value": "9b8d1b4b723b0d883b26c1ad43e3148176311f29aff89677a01bc44591456f5c"
           },
           "Name": "Encrypted PKCS#1 private key",
           "Key": {
@@ -2345,47 +2700,108 @@
           "Format": "PKCS#1",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "6b1af34f7071acfb",
+          "AssetID": "bbe50fa9b0a2dc35",
           "Kind": "key",
           "KeyType": "private",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+            "Value": "1c84584faa2faa34f07b8a62e6128306d78169dd43c87f4867943664e463b939"
           },
-          "Name": "x25519 private key",
+          "Name": "ML-DSA-65 private key",
           "Key": {
-            "Size": 256
+            "Size": 15616
           },
           "Relationships": [
             {
               "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.3.101.110"
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.3.18"
             },
             {
               "Type": "corresponds_to",
-              "RelatedAsset": "key:public:spki-sha256:3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+              "RelatedAsset": "key:public:spki-sha256:1c84584faa2faa34f07b8a62e6128306d78169dd43c87f4867943664e463b939"
             }
           ],
-          "FilePath": "etc/ssl/private/x25519.key",
+          "FilePath": "etc/ssl/private/ml-dsa-65.key",
           "Format": "PKCS#8",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "253d9e4c63824b3d",
+          "AssetID": "a6fe00bf7cdbe8d5",
           "Kind": "key",
           "KeyType": "private",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "69b776bd378b3c5ec602916b9e22c83af81abb5b5643f410b0afb60a7d115f35"
+            "Value": "56a33ed414f2029d6e39b927b69f6163aeabc0c6c531f96e2b845de01a7262bb"
+          },
+          "Name": "DSA-2048 private key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.10040.4.1:key-size%3D2048%2Csubgroup-size%3D224"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:56a33ed414f2029d6e39b927b69f6163aeabc0c6c531f96e2b845de01a7262bb"
+            }
+          ],
+          "FilePath": "etc/ssl/private/dsa-sha1.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "cd8eb652d62edb4a",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
+          },
+          "Name": "EC-P-256 private key",
+          "Key": {
+            "Size": 256,
+            "Curve": "P-256"
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.10045.2.1:curve%3DP-256"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
+            }
+          ],
+          "FilePath": "etc/ssl/private/ec.key",
+          "Format": "SEC1",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "8294313d36a52889",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "6b308b6618aaa2f2beb2ef18f8c74bce5d9f56619601d4a7bb8b6494e959da0b"
           },
           "Name": "RSA-2048 private key",
           "Key": {
@@ -2401,108 +2817,17 @@
           "Format": "PKCS#1",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "4e09a789d52c5078",
+          "AssetID": "224e8964be0132f2",
           "Kind": "key",
           "KeyType": "private",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
-          },
-          "Name": "EC-P-256 private key",
-          "Key": {
-            "Size": 256,
-            "Curve": "P-256"
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.10045.2.1:curve%3DP-256"
-            },
-            {
-              "Type": "corresponds_to",
-              "RelatedAsset": "key:public:spki-sha256:a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
-            }
-          ],
-          "FilePath": "etc/ssl/private/ec.key",
-          "Format": "SEC1",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "5eb0577f41c054a9",
-          "Kind": "key",
-          "KeyType": "private",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "b408fe9452abc3e3513243b1a50dcbd3fe075346ab924ecd69ecce6a2238a65a"
-          },
-          "Name": "Ed25519 private key",
-          "Key": {
-            "Size": 256
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.3.101.112"
-            },
-            {
-              "Type": "corresponds_to",
-              "RelatedAsset": "key:public:spki-sha256:b408fe9452abc3e3513243b1a50dcbd3fe075346ab924ecd69ecce6a2238a65a"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/ed25519.pem",
-          "Format": "PKCS#8",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "b7cbd0333a9a5c1b",
-          "Kind": "key",
-          "KeyType": "private",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-          },
-          "Name": "RSA-2048 private key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            },
-            {
-              "Type": "corresponds_to",
-              "RelatedAsset": "key:public:spki-sha256:e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-            }
-          ],
-          "FilePath": "etc/ssl/private/rsa.key",
-          "Format": "PKCS#8",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "379d8fd2979a20d",
-          "Kind": "key",
-          "KeyType": "private",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+            "Value": "73ed5b8c6f959d5eb74729fc82c573ee13217c6dc48be3174a0891f56c8ba576"
           },
           "Name": "x448 private key",
           "Key": {
@@ -2515,24 +2840,140 @@
             },
             {
               "Type": "corresponds_to",
-              "RelatedAsset": "key:public:spki-sha256:e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+              "RelatedAsset": "key:public:spki-sha256:73ed5b8c6f959d5eb74729fc82c573ee13217c6dc48be3174a0891f56c8ba576"
             }
           ],
           "FilePath": "etc/ssl/private/x448.key",
           "Format": "PKCS#8",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "52130ffd8c6ba14e",
+          "AssetID": "1a572aa36d533706",
           "Kind": "key",
           "KeyType": "private",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
+            "Value": "77b2468658c23e5edac21d9979836face7dc9e4d2517ef85bad46a2c80e0010a"
+          },
+          "Name": "ML-DSA-44 private key",
+          "Key": {
+            "Size": 10496
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.3.17"
+            }
+          ],
+          "FilePath": "etc/ssl/private/ml-dsa-44.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "c07ba4361a5790d2",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "84bee67123704bc0e511fcbf9de126cb9dd937ab76019021adaba28605c1be41"
+          },
+          "Name": "ML-KEM-768 private key",
+          "Key": {
+            "Size": 9472
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.4.2"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:84bee67123704bc0e511fcbf9de126cb9dd937ab76019021adaba28605c1be41"
+            }
+          ],
+          "FilePath": "etc/ssl/private/ml-kem-768.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "b6df639bd0622f78",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+          },
+          "Name": "RSA-2048 private key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+            }
+          ],
+          "FilePath": "etc/ssl/private/rsa.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "6d9a6c4f32c70161",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "abf011821e5bb7a22683114c60c65a7e78e32e6da89f43375fc3975c7d18c835"
+          },
+          "Name": "SLH-DSA-SHA2-128s private key",
+          "Key": {
+            "Size": 256
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.3.20"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:abf011821e5bb7a22683114c60c65a7e78e32e6da89f43375fc3975c7d18c835"
+            }
+          ],
+          "FilePath": "etc/ssl/private/slh-dsa-sha2-128s.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "39d1a45df61873a3",
+          "Kind": "key",
+          "KeyType": "private",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
           },
           "Name": "RSA-1024 private key",
           "Key": {
@@ -2545,24 +2986,24 @@
             },
             {
               "Type": "corresponds_to",
-              "RelatedAsset": "key:public:spki-sha256:ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
+              "RelatedAsset": "key:public:spki-sha256:c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
             }
           ],
           "FilePath": "etc/ssl/private/weak.key",
           "Format": "PKCS#8",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "1b49106bedd2215c",
+          "AssetID": "9cf1d4e2f4d8de69",
           "Kind": "key",
           "KeyType": "private",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
+            "Value": "c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
           },
           "Name": "RSA-1024 private key",
           "Key": {
@@ -2575,7 +3016,7 @@
             },
             {
               "Type": "corresponds_to",
-              "RelatedAsset": "key:public:spki-sha256:ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
+              "RelatedAsset": "key:public:spki-sha256:c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
             }
           ],
           "FilePath": "opt/app/plain.p12",
@@ -2583,43 +3024,45 @@
           "Encoding": "DER",
           "Keystore": "PKCS#12",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "563db0c1586784f5",
+          "AssetID": "f5f8eae7c9969416",
           "Kind": "key",
-          "KeyType": "public",
+          "KeyType": "private",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "0e00d68712019b91e6499bc2fad370a9091eb9ebde6f5715b404a749f4e79dac"
+            "Value": "d27926e30eb770aa71b735d9ebb930991c0f0aa6951d75f0d7cc4695ff622b94"
           },
-          "Name": "RSA-2048 public key",
+          "Name": "ML-KEM-512 private key",
           "Key": {
-            "Size": 2048
+            "Size": 6400
           },
           "Relationships": [
             {
               "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.4.1"
             }
           ],
-          "FilePath": "etc/ssl/certs/bundle.pem",
+          "FilePath": "etc/ssl/private/ml-kem-512.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "8ac048bd29635fc9",
+          "AssetID": "ce02f8e3932447a2",
           "Kind": "key",
-          "KeyType": "public",
+          "KeyType": "private",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "3a6846a5fce41f658f2686cab3ee9196338a9d9914616d7f90345979a70db035"
+            "Value": "d495ebac2f8ec78626b9db9ab7bc53c44d289e5020857e8bb92b0fbc1373524c"
           },
-          "Name": "x25519 public key",
+          "Name": "x25519 private key",
           "Key": {
             "Size": 256
           },
@@ -2627,71 +3070,87 @@
             {
               "Type": "used_with",
               "RelatedAsset": "algorithm:oid:1.3.101.110"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:d495ebac2f8ec78626b9db9ab7bc53c44d289e5020857e8bb92b0fbc1373524c"
             }
           ],
-          "FilePath": "etc/ssl/public/x25519.pem",
-          "Format": "PKIX",
+          "FilePath": "etc/ssl/private/x25519.key",
+          "Format": "PKCS#8",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "2d24f84f507f3990",
+          "AssetID": "c39504da1824b82f",
           "Kind": "key",
-          "KeyType": "public",
+          "KeyType": "private",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "59c27ebbc5424ebbbb93166fc5e00d8f2bc3c24e7d423d5818f19e8f370b1339"
+            "Value": "e9ce29c37e9f5e42265d73fd8dfc92e0e2459c750a68d9173ff05890e63ededd"
           },
-          "Name": "RSA-2048 public key",
+          "Name": "Ed448 private key",
           "Key": {
-            "Size": 2048
+            "Size": 456
           },
           "Relationships": [
             {
               "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+              "RelatedAsset": "algorithm:oid:1.3.101.113"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:e9ce29c37e9f5e42265d73fd8dfc92e0e2459c750a68d9173ff05890e63ededd"
             }
           ],
-          "FilePath": "etc/ssl/certs/bundle.pem",
+          "FilePath": "etc/ssl/private/ed448.key",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "993722c317a2f947",
+          "AssetID": "1ac4a40f7e29e316",
           "Kind": "key",
-          "KeyType": "public",
+          "KeyType": "private",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "59c27ebbc5424ebbbb93166fc5e00d8f2bc3c24e7d423d5818f19e8f370b1339"
+            "Value": "ee1841d0aa29805467794ad3a3c24f9ed8fc51b3cb3d5305f73e131af6acae7e"
           },
-          "Name": "RSA-2048 public key",
+          "Name": "Ed25519 private key",
           "Key": {
-            "Size": 2048
+            "Size": 256
           },
           "Relationships": [
             {
               "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+              "RelatedAsset": "algorithm:oid:1.3.101.112"
+            },
+            {
+              "Type": "corresponds_to",
+              "RelatedAsset": "key:public:spki-sha256:ee1841d0aa29805467794ad3a3c24f9ed8fc51b3cb3d5305f73e131af6acae7e"
             }
           ],
-          "FilePath": "opt/java/jdk-21/lib/security/cacerts",
+          "FilePath": "etc/ssl/certs/ed25519.pem",
+          "Format": "PKCS#8",
+          "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "b4b9a59433871d4a",
+          "AssetID": "7a27a74339e75527",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "5a16df6acf68dac77c9535924698a01cc45e4eec765c0e95ddad1963c0124b20"
+            "Value": "0b5e01c5efcec79b8ee22bfd83caa876a4adfb81da93b359fe768bb2247b39a2"
           },
           "Name": "RSA-2048 public key",
           "Key": {
@@ -2705,17 +3164,41 @@
           ],
           "FilePath": "opt/app/app.jks",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "ae76408feb459261",
+          "AssetID": "60a173e6cd47861a",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "71236366915b2998270138fe360c4cd39eeb48fef7c3fa5d2a1944149c9b51d9"
+            "Value": "0dc2023853f290cd99d47d2f0d69ba7f86406895f39ee53539e85902db41898d"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/rsa-pss-sha256.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "8f2a90bcc939ea2d",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "1c84584faa2faa34f07b8a62e6128306d78169dd43c87f4867943664e463b939"
           },
           "Name": "ML-DSA-65 public key",
           "Key": {
@@ -2727,69 +3210,115 @@
               "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.3.18"
             }
           ],
-          "FilePath": "etc/ssl/certs/ml-dsa.pem",
+          "FilePath": "etc/ssl/certs/ml-dsa-65.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "9471ba88529f1eb1",
+          "AssetID": "513fd85258282437",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "7741a6bd8599abd9daee9eff656050a4d9baab43b822c5ee163ab224510ec9af"
+            "Value": "1e2a8e5370010e76fae55bcd7957f4b987bdde2736181e9b4627edd20473bf35"
           },
-          "Name": "Ed448 public key",
+          "Name": "RSA-2048 public key",
           "Key": {
-            "Size": 456
+            "Size": 2048
           },
           "Relationships": [
             {
               "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.3.101.113"
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
             }
           ],
-          "FilePath": "etc/ssl/certs/ed448.pem",
+          "FilePath": "etc/ssl/certs/bundle.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "6c97d0b646ff089f",
+          "AssetID": "76c04bb1d1a9da1a",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "7741a6bd8599abd9daee9eff656050a4d9baab43b822c5ee163ab224510ec9af"
+            "Value": "3b94ac06bf4120651199c529d114f949c6d455a24724b6e91de8b2a896de449f"
           },
-          "Name": "Ed448 public key",
+          "Name": "RSA-PSS-1024 public key",
           "Key": {
-            "Size": 456
+            "Size": 1024
           },
           "Relationships": [
             {
               "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.3.101.113"
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.10:key-size%3D1024"
             }
           ],
-          "FilePath": "etc/ssl/public/ed448.pem",
-          "Format": "PKIX",
-          "Encoding": "PEM",
+          "FilePath": "etc/ssl/certs/rsa-pss.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "a581e80e143f935a",
+          "AssetID": "b2a5b3d83c909693",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "9c437613e35f5a1c9f55713325b3e16db6754a6553aca2c9352a8a60d954fac3"
+            "Value": "56a33ed414f2029d6e39b927b69f6163aeabc0c6c531f96e2b845de01a7262bb"
+          },
+          "Name": "DSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.10040.4.1:key-size%3D2048%2Csubgroup-size%3D224"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/dsa-sha1.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "552e9b0dbfc58185",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "5962db6d0499fb34927bab9b64ca43213b8193e6f8570f26bd376fe889b6f5f7"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/rsa-pss-sha1.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "bd74efa4c83429f3",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "5e86f7a907490728abccd99ac151274e9dbba1377f7d9fe819ef9d18b0489e31"
           },
           "Name": "EC-P-256 public key",
           "Key": {
@@ -2804,41 +3333,17 @@
           ],
           "FilePath": "etc/ssl/certs/ecdsa-sha1.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "6ad398048bb0373d",
+          "AssetID": "863ddc04c04e682",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "9effb00691ec209a852669d85442db8beaca2e68e6e976ba63817a971cf77eee"
-          },
-          "Name": "RSA-2048 public key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/rsa-pss-sha256.pem",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "a927ef15bb0c0561",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
+            "Value": "5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
           },
           "Name": "EC-P-256 public key",
           "Key": {
@@ -2853,17 +3358,17 @@
           ],
           "FilePath": "etc/ssl/certs/ec.der",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "8c7d8c73c7b9e757",
+          "AssetID": "441e26915e509070",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
+            "Value": "5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
           },
           "Name": "EC-P-256 public key",
           "Key": {
@@ -2878,17 +3383,17 @@
           ],
           "FilePath": "opt/app/truststore.keystore",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "f367a0adff497b24",
+          "AssetID": "bc0679d78ad3398b",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
+            "Value": "5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
           },
           "Name": "EC-P-256 public key",
           "Key": {
@@ -2903,17 +3408,17 @@
           ],
           "FilePath": "opt/java/jdk-21/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "8e5d653f162682fd",
+          "AssetID": "52663711ddcf402e",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "a9a6c62b03c6d94ba1a3e0d06d0ea119c25d3523759cb10d487df50689075251"
+            "Value": "5eb5943c13afef1d87736799866bd4913726943849f60ae7f05fbc284fb00c83"
           },
           "Name": "EC-P-256 public key",
           "Key": {
@@ -2928,235 +3433,17 @@
           ],
           "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "a6ed9e87503e50f1",
+          "AssetID": "1516f23ee97a5f90",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "b408fe9452abc3e3513243b1a50dcbd3fe075346ab924ecd69ecce6a2238a65a"
-          },
-          "Name": "Ed25519 public key",
-          "Key": {
-            "Size": 256
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.3.101.112"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/ed25519.pem",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "5ad5a5bbf1e61838",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "d396976662ab6ff083142bdb8e34d188fd09ad4dd12311f11f80119b72733129"
-          },
-          "Name": "RSA-2048 public key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/rsa-pss-sha1.pem",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "43ceae90c340b881",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-          },
-          "Name": "RSA-2048 public key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            }
-          ],
-          "FilePath": "etc/ssl/certs/rsa.pem",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "7e2b05105ec110b4",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-          },
-          "Name": "RSA-2048 public key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            }
-          ],
-          "FilePath": "etc/ssl/public/rsa.pem",
-          "Format": "PKIX",
-          "Encoding": "PEM",
-          "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
-          }
-        },
-        {
-          "AssetID": "4491a1fdf2524a65",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-          },
-          "Name": "RSA-2048 public key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            }
-          ],
-          "FilePath": "opt/app/app.jks",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "985d88a60496feb8",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-          },
-          "Name": "RSA-2048 public key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            }
-          ],
-          "FilePath": "opt/app/app.pfx",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "54cb59b73ad60dd",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-          },
-          "Name": "RSA-2048 public key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            }
-          ],
-          "FilePath": "opt/app/rsa.pem",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "d3c0a41ecd1ce7a4",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-          },
-          "Name": "RSA-2048 public key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            }
-          ],
-          "FilePath": "opt/app/truststore.p12",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "4e718cf4a536829c",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e3b32ea7cb638d1fa32b65ece44021aeed78fe55833a03b7535ab98c85e3e6e0"
-          },
-          "Name": "RSA-2048 public key",
-          "Key": {
-            "Size": 2048
-          },
-          "Relationships": [
-            {
-              "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
-            }
-          ],
-          "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
-          "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
-          }
-        },
-        {
-          "AssetID": "b9cb19ba75c0ea92",
-          "Kind": "key",
-          "KeyType": "public",
-          "Identity": {
-            "Method": "spki-sha256",
-            "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+            "Value": "73ed5b8c6f959d5eb74729fc82c573ee13217c6dc48be3174a0891f56c8ba576"
           },
           "Name": "x448 public key",
           "Key": {
@@ -3170,17 +3457,17 @@
           ],
           "FilePath": "etc/ssl/certs/x448.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "7ec8230d2473728f",
+          "AssetID": "154e3711895e7ef1",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "e959da15e50314231364e31bff026d8277258cbee1b0ee88511fe6a5bd56d840"
+            "Value": "73ed5b8c6f959d5eb74729fc82c573ee13217c6dc48be3174a0891f56c8ba576"
           },
           "Name": "x448 public key",
           "Key": {
@@ -3196,17 +3483,309 @@
           "Format": "PKIX",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "df7ba0540b407c30",
+          "AssetID": "e85ec82552738895",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
+            "Value": "84bee67123704bc0e511fcbf9de126cb9dd937ab76019021adaba28605c1be41"
+          },
+          "Name": "ML-KEM-768 public key",
+          "Key": {
+            "Size": 9472
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.4.2"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/ml-kem-768.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "698db3d0d1a624b6",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "84bee67123704bc0e511fcbf9de126cb9dd937ab76019021adaba28605c1be41"
+          },
+          "Name": "ML-KEM-768 public key",
+          "Key": {
+            "Size": 9472
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.4.2"
+            }
+          ],
+          "FilePath": "etc/ssl/public/ml-kem-768.pem",
+          "Format": "PKIX",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "f6792bca9c0b797a",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/rsa.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "7f954bc0e6e26db7",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "etc/ssl/public/rsa.pem",
+          "Format": "PKIX",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "e85dad1a2f3dd102",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "opt/app/app.jks",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "c8f3c50939911fdf",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "opt/app/app.pfx",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "f5db88dd8ce734f2",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "opt/app/rsa.pem",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "aff1de440ee28587",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "opt/app/truststore.p12",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "b4e377347913533b",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "895b60c0fb5260525c992801664fe25d28e5144c686281bc481b4424ae68436b"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "opt/java/jdk-8/jre/lib/security/cacerts",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "11a79f9ad67b26a4",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "abf011821e5bb7a22683114c60c65a7e78e32e6da89f43375fc3975c7d18c835"
+          },
+          "Name": "SLH-DSA-SHA2-128s public key",
+          "Key": {
+            "Size": 256
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:2.16.840.1.101.3.4.3.20"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/slh-dsa-sha2-128s.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "3e6f72b488d8aa36",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "b4340c038a60c7bcbc6f870d934540854eec3f837dcbd1e9867b160d63348008"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/bundle.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "d9f8ab4ddc5e3cf5",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "b4340c038a60c7bcbc6f870d934540854eec3f837dcbd1e9867b160d63348008"
+          },
+          "Name": "RSA-2048 public key",
+          "Key": {
+            "Size": 2048
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048"
+            }
+          ],
+          "FilePath": "opt/java/jdk-21/lib/security/cacerts",
+          "Layer": {
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
+          }
+        },
+        {
+          "AssetID": "85ec62830c1e6a82",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
           },
           "Name": "RSA-1024 public key",
           "Key": {
@@ -3220,17 +3799,17 @@
           ],
           "FilePath": "etc/ssl/certs/weak.pem",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "a55a6e280fd21769",
+          "AssetID": "6fa9c48f5fd17417",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
+            "Value": "c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
           },
           "Name": "RSA-1024 public key",
           "Key": {
@@ -3246,17 +3825,17 @@
           "Format": "PKIX",
           "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         },
         {
-          "AssetID": "df6078aa726a512d",
+          "AssetID": "da525d1e8d36dfaf",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
+            "Value": "c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
           },
           "Name": "RSA-1024 public key",
           "Key": {
@@ -3270,17 +3849,17 @@
           ],
           "FilePath": "opt/app/app.jks",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "c61fdd3fe92755df",
+          "AssetID": "ac39b6fcce15d491",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
+            "Value": "c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
           },
           "Name": "RSA-1024 public key",
           "Key": {
@@ -3294,17 +3873,17 @@
           ],
           "FilePath": "opt/app/plain.p12",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "f71729859cfc31f6",
+          "AssetID": "7abc11681248892c",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "ee79a06399a02e8d9362c2c6e15c76f64ba38ac1f037f53b2287bf65fd2d2777"
+            "Value": "c4937efd680c8ab667980293af3dc9c87de4bb976969525f8e917fda4d067559"
           },
           "Name": "RSA-1024 public key",
           "Key": {
@@ -3318,32 +3897,108 @@
           ],
           "FilePath": "opt/app/weak.pem",
           "Layer": {
-            "Digest": "sha256:1a5f8228d6a971a4f21edc7c68da7bfc4a2c3559d2af2cf0fe0987c26138c048",
-            "DiffID": "sha256:018ac07a84de3de0446d3b4d0f9e7ba7a4319a2779fd72a1b9c8c99ac60c0ba0"
+            "Digest": "sha256:88b8d5bffd88bbfaed2a3a61a913669a0b039a42198b2548cf4a0da66ae7e64e",
+            "DiffID": "sha256:ef2a22f1ef72940bd7d4f18510f981b143a86008f79a7a06077f59860e936719"
           }
         },
         {
-          "AssetID": "41ce5192c454b2b2",
+          "AssetID": "da5d3199b2edf515",
           "Kind": "key",
           "KeyType": "public",
           "Identity": {
             "Method": "spki-sha256",
-            "Value": "f6548419aaf2c795a631b2a1de87bf347f49b09a48865f2e803310a41df66026"
+            "Value": "d495ebac2f8ec78626b9db9ab7bc53c44d289e5020857e8bb92b0fbc1373524c"
           },
-          "Name": "DSA-2048 public key",
+          "Name": "x25519 public key",
           "Key": {
-            "Size": 2048
+            "Size": 256
           },
           "Relationships": [
             {
               "Type": "used_with",
-              "RelatedAsset": "algorithm:oid:1.2.840.10040.4.1:key-size%3D2048%2Csubgroup-size%3D224"
+              "RelatedAsset": "algorithm:oid:1.3.101.110"
             }
           ],
-          "FilePath": "etc/ssl/certs/dsa-sha1.pem",
+          "FilePath": "etc/ssl/public/x25519.pem",
+          "Format": "PKIX",
+          "Encoding": "PEM",
           "Layer": {
-            "Digest": "sha256:9f07e9e0d398db616f238eac088656cb36044edf4d9fea23782a86f9ed58870c",
-            "DiffID": "sha256:64a8bc2d92079e01742caaa973be7732bd917405e2e454914f48a8e4c781a3fa"
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "af33f2a20f91ba75",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "e9ce29c37e9f5e42265d73fd8dfc92e0e2459c750a68d9173ff05890e63ededd"
+          },
+          "Name": "Ed448 public key",
+          "Key": {
+            "Size": 456
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.3.101.113"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/ed448.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "6222dc1f742a1d8f",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "e9ce29c37e9f5e42265d73fd8dfc92e0e2459c750a68d9173ff05890e63ededd"
+          },
+          "Name": "Ed448 public key",
+          "Key": {
+            "Size": 456
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.3.101.113"
+            }
+          ],
+          "FilePath": "etc/ssl/public/ed448.pem",
+          "Format": "PKIX",
+          "Encoding": "PEM",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
+          }
+        },
+        {
+          "AssetID": "892c528a1554ef19",
+          "Kind": "key",
+          "KeyType": "public",
+          "Identity": {
+            "Method": "spki-sha256",
+            "Value": "ee1841d0aa29805467794ad3a3c24f9ed8fc51b3cb3d5305f73e131af6acae7e"
+          },
+          "Name": "Ed25519 public key",
+          "Key": {
+            "Size": 256
+          },
+          "Relationships": [
+            {
+              "Type": "used_with",
+              "RelatedAsset": "algorithm:oid:1.3.101.112"
+            }
+          ],
+          "FilePath": "etc/ssl/certs/ed25519.pem",
+          "Layer": {
+            "Digest": "sha256:43fa1a9c48f499ab9e2f2e13fd5b1f19db02c26a0a9e85d764816ad34d20b66a",
+            "DiffID": "sha256:8ac91a819d570a25f0a9cfad31ebd8eeb0e9c10c5d0280ce49181dcb600141c4"
           }
         }
       ],
@@ -3352,7 +4007,7 @@
           "RuleID": "CRYPTO-0001",
           "Title": "SHA-1 certificate signature",
           "Severity": "MEDIUM",
-          "AssetID": "95e7f3c117e0f690",
+          "AssetID": "742e45ef889a23e3",
           "Evidence": {
             "SignatureAlgorithm": "DSA-SHA-1",
             "SignatureAlgorithmOID": "1.2.840.10040.4.3"
@@ -3362,7 +4017,7 @@
           "RuleID": "CRYPTO-0001",
           "Title": "SHA-1 certificate signature",
           "Severity": "MEDIUM",
-          "AssetID": "12791ce032340fa9",
+          "AssetID": "2db7084d97c815bd",
           "Evidence": {
             "SignatureAlgorithm": "ECDSA-SHA-1",
             "SignatureAlgorithmOID": "1.2.840.10045.4.1"
@@ -3379,10 +4034,19 @@
           }
         },
         {
+          "RuleID": "CRYPTO-0002",
+          "Title": "Small RSA key",
+          "Severity": "HIGH",
+          "AssetID": "76c04bb1d1a9da1a",
+          "Evidence": {
+            "KeySize": 1024
+          }
+        },
+        {
           "RuleID": "CRYPTO-0001",
           "Title": "SHA-1 certificate signature",
           "Severity": "MEDIUM",
-          "AssetID": "9fc78f63d337c9b3",
+          "AssetID": "fa1b797a7e5685e2",
           "Evidence": {
             "SignatureAlgorithm": "RSA-PKCS1-1.5-SHA-1",
             "SignatureAlgorithmOID": "1.2.840.113549.1.1.5"
@@ -3392,7 +4056,7 @@
           "RuleID": "CRYPTO-0002",
           "Title": "Small RSA key",
           "Severity": "HIGH",
-          "AssetID": "df7ba0540b407c30",
+          "AssetID": "85ec62830c1e6a82",
           "Evidence": {
             "KeySize": 1024
           }
@@ -3401,7 +4065,7 @@
           "RuleID": "CRYPTO-0002",
           "Title": "Small RSA key",
           "Severity": "HIGH",
-          "AssetID": "a55a6e280fd21769",
+          "AssetID": "6fa9c48f5fd17417",
           "Evidence": {
             "KeySize": 1024
           }
@@ -3410,7 +4074,7 @@
           "RuleID": "CRYPTO-0004",
           "Title": "Expired certificate",
           "Severity": "MEDIUM",
-          "AssetID": "9fc78f63d337c9b3",
+          "AssetID": "fa1b797a7e5685e2",
           "Evidence": {
             "NotAfter": "2020-01-01T00:00:00Z"
           }
@@ -3429,7 +4093,7 @@
           "RuleID": "CRYPTO-0002",
           "Title": "Small RSA key",
           "Severity": "HIGH",
-          "AssetID": "52130ffd8c6ba14e",
+          "AssetID": "39d1a45df61873a3",
           "Evidence": {
             "KeySize": 1024
           }
@@ -3448,7 +4112,7 @@
           "RuleID": "CRYPTO-0001",
           "Title": "SHA-1 certificate signature",
           "Severity": "MEDIUM",
-          "AssetID": "b6136c295e187bbe",
+          "AssetID": "113c6042091e9b1f",
           "Evidence": {
             "SignatureAlgorithm": "RSA-PKCS1-1.5-SHA-1",
             "SignatureAlgorithmOID": "1.2.840.113549.1.1.5"
@@ -3458,7 +4122,7 @@
           "RuleID": "CRYPTO-0002",
           "Title": "Small RSA key",
           "Severity": "HIGH",
-          "AssetID": "df6078aa726a512d",
+          "AssetID": "da525d1e8d36dfaf",
           "Evidence": {
             "KeySize": 1024
           }
@@ -3467,7 +4131,7 @@
           "RuleID": "CRYPTO-0004",
           "Title": "Expired certificate",
           "Severity": "MEDIUM",
-          "AssetID": "b6136c295e187bbe",
+          "AssetID": "113c6042091e9b1f",
           "Evidence": {
             "NotAfter": "2020-01-01T00:00:00Z"
           }
@@ -3476,7 +4140,7 @@
           "RuleID": "CRYPTO-0001",
           "Title": "SHA-1 certificate signature",
           "Severity": "MEDIUM",
-          "AssetID": "f9152942431a8a48",
+          "AssetID": "4bf0bcce40f77c9",
           "Evidence": {
             "SignatureAlgorithm": "RSA-PKCS1-1.5-SHA-1",
             "SignatureAlgorithmOID": "1.2.840.113549.1.1.5"
@@ -3486,7 +4150,7 @@
           "RuleID": "CRYPTO-0002",
           "Title": "Small RSA key",
           "Severity": "HIGH",
-          "AssetID": "1b49106bedd2215c",
+          "AssetID": "9cf1d4e2f4d8de69",
           "Evidence": {
             "KeySize": 1024
           }
@@ -3495,7 +4159,7 @@
           "RuleID": "CRYPTO-0002",
           "Title": "Small RSA key",
           "Severity": "HIGH",
-          "AssetID": "c61fdd3fe92755df",
+          "AssetID": "ac39b6fcce15d491",
           "Evidence": {
             "KeySize": 1024
           }
@@ -3504,7 +4168,7 @@
           "RuleID": "CRYPTO-0004",
           "Title": "Expired certificate",
           "Severity": "MEDIUM",
-          "AssetID": "f9152942431a8a48",
+          "AssetID": "4bf0bcce40f77c9",
           "Evidence": {
             "NotAfter": "2020-01-01T00:00:00Z"
           }
@@ -3513,7 +4177,7 @@
           "RuleID": "CRYPTO-0001",
           "Title": "SHA-1 certificate signature",
           "Severity": "MEDIUM",
-          "AssetID": "bc1420583b0070b5",
+          "AssetID": "5428056ce6bf7758",
           "Evidence": {
             "SignatureAlgorithm": "RSA-PKCS1-1.5-SHA-1",
             "SignatureAlgorithmOID": "1.2.840.113549.1.1.5"
@@ -3523,7 +4187,7 @@
           "RuleID": "CRYPTO-0002",
           "Title": "Small RSA key",
           "Severity": "HIGH",
-          "AssetID": "f71729859cfc31f6",
+          "AssetID": "7abc11681248892c",
           "Evidence": {
             "KeySize": 1024
           }
@@ -3532,7 +4196,7 @@
           "RuleID": "CRYPTO-0004",
           "Title": "Expired certificate",
           "Severity": "MEDIUM",
-          "AssetID": "bc1420583b0070b5",
+          "AssetID": "5428056ce6bf7758",
           "Evidence": {
             "NotAfter": "2020-01-01T00:00:00Z"
           }
