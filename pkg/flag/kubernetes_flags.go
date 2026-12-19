@@ -58,6 +58,11 @@ var (
 		ConfigName: "kubernetes.exclude.nodes",
 		Usage:      "indicate the node labels that the node-collector job should exclude from scanning (example: kubernetes.io/arch:arm64,team:dev)",
 	}
+	ExcludePolicy = Flag[string]{
+		Name:       "exclude-policy",
+		ConfigName: "kubernetes.exclude.policy",
+		Usage:      "specify the Rego file path to filter Kubernetes artifacts from scanning",
+	}
 
 	ExcludeKinds = Flag[[]string]{
 		Name:       "exclude-kinds",
@@ -103,6 +108,7 @@ type K8sFlagGroup struct {
 	ExcludeOwned           *Flag[bool]
 	SkipImages             *Flag[bool]
 	ExcludeNodes           *Flag[[]string]
+	ExcludePolicy          *Flag[string]
 	ExcludeKinds           *Flag[[]string]
 	IncludeKinds           *Flag[[]string]
 	ExcludeNamespaces      *Flag[[]string]
@@ -120,6 +126,7 @@ type K8sOptions struct {
 	ExcludeOwned           bool
 	DisableNodeCollector   bool
 	ExcludeNodes           map[string]string
+	ExcludePolicy          string
 	ExcludeKinds           []string
 	IncludeKinds           []string
 	ExcludeNamespaces      []string
@@ -138,6 +145,7 @@ func NewK8sFlagGroup() *K8sFlagGroup {
 		NodeCollectorNamespace: NodeCollectorNamespace.Clone(),
 		ExcludeOwned:           ExcludeOwned.Clone(),
 		ExcludeNodes:           ExcludeNodes.Clone(),
+		ExcludePolicy:          ExcludePolicy.Clone(),
 		ExcludeKinds:           ExcludeKinds.Clone(),
 		IncludeKinds:           IncludeKinds.Clone(),
 		ExcludeNamespaces:      ExcludeNamespaces.Clone(),
@@ -162,6 +170,7 @@ func (f *K8sFlagGroup) Flags() []Flagger {
 		f.NodeCollectorNamespace,
 		f.ExcludeOwned,
 		f.ExcludeNodes,
+		f.ExcludePolicy,
 		f.NodeCollectorImageRef,
 		f.ExcludeKinds,
 		f.IncludeKinds,
@@ -203,6 +212,7 @@ func (f *K8sFlagGroup) ToOptions(opts *Options) error {
 		NodeCollectorNamespace: f.NodeCollectorNamespace.Value(),
 		ExcludeOwned:           f.ExcludeOwned.Value(),
 		ExcludeNodes:           exludeNodeLabels,
+		ExcludePolicy:          f.ExcludePolicy.Value(),
 		NodeCollectorImageRef:  f.NodeCollectorImageRef.Value(),
 		QPS:                    float32(f.QPS.Value()),
 		SkipImages:             f.SkipImages.Value(),
