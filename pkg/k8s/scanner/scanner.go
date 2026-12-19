@@ -61,6 +61,12 @@ func (s *Scanner) Scan(ctx context.Context, artifactsData []*artifacts.Artifact)
 	// due to an error
 	defer log.InitLogger(s.opts.Debug, false)
 
+	var err error
+	artifactsData, err = FilterArtifacts(ctx, artifactsData, s.opts.ExcludePolicy)
+	if err != nil {
+		return report.Report{}, xerrors.Errorf("filter artifacts error: %w", err)
+	}
+
 	if s.opts.Format == types.FormatCycloneDX {
 		kbom, err := s.clusterInfoToReportResources(artifactsData)
 		if err != nil {

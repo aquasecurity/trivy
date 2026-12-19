@@ -63,6 +63,7 @@ trivy kubernetes [flags] [CONTEXT]
       --exclude-namespaces strings                   indicate the namespaces excluded from scanning (example: kube-system)
       --exclude-nodes strings                        indicate the node labels that the node-collector job should exclude from scanning (example: kubernetes.io/arch:arm64,team:dev)
       --exclude-owned[=true|false]                   exclude resources that have an owner reference
+      --exclude-policy string                        specify the Rego file path to filter Kubernetes artifacts from scanning
       --exit-code int                                specify exit code when any security issues are found
       --file-patterns strings                        specify config file patterns
   -f, --format string                                format (allowed values: table,json,cyclonedx) (default "table")
