@@ -6,6 +6,7 @@ import (
 
 	v1 "github.com/google/go-containerregistry/pkg/v1"
 	"github.com/package-url/packageurl-go"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -1890,6 +1891,105 @@ func TestEncoder_EncodeCryptoAssets(t *testing.T) {
 	}, got.Relationships())
 }
 
+// TestEncoder_Encode_ForceRegenerate covers the `ForceRegenerate` path, which is used
+// by VEX filtering to rebuild the BOM from the report results. The root component of
+// the regenerated BOM must inherit the type and PURL of the original SBOM root so that
+// VEX statements targeting the original product (e.g. `pkg:oci/debian`) still match.
+func TestEncoder_Encode_ForceRegenerate(t *testing.T) {
+	ociPURL := &packageurl.PackageURL{
+		Type:    packageurl.TypeOCI,
+		Name:    "debian",
+		Version: "sha256:4482958b4461ff7d9fabc24b3a9ab1e9a2c85ece07b2db1840c7cbc01d053e90",
+	}
+
+	tests := []struct {
+		name        string
+		bom         func(t *testing.T) *core.BOM
+		wantName    string
+		wantGroup   string
+		wantVersion string
+		wantType    core.ComponentType
+		wantPURL    *packageurl.PackageURL
+	}{
+		{
+			name: "root component with PURL",
+			bom: func(t *testing.T) *core.BOM {
+				return newTestRootBOM(t, &core.Component{
+					Root:          true,
+					Type:          core.TypeApplication,
+					Name:          "trivy",
+					Group:         "aquasecurity",
+					Version:       "0.57.1",
+					PkgIdentifier: ftypes.PkgIdentifier{PURL: ociPURL},
+				})
+			},
+			wantName:    "trivy",
+			wantGroup:   "aquasecurity",
+			wantVersion: "0.57.1",
+			wantType:    core.TypeApplication,
+			wantPURL:    ociPURL,
+		},
+		{
+			name: "root component without PURL",
+			bom: func(t *testing.T) *core.BOM {
+				return newTestRootBOM(t, &core.Component{
+					Root: true,
+					Type: core.TypeContainerImage,
+					Name: "debian:12",
+				})
+			},
+			wantName: "debian.cdx.json",
+			wantType: core.TypeFilesystem,
+		},
+		{
+			name: "no root component",
+			bom: func(t *testing.T) *core.BOM {
+				return newTestRootBOM(t, &core.Component{
+					Type:          core.TypeLibrary,
+					Name:          "libc6",
+					PkgIdentifier: ftypes.PkgIdentifier{PURL: ociPURL},
+				})
+			},
+			wantName: "debian.cdx.json",
+			wantType: core.TypeFilesystem,
+		},
+		{
+			name: "no BOM",
+			bom: func(_ *testing.T) *core.BOM {
+				return nil
+			},
+			wantName: "debian.cdx.json",
+			wantType: core.TypeFilesystem,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			bom := tt.bom(t)
+			uuid.SetFakeUUID(t, "3ff14136-e09f-4df9-80ea-%012d")
+
+			got, err := sbomio.NewEncoder(sbomio.ForceRegenerate()).Encode(types.Report{
+				SchemaVersion: 2,
+				ArtifactName:  "debian.cdx.json",
+				ArtifactType:  ftypes.TypeCycloneDX,
+				BOM:           bom,
+			})
+			require.NoError(t, err)
+
+			root, found := lo.Find(lo.Values(got.Components()), func(c *core.Component) bool {
+				return c.Root
+			})
+			require.True(t, found, "root component not found")
+
+			assert.Equal(t, tt.wantName, root.Name)
+			assert.Equal(t, tt.wantGroup, root.Group)
+			assert.Equal(t, tt.wantVersion, root.Version)
+			assert.Equal(t, tt.wantType, root.Type)
+			assert.Equal(t, tt.wantPURL, root.PkgIdentifier.PURL)
+		})
+	}
+}
+
 var (
 	appComponent = &core.Component{
 		Root: true,
@@ -1975,5 +2075,13 @@ func newTestBOM2(t *testing.T) *core.BOM {
 	bom.AddComponent(libComp)
 	// Add empty relationship for libComponent to preserve structure for SBOM rescanning
 	bom.AddRelationship(libComp, nil, core.RelationshipDependsOn)
+	return bom
+}
+
+// newTestRootBOM returns a BOM containing only the given component.
+func newTestRootBOM(t *testing.T, c *core.Component) *core.BOM {
+	uuid.SetFakeUUID(t, "2ff14136-e09f-4df9-80ea-%012d")
+	bom := core.NewBOM(core.Options{})
+	bom.AddComponent(c)
 	return bom
 }
