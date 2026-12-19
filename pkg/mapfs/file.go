@@ -1,6 +1,7 @@
 package mapfs
 
 import (
+	"errors"
 	"io"
 	"io/fs"
 	"os"
@@ -141,7 +142,10 @@ func (f *file) ReadDir(name string) ([]fs.DirEntry, error) {
 			} else {
 				var fi os.FileInfo
 				fi, err = os.Stat(value.underlyingPath)
-				if err != nil {
+				if errors.Is(err, fs.ErrNotExist) {
+					err = nil
+					return true
+				} else if err != nil {
 					return false
 				}
 				entries = append(entries, &fileStat{

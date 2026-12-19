@@ -28,7 +28,7 @@ func (w *FS) Walk(root string, opt Option, fn WalkFunc) error {
 	opt.SkipDirs = append(opt.SkipDirs, defaultSkipDirs...)
 
 	walkDirFunc := w.WalkDirFunc(root, fn, opt)
-	walkDirFunc = w.onError(walkDirFunc)
+	walkDirFunc = w.onError(root, walkDirFunc)
 
 	// Walk the filesystem
 	if err := filepath.WalkDir(root, walkDirFunc); err != nil {
@@ -77,7 +77,7 @@ func (w *FS) WalkDirFunc(root string, fn WalkFunc, opt Option) fs.WalkDirFunc {
 	}
 }
 
-func (w *FS) onError(wrapped fs.WalkDirFunc) fs.WalkDirFunc {
+func (w *FS) onError(root string, wrapped fs.WalkDirFunc) fs.WalkDirFunc {
 	return func(filePath string, d fs.DirEntry, err error) error {
 		err = wrapped(filePath, d, err)
 		switch {
@@ -86,6 +86,11 @@ func (w *FS) onError(wrapped fs.WalkDirFunc) fs.WalkDirFunc {
 			return fs.SkipDir
 		// Ignore permission errors
 		case os.IsPermission(err):
+			return nil
+		// Ignore files or subdirectories that disappear during traversal,
+		// while still failing when the scan root itself does not exist.
+		case errors.Is(err, fs.ErrNotExist) && filePath != root:
+			log.Debug("Skipping disappeared file", log.FilePath(filePath), log.Err(err))
 			return nil
 		case err != nil:
 			// halt traversal on any other error
