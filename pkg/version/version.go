@@ -20,8 +20,9 @@ type versionOptions struct {
 	forServer bool
 }
 
-// Server returns a VersionOption that excludes JavaDB and CheckBundle
-// from version info, as these are managed on the client side in client/server mode.
+// Server returns a VersionOption that excludes CheckBundle
+// from version info, as it's managed on the client side in client/server mode.
+// Java DB is now managed on the server side.
 func Server() VersionOption {
 	return func(o *versionOptions) {
 		o.forServer = true
@@ -52,22 +53,23 @@ func NewVersionInfo(cacheDir string, opts ...VersionOption) types.VersionInfo {
 		}
 	}
 
-	// Skip JavaDB and CheckBundle for server mode as they are managed on the client side
-	if !options.forServer {
-		mcJava := javadb.NewMetadata(filepath.Join(cacheDir, "java-db"))
-		metaJava, err := mcJava.Get()
-		if err != nil {
-			log.Debug("Failed to get Java DB metadata", log.Err(err))
+	// Always include Java DB metadata as it's managed on the server side.
+	mcJava := javadb.NewMetadata(filepath.Join(cacheDir, "java-db"))
+	metaJava, err := mcJava.Get()
+	if err != nil {
+		log.Debug("Failed to get Java DB metadata", log.Err(err))
+	}
+	if !metaJava.UpdatedAt.IsZero() && !metaJava.NextUpdate.IsZero() && metaJava.Version != 0 {
+		javadbMeta = &metadata.Metadata{
+			Version:      metaJava.Version,
+			NextUpdate:   metaJava.NextUpdate.UTC(),
+			UpdatedAt:    metaJava.UpdatedAt.UTC(),
+			DownloadedAt: metaJava.DownloadedAt.UTC(),
 		}
-		if !metaJava.UpdatedAt.IsZero() && !metaJava.NextUpdate.IsZero() && metaJava.Version != 0 {
-			javadbMeta = &metadata.Metadata{
-				Version:      metaJava.Version,
-				NextUpdate:   metaJava.NextUpdate.UTC(),
-				UpdatedAt:    metaJava.UpdatedAt.UTC(),
-				DownloadedAt: metaJava.DownloadedAt.UTC(),
-			}
-		}
+	}
 
+	// Skip CheckBundle for server mode as it's managed on the client side
+	if !options.forServer {
 		pc, err := policy.NewClient(cacheDir, false, "")
 		if err != nil {
 			log.Debug("Failed to instantiate policy client", log.Err(err))
