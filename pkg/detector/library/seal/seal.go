@@ -28,16 +28,32 @@ import (
 var (
 	// Maven, PyPI and Composer: "$version+spN[pM]" (e.g. "9.4.48+sp1", "4.2.8+sp1p1").
 	plusSealSuffix = regexp.MustCompile(`\+sp\d+(?:p\d+)?$`)
-	// npm: "$version-spN[pM]" (e.g. "3.1.8-sp1", "3.1.8-sp1p1").
-	npmSealSuffix = regexp.MustCompile(`-sp\d+(?:p\d+)?$`)
+	// npm and NuGet: "$version-spN[pM]" (e.g. "3.1.8-sp1", "2.0.5-sp1p1").
+	dashSealSuffix = regexp.MustCompile(`-sp\d+(?:p\d+)?$`)
 	// Go: "$version-spN[pM]", optionally followed by the "+incompatible" build
 	// metadata Go adds to major-version-2+ modules without a /vN path
 	// (e.g. "v1.1.1-sp1", "v2.0.0-sp1p1+incompatible").
 	goSealSuffix = regexp.MustCompile(`-sp\d+(?:p\d+)?(?:\+incompatible)?$`)
 	// RubyGems: "$version.0.1.spN[pM]" (e.g. "2.0.7.0.1.sp1", "2.0.7.0.1.sp1p1").
 	rubySealSuffix = regexp.MustCompile(`\.0\.1\.sp\d+(?:p\d+)?$`)
-	// NuGet: "$version-spN[pM]" (e.g. "2.0.5-sp1", "2.0.5-sp1p1").
-	nugetSealSuffix = regexp.MustCompile(`-sp\d+(?:p\d+)?$`)
+
+	// noPrefixRules describes how to recognize a no-prefix Seal package by its
+	// version suffix. "+spN" suffixes cannot collide with real versions
+	// (Matched); "-spN" and ".0.1.spN" can also appear on real packages as
+	// prerelease labels, so they are confirmed against the Seal advisory bucket
+	// (Candidate).
+	noPrefixRules = map[ecosystem.Type]struct {
+		suffix *regexp.Regexp
+		result library.MatchResult
+	}{
+		ecosystem.Maven:    {plusSealSuffix, library.Matched},
+		ecosystem.Pip:      {plusSealSuffix, library.Matched},
+		ecosystem.Composer: {plusSealSuffix, library.Matched},
+		ecosystem.Npm:      {dashSealSuffix, library.Candidate},
+		ecosystem.NuGet:    {dashSealSuffix, library.Candidate},
+		ecosystem.Go:       {goSealSuffix, library.Candidate},
+		ecosystem.RubyGems: {rubySealSuffix, library.Candidate},
+	}
 )
 
 func init() {
@@ -81,70 +97,35 @@ func (sealSecurity) Name() string {
 // Match determines whether a package is provided by Seal Security.
 // It expects a normalized package name (see vulnerability.NormalizePkgName).
 func (sealSecurity) Match(eco ecosystem.Type, pkgName, pkgVer string) library.MatchResult {
-	switch eco {
-	case ecosystem.Maven:
-		// Renamed: e.g. seal.sp1.org.eclipse.jetty:jetty-http
-		if rest, ok := strings.CutPrefix(pkgName, "seal.sp"); ok && rest != "" && unicode.IsDigit(rune(rest[0])) {
-			return library.Matched
-		}
-		// No-prefix: the "+spN" version suffix cannot collide with real Maven versions.
-		if plusSealSuffix.MatchString(pkgVer) {
-			return library.Matched
-		}
-	case ecosystem.Pip:
-		// Renamed: e.g. seal-django
-		if strings.HasPrefix(pkgName, "seal-") {
-			return library.Matched
-		}
-		// No-prefix: the "+spN" version suffix cannot collide with real PyPI versions.
-		if plusSealSuffix.MatchString(pkgVer) {
-			return library.Matched
-		}
-	case ecosystem.Npm:
-		// Renamed: e.g. @seal-security/ejs
-		if strings.HasPrefix(pkgName, "@seal-security/") {
-			return library.Matched
-		}
-		// No-prefix: the "-spN" version suffix can also appear on real npm
-		// packages, so confirm it against the Seal advisory bucket.
-		if npmSealSuffix.MatchString(pkgVer) {
-			return library.Candidate
-		}
-	case ecosystem.Go:
-		// Renamed: e.g. sealsecurity.io/github.com/Masterminds/goutils
-		if strings.HasPrefix(pkgName, "sealsecurity.io/") {
-			return library.Matched
-		}
-		// No-prefix: the "-spN" version suffix can also appear on real Go
-		// modules, so confirm it against the Seal advisory bucket.
-		if goSealSuffix.MatchString(pkgVer) {
-			return library.Candidate
-		}
-	case ecosystem.RubyGems:
-		// Renamed: e.g. seal-rack
-		if strings.HasPrefix(pkgName, "seal-") {
-			return library.Matched
-		}
-		// No-prefix: the ".0.1.spN" version suffix (e.g. 2.0.7.0.1.sp1) can
-		// also appear on real gems as prerelease segments, so confirm it
-		// against the Seal advisory bucket.
-		if rubySealSuffix.MatchString(pkgVer) {
-			return library.Candidate
-		}
-	case ecosystem.NuGet:
-		// No-prefix only: the "-spN" version suffix is also a valid NuGet
-		// prerelease label, so confirm it against the Seal advisory bucket.
-		if nugetSealSuffix.MatchString(pkgVer) {
-			return library.Candidate
-		}
-	case ecosystem.Composer:
-		// No-prefix only: the "+spN" version suffix cannot collide with real
-		// Composer versions.
-		if plusSealSuffix.MatchString(pkgVer) {
-			return library.Matched
-		}
+	// Renamed packages carry an ecosystem-specific name prefix and are always authoritative.
+	if isRenamed(eco, pkgName) {
+		return library.Matched
+	}
+	// No-prefix packages keep the upstream name and are recognized by their version suffix.
+	if rule, ok := noPrefixRules[eco]; ok && rule.suffix.MatchString(pkgVer) {
+		return rule.result
 	}
 	return library.NoMatch
+}
+
+// isRenamed reports whether the package name carries a Seal prefix.
+func isRenamed(eco ecosystem.Type, pkgName string) bool {
+	switch eco {
+	case ecosystem.Maven:
+		// e.g. seal.sp1.org.eclipse.jetty:jetty-http
+		rest, ok := strings.CutPrefix(pkgName, "seal.sp")
+		return ok && rest != "" && unicode.IsDigit(rune(rest[0]))
+	case ecosystem.Pip, ecosystem.RubyGems:
+		// e.g. seal-django, seal-rack
+		return strings.HasPrefix(pkgName, "seal-")
+	case ecosystem.Npm:
+		// e.g. @seal-security/ejs
+		return strings.HasPrefix(pkgName, "@seal-security/")
+	case ecosystem.Go:
+		// e.g. sealsecurity.io/github.com/Masterminds/goutils
+		return strings.HasPrefix(pkgName, "sealsecurity.io/")
+	}
+	return false
 }
 
 func (s sealSecurity) bucketPrefix(eco ecosystem.Type) string {
