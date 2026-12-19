@@ -756,8 +756,11 @@ var builtinRules = []Rule{
 		Category: CategoryNpm,
 		Title:    "npm access token",
 		Severity: "CRITICAL",
-		Regex:    MustCompile(`['\"](npm_(?i)[a-z0-9]{36})['\"]`),
-		Keywords: []string{"npm_"},
+		// npm tokens are usually stored unquoted, e.g. `_authToken=npm_...` in .npmrc
+		// or `NPM_TOKEN=npm_...` in an env file, so match on word boundaries instead of quotes.
+		Regex:           MustCompileWithBoundaries(`?P<secret>npm_[A-Za-z0-9]{36}`),
+		SecretGroupName: "secret",
+		Keywords:        []string{"npm_"},
 	},
 	{
 		ID:       "planetscale-password",

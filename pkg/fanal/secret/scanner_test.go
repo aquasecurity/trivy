@@ -1835,6 +1835,112 @@ func TestSecretScanner(t *testing.T) {
 			},
 		},
 		{
+			name:          "find npm access tokens with and without quotes",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "npm-access-token.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "npm-access-token.txt"),
+				Findings: []types.SecretFinding{
+					{
+						RuleID:    "npm-access-token",
+						Category:  secret.CategoryNpm,
+						Title:     "npm access token",
+						Severity:  "CRITICAL",
+						StartLine: 1,
+						EndLine:   1,
+						Match:     "//registry.npmjs.org/:_authToken=****************************************",
+						Code: types.Code{
+							Lines: []types.Line{
+								{
+									Number:      1,
+									Content:     "//registry.npmjs.org/:_authToken=****************************************",
+									Highlighted: "//registry.npmjs.org/:_authToken=****************************************",
+									IsCause:     true,
+									FirstCause:  true,
+									LastCause:   true,
+								},
+								{
+									Number:      2,
+									Content:     "NPM_TOKEN=****************************************",
+									Highlighted: "NPM_TOKEN=****************************************",
+								},
+							},
+						},
+						Offset: 33,
+					},
+					{
+						RuleID:    "npm-access-token",
+						Category:  secret.CategoryNpm,
+						Title:     "npm access token",
+						Severity:  "CRITICAL",
+						StartLine: 2,
+						EndLine:   2,
+						Match:     "NPM_TOKEN=****************************************",
+						Code: types.Code{
+							Lines: []types.Line{
+								{
+									Number:      1,
+									Content:     "//registry.npmjs.org/:_authToken=****************************************",
+									Highlighted: "//registry.npmjs.org/:_authToken=****************************************",
+								},
+								{
+									Number:      2,
+									Content:     "NPM_TOKEN=****************************************",
+									Highlighted: "NPM_TOKEN=****************************************",
+									IsCause:     true,
+									FirstCause:  true,
+									LastCause:   true,
+								},
+								{
+									Number:      3,
+									Content:     `{"token": "****************************************"}`,
+									Highlighted: `{"token": "****************************************"}`,
+								},
+							},
+						},
+						Offset: 84,
+					},
+					{
+						RuleID:    "npm-access-token",
+						Category:  secret.CategoryNpm,
+						Title:     "npm access token",
+						Severity:  "CRITICAL",
+						StartLine: 3,
+						EndLine:   3,
+						Match:     `{"token": "****************************************"}`,
+						Code: types.Code{
+							Lines: []types.Line{
+								{
+									Number:      1,
+									Content:     "//registry.npmjs.org/:_authToken=****************************************",
+									Highlighted: "//registry.npmjs.org/:_authToken=****************************************",
+								},
+								{
+									Number:      2,
+									Content:     "NPM_TOKEN=****************************************",
+									Highlighted: "NPM_TOKEN=****************************************",
+								},
+								{
+									Number:      3,
+									Content:     `{"token": "****************************************"}`,
+									Highlighted: `{"token": "****************************************"}`,
+									IsCause:     true,
+									FirstCause:  true,
+									LastCause:   true,
+								},
+								{
+									Number:      4,
+									Content:     "too long: npm_MiUr5raQFIpO88AgUfckZZxt99HynKxGlpPTX",
+									Highlighted: "too long: npm_MiUr5raQFIpO88AgUfckZZxt99HynKxGlpPTX",
+								},
+							},
+						},
+						Offset: 136,
+					},
+				},
+			},
+		},
+		{
 			name:          "find grafana secret",
 			configPath:    filepath.Join("testdata", "config.yaml"),
 			inputFilePath: filepath.Join("testdata", "grafana-env.txt"),
