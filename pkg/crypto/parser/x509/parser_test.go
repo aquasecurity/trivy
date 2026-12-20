@@ -144,6 +144,24 @@ d4uUkKGsPSFY3xVCR5JmqacVJM/EssNZucY3
 `
 )
 
+// trustedCertificatePEM is a self-signed Ed25519 certificate wrapped in OpenSSL's
+// TRUSTED CERTIFICATE format with trust, reject and alias settings:
+//
+//	openssl req -x509 -newkey ed25519 -nodes -keyout /dev/null -subj /CN=trusted -days 36500 |
+//	  openssl x509 -trustout -addtrust serverAuth -addtrust clientAuth \
+//	    -addreject emailProtection -setalias trusted-ca
+const trustedCertificatePEM = `-----BEGIN TRUSTED CERTIFICATE-----
+MIIBOjCB7aADAgECAhRogtRBjmJZRL9Flla7qQkxGRg4rDAFBgMrZXAwEjEQMA4G
+A1UEAwwHdHJ1c3RlZDAgFw0yNjEyMjAxMDUxMzNaGA8yMTI2MTEyNjEwNTEzM1ow
+EjEQMA4GA1UEAwwHdHJ1c3RlZDAqMAUGAytlcAMhAO8tX8tSAg27tKtg8xNnU1B1
+RvwSw3DQEDPXLTbDXkj1o1MwUTAdBgNVHQ4EFgQU9U4UqpafqVQ0nw/XIBfTeJ9P
+P6cwHwYDVR0jBBgwFoAU9U4UqpafqVQ0nw/XIBfTeJ9PP6cwDwYDVR0TAQH/BAUw
+AwEB/zAFBgMrZXADQQCEiJpoh92UtQ6it22WRZpTJQcLlA91FDpYSkgwfw+4HaVD
+6343wzrn2FK9CPYLxWM7EWa4lHjDKhYFCBOuahAAMC4wFAYIKwYBBQUHAwEGCCsG
+AQUFBwMCoAoGCCsGAQUFBwMEDAp0cnVzdGVkLWNh
+-----END TRUSTED CERTIFICATE-----
+`
+
 // p192Algorithm is the only asset described from P-192 material.
 var p192Algorithm = ftypes.CryptoAssetInfo{
 	Kind: ftypes.CryptoKindAlgorithm,
@@ -268,6 +286,43 @@ func TestParse(t *testing.T) {
 				pemCertificate,
 				certificateKey,
 			},
+		},
+		{
+			name:  "trusted certificate PEM",
+			input: []byte(trustedCertificatePEM),
+			want: []found{
+				pemCertificate,
+				certificateKey,
+			},
+		},
+		{
+			name: "trusted certificate PEM without trust settings",
+			input: pem.EncodeToMemory(&pem.Block{
+				Type:  "TRUSTED CERTIFICATE",
+				Bytes: fixtures.certificateDER,
+			}),
+			want: []found{
+				pemCertificate,
+				certificateKey,
+			},
+		},
+		{
+			name: "certificate PEM with trailing trust settings",
+			input: pem.EncodeToMemory(&pem.Block{
+				Type:  "CERTIFICATE",
+				Bytes: decodePEM(t, trustedCertificatePEM),
+			}),
+		},
+		{
+			name: "trusted certificate PEM with trailing garbage",
+			input: pem.EncodeToMemory(&pem.Block{
+				Type:  "TRUSTED CERTIFICATE",
+				Bytes: append(bytes.Clone(fixtures.certificateDER), 0x05, 0x00),
+			}),
+		},
+		{
+			name:  "malformed trusted certificate PEM",
+			input: pem.EncodeToMemory(&pem.Block{Type: "TRUSTED CERTIFICATE", Bytes: []byte{0x30, 0x80}}),
 		},
 		{
 			name:  "certificate DER",
@@ -1252,6 +1307,14 @@ func TestParseAssets(t *testing.T) {
 			want:  []ftypes.CryptoAsset{at(p192Algorithm)},
 		},
 		{
+			name: "P-192 trusted certificate PEM",
+			input: pem.EncodeToMemory(&pem.Block{
+				Type:  "TRUSTED CERTIFICATE",
+				Bytes: append(decodePEM(t, p192CertificatePEM), 0x30, 0x00),
+			}),
+			want: []ftypes.CryptoAsset{at(p192Algorithm)},
+		},
+		{
 			name:  "P-192 certificate DER",
 			input: decodePEM(t, p192CertificatePEM),
 			want:  []ftypes.CryptoAsset{at(p192Algorithm)},
@@ -1795,6 +1858,26 @@ func TestParseIdentity(t *testing.T) {
 
 	t.Run("a certificate and a key file agree on the key they share", func(t *testing.T) {
 		assert.Equal(t, publicKey[0].Identity, certificate[2].Identity)
+	})
+
+	t.Run("a trusted certificate and its plain certificate produce the same assets", func(t *testing.T) {
+		trustedDER := decodePEM(t, trustedCertificatePEM)
+		var leadingCert asn1.RawValue
+		rest, err := asn1.Unmarshal(trustedDER, &leadingCert)
+		require.NoError(t, err)
+		require.NotEmpty(t, rest)
+
+		plainPEM := pem.EncodeToMemory(&pem.Block{
+			Type:  "CERTIFICATE",
+			Bytes: leadingCert.FullBytes,
+		})
+		trusted := parse(t, []byte(trustedCertificatePEM))
+		plain := parse(t, plainPEM)
+		assert.Equal(t, plain, trusted)
+
+		// The same certificate in both blocks in one file is reported once.
+		combined := parse(t, bytes.Join([][]byte{[]byte(trustedCertificatePEM), plainPEM}, nil))
+		assert.Equal(t, plain, combined)
 	})
 }
 

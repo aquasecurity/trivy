@@ -16,6 +16,7 @@ import (
 	"iter"
 	"math/big"
 	"slices"
+	"unicode/utf8"
 
 	"github.com/cloudflare/circl/dh/x448"
 	"github.com/cloudflare/circl/kem"
@@ -334,6 +335,8 @@ func parsePEMObject(label string, der []byte) (object, error) {
 	switch label {
 	case "CERTIFICATE":
 		return certificateObject(der)
+	case "TRUSTED CERTIFICATE":
+		return trustedCertificateObject(der)
 	case "PRIVATE KEY":
 		return pkcs8PrivateKeyObject(der)
 	case "RSA PRIVATE KEY":
@@ -356,10 +359,6 @@ func parsePEMObject(label string, der []byte) (object, error) {
 		"EC PARAMETERS",
 		"DH PARAMETERS",
 		"DSA PARAMETERS",
-		// TODO: describe this certificate as well. It holds an X.509 certificate followed
-		// by the OpenSSL trust settings, so x509.ParseCertificate rejects the block as a
-		// whole and only the leading certificate is readable.
-		"TRUSTED CERTIFICATE",
 		"PKCS7",
 		"PKCS12":
 		return object{}, errUnsupportedCrypto
@@ -929,6 +928,97 @@ func certificateObject(der []byte) (object, error) {
 			signatureOID: signature.Algorithm.String(),
 		},
 	}, nil
+}
+
+// trustedCertificateObject parses a TRUSTED CERTIFICATE PEM block, which holds an X.509
+// certificate optionally followed by OpenSSL trust settings (X509_CERT_AUX). Only the
+// leading certificate is described.
+func trustedCertificateObject(der []byte) (object, error) {
+	input := cryptobyte.String(der)
+	var cert cryptobyte.String
+	if !input.ReadASN1Element(&cert, cryptobyte_asn1.SEQUENCE) {
+		return object{}, errMalformedCrypto
+	}
+	if !input.Empty() && !isValidCertAux(input) {
+		return object{}, errMalformedCrypto
+	}
+	return certificateObject(cert)
+}
+
+// isValidCertAux reports whether der is a single OpenSSL X509_CERT_AUX structure:
+//
+//	CertAux ::= SEQUENCE {
+//	  trust  SEQUENCE OF OBJECT IDENTIFIER OPTIONAL,
+//	  reject [0] IMPLICIT SEQUENCE OF OBJECT IDENTIFIER OPTIONAL,
+//	  alias  UTF8String OPTIONAL,
+//	  keyid  OCTET STRING OPTIONAL,
+//	  other  [1] IMPLICIT SEQUENCE OF AlgorithmIdentifier OPTIONAL }
+//
+// See https://github.com/openssl/openssl/blob/master/crypto/x509/x_x509a.c
+func isValidCertAux(der []byte) bool {
+	input := cryptobyte.String(der)
+	var aux cryptobyte.String
+	if !input.ReadASN1(&aux, cryptobyte_asn1.SEQUENCE) || !input.Empty() {
+		return false
+	}
+	if aux.PeekASN1Tag(cryptobyte_asn1.SEQUENCE) {
+		var trust cryptobyte.String
+		if !aux.ReadASN1(&trust, cryptobyte_asn1.SEQUENCE) || !readOIDSequence(trust) {
+			return false
+		}
+	}
+	if rejectTag := cryptobyte_asn1.Tag(0).ContextSpecific().Constructed(); aux.PeekASN1Tag(rejectTag) {
+		var reject cryptobyte.String
+		if !aux.ReadASN1(&reject, rejectTag) || !readOIDSequence(reject) {
+			return false
+		}
+	}
+	if aux.PeekASN1Tag(cryptobyte_asn1.UTF8String) {
+		var alias cryptobyte.String
+		if !aux.ReadASN1(&alias, cryptobyte_asn1.UTF8String) || !utf8.Valid(alias) {
+			return false
+		}
+	}
+	if aux.PeekASN1Tag(cryptobyte_asn1.OCTET_STRING) {
+		if !aux.SkipASN1(cryptobyte_asn1.OCTET_STRING) {
+			return false
+		}
+	}
+	if otherTag := cryptobyte_asn1.Tag(1).ContextSpecific().Constructed(); aux.PeekASN1Tag(otherTag) {
+		var other cryptobyte.String
+		if !aux.ReadASN1(&other, otherTag) || !readAlgorithmIdentifierSequence(other) {
+			return false
+		}
+	}
+	return aux.Empty()
+}
+
+func readOIDSequence(s cryptobyte.String) bool {
+	for !s.Empty() {
+		var oid asn1.ObjectIdentifier
+		if !s.ReadASN1ObjectIdentifier(&oid) {
+			return false
+		}
+	}
+	return true
+}
+
+func readAlgorithmIdentifierSequence(s cryptobyte.String) bool {
+	for !s.Empty() {
+		var alg cryptobyte.String
+		var oid asn1.ObjectIdentifier
+		if !s.ReadASN1(&alg, cryptobyte_asn1.SEQUENCE) || !alg.ReadASN1ObjectIdentifier(&oid) {
+			return false
+		}
+		if !alg.Empty() {
+			var params cryptobyte.String
+			var tag cryptobyte_asn1.Tag
+			if !alg.ReadAnyASN1Element(&params, &tag) || !alg.Empty() {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // privateKeyToObject converts a private key to an object containing its public projection.
