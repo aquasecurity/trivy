@@ -143,9 +143,8 @@ $ trivy image --format cosign-vuln --output vuln.json alpine:3.10
 
 </details>
 
-!!! note
-    If Trivy does not detect the OS of the target, the record has no `Metadata.OS` and no result of class `os-pkgs`, and it reads like a clean scan.
-    A policy that verifies this attestation should require both in `scanner.result` before it counts vulnerabilities.
+If Trivy does not detect the OS of the target, the record has no `Metadata.OS` and no result of class `os-pkgs`, and it reads like a clean scan.
+A policy that verifies this attestation should require both in `scanner.result` before it counts vulnerabilities.
 
 ## Create Cosign Vulnerability Attestation
 
