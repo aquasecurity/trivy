@@ -96,6 +96,10 @@ type Parser struct {
 	// roleCache stores loaded role data keyed by role name,
 	// enabling reuse of roles across multiple playbooks without repeated loading.
 	roleCache map[string]*Role
+
+	// activeExpansions holds the includes currently being expanded on the
+	// current recursion chain, keyed by "<scope>:<path>", to break cycles.
+	activeExpansions set.Set[string]
 }
 
 func New(fsys fs.FS, root string, opts ...Option) *Parser {
@@ -105,8 +109,9 @@ func New(fsys fs.FS, root string, opts ...Option) *Parser {
 		logger:    log.WithPrefix("ansible"),
 		extraVars: make(vars.Vars),
 
-		resolvedTasks: make(map[string]ResolvedTasks),
-		roleCache:     make(map[string]*Role),
+		resolvedTasks:    make(map[string]ResolvedTasks),
+		roleCache:        make(map[string]*Role),
+		activeExpansions: set.New[string](),
 	}
 
 	for _, opt := range opts {
@@ -256,11 +261,33 @@ func findEntryPoints(playbooks map[string]*Playbook) []fsutils.FileSource {
 	return entryPoints
 }
 
+// enterCycle records key in the current expansion chain.
+// It returns false when key is already being expanded, which means a cycle.
+func (p *Parser) enterCycle(scope, key string) bool {
+	entry := scope + ":" + key
+	if p.activeExpansions.Contains(entry) {
+		return false
+	}
+	p.activeExpansions.Append(entry)
+	return true
+}
+
+// leaveCycle removes key from the current expansion chain.
+func (p *Parser) leaveCycle(scope, key string) {
+	p.activeExpansions.Remove(scope + ":" + key)
+}
+
 // resolvePlaybook recursively expands tasks, roles, and included playbooks within the given playbook.
 func (p *Parser) resolvePlaybook(
 	parent *iacTypes.Metadata, parentVars vars.Vars,
 	playbookSrc fsutils.FileSource, playbooks map[string]*Playbook,
 ) (ResolvedTasks, error) {
+	if !p.enterCycle("playbook", playbookSrc.Path) {
+		p.logger.Debug("Skipping playbook include cycle", log.FilePath(playbookSrc.Path))
+		return nil, nil
+	}
+	defer p.leaveCycle("playbook", playbookSrc.Path)
+
 	pb, exists := playbooks[playbookSrc.Path]
 	if !exists {
 		// Attempting to load a playbook outside the scan directory (may be an included playbook).
@@ -458,6 +485,12 @@ func (p *Parser) loadRole(parent *iacTypes.Metadata, play *Play, roleName string
 }
 
 func (p *Parser) loadRoleDependencies(r *Role) error {
+	if !p.enterCycle("role-deps", r.src.Path) {
+		p.logger.Debug("Skipping role dependency cycle", log.FilePath(r.src.Path))
+		return nil
+	}
+	defer p.leaveCycle("role-deps", r.src.Path)
+
 	// The meta directory is an exception: it always uses the standard
 	// main.yml (or main.yaml/main) file without allowing custom filenames or overrides.
 	metaSrc := r.src.Join("meta", "main")
@@ -617,6 +650,12 @@ func (p *Parser) resolveTasksInclude(parentVars vars.Vars, task *Task) (Resolved
 	}
 
 	taskSrc := task.src.Dir().Join(tasksFilePath)
+	if !p.enterCycle("tasks", taskSrc.Path) {
+		p.logger.Debug("Skipping tasks include cycle", log.FilePath(taskSrc.Path))
+		return nil, nil
+	}
+	defer p.leaveCycle("tasks", taskSrc.Path)
+
 	includedTasks, err := loadTasks(task.play, &task.metadata, taskSrc)
 	if err != nil {
 		return nil, xerrors.Errorf("load tasks from %q: %w", taskSrc.Path, err)
@@ -671,6 +710,13 @@ func (p *Parser) resolveRoleInclude(parentVars vars.Vars, task *Task) (ResolvedT
 	if err != nil {
 		return nil, xerrors.Errorf("load included role %q: %w", module.Name, err)
 	}
+
+	roleKey := role.src.Path + "#" + module.TasksFrom
+	if !p.enterCycle("role", roleKey) {
+		p.logger.Debug("Skipping role include cycle", log.FilePath(role.src.Path))
+		return nil, nil
+	}
+	defer p.leaveCycle("role", roleKey)
 
 	roleDefaults, err := role.defaultVariables(module.DefaultsFrom)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {

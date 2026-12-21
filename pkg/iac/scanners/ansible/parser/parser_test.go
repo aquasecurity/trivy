@@ -923,3 +923,58 @@ bucket: "from-role"
 		})
 	}
 }
+
+func TestParser_IncludeCycles(t *testing.T) {
+	tests := []struct {
+		name  string
+		files map[string]string
+	}{
+		{
+			name: "include_role cycle",
+			files: map[string]string{
+				"playbook.yml":           "- hosts: all\n  roles:\n    - a\n",
+				"roles/a/tasks/main.yml": "- name: Include b\n  ansible.builtin.include_role:\n    name: b\n",
+				"roles/b/tasks/main.yml": "- name: Include a\n  ansible.builtin.include_role:\n    name: a\n",
+			},
+		},
+		{
+			name: "include_tasks cycle",
+			files: map[string]string{
+				"playbook.yml": "- hosts: all\n  tasks:\n    - name: Include a\n      ansible.builtin.include_tasks: a.yml\n",
+				"a.yml":        "- name: Include b\n  ansible.builtin.include_tasks: b.yml\n",
+				"b.yml":        "- name: Include a\n  ansible.builtin.include_tasks: a.yml\n",
+			},
+		},
+		{
+			name: "import_playbook cycle",
+			files: map[string]string{
+				"a.yml": "- hosts: all\n  import_playbook: b.yml\n",
+				"b.yml": "- hosts: all\n  import_playbook: a.yml\n",
+			},
+		},
+		{
+			name: "role dependencies cycle",
+			files: map[string]string{
+				"playbook.yml":           "- hosts: all\n  roles:\n    - a\n",
+				"roles/a/tasks/main.yml": "- name: Task a\n  ansible.builtin.debug:\n    msg: a\n",
+				"roles/a/meta/main.yml":  "dependencies:\n  - role: b\n",
+				"roles/b/tasks/main.yml": "- name: Task b\n  ansible.builtin.debug:\n    msg: b\n",
+				"roles/b/meta/main.yml":  "dependencies:\n  - role: a\n",
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tmpDir := t.TempDir()
+			for name, content := range tt.files {
+				path := filepath.Join(tmpDir, filepath.FromSlash(name))
+				require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+				require.NoError(t, os.WriteFile(path, []byte(content), 0o600))
+			}
+			project, err := parser.New(os.DirFS(tmpDir), ".").Parse()
+			require.NoError(t, err)
+			assert.NotNil(t, project)
+		})
+	}
+}
