@@ -386,16 +386,84 @@ func (p *Property) String() string {
 	return r
 }
 
+// jsonValue converts the property into a JSON-encodable value, resolving
+// intrinsic functions where possible. Unresolved intrinsic functions are
+// encoded as an empty string so fields such as a policy's Resource stay a
+// string instead of becoming an object.
+func (p *Property) jsonValue() (any, bool) {
+	if p == nil {
+		return nil, false
+	}
+	if p.isFunction() {
+		resolved, ok := p.resolveValue()
+		if !ok || resolved == p {
+			return "", true
+		}
+		return resolved.jsonValue()
+	}
+	if p.IsUnresolved() {
+		return nil, false
+	}
+	switch p.Type {
+	case cftypes.Map:
+		out := make(map[string]any)
+		for k, v := range p.AsMap() {
+			if v == nil {
+				continue
+			}
+			jv, ok := v.jsonValue()
+			if !ok {
+				return nil, false
+			}
+			out[k] = jv
+		}
+		return out, true
+	case cftypes.List:
+		list := p.AsList()
+		out := make([]any, 0, len(list))
+		for _, el := range list {
+			jv, ok := el.jsonValue()
+			if !ok {
+				return nil, false
+			}
+			out = append(out, jv)
+		}
+		return out, true
+	case cftypes.String:
+		return p.AsString(), true
+	case cftypes.Int:
+		return p.AsInt(), true
+	case cftypes.Bool:
+		return p.AsBool(), true
+	default:
+		return p.RawValue(), true
+	}
+}
+
 func (p *Property) GetJsonBytes(squashList ...bool) []byte {
 	if p.IsNil() {
 		return []byte{}
 	}
+	if p.IsString() {
+		// The value already is a JSON document (e.g. a policy written as a string).
+		return []byte(p.AsString())
+	}
+	if p.ctx.SourceFormat == JsonSourceFormat {
+		// Source lines include the key (e.g. `"PolicyDocument": {`), so encode the
+		// parsed value instead of joining them.
+		value, ok := p.jsonValue()
+		if !ok {
+			return nil
+		}
+		b, err := json.Marshal(value)
+		if err != nil {
+			return nil
+		}
+		return b
+	}
 	lines, err := p.AsRawStrings()
 	if err != nil {
 		return nil
-	}
-	if p.ctx.SourceFormat == JsonSourceFormat {
-		return []byte(strings.Join(lines, " "))
 	}
 
 	if len(squashList) > 0 {
