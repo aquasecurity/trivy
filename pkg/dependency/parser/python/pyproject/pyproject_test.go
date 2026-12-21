@@ -135,6 +135,20 @@ func TestParser_Parse(t *testing.T) {
 			wantErr: assert.NoError,
 		},
 		{
+			// PEP 508 operators can follow the distribution name without a space.
+			// cf. #11823
+			name: "PEP 508 operators",
+			file: "testdata/pep508_operators.toml",
+			want: pyproject.PyProject{
+				Project: pyproject.Project{
+					Dependencies: pyproject.Dependencies{
+						Set: set.New[string]("urllib3", "idna", "six", "requests"),
+					},
+				},
+			},
+			wantErr: assert.NoError,
+		},
+		{
 			name:    "sad path",
 			file:    "testdata/sad.toml",
 			wantErr: assert.Error,
