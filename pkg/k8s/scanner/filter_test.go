@@ -50,7 +50,7 @@ func TestFilterArtifacts(t *testing.T) {
 	syntheticNode := &artifacts.Artifact{
 		Namespace: "kube-system",
 		Kind:      "NodeComponents",
-		Name:      "kind-control-plane",
+		Name:      "aks-nodepool-123",
 		Labels: map[string]string{
 			"env": "staging",
 		},
@@ -136,5 +136,23 @@ exclude if {
 		require.NoError(t, err)
 		require.NotNil(t, rpt.BOM)
 		assert.Empty(t, rpt.BOM.Components())
+
+		// The excluded node still identifies the distribution of the retained cluster.
+		cluster := &artifacts.Artifact{
+			Kind: "Cluster",
+			Name: "k8s.io/kubernetes",
+			RawResource: map[string]any{
+				"name":    "k8s.io/kubernetes",
+				"version": "1.24.10-hotfix.20221110",
+			},
+		}
+		rpt, err = s.Scan(t.Context(), []*artifacts.Artifact{cluster, syntheticNode})
+		require.NoError(t, err)
+		require.NotNil(t, rpt.BOM)
+		require.Len(t, rpt.BOM.Components(), 1)
+		root := rpt.BOM.Root()
+		require.NotNil(t, root)
+		require.NotNil(t, root.PkgIdentifier.PURL)
+		assert.Equal(t, "aks", root.PkgIdentifier.PURL.Namespace)
 	})
 }
