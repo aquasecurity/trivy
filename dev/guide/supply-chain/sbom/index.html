@@ -10629,9 +10629,8 @@ The <code>@graph</code> is sorted by <code>spdxId</code>, so the output of the s
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.</li>
 <li>If the scanned SBOM has no root component, e.g. an SPDX 2.3 document without a <code>DESCRIBES</code> relationship, the <code>software_Sbom</code> has no <code>rootElement</code>.
   SPDX 3.0.1 requires a <code>rootElement</code> in a collection with elements, but Trivy doesn't pick a root that the input doesn't state.</li>
-<li>SPDX 3.0 attestations are not supported yet.
-  See <a href="../../target/sbom/#spdx-30">SPDX 3.0 input</a> for the sources that Trivy reads SPDX 3.0 from.</li>
 </ul>
+<p>See <a href="../../target/sbom/#spdx-30">SPDX 3.0 input</a> for the sources that Trivy reads SPDX 3.0 from, including attestations.</p>
 <h3 id="package-digests">Package Digests<a class="headerlink" href="#package-digests" title="Permanent link">&para;</a></h3>
 <p>Trivy writes the <a href="../package-digests/">package digests</a> to CycloneDX <code>hashes</code> and SPDX <code>checksums</code>. These fields cannot hold the source of a digest, so Trivy writes it to the <code>aquasecurity:trivy:SourcedDigest</code> property in CycloneDX and to the <code>SourcedDigest</code> annotation in SPDX. The value has the <code>&lt;source&gt;:&lt;algorithm&gt;:&lt;value&gt;</code> form and refers to the hash with the same value. A hash without such a property has no known source.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">&quot;hashes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>

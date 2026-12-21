@@ -8685,7 +8685,7 @@ You're not viewing the latest version of the documentation.
 <li>SPDX</li>
 <li>SPDX JSON</li>
 <li>SPDX 3.0 JSON (experimental)</li>
-<li>CycloneDX-type attestation</li>
+<li>CycloneDX-type and SPDX-type attestations</li>
 <li><a href="../kubernetes/#kbom">KBOM</a> in CycloneDX format</li>
 </ul>
 <p>To scan SBOM, you can use the <code>sbom</code> subcommand and pass the path to the SBOM.
@@ -8771,7 +8771,7 @@ Trivy reads SPDX 3.0 documents from three sources:</p>
 <li><code>*.spdx</code>, <code>*.spdx.json</code> and <code>*.spdx3.json</code> files inside container images, root filesystems and VM images;</li>
 <li><a href="../container_image/#discover-sbom-referencing-the-container-image">OCI referrers</a> with the <code>application/spdx+json</code> artifact type, when <code>--sbom-sources oci</code> is set.</li>
 </ul>
-<p>SPDX 3.0 attestations (in-toto attestations and Sigstore bundles with an SPDX 3.0 predicate) are not supported yet.
+<p>Trivy also reads SPDX 3.0 <a href="#sbom-attestation">attestations</a>: in-toto attestations and Sigstore bundles with the <code>https://spdx.dev/Document/v3</code> or <code>https://spdx.dev/Document</code> predicate type.
 Trivy takes the packages, their package URLs, checksums, files, licenses, <code>contains</code> and <code>dependsOn</code> relationships and the annotations with properties.
 Only the declared licenses written as <code>simplelicensing_LicenseExpression</code> are read; concluded licenses, licenses of the ExpandedLicensing profile, <code>NONE</code> and <code>NOASSERTION</code> are skipped.
 The package that the root <code>software_Sbom</code> or the <code>SpdxDocument</code> points to is the root component.
@@ -8801,6 +8801,10 @@ Total:<span class="w"> </span><span class="m">2</span><span class="w"> </span><s
 │<span class="w">            </span>│<span class="w">                </span>│<span class="w">          </span>│<span class="w">                   </span>│<span class="w">               </span>│<span class="w">                                                          </span>│
 │<span class="w">            </span>│<span class="w">                </span>│<span class="w">          </span>│<span class="w">                   </span>│<span class="w">               </span>│<span class="w">                                                          </span>│
 └────────────┴────────────────┴──────────┴───────────────────┴───────────────┴──────────────────────────────────────────────────────────┘
+</code></pre></div>
+<p>To scan an SPDX attestation, pass its predicate type to <code>cosign verify-attestation</code>, e.g. for SPDX 3.0 (experimental):</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>cosign<span class="w"> </span>verify-attestation<span class="w"> </span>--key<span class="w"> </span>/path/to/cosign.pub<span class="w"> </span>--type<span class="w"> </span>https://spdx.dev/Document/v3<span class="w"> </span>&lt;IMAGE&gt;<span class="w"> </span>&gt;<span class="w"> </span>sbom.spdx3.intoto.jsonl
+$<span class="w"> </span>trivy<span class="w"> </span>sbom<span class="w"> </span>./sbom.spdx3.intoto.jsonl
 </code></pre></div>
 <h2 id="kbom">KBOM<a class="headerlink" href="#kbom" title="Permanent link">&para;</a></h2>
 <p>To read more about KBOM, see the <a href="../kubernetes/#kbom">documentation for Kubernetes scanning</a>.</p>

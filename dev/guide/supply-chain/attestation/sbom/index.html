@@ -8652,6 +8652,10 @@ $<span class="w"> </span>cosign<span class="w"> </span>attest<span class="w"> </
 <span class="c1"># spdx-json</span>
 $<span class="w"> </span>trivy<span class="w"> </span>image<span class="w"> </span>--format<span class="w"> </span>spdx-json<span class="w"> </span>-o<span class="w"> </span>sbom.spdx.json<span class="w"> </span>&lt;IMAGE&gt;
 $<span class="w"> </span>cosign<span class="w"> </span>attest<span class="w"> </span>--key<span class="w"> </span>/path/to/cosign.key<span class="w"> </span>--type<span class="w"> </span>spdx<span class="w"> </span>--predicate<span class="w"> </span>sbom.spdx.json<span class="w"> </span>&lt;IMAGE&gt;
+
+<span class="c1"># spdx3-json (experimental)</span>
+$<span class="w"> </span>trivy<span class="w"> </span>image<span class="w"> </span>--format<span class="w"> </span>spdx3-json<span class="w"> </span>-o<span class="w"> </span>sbom.spdx3.json<span class="w"> </span>&lt;IMAGE&gt;
+$<span class="w"> </span>cosign<span class="w"> </span>attest<span class="w"> </span>--key<span class="w"> </span>/path/to/cosign.key<span class="w"> </span>--type<span class="w"> </span>https://spdx.dev/Document/v3<span class="w"> </span>--predicate<span class="w"> </span>sbom.spdx3.json<span class="w"> </span>&lt;IMAGE&gt;
 </code></pre></div>
 <h2 id="keyless-signing">Keyless signing<a class="headerlink" href="#keyless-signing" title="Permanent link">&para;</a></h2>
 <p>You can use Cosign to sign without keys by authenticating with an OpenID Connect protocol supported by sigstore (Google, GitHub, or Microsoft).
@@ -8666,7 +8670,7 @@ $<span class="w"> </span>cosign<span class="w"> </span>attest<span class="w"> </
 <span class="w">    </span>--certificate-oidc-issuer<span class="w"> </span>&lt;OIDC_ISSUER&gt;<span class="w"> </span>&lt;IMAGE&gt;
 </code></pre></div></p>
 <h2 id="scanning">Scanning<a class="headerlink" href="#scanning" title="Permanent link">&para;</a></h2>
-<p>Trivy can take an SBOM attestation as input and scan for vulnerabilities. Currently, Trivy supports CycloneDX-type attestation.</p>
+<p>Trivy can take an SBOM attestation as input and scan for vulnerabilities. Currently, Trivy supports CycloneDX-type and SPDX-type attestations: SPDX 2.3 and SPDX 3.0 (experimental).</p>
 <p>In the following example, Cosign can get an CycloneDX-type attestation and trivy scan it.
 You must create CycloneDX-type attestation before trying the example.
 To learn more about how to create an CycloneDX-Type attestation and attach it to an image, see the <a href="#sign-with-a-local-key-pair">Sign with a local key pair</a> section.</p>
@@ -8688,6 +8692,10 @@ Total:<span class="w"> </span><span class="m">2</span><span class="w"> </span><s
 │<span class="w">            </span>│<span class="w">                </span>│<span class="w">          </span>│<span class="w">                   </span>│<span class="w">               </span>│<span class="w">                                                          </span>│
 │<span class="w">            </span>│<span class="w">                </span>│<span class="w">          </span>│<span class="w">                   </span>│<span class="w">               </span>│<span class="w">                                                          </span>│
 └────────────┴────────────────┴──────────┴───────────────────┴───────────────┴──────────────────────────────────────────────────────────┘
+</code></pre></div>
+<p>To scan an SPDX attestation, pass its predicate type to <code>cosign verify-attestation</code>, e.g. for SPDX 3.0 (experimental):</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>cosign<span class="w"> </span>verify-attestation<span class="w"> </span>--key<span class="w"> </span>/path/to/cosign.pub<span class="w"> </span>--type<span class="w"> </span>https://spdx.dev/Document/v3<span class="w"> </span>&lt;IMAGE&gt;<span class="w"> </span>&gt;<span class="w"> </span>sbom.spdx3.intoto.jsonl
+$<span class="w"> </span>trivy<span class="w"> </span>sbom<span class="w"> </span>./sbom.spdx3.intoto.jsonl
 </code></pre></div>
 
 
