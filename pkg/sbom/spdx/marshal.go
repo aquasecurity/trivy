@@ -366,6 +366,9 @@ func (m *Marshaler) spdxPackage(c *core.Component, timeNow, pkgDownloadLocation 
 				Supplier:     c.Supplier,
 			}
 		}
+	default:
+		// Other types use the type as the prefix, as the root does, e.g. "Platform-<hash>".
+		elementType = camelCase(string(c.Type))
 	}
 
 	var pkgExtRefs []*spdx.PackageExternalReference
