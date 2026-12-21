@@ -280,6 +280,16 @@ func Test_osReleaseAnalyzer_Analyze(t *testing.T) {
 			},
 		},
 		{
+			name:      "Docker Hardened Images (Alpine)",
+			inputFile: "testdata/dhi-alpine",
+			want: &analyzer.AnalysisResult{
+				OS: types.OS{
+					Family: types.Alpine,
+					Name:   "3.24",
+				},
+			},
+		},
+		{
 			name:      "Unknown OS",
 			inputFile: "testdata/unknown",
 			want:      nil,

@@ -15,7 +15,7 @@ func init() {
 	analyzer.RegisterAnalyzer(&osReleaseAnalyzer{})
 }
 
-const version = 2
+const version = 3
 
 var requiredFiles = []string{
 	"etc/os-release",
@@ -27,7 +27,7 @@ var requiredFiles = []string{
 type osReleaseAnalyzer struct{}
 
 func (a osReleaseAnalyzer) Analyze(_ context.Context, input analyzer.AnalysisInput) (*analyzer.AnalysisResult, error) {
-	var id, osName, versionID string
+	var id, idLike, osName, versionID string
 	scanner := bufio.NewScanner(input.Content)
 	for scanner.Scan() {
 		line := scanner.Text()
@@ -43,6 +43,8 @@ func (a osReleaseAnalyzer) Analyze(_ context.Context, input analyzer.AnalysisInp
 			osName = strings.Trim(value, `"'`)
 		case "ID":
 			id = strings.Trim(value, `"'`)
+		case "ID_LIKE":
+			idLike = strings.Trim(value, `"'`)
 		case "VERSION_ID":
 			versionID = strings.Trim(value, `"'`)
 		default:
@@ -52,6 +54,10 @@ func (a osReleaseAnalyzer) Analyze(_ context.Context, input analyzer.AnalysisInp
 
 	// Determine OS family: ID is the primary source
 	family := idToOSFamily(id)
+	// Docker Hardened Images report ID=dhi; the Alpine-based ones are scanned as Alpine.
+	if id == "dhi" && slices.Contains(strings.Fields(idLike), "alpine") {
+		family = types.Alpine
+	}
 	if family == "" || versionID == "" {
 		return nil, nil
 	}
