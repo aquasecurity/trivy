@@ -84,7 +84,9 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 	for scanner.Scan() {
 		lineNumber++
 		text := scanner.Text()
-		line := strings.ReplaceAll(text, " ", "")
+		// PEP 508 allows spaces and tabs as whitespace around the name,
+		// extras and version specifiers, so strip both.
+		line := strings.NewReplacer(" ", "", "\t", "").Replace(text)
 		line = strings.ReplaceAll(line, `\`, "")
 		line = rStripByKey(line, commentMarker)
 		line = rStripByKey(line, endColon)
