@@ -6,7 +6,7 @@ Trivy can take the following SBOM formats as an input and scan for vulnerabiliti
 - SPDX
 - SPDX JSON
 - SPDX 3.0 JSON (experimental)
-- CycloneDX-type attestation
+- CycloneDX-type and SPDX-type attestations
 - [KBOM](./kubernetes.md#kbom) in CycloneDX format
 
 To scan SBOM, you can use the `sbom` subcommand and pass the path to the SBOM.
@@ -108,7 +108,7 @@ Trivy reads SPDX 3.0 documents from three sources:
 - `*.spdx`, `*.spdx.json` and `*.spdx3.json` files inside container images, root filesystems and VM images;
 - [OCI referrers](container_image.md#discover-sbom-referencing-the-container-image) with the `application/spdx+json` artifact type, when `--sbom-sources oci` is set.
 
-SPDX 3.0 attestations (in-toto attestations and Sigstore bundles with an SPDX 3.0 predicate) are not supported yet.
+Trivy also reads SPDX 3.0 [attestations](#sbom-attestation): in-toto attestations and Sigstore bundles with the `https://spdx.dev/Document/v3` or `https://spdx.dev/Document` predicate type.
 Trivy takes the packages, their package URLs, checksums, files, licenses, `contains` and `dependsOn` relationships and the annotations with properties.
 Only the declared licenses written as `simplelicensing_LicenseExpression` are read; concluded licenses, licenses of the ExpandedLicensing profile, `NONE` and `NOASSERTION` are skipped.
 The package that the root `software_Sbom` or the `SpdxDocument` points to is the root component.
@@ -143,6 +143,13 @@ Total: 2 (UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 2)
 │            │                │          │                   │               │                                                          │
 │            │                │          │                   │               │                                                          │
 └────────────┴────────────────┴──────────┴───────────────────┴───────────────┴──────────────────────────────────────────────────────────┘
+```
+
+To scan an SPDX attestation, pass its predicate type to `cosign verify-attestation`, e.g. for SPDX 3.0 (experimental):
+
+```bash
+$ cosign verify-attestation --key /path/to/cosign.pub --type https://spdx.dev/Document/v3 <IMAGE> > sbom.spdx3.intoto.jsonl
+$ trivy sbom ./sbom.spdx3.intoto.jsonl
 ```
 
 ## KBOM
