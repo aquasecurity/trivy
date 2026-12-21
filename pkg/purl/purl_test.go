@@ -172,6 +172,19 @@ func TestNewPackageURL(t *testing.T) {
 			},
 		},
 		{
+			name: "conda lockfile",
+			typ:  ftypes.CondaLock,
+			pkg: ftypes.Package{
+				Name:    "ca-certificates",
+				Version: "2023.08.22",
+			},
+			want: &purl.PackageURL{
+				Type:    packageurl.TypeConda,
+				Name:    "ca-certificates",
+				Version: "2023.08.22",
+			},
+		},
+		{
 			name: "composer package",
 			typ:  ftypes.Composer,
 			pkg: ftypes.Package{

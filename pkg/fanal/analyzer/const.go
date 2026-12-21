@@ -77,8 +77,9 @@ const (
 	TypePackagesProps Type = "packages-props"
 
 	// Conda
-	TypeCondaPkg Type = "conda-pkg"
-	TypeCondaEnv Type = "conda-environment"
+	TypeCondaPkg  Type = "conda-pkg"
+	TypeCondaEnv  Type = "conda-environment"
+	TypeCondaLock Type = "conda-lock"
 
 	// Python
 	TypePythonPkg    Type = "python-pkg"
@@ -215,6 +216,7 @@ var (
 		TypePackagesProps,
 		TypeCondaPkg,
 		TypeCondaEnv,
+		TypeCondaLock,
 		TypePythonPkg,
 		TypePythonPkgEgg,
 		TypePip,
@@ -256,6 +258,7 @@ var (
 		TypePubSpecLock,
 		TypeMixLock,
 		TypeCondaEnv,
+		TypeCondaLock,
 		TypeComposer,
 	}
 
