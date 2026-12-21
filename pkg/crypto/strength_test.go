@@ -69,6 +69,8 @@ func TestAssessStrength(t *testing.T) {
 		},
 		{name: "Ed25519", oid: "1.3.101.112", wantClassical: new(128), wantCategory: new(0)},
 		{name: "Ed448", oid: "1.3.101.113", wantClassical: new(224), wantCategory: new(0)},
+		{name: "X25519", oid: "1.3.101.110", wantClassical: new(128), wantCategory: new(0)},
+		{name: "X448", oid: "1.3.101.111", wantClassical: new(224), wantCategory: new(0)},
 		{name: "ML-DSA-44", oid: "2.16.840.1.101.3.4.3.17", wantCategory: new(2)},
 		{name: "ML-DSA-65", oid: "2.16.840.1.101.3.4.3.18", wantCategory: new(3)},
 		{name: "ML-DSA-87", oid: "2.16.840.1.101.3.4.3.19", wantCategory: new(5)},
@@ -106,9 +108,20 @@ func TestAssessStrength(t *testing.T) {
 			wantCategory: new(0),
 		},
 		{
-			// RSASSA-PSS is left out of the catalog.
+			name:          "RSA-PSS key",
+			oid:           "1.2.840.113549.1.1.10",
+			size:          2048,
+			wantClassical: new(112),
+			wantCategory:  new(0),
+		},
+		{
+			name:         "RSA-PSS signature algorithm",
+			oid:          "1.2.840.113549.1.1.10",
+			wantCategory: new(0),
+		},
+		{
 			name: "algorithm outside the catalog",
-			oid:  "1.2.840.113549.1.1.10",
+			oid:  "1.2.156.10197.1.301",
 		},
 	}
 

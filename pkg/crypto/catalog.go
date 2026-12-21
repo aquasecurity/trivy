@@ -28,7 +28,7 @@ type algorithm struct {
 // as well.
 //
 // A name follows the naming pattern the CycloneDX cryptography vocabulary defines for
-// the family: RSASSA-PKCS1 carries the pattern RSA-PKCS1-1.5[-{digestAlgorithm}][-{keyLength}],
+// the family: RSASSA-PKCS1 carries the pattern RSA-PKCS1-1.5[-{hashAlgorithm}][-{keyLength}],
 // which yields RSA-PKCS1-1.5-SHA-256 for sha256WithRSAEncryption. A signature name stops
 // at the digest: the key length in the pattern describes the key that produced the
 // signature, and that key belongs to the issuer, while a certificate carries the key of
@@ -37,11 +37,20 @@ type algorithm struct {
 // An OID with no family has no pattern to follow, because the vocabulary defines one per
 // family. Its name is built by the same rule as every other: the base name carries the
 // values of the parameters that distinguish the asset, which yields RSA-2048 and EC-P-256.
-//
-// RSA-PSS is absent on purpose: its variants share one OID and differ only in the
-// signature parameters, so identifying it needs parameter-aware handling.
 var algorithms = map[string]algorithm{
 	// Certificate signature algorithms.
+	"1.2.840.113549.1.1.2": {
+		name:          "RSA-PKCS1-1.5-MD2",
+		family:        "RSASSA-PKCS1",
+		primitive:     ftypes.CryptoPrimitiveSignature,
+		strengthBasis: signatureStrengthBasis,
+	},
+	"1.2.840.113549.1.1.3": {
+		name:          "RSA-PKCS1-1.5-MD4",
+		family:        "RSASSA-PKCS1",
+		primitive:     ftypes.CryptoPrimitiveSignature,
+		strengthBasis: signatureStrengthBasis,
+	},
 	"1.2.840.113549.1.1.4": {
 		name:          "RSA-PKCS1-1.5-MD5",
 		family:        "RSASSA-PKCS1",
@@ -72,7 +81,7 @@ var algorithms = map[string]algorithm{
 		primitive:     ftypes.CryptoPrimitiveSignature,
 		strengthBasis: signatureStrengthBasis,
 	},
-	// The ISO arc carries a second OID for SHA-1 with RSA, which makecert.exe has been
+	// The OIW arc carries a second OID for SHA-1 with RSA, which makecert.exe has been
 	// known to produce. The two OIDs name one algorithm but stay two assets, because an
 	// algorithm is identified by the OID the certificate carries.
 	"1.3.14.3.2.29": {
@@ -127,6 +136,18 @@ var algorithms = map[string]algorithm{
 		},
 		strengthBasis: rsaStrengthBasis,
 	},
+	// RSASSA-PSS uses one OID for both the key and the signature algorithm. Its parameters
+	// other than the key size are not read, so keys of one size share one asset, and all
+	// signatures share one asset.
+	"1.2.840.113549.1.1.10": {
+		name:      "RSA-PSS",
+		family:    "RSASSA-PSS",
+		primitive: ftypes.CryptoPrimitiveSignature,
+		parameterNames: []ftypes.CryptoAlgorithmParameterName{
+			ftypes.CryptoParameterKeySize,
+		},
+		strengthBasis: rsaStrengthBasis,
+	},
 	"1.2.840.10045.2.1": {
 		name:      "EC",
 		primitive: ftypes.CryptoPrimitiveUnknown,
@@ -145,6 +166,18 @@ var algorithms = map[string]algorithm{
 			ftypes.CryptoParameterSubgroupSize,
 		},
 		strengthBasis: dsaStrengthBasis,
+	},
+	"1.3.101.110": {
+		name:          "x25519",
+		family:        "ECDH",
+		primitive:     ftypes.CryptoPrimitiveKeyAgree,
+		strengthBasis: x25519StrengthBasis,
+	},
+	"1.3.101.111": {
+		name:          "x448",
+		family:        "ECDH",
+		primitive:     ftypes.CryptoPrimitiveKeyAgree,
+		strengthBasis: x448StrengthBasis,
 	},
 
 	// Ed25519 and Ed448 each use one OID as both the key and the signature algorithm, and

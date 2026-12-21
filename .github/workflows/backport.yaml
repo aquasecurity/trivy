@@ -23,7 +23,7 @@ permissions:
 jobs:
   backport:
     name: Backport PR
-    runs-on: ubuntu-2404-2core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_2CORE || 'ubuntu-24.04' }}
     steps:
       - name: Validate inputs
         env:

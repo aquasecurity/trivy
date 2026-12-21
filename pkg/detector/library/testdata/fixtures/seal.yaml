@@ -87,3 +87,39 @@
               - "2.13.3+sp999"
             VulnerableVersions:
               - ">= 2.13.3, < 2.13.3+sp999"
+
+- bucket: "seal nuget::Seal Security Database"
+  pairs:
+    # No-prefix package: "-spN" candidate confirmed against this bucket
+    - bucket: "log4net"
+      pairs:
+        - key: "CVE-2026-40021"
+          value:
+            PatchedVersions:
+              - "2.0.5-sp999"
+            VulnerableVersions:
+              - ">= 2.0.5-sp1, < 2.0.5-sp999"
+
+- bucket: "seal composer::Seal Security Database"
+  pairs:
+    # No-prefix package: detected by the "+spN" version suffix
+    - bucket: "phpseclib/phpseclib"
+      pairs:
+        - key: "CVE-2024-27354"
+          value:
+            PatchedVersions:
+              - "3.0.23+sp999"
+            VulnerableVersions:
+              - ">= 3.0.23+sp1, < 3.0.23+sp999"
+
+# A definitive Seal match must not include advisories from this bucket.
+- bucket: "composer::GitLab Advisory Database Community"
+  pairs:
+    - bucket: "phpseclib/phpseclib"
+      pairs:
+        - key: "CVE-2026-99998"
+          value:
+            PatchedVersions:
+              - "3.0.36"
+            VulnerableVersions:
+              - "<3.0.36"

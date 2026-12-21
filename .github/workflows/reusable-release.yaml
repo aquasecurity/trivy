@@ -31,7 +31,7 @@ env:
 jobs:
   release:
     name: Release
-    runs-on: ubuntu-2404-4core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_4CORE || 'ubuntu-24.04' }}
     env:
       DOCKER_CLI_EXPERIMENTAL: "enabled"
     permissions:

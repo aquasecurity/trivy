@@ -420,6 +420,50 @@ func TestMarshaler_MarshalCryptoAssets(t *testing.T) {
 			},
 		},
 		{
+			name: "X25519 algorithm",
+			assets: []ftypes.CryptoAsset{
+				{
+					CryptoAssetInfo: ftypes.CryptoAssetInfo{
+						Kind: ftypes.CryptoKindAlgorithm,
+						Identity: ftypes.CryptoIdentity{
+							Method: ftypes.CryptoMethodOID,
+							Value:  "1.3.101.110",
+						},
+						Name: "x25519",
+						Algorithm: &ftypes.CryptoAlgorithm{
+							Family:                   "ECDH",
+							Primitive:                ftypes.CryptoPrimitiveKeyAgree,
+							ClassicalSecurityLevel:   new(128),
+							NISTQuantumSecurityLevel: new(0),
+						},
+					},
+					FilePath: "opt/app/x25519.pem",
+				},
+			},
+			want: []cdx.Component{
+				{
+					BOMRef: "crypto:algorithm:oid:1.3.101.110",
+					Type:   cdx.ComponentTypeCryptographicAsset,
+					Name:   "x25519",
+					CryptoProperties: &cdx.CryptoProperties{
+						AssetType: cdx.CryptoAssetTypeAlgorithm,
+						AlgorithmProperties: &cdx.CryptoAlgorithmProperties{
+							Primitive:                cdx.CryptoPrimitiveKeyAgree,
+							AlgorithmFamily:          "ECDH",
+							ClassicalSecurityLevel:   new(128),
+							NistQuantumSecurityLevel: new(0),
+						},
+						OID: "1.3.101.110",
+					},
+					Evidence: &cdx.Evidence{
+						Occurrences: &[]cdx.EvidenceOccurrence{
+							{Location: "opt/app/x25519.pem"},
+						},
+					},
+				},
+			},
+		},
+		{
 			// FIPS 186 names a DSA parameter set by both L and N.
 			name: "DSA algorithm",
 			assets: []ftypes.CryptoAsset{

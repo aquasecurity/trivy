@@ -100,6 +100,9 @@ func PackageID(h Hash, c *core.Component) (string, error) {
 		elementType = ElementApplication
 	case core.TypeLibrary:
 		elementType = ElementPackage
+	default:
+		// Other types use the type as the prefix, as the root does, e.g. "Platform-<hash>".
+		elementType = camelCase(string(c.Type))
 	}
 	return elementID(elementType, pkgID), nil
 }

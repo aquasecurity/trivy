@@ -338,6 +338,27 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 									},
 								},
 							},
+							{
+								ID:       "co.elastic.apm:apm-agent-common:1.36.0",
+								Name:     "co.elastic.apm:apm-agent-common",
+								Version:  "1.36.0",
+								FilePath: "modules/apm/elastic-apm-agent-1.36.0.jar",
+								Digest:   "sha1:d2a9ad9b159eb650d25add9395c4f4198f200066",
+								Digests: []digest.SourcedDigest{
+									{
+										Digest: "sha1:d2a9ad9b159eb650d25add9395c4f4198f200066",
+										Source: digest.SourceSBOM,
+									},
+								},
+								Identifier: ftypes.PkgIdentifier{
+									PURL: &packageurl.PackageURL{
+										Type:      packageurl.TypeMaven,
+										Namespace: "co.elastic.apm",
+										Name:      "apm-agent-common",
+										Version:   "1.36.0",
+									},
+								},
+							},
 						},
 					},
 				},

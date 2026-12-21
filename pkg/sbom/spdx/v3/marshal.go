@@ -305,12 +305,6 @@ func (s *docState) addRootPackage(root *core.Component) error {
 
 // addPackage adds the package of a non-root component of any type.
 func (s *docState) addPackage(c *core.Component, id string) error {
-	// PackageID has a prefix only for the OS, application and library types,
-	// so the ID of another type starts with "-", e.g. "-1bc9b21ab626a71" for a platform.
-	// Prefix it with the type, as the root does: "Platform-1bc9b21ab626a71".
-	if strings.HasPrefix(id, "-") {
-		id = lo.PascalCase(string(c.Type)) + id
-	}
 	_, err := s.addComponentPackage(c, id)
 	return err
 }

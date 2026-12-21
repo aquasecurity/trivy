@@ -14,7 +14,7 @@ on:
 
 jobs:
   release-please:
-    runs-on: ubuntu-2404-2core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_2CORE || 'ubuntu-24.04' }}
     if: ${{ !startsWith(github.event.head_commit.message, 'release:') && !github.event.inputs.version }}
     steps:
       # GITHUB_TOKEN cannot trigger workflows on PRs it creates, so the release PR
@@ -36,7 +36,7 @@ jobs:
           target-branch: ${{ github.ref_name }}
 
   manual-release-please:
-    runs-on: ubuntu-2404-2core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_2CORE || 'ubuntu-24.04' }}
     if: ${{ github.event.inputs.version }}
     steps:
       # GITHUB_TOKEN cannot trigger workflows on PRs it creates, so the release PR
@@ -66,7 +66,7 @@ jobs:
             --target-branch="$GITHUB_REF_NAME"
 
   release-tag:
-    runs-on: ubuntu-2404-2core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_2CORE || 'ubuntu-24.04' }}
     # Skip the branch-creation push (created == true) to avoid re-running on the duplicate tag.
     if: ${{ startsWith(github.event.head_commit.message, 'release:') && !github.event.created }}
     steps:
