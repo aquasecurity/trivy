@@ -17,6 +17,10 @@ The table below outlines the features offered by Trivy.
 | [Dependency graph][dependency-graph] |     ✓     |
 |        End of life awareness         |     ✓     |
 
+## Docker Hardened Images
+Recent Alpine-based [Docker Hardened Images][dhi] report `ID="dhi"` and `ID_LIKE="alpine"` in `/etc/os-release` and do not include `/etc/alpine-release`.
+Trivy scans these images as Alpine Linux, using the release from `VERSION_ID`.
+
 ## SBOM
 Trivy detects packages that have been installed through `apk`.
 
@@ -53,6 +57,7 @@ Trivy identifies licenses by examining the metadata of APK packages.
 
 [dependency-graph]: ../../configuration/reporting.md#show-origins-of-vulnerable-dependencies
 [secdb]: https://secdb.alpinelinux.org/
+[dhi]: https://docs.docker.com/dhi/
 
 [CVE-2023-0464]: https://gitlab.alpinelinux.org/alpine/aports/-/blob/dad5b7380ab3be705951ce6fd2d7bba513d6a744/main/openssl/APKBUILD#L36-37
 [NVD]: https://nvd.nist.gov/vuln/detail/CVE-2023-0464
