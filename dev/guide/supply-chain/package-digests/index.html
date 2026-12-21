@@ -8573,7 +8573,7 @@ You're not viewing the latest version of the documentation.
 </tr>
 </tbody>
 </table>
-<p>Trivy computes <code>java-archive</code> and <code>file-content</code> digests only for the SBOM formats: <code>cyclonedx</code>, <code>spdx</code> and <code>spdx-json</code>. Trivy does not verify any of the digests.</p>
+<p>Trivy computes <code>java-archive</code> and <code>file-content</code> digests only for the SBOM formats: <code>cyclonedx</code>, <code>spdx</code>, <code>spdx-json</code> and <code>spdx3-json</code>. Trivy does not verify any of the digests.</p>
 <p>A package has no digest when its source has no value for the installed version. For example, <code>/var/lib/dpkg/available</code> is not updated when a package is upgraded, so an upgraded Debian or Ubuntu package often has no <code>dpkg-available-sha256</code> digest.</p>
 <p>See <a href="../../configuration/reporting/#json">JSON</a> and <a href="../sbom/#package-digests">SBOM</a> for how the digests appear in each format.</p>
 

@@ -4812,6 +4812,17 @@ You're not viewing the latest version of the documentation.
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#spdx-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SPDX 3.0
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -8738,6 +8749,17 @@ You're not viewing the latest version of the documentation.
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#spdx-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SPDX 3.0
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -8840,6 +8862,7 @@ You're not viewing the latest version of the documentation.
 <ul>
 <li><a href="#cyclonedx">CycloneDX</a></li>
 <li><a href="#spdx">SPDX</a></li>
+<li><a href="#spdx-30">SPDX 3.0</a></li>
 </ul>
 <h3 id="cli-commands">CLI commands<a class="headerlink" href="#cli-commands" title="Permanent link">&para;</a></h3>
 <p>To generate SBOM, you can use the <code>--format</code> option for each subcommand such as <code>image</code>, <code>fs</code> and <code>vm</code>.</p>
@@ -9258,7 +9281,9 @@ See <a href="../../scanner/crypto/">here</a> for the detail.</p>
 </code></pre></div>
 <h4 id="spdx">SPDX<a class="headerlink" href="#spdx" title="Permanent link">&para;</a></h4>
 <p>Trivy can generate SBOM in the <a href="https://spdx.github.io/spdx-spec/v2.2.2/">SPDX</a> format.</p>
-<p>You can use the regular subcommands (like <code>image</code>, <code>fs</code> and <code>rootfs</code>) and specify <code>spdx</code> or <code>spdx-json</code> with the <code>--format</code> option.</p>
+<p>You can use the regular subcommands (like <code>image</code>, <code>fs</code> and <code>rootfs</code>) and specify <code>spdx</code> or <code>spdx-json</code> with the <code>--format</code> option.
+Both formats are SPDX 2.3.
+For SPDX 3.0, see <a href="#spdx-30">SPDX 3.0</a>.</p>
 <div class="highlight"><pre><span></span><code>$ trivy image --format spdx --output result.spdx alpine:3.15
 </code></pre></div>
 <details>
@@ -10544,6 +10569,69 @@ Relationship: SPDXRef-Package-fcb106f21773cad3 DEPENDS_ON SPDXRef-Package-ee9b51
 
 </details>
 
+<h4 id="spdx-30">SPDX 3.0<a class="headerlink" href="#spdx-30" title="Permanent link">&para;</a></h4>
+<div class="admonition warning">
+<p class="admonition-title">EXPERIMENTAL</p>
+<p>This feature might change without preserving backwards compatibility.</p>
+</div>
+<p>Trivy can generate SBOM in the <a href="https://spdx.github.io/spdx-spec/v3.0.1/">SPDX 3.0</a> format.
+Specify <code>spdx3-json</code> with the <code>--format</code> option.
+The <code>spdx</code> and <code>spdx-json</code> formats remain SPDX 2.3.</p>
+<div class="highlight"><pre><span></span><code>$ trivy image --format spdx3-json --output result.spdx3.json alpine:3.15
+</code></pre></div>
+<p>The output is a JSON-LD document with the SPDX 3.0.1 context and a flat <code>@graph</code> of elements.
+It contains the packages, files, relationships, licenses, checksums and package URLs, as the SPDX 2.3 output does.
+The <code>spdxId</code> of an element is <code>http://trivy.dev/&lt;target type&gt;/&lt;target name&gt;-&lt;hash&gt;#&lt;element ID&gt;</code>, e.g. <code>http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Package-652652be8b6dd1b9</code>.
+The hash is calculated from the packages, the relationships and the Trivy version, so scanning the same target with the same content gives the same IDs, and a different content gives different IDs.
+The characters that are not allowed in an IRI, such as spaces, <code>#</code> and <code>?</code> in the name of the target, are percent-encoded.
+The element IDs of the packages and files are the SPDX 2.3 IDs without the <code>SPDXRef-</code> prefix, so the elements of both documents can be matched.</p>
+<details>
+<summary>Result (an excerpt)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;@context&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://spdx.org/rdf/3.0.1/spdx-context.jsonld&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;@graph&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;@id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;_:creationinfo&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;created&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2025-02-13T12:22:22Z&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;createdBy&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">&quot;http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Organization-e95ddbd3c7e9d3fb&quot;</span>
+<span class="w">      </span><span class="p">],</span>
+<span class="w">      </span><span class="nt">&quot;createdUsing&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">&quot;http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Tool-trivy&quot;</span>
+<span class="w">      </span><span class="p">],</span>
+<span class="w">      </span><span class="nt">&quot;specVersion&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.0.1&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;CreationInfo&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;creationInfo&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;_:creationinfo&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;musl&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;software_packageUrl&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;pkg:apk/alpine/musl@1.2.2-r7?arch=x86_64&amp;distro=3.15.0&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;software_packageVersion&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.2.2-r7&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;software_primaryPurpose&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;library&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;software_sourceInfo&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;built package from: musl 1.2.2-r7&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;spdxId&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Package-652652be8b6dd1b9&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;software_Package&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</details>
+
+<p>The component type is in <code>software_primaryPurpose</code>.
+The properties that Trivy adds to the components are <code>Annotation</code> elements with the <code>Key: Value</code> statement.
+The <code>@graph</code> is sorted by <code>spdxId</code>, so the output of the same scan is stable.</p>
+<p>The following limitations apply:</p>
+<ul>
+<li>Vulnerabilities are not written yet.</li>
+<li>The dependencies are written as <code>dependsOn</code> relationships without a scope.
+  Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.</li>
+<li>If the scanned SBOM has no root component, e.g. an SPDX 2.3 document without a <code>DESCRIBES</code> relationship, the <code>software_Sbom</code> has no <code>rootElement</code>.
+  SPDX 3.0.1 requires a <code>rootElement</code> in a collection with elements, but Trivy doesn't pick a root that the input doesn't state.</li>
+<li>SPDX 3.0 attestations are not supported yet.
+  See <a href="../../target/sbom/#spdx-30">SPDX 3.0 input</a> for the sources that Trivy reads SPDX 3.0 from.</li>
+</ul>
 <h3 id="package-digests">Package Digests<a class="headerlink" href="#package-digests" title="Permanent link">&para;</a></h3>
 <p>Trivy writes the <a href="../package-digests/">package digests</a> to CycloneDX <code>hashes</code> and SPDX <code>checksums</code>. These fields cannot hold the source of a digest, so Trivy writes it to the <code>aquasecurity:trivy:SourcedDigest</code> property in CycloneDX and to the <code>SourcedDigest</code> annotation in SPDX. The value has the <code>&lt;source&gt;:&lt;algorithm&gt;:&lt;value&gt;</code> form and refers to the hash with the same value. A hash without such a property has no known source.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">&quot;hashes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -10575,6 +10663,25 @@ Relationship: SPDXRef-Package-fcb106f21773cad3 DEPENDS_ON SPDXRef-Package-ee9b51
 <span class="w">  </span><span class="p">}</span>
 <span class="p">]</span>
 </code></pre></div>
+<p>SPDX 3.0 follows the same rules, but the hashes are in <code>verifiedUsing</code> of the package or the file element. The <code>SourcedDigest</code> annotation is a separate <code>Annotation</code> element whose <code>subject</code> is the package, and the value is in <code>statement</code> after the <code>SourcedDigest:</code> prefix.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;software_Package&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;spdxId&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http://trivy.dev/container_image/alpine:3.10-2f8a5d9c1e7b3a64#Package-5d43902b18ed2e2c&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;verifiedUsing&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Hash&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;algorithm&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sha1&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;hashValue&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;b1d943abdafd90a5481993600d7ea690f64c6871&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">},</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Annotation&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;annotationType&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;other&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;subject&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http://trivy.dev/container_image/alpine:3.10-2f8a5d9c1e7b3a64#Package-5d43902b18ed2e2c&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;statement&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SourcedDigest: apk-installed-db:sha1:b1d943abdafd90a5481993600d7ea690f64c6871&quot;</span>
+<span class="p">}</span>
+</code></pre></div>
 <p>When Trivy reads an SBOM, it restores the sources from these properties. The restored source is what the SBOM claims, and Trivy does not verify it. A hash without a property gets the <code>sbom</code> source.</p>
 <h2 id="scanning">Scanning<a class="headerlink" href="#scanning" title="Permanent link">&para;</a></h2>
 <h3 id="sbom-as-target">SBOM as Target<a class="headerlink" href="#sbom-as-target" title="Permanent link">&para;</a></h3>
@@ -10585,6 +10692,7 @@ See <a href="../../target/sbom/">here</a> for more details.</p>
 <ul>
 <li><code>.spdx</code></li>
 <li><code>.spdx.json</code></li>
+<li><code>.spdx3.json</code></li>
 <li><code>.cdx</code></li>
 <li><code>.cdx.json</code></li>
 </ul>

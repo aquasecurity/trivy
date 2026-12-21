@@ -1992,6 +1992,23 @@ You're not viewing the latest version of the documentation.
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="SPDX">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spdx-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SPDX 3.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -8595,6 +8612,23 @@ You're not viewing the latest version of the documentation.
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="SPDX">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#spdx-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SPDX 3.0
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -8650,6 +8684,7 @@ You're not viewing the latest version of the documentation.
 <li>CycloneDX</li>
 <li>SPDX</li>
 <li>SPDX JSON</li>
+<li>SPDX 3.0 JSON (experimental)</li>
 <li>CycloneDX-type attestation</li>
 <li><a href="../kubernetes/#kbom">KBOM</a> in CycloneDX format</li>
 </ul>
@@ -8720,6 +8755,29 @@ Total: 5 (UNKNOWN: 0, LOW: 0, MEDIUM: 2, HIGH: 2, CRITICAL: 1)
 
 </details>
 
+<h3 id="spdx-30">SPDX 3.0<a class="headerlink" href="#spdx-30" title="Permanent link">&para;</a></h3>
+<div class="admonition warning">
+<p class="admonition-title">EXPERIMENTAL</p>
+<p>This feature might change without preserving backwards compatibility.</p>
+</div>
+<p>Trivy also reads SBOMs in the <a href="https://spdx.github.io/spdx-spec/v3.0.1/">SPDX 3.0</a> JSON-LD format (SPDX 3.0.0 and 3.0.1).</p>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>trivy<span class="w"> </span>image<span class="w"> </span>--format<span class="w"> </span>spdx3-json<span class="w"> </span>--output<span class="w"> </span>spdx3.json<span class="w"> </span>alpine:3.16.0
+$<span class="w"> </span>trivy<span class="w"> </span>sbom<span class="w"> </span>spdx3.json
+</code></pre></div>
+<p>The format is detected by the <code>@context</code> of the document, not by the file name.
+Trivy reads SPDX 3.0 documents from three sources:</p>
+<ul>
+<li>the file passed to <code>trivy sbom</code>;</li>
+<li><code>*.spdx</code>, <code>*.spdx.json</code> and <code>*.spdx3.json</code> files inside container images, root filesystems and VM images;</li>
+<li><a href="../container_image/#discover-sbom-referencing-the-container-image">OCI referrers</a> with the <code>application/spdx+json</code> artifact type, when <code>--sbom-sources oci</code> is set.</li>
+</ul>
+<p>SPDX 3.0 attestations (in-toto attestations and Sigstore bundles with an SPDX 3.0 predicate) are not supported yet.
+Trivy takes the packages, their package URLs, checksums, files, licenses, <code>contains</code> and <code>dependsOn</code> relationships and the annotations with properties.
+Only the declared licenses written as <code>simplelicensing_LicenseExpression</code> are read; concluded licenses, licenses of the ExpandedLicensing profile, <code>NONE</code> and <code>NOASSERTION</code> are skipped.
+The package that the root <code>software_Sbom</code> or the <code>SpdxDocument</code> points to is the root component.
+The type of a component is taken from <code>software_primaryPurpose</code>, and an unknown purpose is handled as a library.
+Elements of other profiles, including Security, are ignored.</p>
+<p>Reading a document fails if the <code>@graph</code> refers to an element that is not in the document, e.g. a license from the SPDX License List by its IRI.</p>
 <h2 id="sbom-attestation">SBOM attestation<a class="headerlink" href="#sbom-attestation" title="Permanent link">&para;</a></h2>
 <p>You can also scan an SBOM attestation.
 In the following example, <a href="https://github.com/sigstore/cosign">Cosign</a> gets an attestation and Trivy scans it.
