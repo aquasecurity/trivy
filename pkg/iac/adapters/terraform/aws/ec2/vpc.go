@@ -82,9 +82,14 @@ func (a *sgAdapter) adaptSecurityGroups(modules terraform.Modules) []ec2.Securit
 			VPCID:        iacTypes.StringUnresolvable(iacTypes.NewUnmanagedMetadata()),
 		}
 		for _, sgRule := range orphanResources {
-			if sgRule.GetAttribute("type").Equals("ingress") {
+			switch {
+			case sgRule.TypeLabel() == "aws_vpc_security_group_ingress_rule":
+				orphanage.IngressRules = append(orphanage.IngressRules, adaptSingleSGRule(sgRule))
+			case sgRule.TypeLabel() == "aws_vpc_security_group_egress_rule":
+				orphanage.EgressRules = append(orphanage.EgressRules, adaptSingleSGRule(sgRule))
+			case sgRule.GetAttribute("type").Equals("ingress"):
 				orphanage.IngressRules = append(orphanage.IngressRules, adaptSGRule(sgRule))
-			} else if sgRule.GetAttribute("type").Equals("egress") {
+			case sgRule.GetAttribute("type").Equals("egress"):
 				orphanage.EgressRules = append(orphanage.EgressRules, adaptSGRule(sgRule))
 			}
 		}
