@@ -5,7 +5,9 @@ import (
 )
 
 type Network struct {
-	Metadata    types.Metadata
+	Metadata types.Metadata
+	// Firewall holds only one firewall of the network. Use Firewalls.
 	Firewall    *Firewall
+	Firewalls   []Firewall
 	Subnetworks []SubNetwork
 }
