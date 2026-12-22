@@ -160,7 +160,11 @@ func adaptFirewallRule(firewall *compute.Firewall, firewallBlock, ruleBlock *ter
 		if sourceAttr := firewallBlock.GetAttribute("source_ranges"); sourceAttr.IsNotNil() {
 			sources = append(sources, sourceAttr.AsStringValues()...)
 		}
-		if len(sources) == 0 {
+		// Source tags and service accounts limit the rule to matching instances,
+		// so the default applies only if none of the sources are set.
+		if len(sources) == 0 &&
+			!hasValues(firewallBlock.GetAttribute("source_tags")) &&
+			!hasValues(firewallBlock.GetAttribute("source_service_accounts")) {
 			sources = append(sources, iacTypes.StringDefault("0.0.0.0/0", firewallBlock.GetMetadata()))
 		}
 		firewall.IngressRules = append(firewall.IngressRules, compute.IngressRule{
@@ -170,4 +174,8 @@ func adaptFirewallRule(firewall *compute.Firewall, firewallBlock, ruleBlock *ter
 		})
 	}
 
+}
+
+func hasValues(attr *terraform.Attribute) bool {
+	return attr.IsNotNil() && !attr.IsEmpty()
 }
