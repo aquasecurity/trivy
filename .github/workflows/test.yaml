@@ -255,7 +255,10 @@ jobs:
       uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
       with:
         version: v2.16.0
-        args: build --snapshot --clean --timeout 90m ${{ steps.goreleaser_id.outputs.id }}
+        args: >-
+          build --snapshot --clean --timeout 90m
+          ${{ steps.goreleaser_id.outputs.id }}
+          ${{ matrix.operating-system == 'macos-latest' && '--parallelism 1' || '' }}
 
   # This job intentionally runs on all PRs (not scoped to .github/ path changes)
   # to keep all checks in one place. The scan itself is scoped to .github/ via the action input.
@@ -268,7 +271,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           inputs: .github/
           advanced-security: false

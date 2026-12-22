@@ -94,3 +94,10 @@ The Trivy integration supports scanning Docker images and local filesystems for 
 It uses Trivy as the default scanner for container images, dependencies, IaC, and licenses, consolidating findings into an actionable and prioritized report.
 
 👉 Get it at: <https://github.com/draugr-dev/draugr>
+
+## Buddy.Works (Community)
+[Buddy.Works](https://buddy.works) has a built-in Security Audit action that runs Trivy in a pipeline.
+
+The action scans the repository filesystem or a container image for vulnerabilities, secrets, and misconfigurations. It can scan an image built by an earlier action in the same pipeline and fail the run only on fixable findings.
+
+👉 Get it at: <https://buddy.works/docs/yaml/yaml-actions/security-audit>

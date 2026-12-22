@@ -390,6 +390,57 @@ func TestArtifact_Inspect(t *testing.T) {
 			},
 		},
 		{
+			name:     "happy path for SPDX 3.0 attestation",
+			filePath: filepath.Join("testdata", "sbom.spdx3.intoto.jsonl"),
+			wantBlobs: []cachetest.WantBlob{
+				{
+					ID: "sha256:ed3b856d0dc396ec1c2d02dea76c4c846b0326ab1e6dc0bdd6b59cf2517e8e3d",
+					BlobInfo: types.BlobInfo{
+						SchemaVersion: types.BlobJSONSchemaVersion,
+						OS: types.OS{
+							Family: "alpine",
+							Name:   "3.16.0",
+						},
+						PackageInfos: []types.PackageInfo{
+							{
+								Packages: types.Packages{
+									{
+										ID:         "musl@1.2.3-r0",
+										Name:       "musl",
+										Version:    "1.2.3-r0",
+										SrcName:    "musl",
+										SrcVersion: "1.2.3-r0",
+										Identifier: types.PkgIdentifier{
+											PURL: &packageurl.PackageURL{
+												Type:      packageurl.TypeApk,
+												Namespace: "alpine",
+												Name:      "musl",
+												Version:   "1.2.3-r0",
+												Qualifiers: packageurl.Qualifiers{
+													{
+														Key:   "distro",
+														Value: "3.16.0",
+													},
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			want: artifact.Reference{
+				Name: filepath.Join("testdata", "sbom.spdx3.intoto.jsonl"),
+				Type: types.TypeSPDX,
+				ID:   "sha256:ed3b856d0dc396ec1c2d02dea76c4c846b0326ab1e6dc0bdd6b59cf2517e8e3d",
+				BlobIDs: []string{
+					"sha256:ed3b856d0dc396ec1c2d02dea76c4c846b0326ab1e6dc0bdd6b59cf2517e8e3d",
+				},
+			},
+		},
+		{
 			name:     "components with missing BOM-REF",
 			filePath: filepath.Join("testdata", "bom-missing-refs.json"),
 			wantBlobs: []cachetest.WantBlob{

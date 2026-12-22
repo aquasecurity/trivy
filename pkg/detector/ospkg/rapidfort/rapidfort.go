@@ -3,6 +3,7 @@ package rapidfort
 import (
 	"cmp"
 	"context"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -69,19 +70,25 @@ func parseDistTag(elem string) (tag, num string, ok bool) {
 	return "", "", false
 }
 
+// Live-feed samples per marker — hard-coded because these exact spellings are
+// what the feed annotator writes and what the DB build keys its "rf" ranges on.
+var dpkgRfMarkers = []string{
+	"+rf",      // "0:2.5.2-1build1+rf.1"
+	"rfubu",    // "0:2.46-10rfubu", "0:1.2.3-12rfubuntu1", "0:1.2.3-3rfubujl"
+	"rfdebian", // "14.2.0-29rfdebian~rf.1+bookworm1"
+	".rf.",     // "0:2.43-14.rf.1"
+	"-rf.",     // "1:1.5.91-rf.1"
+}
+
 // dpkgHasRfMarker reports whether a Debian/Ubuntu version string carries a
 // RapidFort rebuild marker — the same signal the feed annotator writes as the
 // "rf" range identifier, so the routing decision here matches the DB build.
-// Four substring forms cover every rebuild spelling in the live feed; shapes
-// these forms do not match ("1surf1", "rfdebian") don't occur in real
-// OS/ubuntu or OS/debian data.
-//
-//	"+rf"           Debian/Ubuntu revision suffix (e.g. "0:2.5.2-1build1+rf.1")
-//	"rfubu"         Ubuntu rebuilds — matches "rfubu", "rfubuntu", "rfubujl"
-//	".rf." / ".rf"  Debian bare-rf rebuild, mid-release or at the tail
+// The trailing ".rf" form (e.g. "0:5.40.1-10.rf") needs HasSuffix because a
+// substring Contains on ".rf." would miss it.
 func dpkgHasRfMarker(ver string) bool {
-	return strings.Contains(ver, "+rf") || strings.Contains(ver, "rfubu") ||
-		strings.Contains(ver, ".rf.") || strings.HasSuffix(ver, ".rf")
+	return strings.HasSuffix(ver, ".rf") || slices.ContainsFunc(dpkgRfMarkers, func(m string) bool {
+		return strings.Contains(ver, m)
+	})
 }
 
 // getters is package-level because a getter is not tied to a scanner: the

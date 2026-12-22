@@ -365,4 +365,4 @@ Digest: sha256:6416d0199d66ce52ced19f01d75454b22692ff3aa7737e45f7a189880840424f
 [trivy-module-wordpress]: https://github.com/aquasecurity/trivy-module-wordpress
 
 [go-installation]: https://go.dev/doc/install
-[oras]: https://oras.land/cli/
+[oras]: https://oras.land/docs/installation

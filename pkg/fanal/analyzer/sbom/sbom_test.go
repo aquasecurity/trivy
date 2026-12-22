@@ -186,9 +186,6 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 										Version:   "v0.20.2",
 									},
 								},
-								Licenses: []string{
-									"NOASSERTION",
-								},
 							},
 						},
 					},
@@ -377,6 +374,11 @@ func Test_packagingAnalyzer_Required(t *testing.T) {
 		{
 			name:     "spdx.json",
 			filePath: "/test/result.spdx.json",
+			want:     true,
+		},
+		{
+			name:     "spdx3.json",
+			filePath: "/test/result.spdx3.json",
 			want:     true,
 		},
 		{

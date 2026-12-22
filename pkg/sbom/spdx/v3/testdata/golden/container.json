@@ -1,0 +1,288 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "@id": "_:creationinfo",
+      "created": "2021-08-25T12:20:30Z",
+      "createdBy": [
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Organization-e95ddbd3c7e9d3fb"
+      ],
+      "createdUsing": [
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Tool-trivy"
+      ],
+      "specVersion": "3.0.1",
+      "type": "CreationInfo"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "rails:latest",
+      "namespaceMap": [
+        {
+          "namespace": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#",
+          "prefix": "SPDXRef",
+          "type": "NamespaceMap"
+        }
+      ],
+      "profileConformance": [
+        "core",
+        "software",
+        "simpleLicensing"
+      ],
+      "rootElement": [
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Sbom"
+      ],
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c",
+      "type": "SpdxDocument"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "CentOS",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Agent-3a857ae4b78bc0b1",
+      "type": "Agent"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-248b5af88b2cacbc",
+      "statement": "Class: os-pkgs",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#OperatingSystem-20f7fa3049cc748c",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-2bf605e5883882db",
+      "statement": "Size: 1024",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#ContainerImage-9396d894cd0cb6cb",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-39244b68c74aff59",
+      "statement": "Class: lang-pkgs",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Application-9f48cdd13858abaf",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-412f78af680ab978",
+      "statement": "SchemaVersion: 2",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#ContainerImage-9396d894cd0cb6cb",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-4557a54758a1ca2b",
+      "statement": "RepoDigest: rails@sha256:a27fd8080b517143cbbbab9dfb7c8571c40d67d534bbdee55bd6c473f432b177",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#ContainerImage-9396d894cd0cb6cb",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-51fc4cd300d5a213",
+      "statement": "RepoTag: rails:latest",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#ContainerImage-9396d894cd0cb6cb",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-717dd3e496a9ca7d",
+      "statement": "SourcedDigest: rpm-sigmd5:md5:7459cec61bb4d1b0ca8107e25e0dd005",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-5d43902b18ed2e2c",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-7469b3bfe45f2307",
+      "statement": "PkgType: centos",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-5d43902b18ed2e2c",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-b4aa660c159b4e52",
+      "statement": "Type: centos",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#OperatingSystem-20f7fa3049cc748c",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-c1a3bcf560e0f97f",
+      "statement": "Type: bundler",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Application-9f48cdd13858abaf",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-ebc509a5787abd33",
+      "statement": "PkgType: bundler",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-fb5630bc7d55a21c",
+      "type": "Annotation"
+    },
+    {
+      "annotationType": "other",
+      "creationInfo": "_:creationinfo",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-f6f74ce74ae18cd3",
+      "statement": "ImageID: sha256:5d0da3dc976460b72c77d94c8a1ad043720b0416bfc16c52c45d4847e53fadb6",
+      "subject": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#ContainerImage-9396d894cd0cb6cb",
+      "type": "Annotation"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "app/Gemfile.lock",
+      "software_primaryPurpose": "application",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Application-9f48cdd13858abaf",
+      "type": "software_Package"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "rails:latest",
+      "software_packageUrl": "pkg:oci/rails@sha256:a27fd8080b517143cbbbab9dfb7c8571c40d67d534bbdee55bd6c473f432b177?repository_url=index.docker.io%2Flibrary%2Frails",
+      "software_primaryPurpose": "container",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#ContainerImage-9396d894cd0cb6cb",
+      "type": "software_Package"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "simplelicensing_licenseExpression": "GPL-3.0-or-later",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#LicenseExpression-18952773a7332d39",
+      "type": "simplelicensing_LicenseExpression"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "centos",
+      "software_packageVersion": "8.3.2011",
+      "software_primaryPurpose": "operatingSystem",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#OperatingSystem-20f7fa3049cc748c",
+      "type": "software_Package"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "aquasecurity",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Organization-e95ddbd3c7e9d3fb",
+      "type": "Organization"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "binutils",
+      "software_packageUrl": "pkg:rpm/centos/binutils@2.30-93.el8?arch=aarch64&distro=centos-8.3.2011",
+      "software_packageVersion": "2.30-93.el8",
+      "software_primaryPurpose": "library",
+      "software_sourceInfo": "built package from: binutils 2.30-93.el8",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-5d43902b18ed2e2c",
+      "suppliedBy": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Agent-3a857ae4b78bc0b1",
+      "type": "software_Package",
+      "verifiedUsing": [
+        {
+          "algorithm": "md5",
+          "hashValue": "7459cec61bb4d1b0ca8107e25e0dd005",
+          "type": "Hash"
+        }
+      ]
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "actionpack",
+      "software_packageUrl": "pkg:gem/actionpack@7.0.1",
+      "software_packageVersion": "7.0.1",
+      "software_primaryPurpose": "library",
+      "software_sourceInfo": "package found in: app/Gemfile.lock",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-fb5630bc7d55a21c",
+      "type": "software_Package"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#OperatingSystem-20f7fa3049cc748c",
+      "relationshipType": "contains",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Relationship-1c92b5b33962b0dc",
+      "to": [
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-5d43902b18ed2e2c"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Application-9f48cdd13858abaf",
+      "relationshipType": "contains",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Relationship-7aa4b21bb6dcd63f",
+      "to": [
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-fb5630bc7d55a21c"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#ContainerImage-9396d894cd0cb6cb",
+      "relationshipType": "contains",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Relationship-b371f534d8bf5303",
+      "to": [
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Application-9f48cdd13858abaf",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#OperatingSystem-20f7fa3049cc748c"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "from": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-5d43902b18ed2e2c",
+      "relationshipType": "hasDeclaredLicense",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Relationship-f812853d12d78b1f",
+      "to": [
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#LicenseExpression-18952773a7332d39"
+      ],
+      "type": "Relationship"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "element": [
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Agent-3a857ae4b78bc0b1",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-248b5af88b2cacbc",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-2bf605e5883882db",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-39244b68c74aff59",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-412f78af680ab978",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-4557a54758a1ca2b",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-51fc4cd300d5a213",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-717dd3e496a9ca7d",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-7469b3bfe45f2307",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-b4aa660c159b4e52",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-c1a3bcf560e0f97f",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-ebc509a5787abd33",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Annotation-f6f74ce74ae18cd3",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Application-9f48cdd13858abaf",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#ContainerImage-9396d894cd0cb6cb",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#LicenseExpression-18952773a7332d39",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#OperatingSystem-20f7fa3049cc748c",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Organization-e95ddbd3c7e9d3fb",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-5d43902b18ed2e2c",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Package-fb5630bc7d55a21c",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Relationship-1c92b5b33962b0dc",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Relationship-7aa4b21bb6dcd63f",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Relationship-b371f534d8bf5303",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Relationship-f812853d12d78b1f",
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Tool-trivy"
+      ],
+      "rootElement": [
+        "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#ContainerImage-9396d894cd0cb6cb"
+      ],
+      "software_sbomType": [
+        "analyzed"
+      ],
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Sbom",
+      "type": "software_Sbom"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "name": "trivy-0.56.2",
+      "spdxId": "http://trivy.dev/container_image/rails:latest-817913d08545ac9c#Tool-trivy",
+      "type": "Tool"
+    }
+  ]
+}

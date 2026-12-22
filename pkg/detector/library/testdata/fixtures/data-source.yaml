@@ -25,6 +25,21 @@
         ID: "ghsa"
         Name: "GitHub Security Advisory Pip"
         URL: "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Apip"
+    - key: "maven::GitHub Security Advisory Maven"
+      value:
+        ID: "ghsa"
+        Name: "GitHub Security Advisory Maven"
+        URL: "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven"
+    - key: "npm::GitHub Security Advisory npm"
+      value:
+        ID: "ghsa"
+        Name: "GitHub Security Advisory npm"
+        URL: "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+    - key: "nuget::GitHub Security Advisory NuGet"
+      value:
+        ID: "ghsa"
+        Name: "GitHub Security Advisory NuGet"
+        URL: "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anuget"
     - key: "go::GitHub Security Advisory Go"
       value:
         ID: "ghsa"
@@ -56,6 +71,16 @@
         Name: "Seal Security Database"
         URL: "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip"
     - key: "seal maven::Seal Security Database"
+      value:
+        ID: "seal"
+        Name: "Seal Security Database"
+        URL: "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip"
+    - key: "seal nuget::Seal Security Database"
+      value:
+        ID: "seal"
+        Name: "Seal Security Database"
+        URL: "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip"
+    - key: "seal composer::Seal Security Database"
       value:
         ID: "seal"
         Name: "Seal Security Database"
