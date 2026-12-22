@@ -347,6 +347,10 @@ func (e *Encoder) encodeCryptoAssets(results types.Results) {
 // The packages have the same IDs as their components, and the vulnerabilities have the IDs of their packages.
 func (e *Encoder) reuseExistingBOM(report types.Report) (*core.BOM, error) {
 	bom := report.BOM.Clone()
+	if e.bomOpts.GenerateBOMRef {
+		// A BOM decoded from SPDX has no BOM-Refs, but CycloneDX needs them, e.g. to refer to the affected components.
+		bom.EnableBOMRef()
+	}
 
 	// Create a lookup map from the SBOM ID to component for efficient vulnerability assignment
 	components := make(map[string]*core.Component)

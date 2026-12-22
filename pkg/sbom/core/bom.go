@@ -394,6 +394,12 @@ func (b *BOM) AddExternalReferences(refs []ExternalReference) {
 	b.externalReferences = append(b.externalReferences, refs...)
 }
 
+// EnableBOMRef enables the generation of BOM-Refs for the components without them,
+// e.g. when a BOM decoded from SPDX is written to CycloneDX.
+func (b *BOM) EnableBOMRef() {
+	b.opts.GenerateBOMRef = true
+}
+
 func (b *BOM) Root() *Component {
 	root, ok := b.components[b.rootID]
 	if !ok {

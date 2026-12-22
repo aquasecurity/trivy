@@ -49,6 +49,16 @@ func TestSBOM(t *testing.T) {
 			golden: goldenFluentdMultipleLockfilesShortCDX,
 		},
 		{
+			// SPDX has no BOM-Refs, so they are generated to refer to the components, e.g. the affected ones.
+			name: "scan SPDX SBOM into CycloneDX",
+			args: args{
+				input:        "testdata/fixtures/sbom/centos-7-spdx.json",
+				format:       "cyclonedx",
+				artifactType: "spdx",
+			},
+			golden: goldenCentOS7SPDXToCDX,
+		},
+		{
 			name: "minikube KBOM",
 			args: args{
 				input:        "testdata/fixtures/sbom/minikube-kbom.json",

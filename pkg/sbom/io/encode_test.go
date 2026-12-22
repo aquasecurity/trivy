@@ -1334,7 +1334,8 @@ func TestEncoder_Encode(t *testing.T) {
 				},
 			},
 			wantComponents: map[uuid.UUID]*core.Component{
-				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000001"): appComponent,
+				// The BOM-Ref is generated for the component without it, as CycloneDX needs BOM-Refs.
+				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000001"): withBOMRef(appComponent, "2ff14136-e09f-4df9-80ea-000000000001"),
 				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000002"): libComponent,
 			},
 			wantRels: map[uuid.UUID][]core.Relationship{
@@ -1391,7 +1392,8 @@ func TestEncoder_Encode(t *testing.T) {
 				},
 			},
 			wantComponents: map[uuid.UUID]*core.Component{
-				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000001"): spdxAppComponent,
+				// The BOM-Ref is generated for the component without it, as CycloneDX needs BOM-Refs.
+				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000001"): withBOMRef(spdxAppComponent, "2ff14136-e09f-4df9-80ea-000000000001"),
 				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000002"): spdxLibComponent,
 			},
 			wantRels: map[uuid.UUID][]core.Relationship{
@@ -2061,6 +2063,12 @@ var (
 	spdxAppComponent = withSPDXID(appComponent, "SPDXRef-Application-log4j-core")
 	spdxLibComponent = withSPDXID(libComponent, "SPDXRef-Package-log4j-core")
 )
+
+func withBOMRef(c *core.Component, bomRef string) *core.Component {
+	cc := c.Clone()
+	cc.PkgIdentifier.BOMRef = bomRef
+	return cc
+}
 
 func withSPDXID(c *core.Component, spdxID string) *core.Component {
 	cc := c.Clone()
