@@ -67,7 +67,8 @@ func TestConvertToRpcPkgs(t *testing.T) {
 							Class: ftypes.RepositoryClassThirdParty,
 						},
 						Identifier: ftypes.PkgIdentifier{
-							UID: "01",
+							UID:    "01",
+							SPDXID: "SPDXRef-Package-binary",
 						},
 						Modularitylabel: "nodejs:12:8020020200707141642:2c8dfa1c",
 						BuildInfo: &ftypes.BuildInfo{
@@ -112,7 +113,8 @@ func TestConvertToRpcPkgs(t *testing.T) {
 						Class: "third-party",
 					},
 					Identifier: &common.PkgIdentifier{
-						Uid: "01",
+						Uid:    "01",
+						SpdxId: "SPDXRef-Package-binary",
 					},
 					Modularitylabel: "nodejs:12:8020020200707141642:2c8dfa1c",
 					BuildInfo: &common.BuildInfo{
@@ -233,7 +235,8 @@ func TestConvertFromRpcPkgs(t *testing.T) {
 						Relationship: 4,
 						Indirect:     true,
 						Identifier: &common.PkgIdentifier{
-							Uid: "01",
+							Uid:    "01",
+							SpdxId: "SPDXRef-Package-binary",
 						},
 						Modularitylabel: "nodejs:12:8020020200707141642:2c8dfa1c",
 						BuildInfo: &common.BuildInfo{
@@ -276,7 +279,8 @@ func TestConvertFromRpcPkgs(t *testing.T) {
 					Relationship: ftypes.RelationshipIndirect,
 					Indirect:     true,
 					Identifier: ftypes.PkgIdentifier{
-						UID: "01",
+						UID:    "01",
+						SPDXID: "SPDXRef-Package-binary",
 					},
 					Modularitylabel: "nodejs:12:8020020200707141642:2c8dfa1c",
 					BuildInfo: &ftypes.BuildInfo{

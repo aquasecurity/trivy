@@ -112,6 +112,7 @@ func ConvertToRPCPkgIdentifier(pkg ftypes.PkgIdentifier) *common.PkgIdentifier {
 		Uid:    pkg.UID,
 		Purl:   p,
 		BomRef: pkg.BOMRef,
+		SpdxId: pkg.SPDXID,
 	}
 }
 
@@ -445,6 +446,7 @@ func ConvertFromRPCPkgIdentifier(pkg *common.PkgIdentifier) ftypes.PkgIdentifier
 	pkgID := ftypes.PkgIdentifier{
 		UID:    pkg.GetUid(),
 		BOMRef: pkg.GetBomRef(),
+		SPDXID: pkg.GetSpdxId(),
 	}
 
 	if pkg.Purl != "" {

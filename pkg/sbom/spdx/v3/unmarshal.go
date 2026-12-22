@@ -10,6 +10,7 @@ import (
 	"golang.org/x/xerrors"
 
 	"github.com/aquasecurity/trivy/pkg/digest"
+	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
 	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
@@ -162,6 +163,9 @@ func (s *SPDX) parsePackage(pkg *v3_0.Package) (*core.Component, error) {
 		Type:    s.parseType(pkg.PrimaryPurpose),
 		Name:    pkg.Name,
 		Version: pkg.Version,
+		PkgIdentifier: ftypes.PkgIdentifier{
+			SPDXID: pkg.ID,
+		},
 	}
 
 	// PURL

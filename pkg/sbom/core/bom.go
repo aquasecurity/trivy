@@ -157,13 +157,16 @@ type Component struct {
 	// SPDX: package.licenseConcluded, package.licenseDeclared
 	Licenses []string
 
-	// PkgIdentifier has PURL and BOMRef for the component
+	// PkgIdentifier has PURL, BOMRef and SPDXID for the component
 	// PURL:
 	//   CycloneDX: component.purl
 	//   SPDX: package.externalRefs.referenceLocator
 	// BOMRef:
 	//   CycloneDX: component.bom-ref
 	//   SPDX: N/A
+	// SPDXID:
+	//   CycloneDX: N/A
+	//   SPDX: package.SPDXID (SPDX 2.3), package.spdxId (SPDX 3.0)
 	PkgIdentifier ftypes.PkgIdentifier
 
 	// Supplier is the name of the supplier of the component

@@ -70,6 +70,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 									},
 								},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-cad5fdd2-2dad-4b5b-b831-85e0807cb8e9#Package-ead94d78584cab6b",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeApk,
 										Namespace: "alpine",
@@ -103,6 +104,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 									},
 								},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-cad5fdd2-2dad-4b5b-b831-85e0807cb8e9#Package-51b463c579b4a730",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeApk,
 										Namespace: "alpine",
@@ -135,6 +137,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 									},
 								},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-cad5fdd2-2dad-4b5b-b831-85e0807cb8e9#Package-7cb56c730f1e9f92",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeApk,
 										Namespace: "alpine",
@@ -169,6 +172,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Version:  "3.8.1",
 								Licenses: []string{"CPL-1.0"},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "http://spdx.org/documents/examplemaven-0.0.1-specv3/SPDXRef-gnrtd41",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "junit",
@@ -182,6 +186,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "org.apache.logging.log4j:log4j-api",
 								Version: "2.17.2",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "http://spdx.org/documents/examplemaven-0.0.1-specv3/SPDXRef-gnrtd16",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "org.apache.logging.log4j",
@@ -195,6 +200,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "org.apache.logging.log4j:log4j-core",
 								Version: "2.17.2",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "http://spdx.org/documents/examplemaven-0.0.1-specv3/SPDXRef-gnrtd25",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "org.apache.logging.log4j",
@@ -208,6 +214,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "org.apache.logging.log4j:log4j-slf4j-impl",
 								Version: "2.17.2",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "http://spdx.org/documents/examplemaven-0.0.1-specv3/SPDXRef-gnrtd29",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "org.apache.logging.log4j",
@@ -221,6 +228,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "org.slf4j:slf4j-api",
 								Version: "1.7.36",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "http://spdx.org/documents/examplemaven-0.0.1-specv3/SPDXRef-gnrtd21",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "org.slf4j",
@@ -248,6 +256,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "lodash",
 								Version: "4.17.21",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "https://example.com/spdxdocs/app-1#Lodash",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeNPM,
 										Name:    "lodash",
@@ -284,6 +293,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "lodash",
 								Version: "4.17.21",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "https://example.com/spdxdocs/apps-1#Lodash",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeNPM,
 										Name:    "lodash",

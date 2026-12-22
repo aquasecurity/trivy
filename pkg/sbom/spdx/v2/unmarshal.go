@@ -179,6 +179,11 @@ func (s *SPDX) parsePackage(spdxPkg v2_3.Package) (*core.Component, error) {
 		Version: spdxPkg.PackageVersion,
 	}
 
+	// SPDX ID
+	if spdxPkg.PackageSPDXIdentifier != "" {
+		component.PkgIdentifier.SPDXID = common.RenderElementID(spdxPkg.PackageSPDXIdentifier)
+	}
+
 	// PURL
 	if component.PkgIdentifier.PURL, err = s.parseExternalReferences(spdxPkg.PackageExternalReferences); err != nil {
 		return nil, xerrors.Errorf("external references error: %w", err)

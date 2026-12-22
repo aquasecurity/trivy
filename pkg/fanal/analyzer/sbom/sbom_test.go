@@ -37,6 +37,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Arch:     "arm64",
 								Licenses: []string{"Elastic-2.0"},
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-elasticsearch",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeBitnami,
 										Name:    "elasticsearch",
@@ -62,6 +63,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Version:  "1.36.0",
 								FilePath: "opt/bitnami/elasticsearch",
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-f0db45781e6813a1",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "co.elastic.apm",
@@ -76,6 +78,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Version:  "1.36.0",
 								FilePath: "opt/bitnami/elasticsearch",
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-efe22bf5916f985f",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "co.elastic.apm",
@@ -90,6 +93,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Version:  "1.36.0",
 								FilePath: "opt/bitnami/elasticsearch",
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-33d86d2d11abe114",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "co.elastic.apm",
@@ -104,6 +108,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Version:  "1.36.0",
 								FilePath: "opt/bitnami/elasticsearch",
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-b905fcf69ca61281",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "co.elastic.apm",
@@ -179,6 +184,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Name:    "github.com/buildpacks/lifecycle",
 								Version: "v0.20.2",
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-go-module-github.com-buildpacks-lifecycle-89c3bd8d4c2e75b7",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeGolang,
 										Namespace: "github.com/buildpacks",
@@ -198,6 +204,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Name:    "co.elastic.apm:apm-agent",
 								Version: "1.36.0",
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-f0db45781e6813a1",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "co.elastic.apm",
@@ -228,6 +235,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Version:  "3.7.1",
 								Licenses: []string{"MIT"},
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-gdal",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeBitnami,
 										Name:    "gdal",
@@ -241,6 +249,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Version:  "3.8.3",
 								Licenses: []string{"LGPL-2.1-only"},
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-geos",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeBitnami,
 										Name:    "geos",
@@ -254,6 +263,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Version:  "15.3.0",
 								Licenses: []string{"PostgreSQL"},
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-postgresql",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeBitnami,
 										Name:    "postgresql",
@@ -272,6 +282,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								Version:  "6.3.2",
 								Licenses: []string{"MIT"},
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-proj",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeBitnami,
 										Name:    "proj",
@@ -303,6 +314,7 @@ func Test_sbomAnalyzer_Analyze(t *testing.T) {
 								SrcVersion: "20230311",
 								Licenses:   []string{"GPL-2.0-or-later AND GPL-2.0-only AND MPL-2.0"},
 								Identifier: types.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-c1d4029824045f75",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeDebian,
 										Namespace: "debian",
