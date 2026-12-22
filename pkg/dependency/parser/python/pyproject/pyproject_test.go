@@ -121,6 +121,25 @@ func TestParser_Parse(t *testing.T) {
 			wantErr: assert.NoError,
 		},
 		{
+			// Whitespace after the name is optional in PEP 508.
+			// cf. #11823
+			name: "PEP 508 names",
+			file: "testdata/pep508.toml",
+			want: pyproject.PyProject{
+				Project: pyproject.Project{
+					Dependencies: pyproject.Dependencies{
+						Set: set.New[string]("certifi", "idna", "jinja2", "pluggy", "requests", "six", "typing-extensions", "urllib3"),
+					},
+					OptionalDependencies: map[string]pyproject.Dependencies{
+						"dev": {
+							Set: set.New[string]("pytest", "ruff"),
+						},
+					},
+				},
+			},
+			wantErr: assert.NoError,
+		},
+		{
 			// A dependency entry that carries no name is skipped.
 			// cf. #10976
 			name: "empty dependency",

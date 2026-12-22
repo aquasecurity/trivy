@@ -12,6 +12,7 @@ import (
 	"golang.org/x/xerrors"
 
 	version "github.com/aquasecurity/go-pep440-version"
+	"github.com/aquasecurity/trivy/pkg/dependency/parser/python"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/log"
 	xio "github.com/aquasecurity/trivy/pkg/x/io"
@@ -37,7 +38,7 @@ func NewParser(useMinVersion bool) *Parser {
 	}
 }
 func (p *Parser) splitLine(line string) []string {
-	name, specs := splitNameAndSpecs(line)
+	name, specs := python.SplitNameAndSpecs(line)
 	if name == "" || specs == "" {
 		return nil
 	}
@@ -56,19 +57,6 @@ func (p *Parser) splitLine(line string) []string {
 		}
 	}
 	return nil
-}
-
-// splitNameAndSpecs splits a line at the first character that is not part of
-// a valid PEP 508 package name (i.e. not [a-zA-Z0-9._-]).
-// Note: PEP 508 disallows leading/trailing [._-], but we accept them for simplicity.
-// e.g. "eventlet!=0.18.3,!=0.20.1,>=0.18.2" -> ("eventlet", "!=0.18.3,!=0.20.1,>=0.18.2")
-func splitNameAndSpecs(line string) (string, string) {
-	for i, r := range line {
-		if !isNameChar(r) {
-			return line[:i], line[i:]
-		}
-	}
-	return line, ""
 }
 
 func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package, []ftypes.Dependency, error) {
@@ -149,15 +137,9 @@ func removeExtras(line string) (string, error) {
 	return line[:startIndex] + line[endIndex+1:], nil
 }
 
-// isNameChar reports whether r is a valid character in a PEP 508 package name.
-// cf. https://peps.python.org/pep-0508/#names
-func isNameChar(r rune) bool {
-	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '.' || r == '_' || r == '-'
-}
-
 func isValidName(name string) bool {
 	for _, r := range name {
-		if !isNameChar(r) {
+		if !python.IsNameChar(r) {
 			return false
 		}
 	}
