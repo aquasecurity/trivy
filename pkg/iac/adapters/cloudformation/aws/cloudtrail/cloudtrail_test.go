@@ -27,7 +27,7 @@ Resources:
       EnableLogFileValidation: true
       IsMultiRegionTrail: true
       CloudWatchLogsLogGroupArn: cw-arn
-      KmsKeyId: my-kms-key
+      KMSKeyId: my-kms-key
 `,
 			expected: cloudtrail.CloudTrail{
 				Trails: []cloudtrail.Trail{
