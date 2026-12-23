@@ -353,8 +353,11 @@ Available fields:
 | id         |    ✓     | string              | The identifier of the vulnerability, misconfiguration, secret, license[^1], or crypto rule.                                                                             |
 | paths[^2]  |          | string array        | The list of file paths to ignore. If `paths` is not set, the ignore finding is applied to all files.                                                                    |
 | purls      |          | string array        | The list of PURLs to ignore packages. If `purls` is not set, the ignore finding is applied to all packages. This field is currently available only for vulnerabilities. |
-| expired_at |          | date (`yyyy-mm-dd`) | The expiration date of the ignore finding. If `expired_at` is not set, the ignore finding is always valid.                                                              |
+| expires_at |          | date (`yyyy-mm-dd`) | The expiration date of the ignore finding. If `expires_at` is not set, the ignore finding is always valid.                                                              |
 | statement  |          | string              | The reason for ignoring the finding. (This field is not used for filtering.)                                                                                            |
+
+!!! note
+    `expires_at` was previously named `expired_at`. The old name is still supported as an alias. If both are set, `expires_at` takes precedence.
 
 ```bash
 $ cat .trivyignore.yaml
@@ -369,7 +372,7 @@ vulnerabilities:
     purls:
       - "pkg:deb/debian/libssl1.1"
   - id: CVE-2023-29491
-    expired_at: 2023-09-01
+    expires_at: 2023-09-01
 
 misconfigurations:
   - id: AVD-DS-0001

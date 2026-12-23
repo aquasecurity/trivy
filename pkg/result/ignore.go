@@ -40,10 +40,11 @@ type IgnoreFinding struct {
 	// required: false
 	PURLs []*purl.PackageURL `yaml:"-"` // Filled in UnmarshalYAML
 
-	// ExpiredAt is the expiration date of the ignore finding.
-	// If ExpiredAt is not set, the ignore finding is always valid.
+	// ExpiresAt is the expiration date of the ignore finding.
+	// If ExpiresAt is not set, the ignore finding is always valid.
+	// The former key "expired_at" is still accepted as an alias.
 	// required: false
-	ExpiredAt time.Time `yaml:"expired_at"`
+	ExpiresAt time.Time `yaml:"expires_at"`
 
 	// Statement describes the reason for ignoring the finding.
 	// required: false
@@ -56,14 +57,20 @@ func (i *IgnoreFinding) UnmarshalYAML(value *yaml.Node) error {
 	// Define a shadow type to prevent infinite recursion
 	type plain IgnoreFinding
 	var tmp struct {
-		plain `yaml:",inline"`
-		PURLs []string `yaml:"purls"`
+		plain     `yaml:",inline"`
+		PURLs     []string  `yaml:"purls"`
+		ExpiredAt time.Time `yaml:"expired_at"` // Alias of "expires_at" for backward compatibility
 	}
 	if err := value.Decode(&tmp); err != nil {
 		return err
 	}
 
 	*i = IgnoreFinding(tmp.plain)
+
+	// "expires_at" takes precedence if both keys are set
+	if i.ExpiresAt.IsZero() {
+		i.ExpiresAt = tmp.ExpiredAt
+	}
 
 	for _, pattern := range i.Paths {
 		if !doublestar.ValidatePattern(pattern) {
@@ -132,7 +139,7 @@ func (f *IgnoreFindings) Prune(ctx context.Context) {
 	var findings IgnoreFindings
 	for _, finding := range *f {
 		// Filter out expired ignore findings
-		if !finding.ExpiredAt.IsZero() && finding.ExpiredAt.Before(clock.Now(ctx)) {
+		if !finding.ExpiresAt.IsZero() && finding.ExpiresAt.Before(clock.Now(ctx)) {
 			continue
 		}
 		findings = append(findings, finding)
@@ -308,7 +315,7 @@ func parseIgnore(ignoreFile string) (IgnoreFindings, error) {
 		}
 		ignoredFindings = append(ignoredFindings, IgnoreFinding{
 			ID:        fields[0],
-			ExpiredAt: exp,
+			ExpiresAt: exp,
 		})
 	}
 	if err := scanner.Err(); err != nil {

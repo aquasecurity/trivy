@@ -3,11 +3,15 @@ package result
 import (
 	"bufio"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/aquasecurity/trivy/pkg/clock"
 )
 
 func TestParseIgnoreFile(t *testing.T) {
@@ -47,6 +51,37 @@ func TestParseIgnoreFile(t *testing.T) {
 		assert.Len(t, got.Secrets, 3)
 		assert.Len(t, got.Licenses, 5)
 		assert.Len(t, got.Crypto, 2)
+	})
+
+	t.Run("expiration date keys in YAML", func(t *testing.T) {
+		ignoreFile := filepath.Join(t.TempDir(), ".trivyignore.yaml")
+		require.NoError(t, os.WriteFile(ignoreFile, []byte(`vulnerabilities:
+  - id: expires-at-future
+    expires_at: 2024-01-01
+  - id: expires-at-past
+    expires_at: 2022-01-01
+  - id: expired-at-future
+    expired_at: 2024-01-01
+  - id: expired-at-past
+    expired_at: 2022-01-01
+  - id: both-expires-at-future
+    expires_at: 2024-01-01
+    expired_at: 2022-01-01
+  - id: both-expires-at-past
+    expires_at: 2022-01-01
+    expired_at: 2024-01-01
+`), 0o600))
+
+		ctx := clock.With(t.Context(), time.Date(2023, 1, 1, 0, 0, 0, 0, time.UTC))
+		got, err := ParseIgnoreFile(ctx, ignoreFile)
+		require.NoError(t, err)
+
+		future := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
+		assert.Equal(t, IgnoreFindings{
+			{ID: "expires-at-future", ExpiresAt: future},
+			{ID: "expired-at-future", ExpiresAt: future},
+			{ID: "both-expires-at-future", ExpiresAt: future},
+		}, got.Vulnerabilities)
 	})
 
 	t.Run("empty YAML file passed", func(t *testing.T) {
