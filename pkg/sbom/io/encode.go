@@ -5,7 +5,6 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/google/uuid"
 	"github.com/package-url/packageurl-go"
 	"github.com/samber/lo"
 	"golang.org/x/xerrors"
@@ -337,40 +336,46 @@ func (e *Encoder) encodeCryptoAssets(results types.Results) {
 
 // reuseExistingBOM preserves the original SBOM structure and only updates the vulnerabilities section
 // with newly detected vulnerabilities. This method handles two use cases:
-//  1. SBOM scanning (CycloneDX): When scanning an existing SBOM file to refresh vulnerability data while
+//  1. SBOM scanning (CycloneDX and SPDX): When scanning an existing SBOM file to refresh vulnerability data while
 //     preserving the original structure, components, and relationships
 //     e.g. $ trivy sbom sbom.cdx.json --scanners vuln --format cyclonedx
 //  2. Library usage: When using Trivy as a library with a pre-existing custom BOM that needs
 //     to be enriched with vulnerability information
 //
-// For SBOM scanning (case 1), this approach is CycloneDX-specific
-// because: SPDX 2.3 does not include vulnerabilities in the SBOM specification.
-// Therefore, the method uses BOM-Ref for component-vulnerability lookup rather than SPDX-ID.
+// The vulnerabilities are associated with the components by the IDs of the components in the scanned SBOM,
+// i.e. the SPDX ID in SPDX and the BOM-Ref in CycloneDX.
+// The packages have the same IDs as their components, and the vulnerabilities have the IDs of their packages.
 func (e *Encoder) reuseExistingBOM(report types.Report) (*core.BOM, error) {
 	bom := report.BOM.Clone()
+	if e.bomOpts.GenerateBOMRef {
+		// A BOM decoded from SPDX has no BOM-Refs, but CycloneDX needs them, e.g. to refer to the affected components.
+		bom.EnableBOMRef()
+	}
 
-	// Create a lookup map from BOM-Ref to component for efficient vulnerability assignment
-	// BOM-Ref is used as the key because it's the standard identifier in CycloneDX format
-	// and is guaranteed to be present in components from CycloneDX SBOMs
-	components := lo.MapKeys(report.BOM.Components(), func(v *core.Component, _ uuid.UUID) string {
-		return v.PkgIdentifier.BOMRef
-	})
+	// Create a lookup map from the SBOM ID to component for efficient vulnerability assignment
+	components := make(map[string]*core.Component)
+	for _, c := range report.BOM.Components() {
+		if id := sbomID(c.PkgIdentifier); id != "" {
+			components[id] = c
+		}
+	}
 
 	for _, result := range report.Results {
-		// Group newly detected vulnerabilities by their component's BOM-Ref
+		// Group newly detected vulnerabilities by the SBOM ID of their component
 		vulns := make(map[string][]core.Vulnerability)
 		for _, vuln := range result.Vulnerabilities {
-			vulns[vuln.PkgIdentifier.BOMRef] = append(vulns[vuln.PkgIdentifier.BOMRef], e.vulnerability(vuln))
+			id := sbomID(vuln.PkgIdentifier)
+			vulns[id] = append(vulns[id], e.vulnerability(vuln))
 		}
 
 		// Associate vulnerabilities with their corresponding components in the SBOM
-		for bomRef, componentVulns := range vulns {
-			c, ok := components[bomRef]
+		for id, componentVulns := range vulns {
+			c, ok := components[id]
 			if !ok {
 				// This should never happen in proper SBOM rescanning because vulnerabilities
 				// should only be detected for components that exist in the original SBOM
 				log.Warn("Skipping vulnerabilities for component not found in SBOM",
-					log.String("bom-ref", bomRef),
+					log.String("id", id),
 					log.Int("vulnerabilities", len(componentVulns)))
 				continue
 			}
@@ -379,6 +384,15 @@ func (e *Encoder) reuseExistingBOM(report types.Report) (*core.BOM, error) {
 	}
 
 	return bom, nil
+}
+
+// sbomID returns the ID of the component in the scanned SBOM.
+// The SPDX ID goes first, as only the components from SPDX have it, while BOM-Refs can be generated for any component.
+func sbomID(id ftypes.PkgIdentifier) string {
+	if id.SPDXID != "" {
+		return id.SPDXID
+	}
+	return id.BOMRef
 }
 
 func (e *Encoder) resultComponent(root *core.Component, r types.Result, osFound *ftypes.OS) *core.Component {

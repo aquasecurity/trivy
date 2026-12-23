@@ -79,6 +79,7 @@ message PkgIdentifier {
   string purl = 1;
   string bom_ref = 2;
   string uid = 3;
+  string spdx_id = 4;
 }
 
 message Location {

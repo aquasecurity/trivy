@@ -49,6 +49,16 @@ func TestSBOM(t *testing.T) {
 			golden: goldenFluentdMultipleLockfilesShortCDX,
 		},
 		{
+			// SPDX has no BOM-Refs, so they are generated to refer to the components, e.g. the affected ones.
+			name: "scan SPDX SBOM into CycloneDX",
+			args: args{
+				input:        "testdata/fixtures/sbom/centos-7-spdx.json",
+				format:       "cyclonedx",
+				artifactType: "spdx",
+			},
+			golden: goldenCentOS7SPDXToCDX,
+		},
+		{
 			name: "minikube KBOM",
 			args: args{
 				input:        "testdata/fixtures/sbom/minikube-kbom.json",
@@ -172,6 +182,9 @@ func TestSBOMEquivalence(t *testing.T) {
 
 				require.Len(t, got.Results, 1)
 				want.Results[0].Target = "testdata/fixtures/sbom/centos-7-spdx.txt (centos 7.6.1810)"
+				want.Results[0].Vulnerabilities[0].PkgIdentifier.SPDXID = "SPDXRef-Package-5a18334f22149877"
+				want.Results[0].Vulnerabilities[1].PkgIdentifier.SPDXID = "SPDXRef-Package-e16b1cbaa5186199"
+				want.Results[0].Vulnerabilities[2].PkgIdentifier.SPDXID = "SPDXRef-Package-e16b1cbaa5186199"
 
 				// ReportID uses v7 UUID with independent counter from v4 UUIDs used for SBOM components
 				want.ReportID = "017b7d41-e09f-7000-80ea-000000000001"
@@ -191,6 +204,9 @@ func TestSBOMEquivalence(t *testing.T) {
 
 				require.Len(t, got.Results, 1)
 				want.Results[0].Target = "testdata/fixtures/sbom/centos-7-spdx.json (centos 7.6.1810)"
+				want.Results[0].Vulnerabilities[0].PkgIdentifier.SPDXID = "SPDXRef-Package-5a18334f22149877"
+				want.Results[0].Vulnerabilities[1].PkgIdentifier.SPDXID = "SPDXRef-Package-e16b1cbaa5186199"
+				want.Results[0].Vulnerabilities[2].PkgIdentifier.SPDXID = "SPDXRef-Package-e16b1cbaa5186199"
 
 				// ReportID uses v7 UUID with independent counter from v4 UUIDs used for SBOM components
 				want.ReportID = "017b7d41-e09f-7000-80ea-000000000001"
@@ -212,6 +228,10 @@ func TestSBOMEquivalence(t *testing.T) {
 
 				require.Len(t, got.Results, 1)
 				want.Results[0].Target = "testdata/fixtures/sbom/alpine-310-spdx3.json (alpine 3.10.2)"
+				want.Results[0].Vulnerabilities[0].PkgIdentifier.SPDXID = "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-9b6bb2e8-e0e0-4364-b57b-ea0e505b556b#Package-867078f84d3b94bb"
+				want.Results[0].Vulnerabilities[1].PkgIdentifier.SPDXID = "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-9b6bb2e8-e0e0-4364-b57b-ea0e505b556b#Package-867078f84d3b94bb"
+				want.Results[0].Vulnerabilities[2].PkgIdentifier.SPDXID = "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-9b6bb2e8-e0e0-4364-b57b-ea0e505b556b#Package-b0c29ab36f2b2b99"
+				want.Results[0].Vulnerabilities[3].PkgIdentifier.SPDXID = "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-9b6bb2e8-e0e0-4364-b57b-ea0e505b556b#Package-b0c29ab36f2b2b99"
 
 				// ReportID uses v7 UUID with independent counter from v4 UUIDs used for SBOM components
 				want.ReportID = "017b7d41-e09f-7000-80ea-000000000001"

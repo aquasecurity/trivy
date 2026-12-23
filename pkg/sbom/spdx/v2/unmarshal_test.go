@@ -54,6 +54,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								SrcVersion: "1.2.3-r0",
 								Licenses:   []string{"MIT"},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-b7ebaf0233f1ef7b",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeApk,
 										Namespace: "alpine",
@@ -84,6 +85,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "pear/log",
 								Version: "1.13.1",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-2906575950df652b",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeComposer,
 										Namespace: "pear",
@@ -100,6 +102,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "pear/pear_exception",
 								Version: "v1.0.0",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-5e2e255ac76747ef",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeComposer,
 										Namespace: "pear",
@@ -122,6 +125,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "github.com/package-url/packageurl-go",
 								Version: "v0.1.1-0.20220203205134-d70459300c8a",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-84ebffe38343d949",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeGolang,
 										Namespace: "github.com/package-url",
@@ -142,6 +146,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								ID:   "org.codehaus.mojo:child-project:1.0",
 								Name: "org.codehaus.mojo:child-project",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-2a53baa495b9ddaf",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "org.codehaus.mojo",
@@ -164,6 +169,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "bootstrap",
 								Version: "5.0.2",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-5f1dbaff8de5eb06",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeNPM,
 										Name:    "bootstrap",
@@ -194,6 +200,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Version:  "21.1.1",
 								Licenses: []string{"ISC"},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-c3508825bf3861d8",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeNPM,
 										Name:    "yargs-parser",
@@ -228,6 +235,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Version:  "21.1.1",
 								Licenses: []string{"ISC"},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-c3508825bf3861d8",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeNPM,
 										Name:    "yargs-parser",
@@ -262,6 +270,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "pear/log",
 								Version: "1.13.1",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-2906575950df652b",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeComposer,
 										Namespace: "pear",
@@ -275,6 +284,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Name:    "pear/pear_exception",
 								Version: "v1.0.0",
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-5e2e255ac76747ef",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeComposer,
 										Namespace: "pear",
@@ -289,6 +299,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 			},
 		},
 		{
+			// The last package has no SPDX ID, so it has no SPDX ID in the package identifier either.
 			name:      "happy path with no relationship",
 			inputFile: "testdata/happy/no-relationship.json",
 			want: types.SBOM{
@@ -309,6 +320,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 									},
 								},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-d6465ccdd5385c16",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "co.elastic.apm",
@@ -330,6 +342,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 									},
 								},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-8e3a2cf58d7bd790",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "co.elastic.apm",
@@ -411,6 +424,7 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 								Version:  "4.17.21",
 								Licenses: []string{"MIT"},
 								Identifier: ftypes.PkgIdentifier{
+									SPDXID: "SPDXRef-Package-lodash-4.17.21",
 									PURL: &packageurl.PackageURL{
 										Type:    packageurl.TypeNPM,
 										Name:    "lodash",

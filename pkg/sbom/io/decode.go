@@ -213,6 +213,7 @@ func (m *Decoder) decodePackage(ctx context.Context, c *core.Component) (*ftypes
 	}
 
 	pkg.Identifier.BOMRef = c.PkgIdentifier.BOMRef
+	pkg.Identifier.SPDXID = c.PkgIdentifier.SPDXID
 	pkg.Licenses = c.Licenses
 
 	var hashes []digest.SourcedDigest

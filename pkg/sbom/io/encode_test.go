@@ -1310,9 +1310,32 @@ func TestEncoder_Encode(t *testing.T) {
 				ArtifactName:  "report.cdx.json",
 				ArtifactType:  ftypes.TypeCycloneDX,
 				BOM:           newTestBOM(t),
+				Results: []types.Result{
+					{
+						Target: "Java",
+						Type:   ftypes.Jar,
+						Class:  types.ClassLangPkg,
+						Vulnerabilities: []types.DetectedVulnerability{
+							{
+								PkgName:          "org.apache.logging.log4j:log4j-core",
+								VulnerabilityID:  "CVE-2025-68161",
+								InstalledVersion: "2.23.1",
+								FixedVersion:     "2.25.3",
+								Vulnerability: dtypes.Vulnerability{
+									Severity: "MEDIUM",
+								},
+								PkgIdentifier: ftypes.PkgIdentifier{
+									UID:    "6C0AE96901617503",
+									BOMRef: "pkg:maven/org.apache.logging.log4j/log4j-core@2.23.1",
+								},
+							},
+						},
+					},
+				},
 			},
 			wantComponents: map[uuid.UUID]*core.Component{
-				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000001"): appComponent,
+				// The BOM-Ref is generated for the component without it, as CycloneDX needs BOM-Refs.
+				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000001"): withBOMRef(appComponent, "2ff14136-e09f-4df9-80ea-000000000001"),
 				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000002"): libComponent,
 			},
 			wantRels: map[uuid.UUID][]core.Relationship{
@@ -1324,7 +1347,77 @@ func TestEncoder_Encode(t *testing.T) {
 				},
 				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000002"): nil,
 			},
-			wantVulns: make(map[uuid.UUID][]core.Vulnerability),
+			wantVulns: map[uuid.UUID][]core.Vulnerability{
+				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000002"): {
+					{
+						ID:               "CVE-2025-68161",
+						PkgName:          "org.apache.logging.log4j:log4j-core",
+						InstalledVersion: "2.23.1",
+						FixedVersion:     "2.25.3",
+						Vulnerability: dtypes.Vulnerability{
+							Severity: "MEDIUM",
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "SPDX file",
+			report: types.Report{
+				SchemaVersion: 2,
+				ArtifactName:  "report.spdx.json",
+				ArtifactType:  ftypes.TypeSPDX,
+				BOM:           newTestSPDXBOM(t),
+				Results: []types.Result{
+					{
+						Target: "Java",
+						Type:   ftypes.Jar,
+						Class:  types.ClassLangPkg,
+						Vulnerabilities: []types.DetectedVulnerability{
+							{
+								PkgName:          "org.apache.logging.log4j:log4j-core",
+								VulnerabilityID:  "CVE-2025-68161",
+								InstalledVersion: "2.23.1",
+								FixedVersion:     "2.25.3",
+								Vulnerability: dtypes.Vulnerability{
+									Severity: "MEDIUM",
+								},
+								PkgIdentifier: ftypes.PkgIdentifier{
+									UID:    "6C0AE96901617503",
+									SPDXID: "SPDXRef-Package-log4j-core",
+								},
+							},
+						},
+					},
+				},
+			},
+			wantComponents: map[uuid.UUID]*core.Component{
+				// The BOM-Ref is generated for the component without it, as CycloneDX needs BOM-Refs.
+				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000001"): withBOMRef(spdxAppComponent, "2ff14136-e09f-4df9-80ea-000000000001"),
+				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000002"): spdxLibComponent,
+			},
+			wantRels: map[uuid.UUID][]core.Relationship{
+				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000001"): {
+					{
+						Dependency: uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000002"),
+						Type:       core.RelationshipContains,
+					},
+				},
+				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000002"): nil,
+			},
+			wantVulns: map[uuid.UUID][]core.Vulnerability{
+				uuid.MustParse("2ff14136-e09f-4df9-80ea-000000000002"): {
+					{
+						ID:               "CVE-2025-68161",
+						PkgName:          "org.apache.logging.log4j:log4j-core",
+						InstalledVersion: "2.23.1",
+						FixedVersion:     "2.25.3",
+						Vulnerability: dtypes.Vulnerability{
+							Severity: "MEDIUM",
+						},
+					},
+				},
+			},
 		},
 		{
 			name: "SBOM file without root component",
@@ -1960,6 +2053,40 @@ func newTestBOM(t *testing.T) *core.BOM {
 	// Add Contains relationship between appComponent and libComponent
 	bom.AddRelationship(appComp, libComp, core.RelationshipContains)
 	// Add empty relationship for libComponent to preserve structure for SBOM rescanning
+	bom.AddRelationship(libComp, nil, core.RelationshipDependsOn)
+	return bom
+}
+
+// The components from SPDX have SPDX IDs.
+// They also keep the BOM-Refs to check that the SPDX ID takes precedence, as BOM-Refs can be generated for any component.
+var (
+	spdxAppComponent = withSPDXID(appComponent, "SPDXRef-Application-log4j-core")
+	spdxLibComponent = withSPDXID(libComponent, "SPDXRef-Package-log4j-core")
+)
+
+func withBOMRef(c *core.Component, bomRef string) *core.Component {
+	cc := c.Clone()
+	cc.PkgIdentifier.BOMRef = bomRef
+	return cc
+}
+
+func withSPDXID(c *core.Component, spdxID string) *core.Component {
+	cc := c.Clone()
+	cc.PkgIdentifier.SPDXID = spdxID
+	return cc
+}
+
+func newTestSPDXBOM(t *testing.T) *core.BOM {
+	uuid.SetFakeUUID(t, "2ff14136-e09f-4df9-80ea-%012d")
+	bom := core.NewBOM(core.Options{})
+
+	// Copy components to avoid UUID conflicts between tests
+	appComp := spdxAppComponent.Clone()
+	libComp := spdxLibComponent.Clone()
+
+	bom.AddComponent(appComp)
+	bom.AddComponent(libComp)
+	bom.AddRelationship(appComp, libComp, core.RelationshipContains)
 	bom.AddRelationship(libComp, nil, core.RelationshipDependsOn)
 	return bom
 }

@@ -94,7 +94,6 @@
     },
     {
       "name": "co.elastic.apm:apm-agent-common",
-      "SPDXID": "SPDXRef-Package-5b7a1c3e9d2f4a60",
       "versionInfo": "1.36.0",
       "supplier": "NOASSERTION",
       "downloadLocation": "NONE",

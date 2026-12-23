@@ -440,6 +440,20 @@ func TestMarshaler_Marshal(t *testing.T) {
 			for _, app := range wantSBOM.Applications {
 				normalize(app.Packages)
 			}
+
+			// The SPDX IDs are assigned when the document is written,
+			// so only the packages read from the document have them.
+			clearSPDXIDs := func(pkgs ftypes.Packages) {
+				for i := range pkgs {
+					pkgs[i].Identifier.SPDXID = ""
+				}
+			}
+			for _, info := range gotSBOM.Packages {
+				clearSPDXIDs(info.Packages)
+			}
+			for _, app := range gotSBOM.Applications {
+				clearSPDXIDs(app.Packages)
+			}
 			assert.Equal(t, wantSBOM, gotSBOM)
 		})
 	}

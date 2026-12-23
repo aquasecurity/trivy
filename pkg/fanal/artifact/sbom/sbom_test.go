@@ -394,7 +394,7 @@ func TestArtifact_Inspect(t *testing.T) {
 			filePath: filepath.Join("testdata", "sbom.spdx3.intoto.jsonl"),
 			wantBlobs: []cachetest.WantBlob{
 				{
-					ID: "sha256:ed3b856d0dc396ec1c2d02dea76c4c846b0326ab1e6dc0bdd6b59cf2517e8e3d",
+					ID: "sha256:eba618e4815b33ecbc116310814e5f7c956da3a89f2d50a2756809ea7cd240b2",
 					BlobInfo: types.BlobInfo{
 						SchemaVersion: types.BlobJSONSchemaVersion,
 						OS: types.OS{
@@ -411,6 +411,7 @@ func TestArtifact_Inspect(t *testing.T) {
 										SrcName:    "musl",
 										SrcVersion: "1.2.3-r0",
 										Identifier: types.PkgIdentifier{
+											SPDXID: "http://example.invalid/spdx3#Package-musl",
 											PURL: &packageurl.PackageURL{
 												Type:      packageurl.TypeApk,
 												Namespace: "alpine",
@@ -434,9 +435,9 @@ func TestArtifact_Inspect(t *testing.T) {
 			want: artifact.Reference{
 				Name: filepath.Join("testdata", "sbom.spdx3.intoto.jsonl"),
 				Type: types.TypeSPDX,
-				ID:   "sha256:ed3b856d0dc396ec1c2d02dea76c4c846b0326ab1e6dc0bdd6b59cf2517e8e3d",
+				ID:   "sha256:eba618e4815b33ecbc116310814e5f7c956da3a89f2d50a2756809ea7cd240b2",
 				BlobIDs: []string{
-					"sha256:ed3b856d0dc396ec1c2d02dea76c4c846b0326ab1e6dc0bdd6b59cf2517e8e3d",
+					"sha256:eba618e4815b33ecbc116310814e5f7c956da3a89f2d50a2756809ea7cd240b2",
 				},
 			},
 		},
