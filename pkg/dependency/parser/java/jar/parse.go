@@ -32,6 +32,10 @@ var (
 	jarFileRegEx = regexp.MustCompile(`^([a-zA-Z0-9\._-]*[^-*])-(\d\S*(?:-SNAPSHOT)?).jar$`)
 )
 
+// manifestPath is where the JAR File Specification puts the manifest. java.util.jar.JarFile
+// also accepts it in any letter case.
+const manifestPath = "META-INF/MANIFEST.MF"
+
 // maxManifestSize caps how much of a (decompressed) MANIFEST.MF is read,
 // guarding against a decompression bomb. Real manifests are a few KB.
 const maxManifestSize = 10 << 20 // 10 MiB
@@ -302,7 +306,9 @@ func (p *Parser) traverseZip(size int64, r xio.ReadSeekerAt, fileProps Propertie
 					foundPomProps = true
 				}
 			}
-		case filepath.Base(fileInJar.Name) == "MANIFEST.MF":
+		case strings.EqualFold(fileInJar.Name, manifestPath):
+			// Only META-INF/MANIFEST.MF describes the jar. Other MANIFEST.MF entries, such as
+			// META-INF/versions/9/OSGI-INF/MANIFEST.MF in a multi-release jar, must not override it.
 			m, err = parseManifest(fileInJar)
 			if err != nil {
 				return nil, manifest{}, false, nil, xerrors.Errorf("failed to parse MANIFEST.MF: %w", err)
