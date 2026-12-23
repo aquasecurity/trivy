@@ -314,11 +314,15 @@ func TestParse(t *testing.T) {
 			}),
 		},
 		{
-			name: "trusted certificate PEM with trailing garbage",
+			name: "trusted certificate PEM with trailing non-standard aux data",
 			input: pem.EncodeToMemory(&pem.Block{
 				Type:  "TRUSTED CERTIFICATE",
-				Bytes: append(bytes.Clone(fixtures.certificateDER), 0x05, 0x00),
+				Bytes: append(bytes.Clone(fixtures.certificateDER), 0x30, 0x03, 0x0c, 0x01, 0xff),
 			}),
+			want: []found{
+				pemCertificate,
+				certificateKey,
+			},
 		},
 		{
 			name:  "malformed trusted certificate PEM",

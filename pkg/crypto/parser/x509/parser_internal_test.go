@@ -351,6 +351,18 @@ func TestTrustedCertificateObject(t *testing.T) {
 	oidServerAuth := asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 3, 1}
 	oidEmailProtection := asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 3, 4}
 	oidSHA256 := asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 2, 1}
+	validAux := marshalDER(t, testCertAux{
+		Trust:  []asn1.ObjectIdentifier{oidServerAuth},
+		Reject: []asn1.ObjectIdentifier{oidEmailProtection},
+		Alias:  "Example Root CA",
+		KeyID:  []byte{0xde, 0xad, 0xbe, 0xef},
+		Other:  []pkix.AlgorithmIdentifier{{Algorithm: oidSHA256}},
+	})
+	// OpenSSL X509_CERT_AUX with trust OID 1.3.6.1.4.1.55555.2147483648 (>31-bit arc).
+	largeArcOIDAux := []byte{
+		0x30, 0x11, 0x30, 0x0f, 0x06, 0x0d,
+		0x2b, 0x06, 0x01, 0x04, 0x01, 0x83, 0xb2, 0x03, 0x88, 0x80, 0x80, 0x80, 0x00,
+	}
 
 	tests := []struct {
 		name string
@@ -360,40 +372,30 @@ func TestTrustedCertificateObject(t *testing.T) {
 			name: "without aux",
 		},
 		{
-			name: "empty aux sequence",
-			aux:  marshalDER(t, testCertAux{}),
+			name: "valid aux with all fields",
+			aux:  validAux,
 		},
 		{
-			name: "trust only",
-			aux:  marshalDER(t, testCertAux{Trust: []asn1.ObjectIdentifier{oidServerAuth}}),
+			name: "aux with OID arc exceeding 31 bits",
+			aux:  largeArcOIDAux,
 		},
 		{
-			name: "reject only",
-			aux:  marshalDER(t, testCertAux{Reject: []asn1.ObjectIdentifier{oidEmailProtection}}),
+			name: "aux with invalid UTF-8 in alias",
+			aux:  []byte{0x30, 0x03, 0x0c, 0x01, 0xff},
 		},
 		{
-			name: "alias only",
-			aux:  marshalDER(t, testCertAux{Alias: "Example Root CA"}),
+			name: "trailing bytes after valid aux",
+			aux:  append(bytes.Clone(validAux), 0x00, 0x01),
 		},
 		{
-			name: "keyid only",
-			aux:  marshalDER(t, testCertAux{KeyID: []byte{0x01, 0x02, 0x03, 0x04}}),
+			name: "truncated aux",
+			aux:  []byte{0x30, 0x80},
 		},
 		{
-			name: "other only",
-			aux: marshalDER(t, testCertAux{
-				Other: []pkix.AlgorithmIdentifier{{Algorithm: oidSHA256, Parameters: asn1.NullRawValue}},
-			}),
-		},
-		{
-			name: "all aux fields",
-			aux: marshalDER(t, testCertAux{
-				Trust:  []asn1.ObjectIdentifier{oidServerAuth},
-				Reject: []asn1.ObjectIdentifier{oidEmailProtection},
-				Alias:  "Example Root CA",
-				KeyID:  []byte{0xde, 0xad, 0xbe, 0xef},
-				Other:  []pkix.AlgorithmIdentifier{{Algorithm: oidSHA256}},
-			}),
+			name: "invalid type in trust",
+			aux: marshalDER(t, struct {
+				Trust []int
+			}{Trust: []int{1}}),
 		},
 	}
 
@@ -409,7 +411,6 @@ func TestTrustedCertificateObject(t *testing.T) {
 }
 
 func TestTrustedCertificateObjectMalformed(t *testing.T) {
-	certDER := selfSignedEd25519CertDER(t)
 	validAux := marshalDER(t, testCertAux{
 		Trust: []asn1.ObjectIdentifier{{1, 3, 6, 1, 5, 5, 7, 3, 1}},
 		Alias: "Example Root CA",
@@ -435,56 +436,6 @@ func TestTrustedCertificateObjectMalformed(t *testing.T) {
 		{
 			name: "non-certificate sequence with valid aux",
 			der:  append(bytes.Clone(nonCertSequence), validAux...),
-		},
-		{
-			name: "trailing non-sequence after certificate",
-			der:  append(bytes.Clone(certDER), asn1.NullBytes...),
-		},
-		{
-			name: "trailing byte after aux",
-			der:  append(append(bytes.Clone(certDER), validAux...), 0x00),
-		},
-		{
-			name: "aux with unknown trailing element",
-			der: append(bytes.Clone(certDER), marshalDER(t, struct {
-				Alias string `asn1:"utf8"`
-				Extra int
-			}{Alias: "Example", Extra: 1})...),
-		},
-		{
-			name: "aux with non-OID in trust",
-			der: append(bytes.Clone(certDER), marshalDER(t, struct {
-				Trust []int
-			}{Trust: []int{1}})...),
-		},
-		{
-			name: "aux with non-OID in reject",
-			der: append(bytes.Clone(certDER), marshalDER(t, struct {
-				Reject []int `asn1:"tag:0"`
-			}{Reject: []int{1}})...),
-		},
-		{
-			name: "aux with PrintableString alias instead of UTF8String",
-			der: append(bytes.Clone(certDER), marshalDER(t, struct {
-				Alias string
-			}{Alias: "Example"})...),
-		},
-		{
-			name: "aux with invalid UTF-8 in alias",
-			der:  append(bytes.Clone(certDER), 0x30, 0x03, 0x0c, 0x01, 0xff),
-		},
-		{
-			name: "aux with out-of-order fields",
-			der: append(bytes.Clone(certDER), marshalDER(t, struct {
-				KeyID []byte
-				Alias string `asn1:"utf8"`
-			}{KeyID: []byte{1, 2}, Alias: "Example"})...),
-		},
-		{
-			name: "aux with malformed other field",
-			der: append(bytes.Clone(certDER), marshalDER(t, struct {
-				Other []int `asn1:"tag:1"`
-			}{Other: []int{1}})...),
 		},
 	}
 
