@@ -39,14 +39,14 @@ func log4jVulnerability() dtypes.Vulnerability {
 			// Duplicated references are written once
 			"https://logging.apache.org/log4j/2.x/security.html",
 		},
+		// The severities of all the sources are written as annotations
 		VendorSeverity: dtypes.VendorSeverity{
 			vulnerability.NVD: dtypes.SeverityMedium,
-			// The severity of the source is written instead of the severity calculated from the score
+			// The CVSS assessment has the severity calculated from the score, not the severity of the source
 			vulnerability.RedHat: dtypes.SeverityLow,
-			// The severity without CVSS is written as an annotation
+			// The source without CVSS
 			vulnerability.Debian: dtypes.SeverityLow,
-			// The CVSS of GHSA has no score, so its severity is written as an annotation
-			vulnerability.GHSA: dtypes.SeverityMedium,
+			vulnerability.GHSA:   dtypes.SeverityMedium,
 		},
 		CVSS: dtypes.VendorCVSS{
 			vulnerability.NVD: {

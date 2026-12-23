@@ -1814,9 +1814,9 @@ The element has the vulnerability ID in `name` and `externalIdentifier` (`cve` f
 Every package with vulnerabilities has a `hasAssociatedVulnerability` relationship to them.
 The CVSS scores of a vulnerability are `security_CvssV2VulnAssessmentRelationship`, `security_CvssV3VulnAssessmentRelationship` and `security_CvssV4VulnAssessmentRelationship` elements, one per source and CVSS version.
 Each of them is a `hasAssessmentFor` relationship from the vulnerability to the packages where it is detected, and the source of the score is an `Organization` in `suppliedBy`.
-The `severity` of a CVSS v3 or v4 assessment is the severity from the source of the score, or it is calculated from the score when the source has no severity.
+The `severity` of a CVSS v3 or v4 assessment is the qualitative rating of the score, as SPDX 3.0 defines it, so it can differ from the severity of the source.
 CVSS v2 assessments have no severity in SPDX 3.0.
-The severities of the sources that are not written in the CVSS v3 or v4 assessments, e.g. of the sources without CVSS scores or with CVSS v2 scores only, are `VendorSeverity: <source>:<severity>` annotations of the vulnerability.
+The severities of all the sources are `VendorSeverity: <source>:<severity>` annotations of the vulnerability.
 The status of a vulnerability in a package is a VEX assessment from the vulnerability to the package, and the source of the vulnerability data is an `Organization` in `suppliedBy`:
 
 - A vulnerability that the vendor is still investigating is a `security_VexUnderInvestigationVulnAssessmentRelationship` with the `underInvestigationFor` relationship type.
