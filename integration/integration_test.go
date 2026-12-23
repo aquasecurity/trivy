@@ -151,6 +151,7 @@ const (
 
 	// SBOM tests (sbom_test.go)
 	goldenCentOS7SPDXToCDX                 = "testdata/centos-7-spdx.cdx.json.golden"
+	goldenAlpine310SPDX3ToSPDX3            = "testdata/alpine-310-spdx3.spdx3.json.golden"
 	goldenFluentdMultipleLockfiles         = "testdata/fluentd-multiple-lockfiles.json.golden"
 	goldenFluentdMultipleLockfilesShortCDX = "testdata/fluentd-multiple-lockfiles-short.cdx.json.golden"
 	goldenLicenseCycloneDX                 = "testdata/license-cyclonedx.json.golden"
