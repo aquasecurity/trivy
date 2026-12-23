@@ -98,7 +98,7 @@ func tryWithMirrors[T any](ref name.Reference, option types.RegistryOptions, fn 
 			return zero, err
 		}
 
-		if ref.Context().RegistryStr() != r.Context().RegistryStr() {
+		if !registryHostsEqual(ref.Context().RegistryStr(), r.Context().RegistryStr()) {
 			log.WithPrefix("remote").Info("Using the mirror registry to get the image",
 				log.String("image", ref.String()), log.String("mirror", r.Context().RegistryStr()))
 		}
@@ -159,21 +159,39 @@ func registryMirrors(hostRef name.Reference, option types.RegistryOptions) ([]na
 	var mirrors []name.Reference
 
 	reg := hostRef.Context().RegistryStr()
-	if ms, ok := option.RegistryMirrors[reg]; ok {
-		for _, m := range ms {
-			var nameOpts []name.Option
-			if option.Insecure {
-				nameOpts = append(nameOpts, name.Insecure)
+	hostMirrors, exact := option.RegistryMirrors[reg]
+	if !exact {
+		matched := false
+		for host, candidates := range option.RegistryMirrors {
+			if !registryHostsEqual(reg, host) {
+				continue
 			}
-			mirrorImageName := strings.Replace(hostRef.Name(), reg, m, 1)
-			ref, err := name.ParseReference(mirrorImageName, nameOpts...)
-			if err != nil {
-				return nil, xerrors.Errorf("unable to parse image from mirror registry: %w", err)
+			if matched {
+				return nil, xerrors.Errorf("multiple mirror entries match registry %q", reg)
 			}
-			mirrors = append(mirrors, ref)
+			hostMirrors, matched = candidates, true
 		}
 	}
+	var nameOpts []name.Option
+	if option.Insecure {
+		nameOpts = append(nameOpts, name.Insecure)
+	}
+	for _, mirror := range hostMirrors {
+		mirrorImageName := strings.Replace(hostRef.Name(), reg, mirror, 1)
+		ref, err := name.ParseReference(mirrorImageName, nameOpts...)
+		if err != nil {
+			return nil, xerrors.Errorf("unable to parse image from mirror registry: %w", err)
+		}
+		mirrors = append(mirrors, ref)
+	}
 	return mirrors, nil
+}
+
+func registryHostsEqual(a, b string) bool {
+	// An IPv6 zone identifies a local interface and can be case sensitive.
+	aHost, aZone, aScoped := strings.Cut(a, "%")
+	bHost, bZone, bScoped := strings.Cut(b, "%")
+	return aScoped == bScoped && aZone == bZone && strings.EqualFold(aHost, bHost)
 }
 
 func authOptions(ctx context.Context, ref name.Reference, option types.RegistryOptions) []remote.Option {
