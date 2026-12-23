@@ -255,6 +255,16 @@ var (
 				},
 			},
 		},
+		{
+			Name:    "urllib3",
+			Version: "2.0.7",
+			Locations: []ftypes.Location{
+				{
+					StartLine: 6,
+					EndLine:   6,
+				},
+			},
+		},
 	}
 
 	requirementsNoVersion = []ftypes.Package{
