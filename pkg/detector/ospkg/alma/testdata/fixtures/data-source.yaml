@@ -5,3 +5,8 @@
         ID: "alma"
         Name: "AlmaLinux Product Errata"
         URL:  "https://errata.almalinux.org/"
+    - key: alma 9
+      value:
+        ID: "alma"
+        Name: "AlmaLinux Product Errata"
+        URL:  "https://errata.almalinux.org/"

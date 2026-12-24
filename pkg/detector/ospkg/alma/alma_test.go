@@ -70,6 +70,113 @@ func TestScanner_Detect(t *testing.T) {
 			},
 		},
 		{
+			name: "happy path with aarch64",
+			fixtures: []string{
+				"testdata/fixtures/alma.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			args: args{
+				osVer: "8.4",
+				pkgs: []ftypes.Package{
+					{
+						Name:            "python3-libs",
+						Epoch:           0,
+						Version:         "3.6.8",
+						Release:         "36.el8.alma",
+						Arch:            "aarch64",
+						SrcName:         "python3",
+						SrcEpoch:        0,
+						SrcVersion:      "3.6.8",
+						SrcRelease:      "36.el8.alma",
+						Modularitylabel: "",
+						Licenses:        []string{"Python"},
+						Layer:           ftypes.Layer{},
+					},
+				},
+			},
+			want: []types.DetectedVulnerability{
+				{
+					PkgName:          "python3-libs",
+					VulnerabilityID:  "CVE-2020-26116",
+					InstalledVersion: "3.6.8-36.el8.alma",
+					FixedVersion:     "3.6.8-38.el8.alma",
+					Layer:            ftypes.Layer{},
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.Alma,
+						Name: "AlmaLinux Product Errata",
+						URL:  "https://errata.almalinux.org/",
+					},
+				},
+			},
+		},
+		{
+			name: "aarch64-only package",
+			fixtures: []string{
+				"testdata/fixtures/alma.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			args: args{
+				osVer: "9.4",
+				pkgs: []ftypes.Package{
+					{
+						Name:            "grub2-efi-aa64",
+						Epoch:           1,
+						Version:         "2.06",
+						Release:         "77.el9.alma.1",
+						Arch:            "aarch64",
+						SrcName:         "grub2",
+						SrcEpoch:        1,
+						SrcVersion:      "2.06",
+						SrcRelease:      "77.el9.alma.1",
+						Modularitylabel: "",
+						Licenses:        []string{"GPLv3+"},
+						Layer:           ftypes.Layer{},
+					},
+				},
+			},
+			want: []types.DetectedVulnerability{
+				{
+					PkgName:          "grub2-efi-aa64",
+					VulnerabilityID:  "CVE-2025-0624",
+					InstalledVersion: "1:2.06-77.el9.alma.1",
+					FixedVersion:     "1:2.06-94.el9_5.alma.1",
+					Layer:            ftypes.Layer{},
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.Alma,
+						Name: "AlmaLinux Product Errata",
+						URL:  "https://errata.almalinux.org/",
+					},
+				},
+			},
+		},
+		{
+			name: "different arch does not match",
+			fixtures: []string{
+				"testdata/fixtures/alma.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			args: args{
+				osVer: "9.4",
+				pkgs: []ftypes.Package{
+					{
+						Name:            "grub2-efi-aa64",
+						Epoch:           1,
+						Version:         "2.06",
+						Release:         "77.el9.alma.1",
+						Arch:            "x86_64",
+						SrcName:         "grub2",
+						SrcEpoch:        1,
+						SrcVersion:      "2.06",
+						SrcRelease:      "77.el9.alma.1",
+						Modularitylabel: "",
+						Licenses:        []string{"GPLv3+"},
+						Layer:           ftypes.Layer{},
+					},
+				},
+			},
+			want: nil,
+		},
+		{
 			name: "skip modular package",
 			fixtures: []string{
 				"testdata/fixtures/modular.yaml",
