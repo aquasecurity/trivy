@@ -9,9 +9,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/go-containerregistry/pkg/authn"
 	v1 "github.com/google/go-containerregistry/pkg/v1"
 	"github.com/google/go-containerregistry/pkg/v1/empty"
 	"github.com/google/go-containerregistry/pkg/v1/mutate"
+	"github.com/google/go-containerregistry/pkg/v1/remote"
 	"github.com/google/go-containerregistry/pkg/v1/static"
 	"github.com/in-toto/in-toto-golang/in_toto"
 	openvex "github.com/openvex/go-vex/pkg/vex"
@@ -816,10 +818,50 @@ func TestNewOCI(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := vex.NewOCI(t.Context(), &tt.report)
+			_, err := vex.NewOCI(t.Context(), &tt.report, ftypes.RegistryOptions{})
 			require.ErrorContains(t, err, tt.wantErr)
 		})
 	}
+}
+
+// TestFilterOCIWithRegistryCredentials checks that `--vex oci` uses the scan's
+// registry credentials (vex.Options.RegistryOptions) when the image lives in a
+// private registry, instead of fetching the attestation anonymously.
+func TestFilterOCIWithRegistryCredentials(t *testing.T) {
+	const (
+		user     = "test"
+		password = "testpass"
+	)
+	ts := registrytest.NewServerWithAuth(t, user, password)
+	host := strings.TrimPrefix(ts.URL, "http://")
+	auth := remote.WithAuth(&authn.Basic{Username: user, Password: password})
+
+	_, subject := registrytest.PushRandomImage(t, host, "debian", "12", auth)
+	registrytest.PushLegacyAttestation(t, host, "debian", subject.Digest, setUpVEXAttestation(t), auth)
+	t.Setenv("DOCKER_CONFIG", t.TempDir())
+
+	newReport := func() *types.Report {
+		return imageReportWithAttestation([]types.Result{
+			bashResult(types.Result{
+				Vulnerabilities: []types.DetectedVulnerability{vuln3},
+			}),
+		}, fmt.Sprintf("%s/debian@%s", host, subject.Digest.String()))
+	}
+	sources := []vex.Source{{Type: vex.TypeOCI}}
+
+	err := vex.Filter(t.Context(), newReport(), vex.Options{Sources: sources})
+	require.Error(t, err, "without credentials the private registry must refuse the lookup")
+
+	report := newReport()
+	err = vex.Filter(t.Context(), report, vex.Options{
+		Sources: sources,
+		RegistryOptions: ftypes.RegistryOptions{
+			Credentials: []ftypes.Credential{{Username: user, Password: password}},
+		},
+	})
+	require.NoError(t, err)
+	require.Empty(t, report.Results[0].Vulnerabilities)
+	require.Len(t, report.Results[0].ModifiedFindings, 1)
 }
 
 func createCycloneDXBOMWithSpringComponent() *core.BOM {

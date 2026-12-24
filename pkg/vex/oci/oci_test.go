@@ -459,6 +459,39 @@ func TestDiscoverWithRegistryAuth(t *testing.T) {
 	requireOpenVEXMatch(t, got, "CVE-2022-3715")
 }
 
+// TestDiscoverWithRegistryOptionsCredentials checks that credentials passed in
+// RegistryOptions (as `--username`/`--password` and TRIVY_USERNAME/TRIVY_PASSWORD
+// do) reach the attestation fetch, without a Docker config to fall back on.
+func TestDiscoverWithRegistryOptionsCredentials(t *testing.T) {
+	const (
+		user     = "test"
+		password = "testpass"
+	)
+
+	registryHost := setUpReferrerRegistry(t, user, password)
+	auth := ggcrremote.WithAuth(&authn.Basic{
+		Username: user,
+		Password: password,
+	})
+
+	repo := "debian/private"
+	_, subjectDesc := registrytest.PushRandomImage(t, registryHost, repo, "latest", auth)
+	registrytest.PushReferrer(t, registryHost, repo, subjectDesc, coreoci.SigstoreBundleArtifactType,
+		createSigstoreBundleVEXAttestation(t, "CVE-2022-3715"), auth)
+	t.Setenv("DOCKER_CONFIG", t.TempDir())
+
+	p := purlFromRepositoryURL(registryHost + "/" + repo + ":latest")
+
+	_, err := oci.Discover(t.Context(), p, ftypes.RegistryOptions{})
+	require.Error(t, err, "without credentials the private registry must refuse the lookup")
+
+	got, err := oci.Discover(t.Context(), p, ftypes.RegistryOptions{
+		Credentials: []ftypes.Credential{{Username: user, Password: password}},
+	})
+	require.NoError(t, err)
+	requireOpenVEXMatch(t, got, "CVE-2022-3715")
+}
+
 func TestDiscoverInvalidPURL(t *testing.T) {
 	tests := []struct {
 		name    string
