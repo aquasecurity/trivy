@@ -27,6 +27,7 @@ func Test_ParseLicenses(t *testing.T) {
 				"package-c@0.0.1": {"BSD-3-Clause"},
 				"package-d@0.0.1": {"BSD-3-Clause"},
 				"package-e@0.0.1": {"(GPL-3.0 OR LGPL-3.0 OR MPL-1.1 OR SEE LICENSE IN LICENSE)"},
+				"package-f@0.0.1": {"MIT"},
 			},
 		},
 	}
@@ -80,6 +81,12 @@ func Test_IsLicenseRefToFile(t *testing.T) {
 			input:        []string{"LicenseRef-LICENSE.txt"},
 			wantOk:       true,
 			wantFileName: "LICENSE.txt",
+		},
+		{
+			name:         "happy `LicenseRef-` with a hyphenated file name",
+			input:        []string{"LicenseRef-LICENSE-MIT.txt"},
+			wantOk:       true,
+			wantFileName: "LICENSE-MIT.txt",
 		},
 		{
 			name:   "sad `LicenseRef-`",
