@@ -96,6 +96,12 @@ type Parser struct {
 	// roleCache stores loaded role data keyed by role name,
 	// enabling reuse of roles across multiple playbooks without repeated loading.
 	roleCache map[string]*Role
+
+	// expandingFiles holds the playbooks and tasks files on the current include chain.
+	expandingFiles *cycleGuard
+
+	// loadingRoles holds the roles on the current chain of role dependencies.
+	loadingRoles *cycleGuard
 }
 
 func New(fsys fs.FS, root string, opts ...Option) *Parser {
@@ -107,6 +113,9 @@ func New(fsys fs.FS, root string, opts ...Option) *Parser {
 
 		resolvedTasks: make(map[string]ResolvedTasks),
 		roleCache:     make(map[string]*Role),
+
+		expandingFiles: newCycleGuard(),
+		loadingRoles:   newCycleGuard(),
 	}
 
 	for _, opt := range opts {
@@ -277,6 +286,12 @@ func (p *Parser) resolvePlaybook(
 		return cached, nil
 	}
 
+	leave, err := p.expandingFiles.enterFile(pb.Src)
+	if err != nil {
+		return nil, err
+	}
+	defer leave()
+
 	p.logger.Debug("Resolve playbook tasks", log.FilePath(pb.Src.Path))
 
 	// Ansible loads host and group variable files by searching paths
@@ -326,8 +341,7 @@ func (p *Parser) resolvePlaybook(
 		for _, roleDef := range play.roleDefinitions() {
 			roleTasks, err := p.resolveRoleDefinitionTasks(roleDef, play, playVars)
 			if err != nil {
-				p.logger.Debug("Failed to load role", log.String("role", roleDef.name()), log.Err(err))
-				continue
+				p.logger.Debug("Failed to resolve role", log.String("role", roleDef.name()), log.Err(err))
 			}
 			tasks = append(tasks, roleTasks...)
 		}
@@ -378,21 +392,33 @@ func (p *Parser) resolveRoleDefinitionTasks(
 		log.String("name", roleDef.name()),
 		log.String("source", roleDef.metadata.Range().String()))
 
-	role, err := p.loadRole(&roleDef.metadata, play, roleDef.name())
-	if err != nil {
-		return nil, xerrors.Errorf("load role %q: %w", roleDef.name(), err)
-	}
-
 	// When using the roles option at the play level, each role ‘x’
 	// looks for files named main.yml, main.yaml, or main (without extension)
 	// in its internal directories (tasks, defaults, vars, etc.).
+	module := RoleIncludeModule{
+		Name:         roleDef.name(),
+		TasksFrom:    "main",
+		VarsFrom:     "main",
+		DefaultsFrom: "main",
+	}
+	return p.expandRole(&roleDef.metadata, play, playVars, module)
+}
+
+// expandRole loads a role and expands its tasks using the files the module selects.
+func (p *Parser) expandRole(
+	parent *iacTypes.Metadata, play *Play, parentVars vars.Vars, module RoleIncludeModule,
+) (ResolvedTasks, error) {
+	role, err := p.loadRole(parent, play, module.Name)
+	if err != nil {
+		return nil, xerrors.Errorf("load role %q: %w", module.Name, err)
+	}
 
 	// Ignore non-existent files, as they are loaded by default and may be missing
-	roleDefaults, err := role.defaultVariables("main")
+	roleDefaults, err := role.defaultVariables(module.DefaultsFrom)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		p.logger.Debug("Failed to load role default variables", log.Err(err))
 	}
-	roleVariables, err := role.fileVariables("main")
+	roleVariables, err := role.fileVariables(module.VarsFrom)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		p.logger.Debug("Failed to load role variables", log.Err(err))
 	}
@@ -400,28 +426,46 @@ func (p *Parser) resolveRoleDefinitionTasks(
 	roleScopeVars := vars.MergeVars(
 		// Role default variables have the lowest priority
 		roleDefaults,
-		playVars,
+		parentVars,
 		roleVariables,
 	)
 
-	roleTasks, err := role.getTasks("main")
+	roleTasks, err := role.getTasks(module.TasksFrom)
 	if err != nil {
-		return nil, xerrors.Errorf("load role tasks: %w", err)
+		return nil, xerrors.Errorf("load tasks from %q: %w", module.TasksFrom, err)
 	}
 
-	var tasks ResolvedTasks
-	for _, roleTask := range roleTasks {
-		childrenTasks, err := p.expandTask(roleScopeVars, roleTask)
+	// TODO: do not update the parent in the metadata here, as the dependency chain may be lost
+	// if the task is a role dependency task
+	// task.updateParent(t)
+	tasks, err := p.expandFileTasks(role.src.Join("tasks", module.TasksFrom), roleScopeVars, roleTasks)
+
+	p.logger.Debug("Role tasks expanded",
+		log.String("source", parent.Range().String()),
+		log.FilePath(role.src.Path),
+		log.Int("tasks_count", len(tasks)))
+	return tasks, err
+}
+
+// expandFileTasks expands the tasks loaded from src.
+// It returns errCycle if src is already being expanded higher up the chain.
+func (p *Parser) expandFileTasks(src fsutils.FileSource, parentVars vars.Vars, tasks []*Task) (ResolvedTasks, error) {
+	leave, err := p.expandingFiles.enterFile(src)
+	if err != nil {
+		return nil, err
+	}
+	defer leave()
+
+	var res ResolvedTasks
+	var errs error
+	for _, task := range tasks {
+		children, err := p.expandTask(parentVars, task)
 		if err != nil {
-			p.logger.Debug("Failed to expand role tasks", log.Err(err))
-			continue
+			errs = multierror.Append(errs, err)
 		}
-		tasks = append(tasks, childrenTasks...)
+		res = append(res, children...)
 	}
-
-	p.logger.Debug("Included role loaded",
-		log.FilePath(role.src.Path), log.Int("tasks_count", len(tasks)))
-	return tasks, nil
+	return res, errs
 }
 
 // loadRole loads a role by name.
@@ -435,6 +479,12 @@ func (p *Parser) loadRole(parent *iacTypes.Metadata, play *Play, roleName string
 	if !exists || roleSrc.Path == "" {
 		return nil, xerrors.Errorf("role %q not found", roleName)
 	}
+
+	leave, err := p.loadingRoles.enter(roleSrc.Path)
+	if err != nil {
+		return nil, err
+	}
+	defer leave()
 
 	r := &Role{
 		name:        roleName,
@@ -473,6 +523,11 @@ func (p *Parser) loadRoleDependencies(r *Role) error {
 
 	for _, dep := range roleMeta.dependencies() {
 		depRole, err := p.loadRole(&roleMeta.metadata, r.play, dep.name())
+		if errors.Is(err, errCycle) {
+			p.logger.Debug("Skipping role dependency",
+				log.String("role", r.name), log.String("dependency", dep.name()), log.Err(err))
+			continue
+		}
 		if err != nil {
 			return xerrors.Errorf("load role dependency %q: %w", dep.name(), err)
 		}
@@ -622,22 +677,13 @@ func (p *Parser) resolveTasksInclude(parentVars vars.Vars, task *Task) (Resolved
 		return nil, xerrors.Errorf("load tasks from %q: %w", taskSrc.Path, err)
 	}
 
-	var allTasks ResolvedTasks
-
-	var errs error
-	for _, loadedTask := range includedTasks {
-		children, err := p.expandTask(parentVars, loadedTask)
-		if err != nil {
-			errs = multierror.Append(xerrors.Errorf("expand included task: %w", err))
-		}
-		allTasks = append(allTasks, children...)
-	}
+	allTasks, err := p.expandFileTasks(taskSrc, parentVars, includedTasks)
 
 	p.logger.Debug("Included tasks loaded",
 		log.String("source", task.metadata.Range().String()),
 		log.FilePath(taskSrc.Path),
 		log.Int("tasks_count", len(allTasks)))
-	return allTasks, errs
+	return allTasks, err
 }
 
 // resolveRoleInclude locates an included or imported role and loads its tasks.
@@ -667,51 +713,7 @@ func (p *Parser) resolveRoleInclude(parentVars vars.Vars, task *Task) (ResolvedT
 	// for various role components instead of the default "main". This applies to tasks,
 	// defaults, vars, handlers, meta, etc.
 	// See: https://docs.ansible.com/ansible/latest/collections/ansible/builtin/include_role_module.html
-	role, err := p.loadRole(&task.metadata, task.play, module.Name)
-	if err != nil {
-		return nil, xerrors.Errorf("load included role %q: %w", module.Name, err)
-	}
-
-	roleDefaults, err := role.defaultVariables(module.DefaultsFrom)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		p.logger.Debug("Failed to load role default variables", log.Err(err))
-	}
-	roleVariables, err := role.fileVariables(module.VarsFrom)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		p.logger.Debug("Failed to load role variables", log.Err(err))
-	}
-
-	roleScopeVars := vars.MergeVars(
-		// Role default variables have the lowest priority
-		roleDefaults,
-		parentVars,
-		roleVariables,
-	)
-
-	var allTasks ResolvedTasks
-
-	roleTasks, err := role.getTasks(module.TasksFrom)
-	if err != nil {
-		return nil, xerrors.Errorf("load tasks from %q: %w", module.TasksFrom, err)
-	}
-
-	var errs error
-	for _, roleTask := range roleTasks {
-		// TODO: do not update the parent in the metadata here, as the dependency chain may be lost
-		// if the task is a role dependency task
-		// task.updateParent(t)
-		children, err := p.expandTask(roleScopeVars, roleTask)
-		if err != nil {
-			errs = multierror.Append(xerrors.Errorf("expand task: %w", err))
-		}
-		allTasks = append(allTasks, children...)
-	}
-
-	p.logger.Debug("Included role loaded",
-		log.String("source", task.metadata.Range().String()),
-		log.FilePath(role.src.Path),
-		log.Int("tasks_count", len(allTasks)))
-	return allTasks, errs
+	return p.expandRole(&task.metadata, task.play, parentVars, module)
 }
 
 func getStringParam(m Module, paramKey string) string {
