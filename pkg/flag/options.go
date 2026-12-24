@@ -510,7 +510,10 @@ func (o *Options) enableSBOM() {
 	}
 
 	// Enable the SBOM scanner when a list of packages is necessary.
-	if o.ListAllPkgs || slices.Contains(types.SupportedSBOMFormats, o.Format) {
+	// The default value of '--list-all-pkgs' only keeps packages in the JSON report when they are collected anyway,
+	// so only an explicit '--list-all-pkgs' requests the package list on its own.
+	listAllPkgs := o.ListAllPkgs && viper.IsSet(ListAllPkgsFlag.ConfigName)
+	if listAllPkgs || slices.Contains(types.SupportedSBOMFormats, o.Format) {
 		o.Scanners.Enable(types.SBOMScanner)
 	}
 

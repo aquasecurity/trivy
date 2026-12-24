@@ -303,7 +303,78 @@ scan:
 			want: want{
 				format:     types.FormatJSON,
 				severities: []dbTypes.Severity{dbTypes.SeverityHigh},
+				scanners:   types.Scanners{types.SecretScanner},
+			},
+		},
+		{
+			name:      "configuration file with list-all-pkgs",
+			arguments: []string{"test"},
+			config:    customConfig + "list-all-pkgs: true\n",
+			want: want{
+				format:     types.FormatJSON,
+				severities: []dbTypes.Severity{dbTypes.SeverityHigh},
 				scanners:   types.Scanners{types.SecretScanner, types.SBOMScanner},
+			},
+		},
+		{
+			name: "explicit list-all-pkgs without vuln",
+			arguments: []string{
+				"test",
+				"--scanners",
+				"misconfig",
+				"--list-all-pkgs",
+			},
+			want: want{
+				format: types.FormatTable,
+				severities: []dbTypes.Severity{
+					dbTypes.SeverityUnknown,
+					dbTypes.SeverityLow,
+					dbTypes.SeverityMedium,
+					dbTypes.SeverityHigh,
+					dbTypes.SeverityCritical,
+				},
+				scanners: types.Scanners{types.MisconfigScanner, types.SBOMScanner},
+			},
+		},
+		{
+			name: "list-all-pkgs=false without vuln",
+			arguments: []string{
+				"test",
+				"--scanners",
+				"misconfig",
+				"--list-all-pkgs=false",
+			},
+			want: want{
+				format: types.FormatTable,
+				severities: []dbTypes.Severity{
+					dbTypes.SeverityUnknown,
+					dbTypes.SeverityLow,
+					dbTypes.SeverityMedium,
+					dbTypes.SeverityHigh,
+					dbTypes.SeverityCritical,
+				},
+				scanners: types.Scanners{types.MisconfigScanner},
+			},
+		},
+		{
+			name: "SBOM format without vuln",
+			arguments: []string{
+				"test",
+				"--scanners",
+				"misconfig",
+				"--format",
+				"spdx-json",
+			},
+			want: want{
+				format: types.FormatSPDXJSON,
+				severities: []dbTypes.Severity{
+					dbTypes.SeverityUnknown,
+					dbTypes.SeverityLow,
+					dbTypes.SeverityMedium,
+					dbTypes.SeverityHigh,
+					dbTypes.SeverityCritical,
+				},
+				scanners: types.Scanners{types.MisconfigScanner, types.SBOMScanner},
 			},
 		},
 		{
