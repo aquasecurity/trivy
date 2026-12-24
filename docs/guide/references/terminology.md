@@ -38,7 +38,7 @@ Trivy's built-in security scanning engines. Trivy has four main scanners:
 - [License Scanner](../scanner/license.md)
 
 !!! note
-   SBOM is not a scanner but an output format option.
+    SBOM is not a scanner but an output format option.
 
 ### Scan Assets
 External data that Trivy downloads (if needed for scanner) and uses during scanning:
