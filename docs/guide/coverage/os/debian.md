@@ -38,7 +38,7 @@ Typically, only the upstream information gets listed on [NVD], so it's important
 Trivy can't tell that a package was installed from another Debian release or suite, such as `bookworm-backports` or `sid`, because the package database (`/var/lib/dpkg/status`) doesn't record it.
 Such packages are checked as if they belonged to the **detected release**, which may lead to false positives or false negatives.
 
-For example, if the detected release is `bookworm`, Trivy reports [CVE-2023-36811] for `borgbackup` `1.4.0-4~bpo12+1` from `bookworm-backports`: this version contains the fix, but `bookworm` itself has no fixed version.
+For example, if the detected release is `bookworm`, Trivy reports [CVE-2023-36811] for `borgbackup` `1.4.0-4~bpo12+1` from `bookworm-backports`: this version contains the fix, but `bookworm` itself has no fixed version, so Trivy reports the vulnerability for any installed version.
 
 ### Severity
 Trivy calculates the severity of an issue based on the 'Urgency' metric found in the Security Tracker.
