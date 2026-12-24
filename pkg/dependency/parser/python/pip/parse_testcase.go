@@ -204,6 +204,69 @@ var (
 		},
 	}
 
+	requirementsTabs = []ftypes.Package{
+		{
+			Name:    "click",
+			Version: "8.0.0",
+			Locations: []ftypes.Location{
+				{
+					StartLine: 1,
+					EndLine:   1,
+				},
+			},
+		},
+		{
+			Name:    "Flask",
+			Version: "2.0.0",
+			Locations: []ftypes.Location{
+				{
+					StartLine: 2,
+					EndLine:   2,
+				},
+			},
+		},
+		{
+			Name:    "pyjwt",
+			Version: "2.1.0",
+			Locations: []ftypes.Location{
+				{
+					StartLine: 3,
+					EndLine:   3,
+				},
+			},
+		},
+		{
+			Name:    "Jinja2",
+			Version: "3.0.0",
+			Locations: []ftypes.Location{
+				{
+					StartLine: 4,
+					EndLine:   4,
+				},
+			},
+		},
+		{
+			Name:    "six",
+			Version: "1.17.0",
+			Locations: []ftypes.Location{
+				{
+					StartLine: 5,
+					EndLine:   5,
+				},
+			},
+		},
+		{
+			Name:    "urllib3",
+			Version: "2.0.7",
+			Locations: []ftypes.Location{
+				{
+					StartLine: 6,
+					EndLine:   6,
+				},
+			},
+		},
+	}
+
 	requirementsNoVersion = []ftypes.Package{
 		{
 			Name:    "Flask",

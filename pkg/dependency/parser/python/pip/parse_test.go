@@ -33,6 +33,11 @@ func TestParse(t *testing.T) {
 			want:     requirementsSpaces,
 		},
 		{
+			name:     "happy path with tabs",
+			filePath: "testdata/requirements_tabs.txt",
+			want:     requirementsTabs,
+		},
+		{
 			name:     "happy path with dependency without version",
 			filePath: "testdata/requirements_no_version.txt",
 			want:     requirementsNoVersion,
