@@ -51,6 +51,7 @@ var (
 		ecosystem.Composer: {plusSealSuffix, library.Matched},
 		ecosystem.Npm:      {dashSealSuffix, library.Candidate},
 		ecosystem.NuGet:    {dashSealSuffix, library.Candidate},
+		ecosystem.Cargo:    {dashSealSuffix, library.Candidate},
 		ecosystem.Go:       {goSealSuffix, library.Candidate},
 		ecosystem.RubyGems: {rubySealSuffix, library.Candidate},
 	}

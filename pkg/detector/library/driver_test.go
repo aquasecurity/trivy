@@ -534,6 +534,82 @@ func TestDriver_Detect(t *testing.T) {
 			want: nil,
 		},
 		{
+			name: "seal security cargo no-prefix package",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.Cargo,
+			args: args{
+				pkgName: "jsonwebtoken",
+				pkgVer:  "9.3.0-sp1",
+			},
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2026-25537",
+					PkgName:          "jsonwebtoken",
+					InstalledVersion: "9.3.0-sp1",
+					FixedVersion:     "9.3.0-sp999, 9.3.1-sp1",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+			},
+		},
+		{
+			name: "seal security cargo no-prefix package at fixed version",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.Cargo,
+			args: args{
+				pkgName: "jsonwebtoken",
+				pkgVer:  "9.3.1-sp1",
+			},
+			want: nil,
+		},
+		{
+			name: "seal security rust binary no-prefix package at fixed version",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.RustBinary,
+			args: args{
+				pkgName: "jsonwebtoken",
+				pkgVer:  "9.3.1-sp1",
+			},
+			want: nil,
+		},
+		{
+			name: "cargo package with sp suffix falls back to default bucket",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.Cargo,
+			args: args{
+				pkgName: "time",
+				pkgVer:  "0.2.22-sp1",
+			},
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2020-26235",
+					PkgName:          "time",
+					InstalledVersion: "0.2.22-sp1",
+					FixedVersion:     "0.2.23",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.GHSA,
+						Name: "GitHub Security Advisory Rust",
+						URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Arust",
+					},
+				},
+			},
+		},
+		{
 			// A "-spN" Go package that is NOT in the seal bucket falls back to the
 			// default ecosystem bucket (e.g. a real package that happens to use the
 			// same suffix). Confirms the candidate fallback behavior.
