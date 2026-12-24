@@ -89,6 +89,38 @@ func TestFS_Walk(t *testing.T) {
 	}
 }
 
+func TestFS_WalkDirFunc(t *testing.T) {
+	tests := []struct {
+		name     string
+		filePath string
+		wantErr  string
+	}{
+		{
+			name:     "unreadable entry is skipped",
+			filePath: "testdata/fs/bar",
+		},
+		{
+			name:     "unreadable root stops the walk",
+			filePath: "testdata/fs",
+			wantErr:  "input/output error",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			walkDirFunc := walker.NewFS().WalkDirFunc("testdata/fs", func(string, os.FileInfo, analyzer.Opener) error {
+				return nil
+			}, walker.Option{})
+
+			err := walkDirFunc(tt.filePath, nil, errors.New("input/output error"))
+			if tt.wantErr != "" {
+				assert.ErrorContains(t, err, tt.wantErr)
+				return
+			}
+			require.NoError(t, err)
+		})
+	}
+}
+
 func TestFS_BuildSkipPaths(t *testing.T) {
 	tests := []struct {
 		name  string
