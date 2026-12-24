@@ -25,6 +25,10 @@ const (
 	endExtras     string = "]"
 )
 
+// lineCleaner removes whitespace and line continuation characters.
+// PEP 508 allows both spaces and tabs around the name, extras and version specifiers.
+var lineCleaner = strings.NewReplacer(" ", "", "\t", "", `\`, "")
+
 type Parser struct {
 	logger        *log.Logger
 	useMinVersion bool
@@ -84,10 +88,7 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 	for scanner.Scan() {
 		lineNumber++
 		text := scanner.Text()
-		// PEP 508 allows spaces and tabs as whitespace around the name,
-		// extras and version specifiers, so strip both.
-		line := strings.ReplaceAll(strings.ReplaceAll(text, " ", ""), "\t", "")
-		line = strings.ReplaceAll(line, `\`, "")
+		line := lineCleaner.Replace(text)
 		line = rStripByKey(line, commentMarker)
 		line = rStripByKey(line, endColon)
 		line = rStripByKey(line, hashMarker)
