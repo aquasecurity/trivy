@@ -34,6 +34,12 @@ This patch is provided in [DSA-5448-1].
 Note that this is different from the upstream fixed version, which is `6.5`.
 Typically, only the upstream information gets listed on [NVD], so it's important not to get confused.
 
+#### Packages From Other Releases
+Trivy can't tell that a package was installed from another Debian release or suite, such as `bookworm-backports` or `sid`, because the package database (`/var/lib/dpkg/status`) doesn't record it.
+Such packages are checked as if they belonged to the **detected release**, which may lead to false positives or false negatives.
+
+For example, if the detected release is `bookworm`, Trivy reports [CVE-2023-36811] for `borgbackup` `1.4.0-4~bpo12+1` from `bookworm-backports`: this version contains the fix, but `bookworm` itself has no fixed version.
+
 ### Severity
 Trivy calculates the severity of an issue based on the 'Urgency' metric found in the Security Tracker.
 If 'Urgency' isn't provided by Debian, the severity from the NVD is taken into account.
@@ -68,6 +74,7 @@ Please be aware that using this flag can increase memory usage, so it's disabled
 [debian-oval]: https://www.debian.org/security/oval/
 
 [CVE-2023-3269]: https://security-tracker.debian.org/tracker/CVE-2023-3269
+[CVE-2023-36811]: https://security-tracker.debian.org/tracker/CVE-2023-36811
 [CVE-2019-15052]: https://security-tracker.debian.org/tracker/CVE-2019-15052
 [DSA-5448-1]: https://security-tracker.debian.org/tracker/DSA-5448-1
 [NVD]: https://nvd.nist.gov/vuln/detail/CVE-2023-3269
