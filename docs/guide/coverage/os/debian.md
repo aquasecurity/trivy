@@ -55,7 +55,7 @@ Trivy supports the following [vulnerability statuses] for Debian.
 |        Fixed        |     ✓     |
 |      Affected       |     ✓     |
 | Under Investigation |           |
-|    Will Not Fix     |           |
+|    Will Not Fix     |     ✓     |
 |    Fix Deferred     |     ✓     |
 |     End of Life     |     ✓     |
 
