@@ -39,7 +39,10 @@ type ModifiedFinding struct {
 	Status    FindingStatus
 	Statement string
 	Source    string
-	Finding   Finding // one of findings
+	// ImpactStatement is the free-text impact (or status notes) of the VEX statement that
+	// produced this finding. It is only set for OpenVEX; for other sources it is empty.
+	ImpactStatement string  `json:",omitempty"`
+	Finding         Finding // one of findings
 }
 
 func NewModifiedFinding(f Finding, status FindingStatus, statement, source string) ModifiedFinding {
