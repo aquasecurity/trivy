@@ -32,7 +32,7 @@ Vim plugin for Trivy to install and run Trivy.
 
 ## Docker Desktop (Community)
 
-[Docker Desktop](https://www.docker.com/products/docker-desktop/) is an easy way to install [Docker]() container engine on your development machine, and manage it in a GUI .
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) is an easy way to install [Docker](https://docs.docker.com/engine/) container engine on your development machine, and manage it in a GUI.
 
 Trivy Docker Desktop extension for scanning container images for vulnerabilities and generating SBOMs
 
@@ -74,6 +74,6 @@ A CDK Construct Library to scan an image with trivy in CDK codes.
 
 ## Headlamp plugin (Community)
 
-[Headlamp](https://headlamp.dev/) is a user-friendly Kubernetes UI focused on extensibility. The Kubescape plugin extends Headlamp with views on Trivy reports.
+[Headlamp](https://headlamp.dev/) is a user-friendly Kubernetes UI focused on extensibility. The Trivy plugin extends Headlamp with views on Trivy reports.
 
 👉 Get it at: <https://github.com/kubebeam/trivy-headlamp-plugin>
