@@ -1,6 +1,7 @@
 package alpine
 
 import (
+	"cmp"
 	"context"
 	"strings"
 	"time"
@@ -87,10 +88,10 @@ func (s *Scanner) Detect(ctx context.Context, osVer string, repo *ftypes.Reposit
 
 	var vulns []types.DetectedVulnerability
 	for _, pkg := range pkgs {
-		srcName := pkg.SrcName
-		if srcName == "" {
-			srcName = pkg.Name
-		}
+		// An apk package without an `o:` line carries no source name or version, so both fall back to the binary package.
+		srcName := cmp.Or(pkg.SrcName, pkg.Name)
+		srcVersion := cmp.Or(utils.FormatSrcVersion(pkg), utils.FormatVersion(pkg))
+
 		advisories, err := s.vs.Get(db.GetParams{
 			Release: stream,
 			PkgName: srcName,
@@ -99,7 +100,7 @@ func (s *Scanner) Detect(ctx context.Context, osVer string, repo *ftypes.Reposit
 			return nil, xerrors.Errorf("failed to get alpine advisories: %w", err)
 		}
 
-		sourceVersion, err := version.NewVersion(utils.FormatSrcVersion(pkg))
+		sourceVersion, err := version.NewVersion(srcVersion)
 		if err != nil {
 			log.DebugContext(ctx, "Failed to parse the installed package version", log.Err(err))
 			continue
