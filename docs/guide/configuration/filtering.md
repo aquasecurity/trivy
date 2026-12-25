@@ -184,7 +184,7 @@ Some statuses are supported in limited distributions.
 
 |     OS     | Fixed | Affected | Under Investigation | Will Not Fix | Fix Deferred | End of Life |
 |:----------:|:-----:|:--------:|:-------------------:|:------------:|:------------:|:-----------:|
-|   Debian   |   ✓   |    ✓     |                     |              |      ✓       |      ✓      |
+|   Debian   |   ✓   |    ✓     |                     |      ✓       |      ✓       |      ✓      |
 |    RHEL    |   ✓   |    ✓     |          ✓          |      ✓       |      ✓       |      ✓      |
 | Other OSes |   ✓   |    ✓     |                     |              |              |             |
 
