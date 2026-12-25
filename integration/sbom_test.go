@@ -59,6 +59,16 @@ func TestSBOM(t *testing.T) {
 			golden: goldenCentOS7SPDXToCDX,
 		},
 		{
+			// The vulnerabilities are associated with the packages by their SPDX IDs in the scanned SBOM.
+			name: "scan SPDX 3.0 SBOM into SPDX 3.0",
+			args: args{
+				input:        "testdata/fixtures/sbom/alpine-310-spdx3.json",
+				format:       "spdx3-json",
+				artifactType: "spdx",
+			},
+			golden: goldenAlpine310SPDX3ToSPDX3,
+		},
+		{
 			name: "minikube KBOM",
 			args: args{
 				input:        "testdata/fixtures/sbom/minikube-kbom.json",

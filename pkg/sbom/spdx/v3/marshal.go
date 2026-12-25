@@ -34,13 +34,19 @@ const (
 
 	// Prefixes of the element IDs, e.g. "Agent-<hash>".
 	// They are not SPDX type names: the type of a license text is "simplelicensing_SimpleLicensingText".
-	elementOrganization = "Organization"
-	elementAgent        = "Agent"
-	elementTool         = "Tool"
-	elementRelationship = "Relationship"
-	elementAnnotation   = "Annotation"
-	elementLicenseExpr  = "LicenseExpression"
-	elementLicenseText  = "LicenseText"
+	elementOrganization          = "Organization"
+	elementAgent                 = "Agent"
+	elementTool                  = "Tool"
+	elementRelationship          = "Relationship"
+	elementAnnotation            = "Annotation"
+	elementLicenseExpr           = "LicenseExpression"
+	elementLicenseText           = "LicenseText"
+	elementVulnerability         = "Vulnerability"
+	elementCvssV2                = "CvssV2"
+	elementCvssV3                = "CvssV3"
+	elementCvssV4                = "CvssV4"
+	elementVexAffected           = "VexAffected"
+	elementVexUnderInvestigation = "VexUnderInvestigation"
 )
 
 type Marshaler struct {
@@ -133,6 +139,8 @@ func (m *Marshaler) Marshal(ctx context.Context, bom *core.BOM) (*v3_0.Document,
 		}
 	}
 
+	state.addVulnerabilities(bom.Vulnerabilities())
+
 	return state.document(root), nil
 }
 
@@ -145,13 +153,16 @@ type docState struct {
 	namespace    string
 	creationInfo *v3_0.CreationInfo
 
-	packages      map[string]*v3_0.Package // core component ID => package
-	agents        map[string]*v3_0.Agent
-	files         map[string]*v3_0.File
-	licenseExprs  map[string]*v3_0.LicenseExpression
-	licenseTexts  map[string]*v3_0.SimpleLicensingText
-	relationships map[relationshipKey]*v3_0.Relationship
-	annotations   map[string]*v3_0.Annotation
+	packages        map[string]*v3_0.Package // core component ID => package
+	agents          map[string]*v3_0.Agent
+	organizations   map[string]*v3_0.Organization
+	files           map[string]*v3_0.File
+	licenseExprs    map[string]*v3_0.LicenseExpression
+	licenseTexts    map[string]*v3_0.SimpleLicensingText
+	relationships   map[relationshipKey]*v3_0.Relationship
+	annotations     map[string]*v3_0.Annotation
+	vulnerabilities map[string]*v3_0.Vulnerability // vulnerability ID => vulnerability
+	assessments     map[string]v3_0.AnyElement     // element ID => vulnerability assessment
 }
 
 type relationshipKey struct {
@@ -174,16 +185,19 @@ type annotationIDFields struct {
 
 func (m *Marshaler) newDocState(ctx context.Context, namespace string) *docState {
 	s := &docState{
-		hasher:        m.hasher,
-		logger:        m.logger,
-		namespace:     namespace,
-		packages:      make(map[string]*v3_0.Package),
-		agents:        make(map[string]*v3_0.Agent),
-		files:         make(map[string]*v3_0.File),
-		licenseExprs:  make(map[string]*v3_0.LicenseExpression),
-		licenseTexts:  make(map[string]*v3_0.SimpleLicensingText),
-		relationships: make(map[relationshipKey]*v3_0.Relationship),
-		annotations:   make(map[string]*v3_0.Annotation),
+		hasher:          m.hasher,
+		logger:          m.logger,
+		namespace:       namespace,
+		packages:        make(map[string]*v3_0.Package),
+		agents:          make(map[string]*v3_0.Agent),
+		organizations:   make(map[string]*v3_0.Organization),
+		files:           make(map[string]*v3_0.File),
+		licenseExprs:    make(map[string]*v3_0.LicenseExpression),
+		licenseTexts:    make(map[string]*v3_0.SimpleLicensingText),
+		relationships:   make(map[relationshipKey]*v3_0.Relationship),
+		annotations:     make(map[string]*v3_0.Annotation),
+		vulnerabilities: make(map[string]*v3_0.Vulnerability),
+		assessments:     make(map[string]v3_0.AnyElement),
 	}
 	s.creationInfo = &v3_0.CreationInfo{
 		ID:          creationInfoID,
@@ -191,10 +205,7 @@ func (m *Marshaler) newDocState(ctx context.Context, namespace string) *docState
 		// All elements share the creation info, so they have the same creation time.
 		Created: clock.Now(ctx).UTC().Truncate(time.Second),
 		CreatedBy: v3_0.AgentList{
-			&v3_0.Organization{
-				ID:   s.elementIRI(elementOrganization, spdx.CreatorOrganization),
-				Name: spdx.CreatorOrganization,
-			},
+			s.organization(spdx.CreatorOrganization),
 		},
 		CreatedUsing: v3_0.ToolList{
 			&v3_0.Tool{
@@ -235,14 +246,34 @@ func (m *Marshaler) documentNamespace(bom *core.BOM, ids map[uuid.UUID]string) (
 		return cmp.Or(cmp.Compare(a.From, b.From), cmp.Compare(a.Type, b.Type), cmp.Compare(a.To, b.To))
 	})
 
+	// The vulnerabilities detected in the packages.
+	type detection struct {
+		Package       string
+		Vulnerability string
+	}
+	var detections []detection
+	for id, vulns := range bom.Vulnerabilities() {
+		for _, v := range vulns {
+			detections = append(detections, detection{
+				Package:       ids[id],
+				Vulnerability: v.ID,
+			})
+		}
+	}
+	slices.SortFunc(detections, func(a, b detection) int {
+		return cmp.Or(cmp.Compare(a.Package, b.Package), cmp.Compare(a.Vulnerability, b.Vulnerability))
+	})
+
 	content := struct {
-		ToolVersion   string
-		Components    []string
-		Relationships []relationship
+		ToolVersion     string
+		Components      []string
+		Relationships   []relationship
+		Vulnerabilities []detection
 	}{
-		ToolVersion:   m.appVersion,
-		Components:    components,
-		Relationships: relationships,
+		ToolVersion:     m.appVersion,
+		Components:      components,
+		Relationships:   relationships,
+		Vulnerabilities: detections,
 	}
 	hash, err := spdx.CalcID(m.hasher, content)
 	if err != nil {
@@ -272,6 +303,18 @@ func (s *docState) agent(name string) *v3_0.Agent {
 	}
 	s.agents[name] = a
 	return a
+}
+
+func (s *docState) organization(name string) *v3_0.Organization {
+	if o, ok := s.organizations[name]; ok {
+		return o
+	}
+	o := &v3_0.Organization{
+		ID:   s.elementIRI(elementOrganization, name),
+		Name: name,
+	}
+	s.organizations[name] = o
+	return o
 }
 
 // elementIRI returns the IRI of the element whose local ID is built from the element type and the value that identifies it.
@@ -351,13 +394,18 @@ func (s *docState) addComponentPackage(c *core.Component, id string) (*v3_0.Pack
 // addAnnotations adds the properties of the component that are not in other fields as annotations of the package.
 func (s *docState) addAnnotations(pkg *v3_0.Package, c *core.Component) {
 	for _, statement := range spdx.PropertyStatements(c) {
-		id := s.elementIRI(elementAnnotation, annotationIDFields{Subject: pkg.ID, Statement: statement})
-		s.annotations[id] = &v3_0.Annotation{
-			ID:        id,
-			Type:      v3_0.AnnotationType_Other,
-			Subject:   pkg,
-			Statement: statement,
-		}
+		s.addAnnotation(pkg, statement)
+	}
+}
+
+// addAnnotation adds the annotation with the "Key: Value" statement to the element.
+func (s *docState) addAnnotation(subject v3_0.AnyElement, statement string) {
+	id := s.elementIRI(elementAnnotation, annotationIDFields{Subject: subject.GetID(), Statement: statement})
+	s.annotations[id] = &v3_0.Annotation{
+		ID:        id,
+		Type:      v3_0.AnnotationType_Other,
+		Subject:   subject,
+		Statement: statement,
 	}
 }
 
@@ -483,6 +531,8 @@ func (s *docState) document(root *core.Component) *v3_0.Document {
 	elements = append(elements, elementsOf(s.licenseExprs)...)
 	elements = append(elements, elementsOf(s.licenseTexts)...)
 	elements = append(elements, elementsOf(s.annotations)...)
+	elements = append(elements, elementsOf(s.vulnerabilities)...)
+	elements = append(elements, elementsOf(s.assessments)...)
 
 	for _, rel := range s.finalizeRelationships() {
 		elements = append(elements, rel)
@@ -519,6 +569,9 @@ func (s *docState) profiles() []v3_0.ProfileIdentifierType {
 	if len(s.licenseExprs) > 0 || len(s.licenseTexts) > 0 {
 		profiles = append(profiles, v3_0.ProfileIdentifierType_SimpleLicensing)
 	}
+	if len(s.vulnerabilities) > 0 {
+		profiles = append(profiles, v3_0.ProfileIdentifierType_Security)
+	}
 	return profiles
 }
 
@@ -530,12 +583,7 @@ func (s *docState) profiles() []v3_0.ProfileIdentifierType {
 func (s *docState) finalizeRelationships() []*v3_0.Relationship {
 	rels := lo.Values(s.relationships)
 	for _, rel := range rels {
-		sort.Slice(rel.To, func(i, j int) bool {
-			return rel.To[i].GetID() < rel.To[j].GetID()
-		})
-		rel.To = slices.CompactFunc(rel.To, func(a, b v3_0.AnyElement) bool {
-			return a.GetID() == b.GetID()
-		})
+		rel.To = sortedElements(rel.To)
 
 		id := relationshipIDFields{
 			From: rel.From.GetID(),
@@ -545,6 +593,16 @@ func (s *docState) finalizeRelationships() []*v3_0.Relationship {
 		rel.ID = s.elementIRI(elementRelationship, id)
 	}
 	return rels
+}
+
+// sortedElements sorts the elements by their IDs and removes the duplicates.
+func sortedElements(elements v3_0.ElementList) v3_0.ElementList {
+	sort.Slice(elements, func(i, j int) bool {
+		return elements[i].GetID() < elements[j].GetID()
+	})
+	return slices.CompactFunc(elements, func(a, b v3_0.AnyElement) bool {
+		return a.GetID() == b.GetID()
+	})
 }
 
 func elementsOf[V v3_0.AnyElement](m map[string]V) []v3_0.AnyElement {

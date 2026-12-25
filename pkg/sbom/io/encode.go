@@ -561,6 +561,7 @@ func (*Encoder) vulnerability(vuln types.DetectedVulnerability) core.Vulnerabili
 		PkgName:          vuln.PkgName,
 		InstalledVersion: vuln.InstalledVersion,
 		FixedVersion:     vuln.FixedVersion,
+		Status:           vuln.Status,
 		PrimaryURL:       vuln.PrimaryURL,
 		DataSource:       vuln.DataSource,
 	}

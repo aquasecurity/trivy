@@ -119,6 +119,7 @@ func TestEncoder_Encode(t *testing.T) {
 								VulnerabilityID:  "CVE-2021-22876",
 								InstalledVersion: "7.50.3-1",
 								FixedVersion:     "7.50.3-1+deb9u1",
+								Status:           dtypes.StatusFixed,
 								Vulnerability: dtypes.Vulnerability{
 									Severity: "HIGH",
 								},
@@ -668,6 +669,7 @@ func TestEncoder_Encode(t *testing.T) {
 						PkgName:          "curl",
 						InstalledVersion: "7.50.3-1",
 						FixedVersion:     "7.50.3-1+deb9u1",
+						Status:           dtypes.StatusFixed,
 						Vulnerability: dtypes.Vulnerability{
 							Severity: "HIGH",
 						},

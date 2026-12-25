@@ -1,0 +1,6 @@
+click		==	8.0.0
+	Flask	==2.0.0
+pyjwt[crypto]	==	2.1.0
+Jinja2	==	3.0.0	# comment
+six	==	1.17.0	; python_version >= '3.8'
+urllib3==	2.0.7	
