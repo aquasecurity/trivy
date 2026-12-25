@@ -381,8 +381,69 @@ Resources:
 							},
 						},
 					},
+					{
+						IngressRules: []ec2.SecurityGroupRule{
+							{
+								Description: types.StringTest("Inbound"),
+								CIDRs: []types.StringValue{
+									types.StringTest("::/0"),
+								},
+								FromPort: types.IntTest(-1),
+								ToPort:   types.IntTest(-1),
+							},
+						},
+					},
 				},
 				VPCs: nil,
+			},
+		},
+		{
+			name: "ingress and egress rules of an unknown security group",
+			source: `AWSTemplateFormatVersion: 2010-09-09
+Parameters:
+  SgId:
+    Type: String
+Resources:
+  InboundRule:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref SgId
+      IpProtocol: tcp
+      FromPort: 22
+      ToPort: 22
+      CidrIp: 0.0.0.0/0
+  OutboundRule:
+    Type: AWS::EC2::SecurityGroupEgress
+    Properties:
+      GroupId: sg-0123456789abcdef0
+      IpProtocol: "-1"
+      CidrIp: 0.0.0.0/0
+`,
+			expected: ec2.EC2{
+				SecurityGroups: []ec2.SecurityGroup{
+					{
+						IngressRules: []ec2.SecurityGroupRule{
+							{
+								CIDRs: []types.StringValue{
+									types.StringTest("0.0.0.0/0"),
+								},
+								Protocol: types.StringTest("tcp"),
+								FromPort: types.IntTest(22),
+								ToPort:   types.IntTest(22),
+							},
+						},
+						EgressRules: []ec2.SecurityGroupRule{
+							{
+								CIDRs: []types.StringValue{
+									types.StringTest("0.0.0.0/0"),
+								},
+								Protocol: types.StringTest("-1"),
+								FromPort: types.IntTest(-1),
+								ToPort:   types.IntTest(-1),
+							},
+						},
+					},
+				},
 			},
 		},
 		{

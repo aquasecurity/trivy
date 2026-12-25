@@ -284,6 +284,53 @@ resource "aws_vpc_security_group_ingress_rule" "test" {
 				},
 			},
 		},
+		{
+			name: "ingress and egress rules of an unknown security group",
+			terraform: `variable "sg_id" {
+  type = string
+}
+
+resource "aws_vpc_security_group_ingress_rule" "test" {
+  security_group_id = var.sg_id
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 22
+  to_port           = 22
+  ip_protocol       = "tcp"
+}
+
+resource "aws_vpc_security_group_egress_rule" "test" {
+  security_group_id = "sg-0123456789abcdef0"
+  cidr_ipv6         = "::/0"
+  ip_protocol       = "-1"
+}
+`,
+			expected: ec2.EC2{
+				SecurityGroups: []ec2.SecurityGroup{
+					{
+						IngressRules: []ec2.SecurityGroupRule{
+							{
+								CIDRs: []iacTypes.StringValue{
+									iacTypes.StringTest("0.0.0.0/0"),
+								},
+								Protocol: iacTypes.StringTest("tcp"),
+								FromPort: iacTypes.IntTest(22),
+								ToPort:   iacTypes.IntTest(22),
+							},
+						},
+						EgressRules: []ec2.SecurityGroupRule{
+							{
+								CIDRs: []iacTypes.StringValue{
+									iacTypes.StringTest("::/0"),
+								},
+								Protocol: iacTypes.StringTest("-1"),
+								FromPort: iacTypes.IntTest(-1),
+								ToPort:   iacTypes.IntTest(-1),
+							},
+						},
+					},
+				},
+			},
+		},
 	}
 
 	for _, test := range tests {

@@ -9,7 +9,11 @@ import (
 func Adapt(modules terraform.Modules) ec2.EC2 {
 
 	naclAdapter := naclAdapter{naclRuleIDs: modules.GetChildResourceIDMapByType("aws_network_acl_rule")}
-	sgAdapter := sgAdapter{sgRuleIDs: modules.GetChildResourceIDMapByType("aws_security_group_rule")}
+	sgAdapter := sgAdapter{sgRuleIDs: modules.GetChildResourceIDMapByType(
+		"aws_security_group_rule",
+		"aws_vpc_security_group_ingress_rule",
+		"aws_vpc_security_group_egress_rule",
+	)}
 
 	return ec2.EC2{
 		Instances:            getInstances(modules),
