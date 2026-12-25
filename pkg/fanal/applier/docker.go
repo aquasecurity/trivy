@@ -56,24 +56,27 @@ func lookupOriginLayerForPkg(pkg ftypes.Package, layers []ftypes.BlobInfo) (stri
 	return "", "", nil, nil
 }
 
-// lookupBuildInfo looks up Red Hat content sets from all layers
+// lookupBuildInfo looks up Red Hat content sets in the package's layer, then in the layers below it,
+// then in the layers above it (nearest first).
 func lookupBuildInfo(index int, layers []ftypes.BlobInfo) *ftypes.BuildInfo {
 	if layers[index].BuildInfo != nil {
 		return layers[index].BuildInfo
 	}
 
-	// Base layer (layers[0]) is missing content sets
-	//   - it needs to be shared from layers[1]
-	if index == 0 {
-		if len(layers) > 1 {
-			return layers[1].BuildInfo
+	// Customer layers built on top of Red Hat images are missing content sets
+	//   - they need to be shared from the nearest layer below which contains content sets
+	for i := index - 1; i >= 0; i-- {
+		if layers[i].BuildInfo != nil {
+			return layers[i].BuildInfo
 		}
-		return nil
 	}
 
-	// Customer's layers build on top of Red Hat image are also missing content sets
-	//   - it needs to be shared from the last Red Hat's layers which contains content sets
-	for i := index - 1; i >= 0; i-- {
+	// Base layers of Red Hat images and rechunked images (e.g. Hummingbird) are missing content sets:
+	// content sets belong to no package and may end up in a layer above the packages.
+	//   - they need to be shared from the nearest layer above which contains content sets
+	// Clair uses the same logic for Red Hat images.
+	// cf. https://github.com/quay/claircore/blob/f6561f182efb2286de08e490253c6c91d0cf5cc9/rhel/coalescer.go#L39-L64
+	for i := index + 1; i < len(layers); i++ {
 		if layers[i].BuildInfo != nil {
 			return layers[i].BuildInfo
 		}

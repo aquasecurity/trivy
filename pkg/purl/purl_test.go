@@ -378,6 +378,41 @@ func TestNewPackageURL(t *testing.T) {
 			},
 		},
 		{
+			name: "os package with hummingbird",
+			typ:  ftypes.Hummingbird,
+			pkg: ftypes.Package{
+				Name:       "audit-libs",
+				Version:    "4.2.2",
+				Release:    "2.hum1",
+				Arch:       "x86_64",
+				SrcName:    "audit",
+				SrcVersion: "4.2.2",
+				SrcRelease: "2.hum1",
+			},
+			metadata: types.Metadata{
+				OS: &ftypes.OS{
+					Family: ftypes.Hummingbird,
+					Name:   "20251124",
+				},
+			},
+			want: &purl.PackageURL{
+				Type:      packageurl.TypeRPM,
+				Namespace: "redhat",
+				Name:      "audit-libs",
+				Version:   "4.2.2-2.hum1",
+				Qualifiers: packageurl.Qualifiers{
+					{
+						Key:   "arch",
+						Value: "x86_64",
+					},
+					{
+						Key:   "distro",
+						Value: "hummingbird-20251124",
+					},
+				},
+			},
+		},
+		{
 			name: "container",
 			typ:  purl.TypeOCI,
 			metadata: types.Metadata{

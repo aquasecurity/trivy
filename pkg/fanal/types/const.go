@@ -44,6 +44,7 @@ const (
 	Debian             OSType = "debian"
 	Echo               OSType = "echo"
 	Fedora             OSType = "fedora"
+	Hummingbird        OSType = "hummingbird"
 	MinimOS            OSType = "minimos"
 	OpenSUSE           OSType = "opensuse"
 	OpenSUSELeap       OSType = "opensuse-leap"
@@ -80,6 +81,10 @@ func (o OSType) PurlNamespace() string {
 	}
 	if o == OpenSUSETumbleweed || o == OpenSUSELeap {
 		return "opensuse"
+	}
+	// Hummingbird is a Red Hat distribution, and Red Hat uses the "redhat" namespace for its packages
+	if o == Hummingbird {
+		return "redhat"
 	}
 
 	return string(o)
@@ -161,6 +166,7 @@ var (
 		Debian,
 		Echo,
 		Fedora,
+		Hummingbird,
 		MinimOS,
 		OpenSUSE,
 		OpenSUSELeap,

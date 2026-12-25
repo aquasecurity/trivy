@@ -263,6 +263,11 @@ func packageProvidedByVendor(pkg *rpmdb.PackageInfo) bool {
 		return true
 	}
 
+	// Hummingbird packages do not set the `Vendor` field, but always carry ".hum" in their release
+	if pkg.Vendor == "" && strings.Contains(pkg.Release, ".hum") {
+		return true
+	}
+
 	for _, vendor := range osVendors {
 		if strings.HasPrefix(pkg.Vendor, vendor) {
 			return true

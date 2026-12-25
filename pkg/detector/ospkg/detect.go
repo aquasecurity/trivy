@@ -165,6 +165,12 @@ func (r *resolver) resolve(os ftypes.OS, pkgs []ftypes.Package) (driver.Driver, 
 		return d, nil
 	}
 
-	log.Warn("Unsupported os", log.String("family", string(os.Family)))
+	switch os.Family {
+	case ftypes.Hummingbird:
+		// Hummingbird OS packages are analyzed for SBOM generation, but there is no vulnerability data for them.
+		log.Warn("Trivy OSS supports SBOM generation for Hummingbird but does not support vulnerability scanning for Hummingbird OS packages")
+	default:
+		log.Warn("Unsupported os", log.String("family", string(os.Family)))
+	}
 	return nil, ErrUnsupportedOS
 }
