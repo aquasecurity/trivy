@@ -60,14 +60,10 @@ func MkdirTemp(dir, pattern string) (string, error) {
 	return os.MkdirTemp(dir, pattern) //nolint: gocritic
 }
 
-// TempDir returns the process-specific temp directory path
-func TempDir() string {
-	tempDir, err := tempDirOnce()
-	if err != nil {
-		log.Debug("Failed to get process-specific temp directory, falling back to system temp", log.Err(err))
-		return os.TempDir() // fallback
-	}
-	return tempDir
+// TempDir returns the process-specific temp directory, creating it on first
+// use, or the error from creating it.
+func TempDir() (string, error) {
+	return tempDirOnce()
 }
 
 // Cleanup removes the entire process-specific temp directory.
