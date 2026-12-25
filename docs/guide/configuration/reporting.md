@@ -592,7 +592,13 @@ $ trivy image --format template --template "@/path/to/template.tpl" golang:1.12-
 
 #### Default Templates
 
-If Trivy is installed using rpm then default templates can be found at `/usr/local/share/trivy/templates`.
+Use the template path for your Trivy installation:
+
+| Installation | Template directory |
+| --- | --- |
+| Extracted release archive | `contrib/` inside the extracted archive |
+| Official Trivy container image | `/contrib/` inside the container |
+| Official DEB or RPM package | `/usr/local/share/trivy/templates/` |
 
 ##### JUnit
 |     Scanner      | Supported |
@@ -632,7 +638,7 @@ Trivy also supports an [ASFF template for reporting findings to AWS Security Hub
 $ trivy image --format template --template "@contrib/html.tpl" -o report.html golang:1.12-alpine
 ```
 
-The following example shows use of default HTML template when Trivy is installed using rpm.
+For a DEB or RPM installation, use the installed HTML template path.
 
 ```
 $ trivy image --format template --template "@/usr/local/share/trivy/templates/html.tpl" -o report.html golang:1.12-alpine
