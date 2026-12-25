@@ -267,11 +267,12 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 	// Iterate direct and transitive dependencies
 	for !queue.IsEmpty() {
 		art := queue.dequeue()
+		key := art.Key()
 
 		// Modules should be handled separately so that they can have independent dependencies.
 		// It means multi-module allows for duplicate dependencies.
 		if art.Module {
-			id := packageID(art.Name(), art.Version.String(), art.RootFilePath)
+			id := packageID(key, art.Version.String(), art.RootFilePath)
 			if uniqModules.Contains(id) {
 				continue
 			}
@@ -290,7 +291,7 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 		}
 
 		// For soft requirements, skip dependency resolution that has already been resolved.
-		if uniqueArt, ok := uniqArtifacts[art.Name()]; ok {
+		if uniqueArt, ok := uniqArtifacts[key]; ok {
 			if !uniqueArt.Version.shouldOverride(art.Version) {
 				continue
 			}
@@ -343,28 +344,19 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 
 		// Offline mode may be missing some fields.
 		if !art.IsEmpty() {
-			// Override the version
-			uniqArtifacts[art.Name()] = artifact{
-				Version:      art.Version,
-				Licenses:     result.artifact.Licenses,
-				Relationship: art.Relationship,
-				Locations:    art.Locations,
-			}
+			art.Licenses = result.artifact.Licenses
+			uniqArtifacts[key] = art
 
-			// save only dependency names
-			// version will be determined later
-			dependsOn := xslices.Map(result.dependencies, func(a artifact) string {
-				return a.Name()
-			})
-			uniqDeps[packageID(art.Name(), art.Version.String(), root.RootFilePath)] = dependsOn
+			// Save dependency keys until their versions have been selected.
+			uniqDeps[key] = xslices.Map(result.dependencies, artifact.Key)
 		}
 	}
 
 	// Convert to []ftypes.Package and []ftypes.Dependency
-	for name, art := range uniqArtifacts {
+	for key, art := range uniqArtifacts {
 		pkg := ftypes.Package{
-			ID:           packageID(name, art.Version.String(), root.RootFilePath),
-			Name:         name,
+			ID:           packageID(key, art.Version.String(), root.RootFilePath),
+			Name:         art.Name(),
 			Version:      art.Version.String(),
 			Licenses:     art.Licenses,
 			Relationship: art.Relationship,
@@ -372,10 +364,10 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 		}
 		pkgs = append(pkgs, pkg)
 
-		// Convert dependency names into dependency IDs
-		dependsOn := lo.FilterMap(uniqDeps[pkg.ID], func(dependOnName string, _ int) (string, bool) {
-			ver := depVersion(dependOnName, uniqArtifacts)
-			return packageID(dependOnName, ver, root.RootFilePath), ver != ""
+		// Convert dependency keys into dependency IDs
+		dependsOn := lo.FilterMap(uniqDeps[key], func(depKey string, _ int) (string, bool) {
+			ver := uniqArtifacts[depKey].Version.String()
+			return packageID(depKey, ver, root.RootFilePath), ver != ""
 		})
 
 		// `mvn` shows modules separately from the root package and does not show module nesting.
@@ -388,7 +380,7 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 		if len(dependsOn) > 0 {
 			deps = append(deps, ftypes.Dependency{
 				ID:        pkg.ID,
-				DependsOn: dependsOn,
+				DependsOn: slices.Compact(dependsOn),
 			})
 		}
 	}
@@ -397,14 +389,6 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 	sort.Sort(deps)
 
 	return pkgs, deps, nil
-}
-
-// depVersion finds dependency in uniqArtifacts and return its version
-func depVersion(depName string, uniqArtifacts map[string]artifact) string {
-	if art, ok := uniqArtifacts[depName]; ok {
-		return art.Version.String()
-	}
-	return ""
 }
 
 func (p *Parser) parseModule(ctx context.Context, currentPath, relativePath string) (artifact, error) {
@@ -572,12 +556,12 @@ func (p *Parser) resolveParent(ctx context.Context, pom *pom, pomRepos []reposit
 	// Merge dependencyManagement with the following priority:
 	// 1. Managed dependencies from this POM
 	// 2. Managed dependencies from parent of this POM
-	pom.content.DependencyManagement.Dependencies.Dependency = p.mergeDependencyManagements(
+	pom.content.DependencyManagement.Dependencies.Dependency = mergeDependencies(
 		pom.content.DependencyManagement.Dependencies.Dependency,
 		parent.content.DependencyManagement.Dependencies.Dependency)
 
 	// Merge dependencies
-	pom.content.Dependencies.Dependency = p.mergeDependencies(
+	pom.content.Dependencies.Dependency = mergeDependencies(
 		pom.content.Dependencies.Dependency,
 		parent.content.Dependencies.Dependency)
 
@@ -586,22 +570,6 @@ func (p *Parser) resolveParent(ctx context.Context, pom *pom, pomRepos []reposit
 	pom.content.Repositories = mergePomRepositories(pom.content.Repositories, parent.content.Repositories)
 
 	return nil
-}
-
-func (p *Parser) mergeDependencyManagements(depManagements ...[]pomDependency) []pomDependency {
-	uniq := set.New[string]()
-	var depManagement []pomDependency
-	// The preceding argument takes precedence.
-	for _, dm := range depManagements {
-		for _, dep := range dm {
-			if uniq.Contains(dep.Name()) {
-				continue
-			}
-			depManagement = append(depManagement, dep)
-			uniq.Append(dep.Name())
-		}
-	}
-	return depManagement
 }
 
 func (p *Parser) parseDependencies(ctx context.Context, deps []pomDependency, props map[string]string, depManagement []pomDependency,
@@ -693,7 +661,7 @@ func (p *Parser) resolveDepManagement(ctx context.Context, props map[string]stri
 			// Evaluate variables and overwrite dependencyManagement
 			result.dependencyManagement[k] = dd.Resolve(newProps, nil, nil)
 		}
-		newDepManagement = p.mergeDependencyManagements(newDepManagement, result.dependencyManagement)
+		newDepManagement = mergeDependencies(newDepManagement, result.dependencyManagement)
 	}
 	return newDepManagement, nil
 }
@@ -702,10 +670,9 @@ func (p *Parser) mergeProperties(child, parent properties) properties {
 	return lo.Assign(parent, child)
 }
 
-func (p *Parser) mergeDependencies(child, parent []pomDependency) []pomDependency {
-	return lo.UniqBy(append(child, parent...), func(d pomDependency) string {
-		return d.Name()
-	})
+// mergeDependencies keeps the first declaration for each Maven dependency key.
+func mergeDependencies(first, second []pomDependency) []pomDependency {
+	return lo.UniqBy(slices.Concat(first, second), pomDependency.Key)
 }
 
 // mergeRepositories merges repositories in order of priority and removes repositories with duplicate IDs.
@@ -1158,8 +1125,8 @@ func parseMavenMetadata(r io.Reader) (*Metadata, error) {
 	return parsed, nil
 }
 
-func packageID(name, version, pomFilePath string) string {
-	gav := dependency.ID(ftypes.Pom, name, version)
+func packageID(key, version, pomFilePath string) string {
+	gav := dependency.ID(ftypes.Pom, key, version)
 	v := map[string]any{
 		"gav":  gav,
 		"path": filepath.ToSlash(pomFilePath),

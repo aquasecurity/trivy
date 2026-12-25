@@ -1,7 +1,7 @@
 package pom
 
 import (
-	"fmt"
+	"cmp"
 	"strings"
 	"sync"
 
@@ -20,11 +20,35 @@ var (
 	})
 )
 
+type artifactCoordinates struct {
+	GroupID    string `xml:"groupId"`
+	ArtifactID string `xml:"artifactId"`
+	Type       string `xml:"type"`
+	Classifier string `xml:"classifier"`
+}
+
+func (c artifactCoordinates) Name() string {
+	return c.GroupID + ":" + c.ArtifactID
+}
+
+// Key identifies a dependency for merging and version selection. Unclassified
+// jars use the existing groupId:artifactId spelling in package IDs.
+func (c artifactCoordinates) Key() string {
+	name := c.Name()
+	typ := cmp.Or(c.Type, "jar")
+	if c.Classifier != "" {
+		return name + ":" + typ + ":" + c.Classifier
+	}
+	if typ != "jar" {
+		return name + ":" + typ
+	}
+	return name
+}
+
 type artifact struct {
-	GroupID    string
-	ArtifactID string
-	Version    version
-	Licenses   []string
+	artifactCoordinates
+	Version  version
+	Licenses []string
 
 	Exclusions set.Set[string]
 
@@ -44,8 +68,10 @@ type artifact struct {
 
 func newArtifact(groupID, artifactID, version string, licenses []string, props map[string]string) artifact {
 	return artifact{
-		GroupID:      evaluateVariable(groupID, props, nil),
-		ArtifactID:   evaluateVariable(artifactID, props, nil),
+		artifactCoordinates: artifactCoordinates{
+			GroupID:    evaluateVariable(groupID, props, nil),
+			ArtifactID: evaluateVariable(artifactID, props, nil),
+		},
 		Version:      newVersion(evaluateVariable(version, props, nil)),
 		Licenses:     licenses,
 		Relationship: ftypes.RelationshipIndirect, // default
@@ -94,12 +120,8 @@ func (a artifact) Inherit(parent artifact) artifact {
 	return a
 }
 
-func (a artifact) Name() string {
-	return fmt.Sprintf("%s:%s", a.GroupID, a.ArtifactID)
-}
-
 func (a artifact) String() string {
-	return fmt.Sprintf("%s:%s", a.Name(), a.Version)
+	return a.Key() + ":" + a.Version.String()
 }
 
 type version struct {
