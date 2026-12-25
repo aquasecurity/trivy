@@ -1,6 +1,7 @@
 package iam
 
 import (
+	"cmp"
 	"testing"
 
 	"github.com/aquasecurity/iamgo"
@@ -12,6 +13,7 @@ import (
 func TestAdapt(t *testing.T) {
 	tests := []struct {
 		name     string
+		filename string // main.yaml if empty
 		source   string
 		expected iam.IAM
 	}{
@@ -172,6 +174,91 @@ Resources:
 			},
 		},
 		{
+			name:     "json template",
+			filename: "main.json",
+			source: `{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "MyPolicy": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "TestPolicy",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "*",
+              "Resource": "*"
+            }
+          ]
+        }
+      }
+    },
+    "MyRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "TestRole",
+        "Policies": [
+          {
+            "PolicyName": "TestRolePolicy",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": ["sts:AssumeRole"]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}`,
+			expected: iam.IAM{
+				Policies: []iam.Policy{
+					{
+						Name: types.StringTest("TestPolicy"),
+						Document: iam.Document{
+							Parsed: iamgo.NewPolicyBuilder().
+								WithVersion("2012-10-17").
+								WithStatement(
+									iamgo.NewStatementBuilder().
+										WithEffect("Allow").
+										WithActions([]string{"*"}).
+										WithResources([]string{"*"}).
+										Build(),
+								).
+								Build(),
+						},
+					},
+				},
+				Roles: []iam.Role{
+					{
+						Name: types.StringTest("TestRole"),
+						Policies: []iam.Policy{
+							{
+								Name: types.StringTest("TestRolePolicy"),
+								Document: iam.Document{
+									Parsed: iamgo.NewPolicyBuilder().
+										WithVersion("2012-10-17").
+										WithStatement(
+											iamgo.NewStatementBuilder().
+												WithEffect("Allow").
+												WithActions([]string{"sts:AssumeRole"}).
+												Build(),
+										).
+										Build(),
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
 			name: "empty",
 			source: `AWSTemplateFormatVersion: 2010-09-09
 Resources:
@@ -183,7 +270,8 @@ Resources:
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			testutil.AdaptAndCompare(t, tt.source, tt.expected, Adapt)
+			filename := cmp.Or(tt.filename, "main.yaml")
+			testutil.AdaptFileAndCompare(t, filename, tt.source, tt.expected, Adapt)
 		})
 	}
 }
