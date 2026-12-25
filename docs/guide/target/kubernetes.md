@@ -131,6 +131,27 @@ Example:
 trivy k8s --report summary --exclude-namespaces dev-system,staging-system
 ```
 
+### Filter Artifacts by Rego Policy
+
+You can exclude specific Kubernetes resources from scanning (both image vulnerability/secret scanning and misconfiguration scanning) using the `--exclude-policy` flag, which takes the path to a Rego file defining an `exclude` rule under `package trivy`:
+
+```rego
+package trivy
+
+import rego.v1
+
+default exclude := false
+
+exclude if {
+  input.kind == "Deployment"
+  input.spec.replicas == 0
+}
+```
+
+```sh
+trivy k8s --report summary --exclude-policy exclude.rego
+```
+
 ## Control Plane and Node Components Vulnerability Scanning
 
 Trivy is capable of discovering Kubernetes control plane (apiserver, controller-manager and etc) and node components(kubelet, kube-proxy and etc), matching them against the [official Kubernetes vulnerability database feed](https://github.com/aquasecurity/vuln-list-k8s), and reporting any vulnerabilities it finds.

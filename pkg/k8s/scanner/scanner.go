@@ -61,8 +61,15 @@ func (s *Scanner) Scan(ctx context.Context, artifactsData []*artifacts.Artifact)
 	// due to an error
 	defer log.InitLogger(s.opts.Debug, false)
 
+	// Distribution detection needs the first node even when the policy excludes it.
+	nodeName := s.findNodeName(artifactsData)
+	artifactsData, err := FilterArtifacts(ctx, artifactsData, s.opts.ExcludePolicy)
+	if err != nil {
+		return report.Report{}, xerrors.Errorf("filter artifacts error: %w", err)
+	}
+
 	if s.opts.Format == types.FormatCycloneDX {
-		kbom, err := s.clusterInfoToReportResources(artifactsData)
+		kbom, err := s.clusterInfoToReportResources(artifactsData, nodeName)
 		if err != nil {
 			return report.Report{}, err
 		}
@@ -133,7 +140,7 @@ func (s *Scanner) Scan(ctx context.Context, artifactsData []*artifacts.Artifact)
 	}
 
 	if s.opts.Scanners.AnyEnabled(types.VulnerabilityScanner) {
-		k8sResource, err := s.scanK8sVulns(ctx, k8sCoreArtifacts)
+		k8sResource, err := s.scanK8sVulns(ctx, k8sCoreArtifacts, nodeName)
 		if err != nil {
 			return report.Report{}, err
 		}
@@ -238,11 +245,8 @@ const (
 	nodeCoreComponents     = "node-core-components"
 )
 
-func (s *Scanner) scanK8sVulns(ctx context.Context, artifactsData []*artifacts.Artifact) ([]report.Resource, error) {
+func (s *Scanner) scanK8sVulns(ctx context.Context, artifactsData []*artifacts.Artifact, nodeName string) ([]report.Resource, error) {
 	var resources []report.Resource
-
-	// Find the first node name to identify cluster type
-	nodeName := s.findNodeName(artifactsData)
 
 	k8sScanner := k8s.NewKubernetesScanner()
 	scanOptions := types.ScanOptions{
@@ -377,7 +381,7 @@ func (s *Scanner) scanK8sVulns(ctx context.Context, artifactsData []*artifacts.A
 
 func (*Scanner) findNodeName(allArtifact []*artifacts.Artifact) string {
 	for _, artifact := range allArtifact {
-		if artifact.Kind != nodeComponents {
+		if artifact == nil || artifact.Kind != nodeComponents {
 			continue
 		}
 		return artifact.Name
@@ -385,12 +389,9 @@ func (*Scanner) findNodeName(allArtifact []*artifacts.Artifact) string {
 	return ""
 }
 
-func (s *Scanner) clusterInfoToReportResources(allArtifact []*artifacts.Artifact) (*core.BOM, error) {
+func (s *Scanner) clusterInfoToReportResources(allArtifact []*artifacts.Artifact, nodeName string) (*core.BOM, error) {
 	var rootComponent *core.Component
 	var coreComponents []*core.Component
-
-	// Find the first node name to identify cluster type
-	nodeName := s.findNodeName(allArtifact)
 
 	kbom := core.NewBOM(core.Options{
 		GenerateBOMRef: true,
