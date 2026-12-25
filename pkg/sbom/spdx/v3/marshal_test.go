@@ -39,7 +39,7 @@ func log4jVulnerability() dtypes.Vulnerability {
 			// Duplicated references are written once
 			"https://logging.apache.org/log4j/2.x/security.html",
 		},
-		// The severities of all the sources are written as annotations
+		// The severities of all the sources are written as properties of the vulnerability
 		VendorSeverity: dtypes.VendorSeverity{
 			vulnerability.NVD: dtypes.SeverityMedium,
 			// The CVSS assessment has the severity calculated from the score, not the severity of the source
@@ -183,6 +183,24 @@ func bomWithAllTypes() *core.BOM {
 		Type:    core.TypeLibrary,
 		Name:    "body-parser",
 		Version: "1.20.1",
+		Properties: core.Properties{
+			{
+				Name:  "PkgType",
+				Value: "npm",
+			},
+			{
+				// A property of another tool keeps its name
+				Name:     "custom:owner",
+				Value:    "team-a",
+				External: true,
+			},
+			{
+				// A property in another namespace gets the namespace instead of the Trivy one
+				Name:      "Owner",
+				Value:     "team-b",
+				Namespace: "example:",
+			},
+		},
 		Files: []core.File{
 			{
 				Path:    "node_modules/shared.js",

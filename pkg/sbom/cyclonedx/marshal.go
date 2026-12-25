@@ -1,7 +1,6 @@
 package cyclonedx
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"net/url"
@@ -33,7 +32,6 @@ const (
 	ToolVendor       = "aquasecurity"
 	ToolName         = "trivy"
 	ToolManufacturer = "Aqua Security Software Ltd."
-	Namespace        = ToolVendor + ":" + ToolName + ":"
 
 	// https://json-schema.org/understanding-json-schema/reference/string.html#dates-and-times
 	timeLayout = "2006-01-02T15:04:05+00:00"
@@ -375,13 +373,8 @@ func (m *Marshaler) normalizeLicense(license string) expression.Expression {
 func (*Marshaler) Properties(properties []core.Property) *[]cdx.Property {
 	cdxProps := make([]cdx.Property, 0, len(properties))
 	for _, property := range properties {
-		namespace := cmp.Or(property.Namespace, Namespace)
-
-		// External property preserves original name, Trivy property gets namespace prefix
-		name := lo.Ternary(property.External, property.Name, namespace+property.Name)
-
 		cdxProps = append(cdxProps, cdx.Property{
-			Name:  name,
+			Name:  property.FullName(),
 			Value: property.Value,
 		})
 	}

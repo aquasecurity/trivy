@@ -38,7 +38,6 @@ const (
 	elementAgent                 = "Agent"
 	elementTool                  = "Tool"
 	elementRelationship          = "Relationship"
-	elementAnnotation            = "Annotation"
 	elementLicenseExpr           = "LicenseExpression"
 	elementLicenseText           = "LicenseText"
 	elementVulnerability         = "Vulnerability"
@@ -160,7 +159,6 @@ type docState struct {
 	licenseExprs    map[string]*v3_0.LicenseExpression
 	licenseTexts    map[string]*v3_0.SimpleLicensingText
 	relationships   map[relationshipKey]*v3_0.Relationship
-	annotations     map[string]*v3_0.Annotation
 	vulnerabilities map[string]*v3_0.Vulnerability // vulnerability ID => vulnerability
 	assessments     map[string]v3_0.AnyElement     // element ID => vulnerability assessment
 }
@@ -177,12 +175,6 @@ type relationshipIDFields struct {
 	To   []string
 }
 
-// annotationIDFields are the fields that identify an annotation; their hash is the local ID of the element.
-type annotationIDFields struct {
-	Subject   string
-	Statement string
-}
-
 func (m *Marshaler) newDocState(ctx context.Context, namespace string) *docState {
 	s := &docState{
 		hasher:          m.hasher,
@@ -195,7 +187,6 @@ func (m *Marshaler) newDocState(ctx context.Context, namespace string) *docState
 		licenseExprs:    make(map[string]*v3_0.LicenseExpression),
 		licenseTexts:    make(map[string]*v3_0.SimpleLicensingText),
 		relationships:   make(map[relationshipKey]*v3_0.Relationship),
-		annotations:     make(map[string]*v3_0.Annotation),
 		vulnerabilities: make(map[string]*v3_0.Vulnerability),
 		assessments:     make(map[string]v3_0.AnyElement),
 	}
@@ -379,7 +370,7 @@ func (s *docState) addComponentPackage(c *core.Component, id string) (*v3_0.Pack
 		digests = append(digests, f.Digests...)
 	}
 	pkg.VerifiedUsing = s.hashes(digests)
-	s.addAnnotations(pkg, c)
+	pkg.Extensions = propertiesExtension(spdx.ComponentProperties(c))
 	s.packages[c.ID().String()] = pkg
 
 	if err := s.addLicenses(pkg, c); err != nil {
@@ -391,21 +382,23 @@ func (s *docState) addComponentPackage(c *core.Component, id string) (*v3_0.Pack
 	return pkg, nil
 }
 
-// addAnnotations adds the properties of the component that are not in other fields as annotations of the package.
-func (s *docState) addAnnotations(pkg *v3_0.Package, c *core.Component) {
-	for _, statement := range spdx.PropertyStatements(c) {
-		s.addAnnotation(pkg, statement)
+// propertiesExtension returns the properties as a CdxPropertiesExtension sorted by name and value,
+// or nil if there are no properties.
+func propertiesExtension(props []core.Property) v3_0.ExtensionList {
+	if len(props) == 0 {
+		return nil
 	}
-}
-
-// addAnnotation adds the annotation with the "Key: Value" statement to the element.
-func (s *docState) addAnnotation(subject v3_0.AnyElement, statement string) {
-	id := s.elementIRI(elementAnnotation, annotationIDFields{Subject: subject.GetID(), Statement: statement})
-	s.annotations[id] = &v3_0.Annotation{
-		ID:        id,
-		Type:      v3_0.AnnotationType_Other,
-		Subject:   subject,
-		Statement: statement,
+	entries := lo.Map(props, func(p core.Property, _ int) v3_0.AnyCdxPropertyEntry {
+		return &v3_0.CdxPropertyEntry{
+			CdxPropName:  p.FullName(),
+			CdxPropValue: p.Value,
+		}
+	})
+	slices.SortFunc(entries, func(a, b v3_0.AnyCdxPropertyEntry) int {
+		return cmp.Or(cmp.Compare(a.GetCdxPropName(), b.GetCdxPropName()), cmp.Compare(a.GetCdxPropValue(), b.GetCdxPropValue()))
+	})
+	return v3_0.ExtensionList{
+		&v3_0.CdxPropertiesExtension{CdxProperties: entries},
 	}
 }
 
@@ -530,7 +523,6 @@ func (s *docState) document(root *core.Component) *v3_0.Document {
 	elements = append(elements, elementsOf(s.files)...)
 	elements = append(elements, elementsOf(s.licenseExprs)...)
 	elements = append(elements, elementsOf(s.licenseTexts)...)
-	elements = append(elements, elementsOf(s.annotations)...)
 	elements = append(elements, elementsOf(s.vulnerabilities)...)
 	elements = append(elements, elementsOf(s.assessments)...)
 
@@ -561,6 +553,9 @@ func (s *docState) document(root *core.Component) *v3_0.Document {
 
 // profiles returns the profiles of the elements in the document.
 // The SBOM and the root package are in the Software profile, so the document always has its elements.
+// The Extension profile of the properties is not declared: in the SPDX 3.0.1 JSON-LD context,
+// the "extension" value of profileConformance expands to the "extension" property, not to the profile
+// (https://github.com/spdx/spdx-3-model/issues/1477), so readers fail or get a wrong value.
 func (s *docState) profiles() []v3_0.ProfileIdentifierType {
 	profiles := []v3_0.ProfileIdentifierType{
 		v3_0.ProfileIdentifierType_Core,
