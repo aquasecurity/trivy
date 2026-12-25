@@ -117,8 +117,6 @@ The package that the root `software_Sbom` or the `SpdxDocument` points to is the
 The type of a component is taken from `software_primaryPurpose`, and an unknown purpose is handled as a library.
 Elements of other profiles, including Security, are ignored.
 
-<!-- Reading properties from the annotations of third-party documents should be considered separately, possibly together with reusing the SPDX IDs of the input SBOM. -->
-
 Reading a document fails if the `@graph` refers to an element that is not in the document, e.g. a license from the SPDX License List by its IRI.
 
 ## SBOM attestation
