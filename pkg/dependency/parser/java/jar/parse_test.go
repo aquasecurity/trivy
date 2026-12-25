@@ -412,6 +412,75 @@ func TestParse(t *testing.T) {
 	}
 }
 
+func TestParseMainManifest(t *testing.T) {
+	const mainManifest = "Manifest-Version: 1.0\n" +
+		"Implementation-Vendor-Id: org.example\n" +
+		"Implementation-Title: main\n" +
+		"Implementation-Version: 1.0.0\n"
+	const nestedManifest = "Manifest-Version: 1.0\n" +
+		"Bundle-SymbolicName: org.example.nested\n" +
+		"Bundle-Name: nested\n" +
+		"Bundle-Version: 9.9.9\n"
+
+	tests := []struct {
+		name  string
+		files [][2]string // zip entries, in archive order
+		want  []ftypes.Package
+	}{
+		{
+			name: "nested manifest after the main one",
+			files: [][2]string{
+				{"META-INF/MANIFEST.MF", mainManifest},
+				{"META-INF/versions/9/OSGI-INF/MANIFEST.MF", nestedManifest},
+			},
+			want: []ftypes.Package{{Name: "org.example:main", Version: "1.0.0", FilePath: "main.jar"}},
+		},
+		{
+			name: "nested manifest before the main one",
+			files: [][2]string{
+				{"META-INF/versions/9/OSGI-INF/MANIFEST.MF", nestedManifest},
+				{"META-INF/MANIFEST.MF", mainManifest},
+			},
+			want: []ftypes.Package{{Name: "org.example:main", Version: "1.0.0", FilePath: "main.jar"}},
+		},
+		{
+			name: "main manifest in another letter case",
+			files: [][2]string{
+				{"meta-inf/manifest.mf", mainManifest},
+			},
+			want: []ftypes.Package{{Name: "org.example:main", Version: "1.0.0", FilePath: "main.jar"}},
+		},
+		{
+			name: "only a nested manifest",
+			files: [][2]string{
+				{"META-INF/versions/9/OSGI-INF/MANIFEST.MF", nestedManifest},
+			},
+			want: nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			zw := zip.NewWriter(&buf)
+			for _, f := range tt.files {
+				w, err := zw.Create(f[0])
+				require.NoError(t, err)
+				_, err = w.Write([]byte(f[1]))
+				require.NoError(t, err)
+			}
+			require.NoError(t, zw.Close())
+
+			r := bytes.NewReader(buf.Bytes())
+			p := jar.NewParser(nil, jar.WithFilePath("main.jar"), jar.WithOffline(true), jar.WithSize(r.Size()))
+
+			got, _, err := p.Parse(t.Context(), r)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
 func TestParsePluginLicenseNames(t *testing.T) {
 	tests := []struct {
 		name     string
