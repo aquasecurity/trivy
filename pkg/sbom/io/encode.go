@@ -139,6 +139,16 @@ func (e *Encoder) rootComponent(r types.Report) (*core.Component, error) {
 		root.Type = core.TypeFilesystem
 	}
 
+	if r.BOM != nil {
+		if c := r.BOM.Root(); c != nil && c.PkgIdentifier.PURL != nil {
+			root.Type = c.Type
+			root.Name = c.Name
+			root.Group = c.Group
+			root.Version = c.Version
+			root.PkgIdentifier.PURL = c.PkgIdentifier.PURL
+		}
+	}
+
 	if r.Metadata.Size != 0 {
 		props = append(props, core.Property{
 			Name:  core.PropertySize,
