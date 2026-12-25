@@ -284,6 +284,34 @@ func TestSealSecurity_Match(t *testing.T) {
 			pkgVer:  "3.0.23-sp1",
 			want:    library.NoMatch,
 		},
+		{
+			name:    "cargo non-seal package without version suffix",
+			eco:     ecosystem.Cargo,
+			pkgName: "jsonwebtoken",
+			pkgVer:  "9.3.1",
+			want:    library.NoMatch,
+		},
+		{
+			name:    "cargo seal package with no-prefix name and version suffix",
+			eco:     ecosystem.Cargo,
+			pkgName: "jsonwebtoken",
+			pkgVer:  "9.3.1-sp1",
+			want:    library.Candidate,
+		},
+		{
+			name:    "cargo seal package with private version suffix",
+			eco:     ecosystem.Cargo,
+			pkgName: "jsonwebtoken",
+			pkgVer:  "9.3.1-sp1p1",
+			want:    library.Candidate,
+		},
+		{
+			name:    "cargo package with maven-style +spN suffix is not matched",
+			eco:     ecosystem.Cargo,
+			pkgName: "jsonwebtoken",
+			pkgVer:  "9.3.1+sp1",
+			want:    library.NoMatch,
+		},
 		// Unsupported ecosystem
 		{
 			name:    "erlang package is not supported",
