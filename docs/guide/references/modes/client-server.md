@@ -29,6 +29,8 @@ $ trivy server --listen localhost:8080
 2019-12-12T15:17:56.707+0200    INFO    Listening localhost:8080...
 ```
 
+Set `--log-format json` to emit server logs as one JSON object per line on stderr. The default format is text. You can also set `TRIVY_LOG_FORMAT=json` or `log-format: json` in `trivy.yaml`.
+
 If you want to accept a connection from outside, you have to specify `0.0.0.0` or your ip address, not `localhost`.
 
 ```
