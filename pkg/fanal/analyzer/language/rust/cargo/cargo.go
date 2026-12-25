@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -36,7 +35,7 @@ func init() {
 	analyzer.RegisterPostAnalyzer(analyzer.TypeCargo, newCargoAnalyzer)
 }
 
-const version = 2
+const version = 3
 
 var requiredFiles = []string{
 	types.CargoLock,
@@ -147,7 +146,7 @@ func (a cargoAnalyzer) removeDevDependencies(fsys fs.FS, dir string, app *types.
 			}
 
 			// Without a version constraint (git/path), pick the candidate from Cargo.lock
-			if dep.Constraint == "" && !lockDeps.Contains(pkg.ID) {
+			if dep.Constraint == "" && !resolvedFor(dep.Owner, pkg.ID, root, pkgIDs, lockDeps) {
 				continue
 			}
 
@@ -235,12 +234,13 @@ type Dependencies map[string]any
 type cargoDependency struct {
 	Name       string
 	Constraint string
+	Owner      string // ID of the root or workspace package that declares the dependency
 }
 
 // parseRootCargoTOML parses top-level Cargo.toml and returns dependencies.
 // It also parses workspace members and their dependencies.
-func (a cargoAnalyzer) parseRootCargoTOML(fsys fs.FS, filePath string) (string, []string, map[string]cargoDependency, error) {
-	rootPkg, dependencies, members, rootWorkspaceVersion, err := a.parseCargoTOML(fsys, filePath, "")
+func (a cargoAnalyzer) parseRootCargoTOML(fsys fs.FS, filePath string) (string, []string, []cargoDependency, error) {
+	rootPkg, deps, members, rootWorkspaceVersion, err := a.parseCargoTOML(fsys, filePath, "")
 	if err != nil {
 		return "", nil, nil, xerrors.Errorf("unable to parse %s: %w", filePath, err)
 	}
@@ -272,19 +272,27 @@ func (a cargoAnalyzer) parseRootCargoTOML(fsys fs.FS, filePath string) (string, 
 			}
 			workspaces = append(workspaces, memberPkg)
 
-			// Member dependencies shouldn't overwrite dependencies from root cargo.toml file
-			maps.Copy(memberDeps, dependencies)
-			dependencies = memberDeps
+			// Members can depend on different versions of the same crate
+			deps = append(deps, memberDeps...)
 		}
 	}
 
-	deps := make(map[string]cargoDependency)
+	return rootPkg, workspaces, deps, nil
+}
+
+// appendCargoDependencies appends dependencies from a Cargo.toml table as package names and version constraints.
+func appendCargoDependencies(deps []cargoDependency, owner string, dependencies Dependencies) []cargoDependency {
 	for name, value := range dependencies {
 		switch ver := value.(type) {
 		case string:
 			// e.g. regex = "1.5"
-			deps[name] = cargoDependency{Name: name, Constraint: ver}
+			deps = append(deps, cargoDependency{Name: name, Constraint: ver, Owner: owner})
 		case map[string]any:
+			// e.g. regex = { workspace = true }
+			// Inherited dependencies are already taken from [workspace.dependencies] of the root Cargo.toml.
+			if inherited, _ := ver["workspace"].(bool); inherited {
+				continue
+			}
 			// e.g. serde = { version = "1.0", features = ["derive"] }
 			// or tantivy-fst = { git = "..." } / local = { path = "..." } without a version
 			constraint, _ := ver["version"].(string)
@@ -294,11 +302,20 @@ func (a cargoAnalyzer) parseRootCargoTOML(fsys fs.FS, filePath string) (string, 
 			if !ok {
 				pkgName = name
 			}
-			deps[name] = cargoDependency{Name: pkgName, Constraint: constraint}
+			deps = append(deps, cargoDependency{Name: pkgName, Constraint: constraint, Owner: owner})
 		}
 	}
+	return deps
+}
 
-	return rootPkg, workspaces, deps, nil
+// resolvedFor checks whether the package is resolved in Cargo.lock as a dependency of the owner package.
+// Root dependencies also include [workspace.dependencies] used by members,
+// so dependencies of the root and all workspace packages are checked for them.
+func resolvedFor(owner, pkgID, root string, pkgIDs map[string]types.Package, lockDeps set.Set[string]) bool {
+	if ownerPkg, ok := pkgIDs[owner]; ok && owner != root {
+		return slices.Contains(ownerPkg.DependsOn, pkgID)
+	}
+	return lockDeps.Contains(pkgID)
 }
 
 func (a cargoAnalyzer) walkIndirectDependencies(pkg types.Package, pkgIDs, deps map[string]types.Package) {
@@ -347,7 +364,7 @@ func (a cargoAnalyzer) matchVersion(currentVersion, constraint string) (bool, er
 	return c.Check(ver), nil
 }
 
-func (a cargoAnalyzer) parseCargoTOML(fsys fs.FS, filePath, workspaceVersion string) (string, Dependencies, []string, string, error) {
+func (a cargoAnalyzer) parseCargoTOML(fsys fs.FS, filePath, workspaceVersion string) (string, []cargoDependency, []string, string, error) {
 	// Parse Cargo.toml
 	f, err := fsys.Open(filePath)
 	if err != nil {
@@ -357,10 +374,6 @@ func (a cargoAnalyzer) parseCargoTOML(fsys fs.FS, filePath, workspaceVersion str
 
 	var tomlFile cargoToml
 	var pkgVersion string
-	// There are cases when toml file doesn't include `Dependencies` field (then map will be nil).
-	// e.g. when only `workspace.Dependencies` are used
-	// declare `dependencies` to avoid panic
-	dependencies := Dependencies{}
 	if _, err = toml.NewDecoder(f).Decode(&tomlFile); err != nil {
 		return "", nil, nil, "", xerrors.Errorf("toml decode error: %w", err)
 	}
@@ -391,17 +404,19 @@ func (a cargoAnalyzer) parseCargoTOML(fsys fs.FS, filePath, workspaceVersion str
 
 	pkgID := a.packageID(tomlFile, pkgVersion)
 
-	maps.Copy(dependencies, tomlFile.Dependencies)
+	// Declarations are not deduplicated: the same crate can be declared in several tables with different versions,
+	// e.g. in [dependencies] and [target.'cfg(windows)'.dependencies].
+	deps := appendCargoDependencies(nil, pkgID, tomlFile.Dependencies)
 
 	// https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#platform-specific-dependencies
 	for _, target := range tomlFile.Target {
-		maps.Copy(dependencies, target["dependencies"])
+		deps = appendCargoDependencies(deps, pkgID, target["dependencies"])
 	}
 
 	// https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#inheriting-a-dependency-from-a-workspace
-	maps.Copy(dependencies, tomlFile.Workspace.Dependencies)
+	deps = appendCargoDependencies(deps, pkgID, tomlFile.Workspace.Dependencies)
 	// https://doc.rust-lang.org/cargo/reference/workspaces.html#the-members-and-exclude-fields
-	return pkgID, dependencies, tomlFile.Workspace.Members, workspaceVersion, nil
+	return pkgID, deps, tomlFile.Workspace.Members, workspaceVersion, nil
 }
 
 // packageID builds PackageID by Package name and version.
