@@ -68,6 +68,36 @@ func TestParser_Parse(t *testing.T) {
 			},
 		},
 		{
+			// "my_jason" is declared as `{:my_jason, "~> 1.4", hex: :jason}`,
+			// so the package on Hex is "jason".
+			name:      "dependency with a different package name",
+			inputFile: "testdata/alias.mix.lock",
+			want: []ftypes.Package{
+				{
+					ID:      "jason@1.4.4",
+					Name:    "jason",
+					Version: "1.4.4",
+					Locations: []ftypes.Location{
+						{
+							StartLine: 2,
+							EndLine:   2,
+						},
+					},
+				},
+				{
+					ID:      "plug@1.16.1",
+					Name:    "plug",
+					Version: "1.16.1",
+					Locations: []ftypes.Location{
+						{
+							StartLine: 3,
+							EndLine:   3,
+						},
+					},
+				},
+			},
+		},
+		{
 			name:      "empty",
 			inputFile: "testdata/empty.mix.lock",
 			want:      nil,
