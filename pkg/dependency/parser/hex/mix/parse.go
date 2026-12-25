@@ -59,6 +59,16 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 			}
 			continue
 		}
+		// The lock key is the dependency name used in mix.exs. It differs from the
+		// package name on Hex when the dependency is declared with the `:hex` option,
+		// e.g. `{:my_jason, "~> 1.4", hex: :jason}` is locked as
+		// `"my_jason": {:hex, :jason, "1.4.4", ...}`. Use the package name, which is
+		// what advisories and PURLs refer to.
+		if ss[0] == "{:hex" {
+			if pkgName := strings.Trim(strings.TrimPrefix(ss[1], ":"), `"`); pkgName != "" {
+				name = pkgName
+			}
+		}
 		version := strings.Trim(ss[2], `"`)
 		pkgs = append(pkgs, ftypes.Package{
 			ID:      dependency.ID(ftypes.Hex, name, version),
