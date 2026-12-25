@@ -193,16 +193,18 @@ func ParseSourceInfo(sourceInfo string) (name, version string) {
 	return name, version
 }
 
+// ComponentProperties returns the properties of the component that are not in other fields.
+func ComponentProperties(c *core.Component) []core.Property {
+	return lo.Filter(c.Properties, func(p core.Property, _ int) bool {
+		return !slices.Contains(duplicateProperties, p.Name) && p.Value != ""
+	})
+}
+
 // PropertyStatements returns the properties that are not in other fields as "Key: Value" statements.
 func PropertyStatements(c *core.Component) []string {
-	var statements []string
-	for _, p := range c.Properties {
-		// Add properties that are not in other fields.
-		if !slices.Contains(duplicateProperties, p.Name) && p.Value != "" {
-			statements = append(statements, fmt.Sprintf("%s: %s", p.Name, p.Value))
-		}
-	}
-	return statements
+	return lo.Map(ComponentProperties(c), func(p core.Property, _ int) string {
+		return fmt.Sprintf("%s: %s", p.Name, p.Value)
+	})
 }
 
 // OtherLicense is a license that is not included in the SPDX license list.

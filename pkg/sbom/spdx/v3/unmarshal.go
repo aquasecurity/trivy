@@ -2,7 +2,6 @@ package v3
 
 import (
 	"bytes"
-	"strings"
 
 	"github.com/package-url/packageurl-go"
 	"github.com/spdx/tools-golang/json"
@@ -44,8 +43,6 @@ func (s *SPDX) unmarshal(doc *v3_0.Document) error {
 		return xerrors.Errorf("element parse error: %w", err)
 	}
 
-	s.parseAnnotations(doc, components)
-
 	// The properties are sorted when a component is added to the BOM.
 	for _, component := range components {
 		s.BOM.AddComponent(component)
@@ -80,25 +77,16 @@ func (s *SPDX) parseElements(doc *v3_0.Document) (map[string]*core.Component, ma
 	return components, files, nil
 }
 
-// parseAnnotations adds the statements of the annotations as properties of the components.
-// Trivy stores properties in annotations.
-func (s *SPDX) parseAnnotations(doc *v3_0.Document, components map[string]*core.Component) {
-	for _, e := range doc.Elements {
-		annotation, ok := e.(*v3_0.Annotation)
-		if !ok || annotation.Subject == nil {
-			continue
-		}
-		component, ok := components[annotation.Subject.GetID()]
-		if !ok {
-			continue
-		}
-		if k, v, ok := strings.Cut(annotation.Statement, ": "); ok {
-			component.Properties = append(component.Properties, core.Property{
-				Name:  k,
-				Value: v,
-			})
+// parseProperties returns the properties of the CdxPropertiesExtension extensions.
+// A property with the "aquasecurity:trivy:" prefix is a Trivy property, any other property is external.
+func parseProperties(extensions v3_0.ExtensionList) []core.Property {
+	var props []core.Property
+	for _, ext := range extensions.CdxPropertiesExtensions() {
+		for _, entry := range ext.GetCdxProperties() {
+			props = append(props, core.ParseProperty(entry.GetCdxPropName(), entry.GetCdxPropValue()))
 		}
 	}
+	return props
 }
 
 // parseRelationships adds the licenses and the files to the components and builds the dependency graph.
@@ -166,6 +154,7 @@ func (s *SPDX) parsePackage(pkg *v3_0.Package) (*core.Component, error) {
 		PkgIdentifier: ftypes.PkgIdentifier{
 			SPDXID: pkg.ID,
 		},
+		Properties: parseProperties(pkg.Extensions),
 	}
 
 	// PURL

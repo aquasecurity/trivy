@@ -353,6 +353,13 @@
     "name" : "Apache Log4j API",
     "creationInfo" : "_:creationInfo_0"
   }, {
+    "spdxId" : "http://spdx.org/documents/examplemaven-0.0.1-specv3/SPDXRef-annotation0",
+    "type" : "Annotation",
+    "annotationType" : "other",
+    "subject" : "http://spdx.org/documents/examplemaven-0.0.1-specv3/SPDXRef-gnrtd16",
+    "statement" : "PkgID: This package was manually reviewed",
+    "creationInfo" : "_:creationInfo_0"
+  }, {
     "spdxId" : "http://spdx.org/documents/examplemaven-0.0.1-specv3/SPDXRef-gnrtd21",
     "type" : "software_Package",
     "software_packageUrl" : "pkg:maven/org.slf4j/slf4j-api@1.7.36",
@@ -363,6 +370,21 @@
     "software_homePage" : "http://www.slf4j.org",
     "description" : "The slf4j API",
     "name" : "SLF4J API Module",
+    "extension" : [ {
+      "type" : "extension_CdxPropertiesExtension",
+      "extension_cdxProperty" : [ {
+        "type" : "extension_CdxPropertyEntry",
+        "extension_cdxPropName" : "custom:owner",
+        "extension_cdxPropValue" : "team-a"
+      } ]
+    }, {
+      "type" : "extension_CdxPropertiesExtension",
+      "extension_cdxProperty" : [ {
+        "type" : "extension_CdxPropertyEntry",
+        "extension_cdxPropName" : "aquasecurity:trivy:FilePath",
+        "extension_cdxPropValue" : "lib/slf4j-api-1.7.36.jar"
+      } ]
+    } ],
     "creationInfo" : "_:creationInfo_0"
   }, {
     "spdxId" : "http://spdx.org/documents/examplemaven-0.0.1-specv3/SPDXRef-gnrtd25",
