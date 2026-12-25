@@ -10582,7 +10582,7 @@ The <code>spdx</code> and <code>spdx-json</code> formats remain SPDX 2.3.</p>
 <p>The output is a JSON-LD document with the SPDX 3.0.1 context and a flat <code>@graph</code> of elements.
 It contains the packages, files, relationships, licenses, checksums and package URLs, as the SPDX 2.3 output does.
 The <code>spdxId</code> of an element is <code>http://trivy.dev/&lt;target type&gt;/&lt;target name&gt;-&lt;hash&gt;#&lt;element ID&gt;</code>, e.g. <code>http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Package-652652be8b6dd1b9</code>.
-The hash is calculated from the packages, the relationships and the Trivy version, so scanning the same target with the same content gives the same IDs, and a different content gives different IDs.
+The hash is calculated from the packages, the relationships, the vulnerabilities detected in the packages and the Trivy version, so scanning the same target with the same content gives the same IDs, and a different content gives different IDs.
 The characters that are not allowed in an IRI, such as spaces, <code>#</code> and <code>?</code> in the name of the target, are percent-encoded.
 The element IDs of the packages and files are the SPDX 2.3 IDs without the <code>SPDXRef-</code> prefix, so the elements of both documents can be matched.</p>
 <details>
@@ -10622,13 +10622,34 @@ The element IDs of the packages and files are the SPDX 2.3 IDs without the <code
 <p>The component type is in <code>software_primaryPurpose</code>.
 The properties that Trivy adds to the components are <code>Annotation</code> elements with the <code>Key: Value</code> statement.
 The <code>@graph</code> is sorted by <code>spdxId</code>, so the output of the same scan is stable.</p>
+<p>If you want to include vulnerabilities, you can enable vulnerability scanning via <code>--scanners vuln</code>.</p>
+<div class="highlight"><pre><span></span><code>$ trivy image --scanners vuln --format spdx3-json --output result.spdx3.json alpine:3.15
+</code></pre></div>
+<p>Every detected vulnerability is a <code>security_Vulnerability</code> element, and the document declares the <code>security</code> profile.
+A vulnerability detected in several packages is one element.
+The element has the vulnerability ID in <code>name</code> and <code>externalIdentifier</code> (<code>cve</code> for CVE IDs, <code>securityOther</code> for others), the title in <code>summary</code>, the description, the published and modified times, and the references in <code>externalRef</code>: the primary URL is <code>securityAdvisory</code>, the other references are <code>securityOther</code>.
+Every package with vulnerabilities has a <code>hasAssociatedVulnerability</code> relationship to them.
+The CVSS scores of a vulnerability are <code>security_CvssV2VulnAssessmentRelationship</code>, <code>security_CvssV3VulnAssessmentRelationship</code> and <code>security_CvssV4VulnAssessmentRelationship</code> elements, one per source and CVSS version.
+Each of them is a <code>hasAssessmentFor</code> relationship from the vulnerability to the packages where it is detected, and the source of the score is an <code>Organization</code> in <code>suppliedBy</code>.
+The <code>severity</code> of a CVSS v3 or v4 assessment is the qualitative rating of the score, as SPDX 3.0 defines it, so it can differ from the severity of the source.
+CVSS v2 assessments have no severity in SPDX 3.0.
+The severities of all the sources are <code>VendorSeverity: &lt;source&gt;:&lt;severity&gt;</code> annotations of the vulnerability.
+The status of a vulnerability in a package is a VEX assessment from the vulnerability to the package, and the source of the vulnerability data is an <code>Organization</code> in <code>suppliedBy</code>:</p>
+<ul>
+<li>A vulnerability that the vendor is still investigating is a <code>security_VexUnderInvestigationVulnAssessmentRelationship</code> with the <code>underInvestigationFor</code> relationship type.</li>
+<li>Any other vulnerability is a <code>security_VexAffectedVulnAssessmentRelationship</code> with the <code>affects</code> relationship type.
+  Its <code>actionStatement</code> tells how to fix the vulnerability: <code>Upgrade &lt;package&gt; to version &lt;fixed version&gt;</code> when there is a fixed version, otherwise the status of the vulnerability, e.g. <code>The vendor will not fix this vulnerability</code>.</li>
+</ul>
+<p>The VEX assessments come from matching the package versions against the vulnerability data, not from an analysis of whether the vulnerability is exploitable.</p>
 <p>The following limitations apply:</p>
 <ul>
-<li>Vulnerabilities are not written yet.</li>
+<li>The severity that Trivy selects for a vulnerability is not written, only the severities of the sources.</li>
+<li>Suppressed vulnerabilities are not written yet.</li>
 <li>The dependencies are written as <code>dependsOn</code> relationships without a scope.
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.</li>
 <li>If the scanned SBOM has no root component, e.g. an SPDX 2.3 document without a <code>DESCRIBES</code> relationship, the <code>software_Sbom</code> has no <code>rootElement</code>.
   SPDX 3.0.1 requires a <code>rootElement</code> in a collection with elements, but Trivy doesn't pick a root that the input doesn't state.</li>
+<li>The vulnerabilities in an SPDX 3.0 document are not read: when Trivy scans the document, it ignores the elements of the Security profile and detects the vulnerabilities in the packages again.</li>
 </ul>
 <p>See <a href="../../target/sbom/#spdx-30">SPDX 3.0 input</a> for the sources that Trivy reads SPDX 3.0 from, including attestations.</p>
 <h3 id="package-digests">Package Digests<a class="headerlink" href="#package-digests" title="Permanent link">&para;</a></h3>
