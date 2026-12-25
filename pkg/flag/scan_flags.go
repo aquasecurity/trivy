@@ -240,6 +240,9 @@ func (f *ScanFlagGroup) ToOptions(opts *Options) error {
 	}
 
 	parallel := f.Parallel.Value()
+	if parallel < 0 {
+		return xerrors.New("'--parallel' must be 0 or greater")
+	}
 	if f.Parallel != nil && parallel == 0 {
 		log.Info("Set '--parallel' to the number of CPUs", log.Int("parallel", runtime.NumCPU()))
 		parallel = runtime.NumCPU()
