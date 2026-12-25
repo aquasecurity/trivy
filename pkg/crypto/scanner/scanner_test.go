@@ -45,6 +45,10 @@ func withID(asset ftypes.CryptoAsset) ftypes.CryptoAsset {
 }
 
 func certificate(filePath, signatureOID string, notAfter time.Time) ftypes.CryptoAsset {
+	return signedCertificate(filePath, algorithmDescriptor(signatureOID, ""), notAfter)
+}
+
+func signedCertificate(filePath string, signature ftypes.CryptoDescriptor, notAfter time.Time) ftypes.CryptoAsset {
 	return withID(ftypes.CryptoAsset{
 		CryptoAssetInfo: ftypes.CryptoAssetInfo{
 			Kind: ftypes.CryptoKindCertificate,
@@ -60,7 +64,7 @@ func certificate(filePath, signatureOID string, notAfter time.Time) ftypes.Crypt
 			},
 			Relationships: []ftypes.CryptoRelationship{{
 				Type:         ftypes.CryptoRelationshipSignedWith,
-				RelatedAsset: algorithmDescriptor(signatureOID, ""),
+				RelatedAsset: signature,
 			}},
 		},
 		FilePath: filePath,
@@ -238,6 +242,27 @@ func TestScan(t *testing.T) {
 			want: []types.CryptoFinding{
 				brokenHashFinding(certificate("cert.pem", "1.2.840.113549.1.1.4", valid), "RSA-PKCS1-1.5-MD5", "1.2.840.113549.1.1.4"),
 			},
+		},
+		{
+			name: "RSA-PSS with SHA-1",
+			assets: []ftypes.CryptoAsset{
+				signedCertificate("cert.pem", algorithmDescriptor(oidRSASSAPSS, "hash=SHA-1,mgf1-hash=SHA-1,salt-length=20"), valid),
+			},
+			want: []types.CryptoFinding{
+				sha1Finding(
+					signedCertificate("cert.pem", algorithmDescriptor(oidRSASSAPSS, "hash=SHA-1,mgf1-hash=SHA-1,salt-length=20"), valid),
+					"RSA-PSS-SHA-1-MGF1-20", oidRSASSAPSS),
+			},
+		},
+		{
+			name: "RSA-PSS with SHA-256 and MGF1 with SHA-1",
+			assets: []ftypes.CryptoAsset{
+				signedCertificate("cert.pem", algorithmDescriptor(oidRSASSAPSS, "hash=SHA-256,mgf1-hash=SHA-1,salt-length=32"), valid),
+			},
+		},
+		{
+			name:   "RSA-PSS without parameters",
+			assets: []ftypes.CryptoAsset{certificate("cert.pem", oidRSASSAPSS, valid)},
 		},
 		{
 			name:   "SHA-256 signature",

@@ -63,11 +63,12 @@ const (
 	encryptionFormatRFC1423
 )
 
-// certificate is a parsed certificate together with the OID of the algorithm it is signed
-// with, which crypto/x509 reports as an enumeration that does not carry it.
+// certificate is a parsed certificate together with the decoded identifier of the algorithm
+// it is signed with, which crypto/x509 reports as an enumeration that carries neither its OID
+// nor its parameters.
 type certificate struct {
 	*stdx509.Certificate
-	signatureOID string
+	signatureAlgorithm pkix.AlgorithmIdentifier
 }
 
 // object carries the material of a parsed cryptographic object from parsing to description.
@@ -925,8 +926,8 @@ func certificateObject(der []byte) (object, error) {
 	return object{
 		kind: objectCertificate,
 		certificate: certificate{
-			Certificate:  parsed,
-			signatureOID: signature.Algorithm.String(),
+			Certificate:        parsed,
+			signatureAlgorithm: signature,
 		},
 	}, nil
 }
