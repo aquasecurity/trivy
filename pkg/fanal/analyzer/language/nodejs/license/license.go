@@ -90,7 +90,7 @@ func IsLicenseRefToFile(maybeLicenses []string) (bool, string) {
 	var licenseFileName string
 	if strings.HasPrefix(maybeLicenses[0], "LicenseRef-") {
 		// LicenseRef-<filename>
-		licenseFileName = strings.Split(maybeLicenses[0], "-")[1]
+		licenseFileName = strings.TrimPrefix(maybeLicenses[0], "LicenseRef-")
 	} else if strings.HasPrefix(maybeLicenses[0], "SEE LICENSE IN ") {
 		// SEE LICENSE IN <filename>
 		parts := strings.Split(maybeLicenses[0], " ")
