@@ -47,6 +47,8 @@ func log4jVulnerability() dtypes.Vulnerability {
 			// The source without CVSS
 			vulnerability.Debian: dtypes.SeverityLow,
 			vulnerability.GHSA:   dtypes.SeverityMedium,
+			// The unknown severity is skipped
+			vulnerability.OSV: dtypes.Severity(99),
 		},
 		CVSS: dtypes.VendorCVSS{
 			vulnerability.NVD: {

@@ -1784,6 +1784,23 @@ The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDX
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "musl@1.2.2-r7",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "musl",
       "software_packageUrl": "pkg:apk/alpine/musl@1.2.2-r7?arch=x86_64&distro=3.15.0",
       "software_packageVersion": "1.2.2-r7",
@@ -1800,6 +1817,7 @@ The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDX
 
 The component type is in `software_primaryPurpose`.
 The properties that Trivy adds to the components and that no other SPDX field holds are entries of an `extension_CdxPropertiesExtension` in `extension` of the package, and their names have the `aquasecurity:trivy:` prefix.
+Other properties, e.g. from the scanned SBOM, keep their names.
 When Trivy reads an SPDX 3.0 document, it reads the properties only from these extensions and ignores `Annotation` elements.
 The `@graph` is sorted by `spdxId`, so the output of the same scan is stable.
 
@@ -1817,7 +1835,7 @@ The CVSS scores of a vulnerability are `security_CvssV2VulnAssessmentRelationshi
 Each of them is a `hasAssessmentFor` relationship from the vulnerability to the packages where it is detected, and the source of the score is an `Organization` in `suppliedBy`.
 The `severity` of a CVSS v3 or v4 assessment is the qualitative rating of the score, as SPDX 3.0 defines it, so it can differ from the severity of the source.
 CVSS v2 assessments have no severity in SPDX 3.0.
-The severities of all the sources are `aquasecurity:trivy:VendorSeverity:<source>` properties in the extension of the vulnerability.
+The severities of all the sources are `aquasecurity:trivy:VendorSeverity:<source>` properties in the extension of the vulnerability, and the value is the severity, e.g. `MEDIUM`.
 The status of a vulnerability in a package is a VEX assessment from the vulnerability to the package, and the source of the vulnerability data is an `Organization` in `suppliedBy`:
 
 - A vulnerability that the vendor is still investigating is a `security_VexUnderInvestigationVulnAssessmentRelationship` with the `underInvestigationFor` relationship type.

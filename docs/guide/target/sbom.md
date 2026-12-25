@@ -112,11 +112,12 @@ Trivy also reads SPDX 3.0 [attestations](#sbom-attestation): in-toto attestation
 Trivy takes the packages, their package URLs, checksums, files, licenses, `contains` and `dependsOn` relationships and the properties in `extension_CdxPropertiesExtension` extensions of the packages.
 A property with the `aquasecurity:trivy:` prefix is a Trivy property, and other properties are kept as external ones.
 `Annotation` elements are ignored.
-<!-- Reading properties from the annotations of third-party documents should be considered separately, possibly together with reusing the SPDX IDs of the input SBOM. -->
 Only the declared licenses written as `simplelicensing_LicenseExpression` are read; concluded licenses, licenses of the ExpandedLicensing profile, `NONE` and `NOASSERTION` are skipped.
 The package that the root `software_Sbom` or the `SpdxDocument` points to is the root component.
 The type of a component is taken from `software_primaryPurpose`, and an unknown purpose is handled as a library.
 Elements of other profiles, including Security, are ignored.
+
+<!-- Reading properties from the annotations of third-party documents should be considered separately, possibly together with reusing the SPDX IDs of the input SBOM. -->
 
 Reading a document fails if the `@graph` refers to an element that is not in the document, e.g. a license from the SPDX License List by its IRI.
 

@@ -555,7 +555,7 @@ func (s *docState) document(root *core.Component) *v3_0.Document {
 // The SBOM and the root package are in the Software profile, so the document always has its elements.
 // The Extension profile of the properties is not declared: in the SPDX 3.0.1 JSON-LD context,
 // the "extension" value of profileConformance expands to the "extension" property, not to the profile
-// (https://github.com/spdx/spdx-3-model/issues/1477), so readers fail or get a wrong value.
+// (https://github.com/spdx/spdx-3-model/issues/1477), so JSON-LD processors get a wrong value and tools-golang fails.
 func (s *docState) profiles() []v3_0.ProfileIdentifierType {
 	profiles := []v3_0.ProfileIdentifierType{
 		v3_0.ProfileIdentifierType_Core,
