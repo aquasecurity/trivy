@@ -57,7 +57,7 @@ VEX Repositories (config: /home/username/.trivy/vex/repository.yaml)
 #### Custom Repositories
 
 If you want to trust VEX documents published by other organizations or use your own VEX repository, you can specify a custom repository that complies with [the VEX Repository Specification][vex-repo].
-You can add a custom repository as below:
+Add the following entry under the `repositories` key:
 
 ```yaml
 - name: custom
@@ -97,10 +97,13 @@ The priority of VEX repositories is determined by their order in the configurati
 You can add repositories with higher priority than the default or even remove the default VEX Hub.
 
 ```yaml
-- name: repo1
-  url: https://example.com/repo1
-- name: repo2
-  url: https://example.com/repo2
+repositories:
+  - name: repo1
+    url: https://example.com/repo1
+    enabled: true
+  - name: repo2
+    url: https://example.com/repo2
+    enabled: true
 ```
 
 In this configuration, when Trivy detects a vulnerability in a package, it generates a PURL for that package and searches for matching VEX documents in the configured repositories.
