@@ -75,6 +75,37 @@ func Test_adaptNetworks(t *testing.T) {
 							},
 						},
 					},
+					Firewalls: []compute.Firewall{
+						{
+							Name: iacTypes.StringTest("my-firewall-rule"),
+							IngressRules: []compute.IngressRule{
+								{
+									FirewallRule: compute.FirewallRule{
+										IsAllow:  iacTypes.BoolTest(true),
+										Protocol: iacTypes.StringTest("icmp"),
+										Enforced: iacTypes.BoolTest(true),
+										Ports: []common.PortRange{
+											{
+												Start: iacTypes.IntTest(80),
+												End:   iacTypes.IntTest(80),
+											},
+											{
+												Start: iacTypes.IntTest(8080),
+												End:   iacTypes.IntTest(8080),
+											},
+											{
+												Start: iacTypes.IntTest(9090),
+												End:   iacTypes.IntTest(9095),
+											},
+										},
+									},
+									SourceRanges: []iacTypes.StringValue{
+										iacTypes.StringTest("1.2.3.4/32"),
+									},
+								},
+							},
+						},
+					},
 					Subnetworks: []compute.SubNetwork{
 						{
 							Name:           iacTypes.StringTest("test-subnetwork"),
@@ -102,7 +133,8 @@ func Test_adaptNetworks(t *testing.T) {
 `,
 			expected: []compute.Network{
 				{
-					Firewall: &compute.Firewall{},
+					Firewall:  &compute.Firewall{},
+					Firewalls: []compute.Firewall{{}},
 					Subnetworks: []compute.SubNetwork{
 						{
 							Purpose: iacTypes.StringTest("REGIONAL_MANAGED_PROXY"),
@@ -166,6 +198,27 @@ func Test_adaptNetworks(t *testing.T) {
 							},
 						},
 					},
+					Firewalls: []compute.Firewall{
+						{
+							IngressRules: []compute.IngressRule{
+								{
+									FirewallRule: compute.FirewallRule{
+										Enforced: iacTypes.BoolTest(true),
+										IsAllow:  iacTypes.BoolTest(true),
+										Protocol: iacTypes.StringTest("tcp"),
+										Ports: []common.PortRange{
+											{
+												End: iacTypes.IntTest(65535),
+											},
+										},
+									},
+									SourceRanges: []iacTypes.StringValue{
+										iacTypes.StringTest("1.2.3.4/32"),
+									},
+								},
+							},
+						},
+					},
 				},
 			},
 		},
@@ -204,6 +257,63 @@ func Test_adaptNetworks(t *testing.T) {
 									iacTypes.StringTest("1.2.3.4/32"),
 								},
 							},
+						},
+					},
+					Firewalls: []compute.Firewall{
+						{
+							IngressRules: []compute.IngressRule{
+								{
+									FirewallRule: compute.FirewallRule{
+										Enforced: iacTypes.BoolTest(true),
+										IsAllow:  iacTypes.BoolTest(true),
+										Protocol: iacTypes.StringTest("tcp"),
+										Ports: []common.PortRange{
+											{
+												Start: iacTypes.IntTest(111),
+												End:   iacTypes.IntTest(111),
+											},
+											{
+												Start: iacTypes.IntTest(343),
+												End:   iacTypes.IntTest(343),
+											},
+										},
+									},
+									SourceRanges: []iacTypes.StringValue{
+										iacTypes.StringTest("1.2.3.4/32"),
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "several firewalls on the same network",
+			terraform: `resource "google_compute_network" "example" {
+}
+
+resource "google_compute_firewall" "first" {
+  name    = "first"
+  network = google_compute_network.example.name
+}
+
+resource "google_compute_firewall" "second" {
+  name    = "second"
+  network = google_compute_network.example.id
+}
+`,
+			expected: []compute.Network{
+				{
+					Firewall: &compute.Firewall{
+						Name: iacTypes.StringTest("second"),
+					},
+					Firewalls: []compute.Firewall{
+						{
+							Name: iacTypes.StringTest("first"),
+						},
+						{
+							Name: iacTypes.StringTest("second"),
 						},
 					},
 				},

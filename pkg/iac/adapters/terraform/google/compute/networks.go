@@ -82,6 +82,7 @@ func adaptNetworks(modules terraform.Modules) (networks []compute.Network) {
 			if nwblock, err := modules.GetReferencedBlock(nwAttr, firewallBlock); err == nil {
 				if network, ok := networkMap[nwblock.ID()]; ok {
 					network.Firewall = &firewall
+					network.Firewalls = append(network.Firewalls, firewall)
 					networkMap[nwblock.ID()] = network
 					continue
 				}
@@ -94,6 +95,7 @@ func adaptNetworks(modules terraform.Modules) (networks []compute.Network) {
 			Subnetworks: nil,
 		}
 		placeholder.Firewall = &firewall
+		placeholder.Firewalls = append(placeholder.Firewalls, firewall)
 		networks = append(networks, placeholder)
 	}
 
