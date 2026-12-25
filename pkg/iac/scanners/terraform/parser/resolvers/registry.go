@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -171,24 +172,24 @@ func (r *registryResolver) Resolve(ctx context.Context, target fs.FS, opt Option
 }
 
 func getPrivateRegistryTokenFromEnvVars(hostname string) (string, error) {
-	asciiHostname, err := idna.ToASCII(hostname)
-	if err != nil {
-		return "", fmt.Errorf("could not convert hostname %s to a punycode encoded ASCII string so cannot find token for this registry", hostname)
+	// Prefer the canonical hostname and retain support for existing mixed-case variable names.
+	for _, host := range slices.Compact([]string{strings.ToLower(hostname), hostname}) {
+		asciiHost, err := idna.ToASCII(host)
+		if err != nil {
+			return "", fmt.Errorf("could not convert hostname %s to a punycode encoded ASCII string so cannot find token for this registry", hostname)
+		}
+
+		envVar := "TF_TOKEN_" + strings.ReplaceAll(asciiHost, ".", "_")
+		if token := os.Getenv(envVar); token != "" {
+			return token, nil
+		}
+		// Dashes in the hostname can optionally be converted to double underscores.
+		if token := os.Getenv(strings.ReplaceAll(envVar, "-", "__")); token != "" {
+			return token, nil
+		}
 	}
 
-	envVar := fmt.Sprintf("TF_TOKEN_%s", strings.ReplaceAll(asciiHostname, ".", "_"))
-	token := os.Getenv(envVar)
-
-	// Dashes in the hostname can optionally be converted to double underscores
-	if token == "" {
-		envVar = strings.ReplaceAll(envVar, "-", "__")
-		token = os.Getenv(envVar)
-	}
-
-	if token == "" {
-		return "", fmt.Errorf("no token was found for the registry at %s", hostname)
-	}
-	return token, nil
+	return "", fmt.Errorf("no token was found for the registry at %s", hostname)
 }
 
 func resolveVersion(input string, versions moduleVersions) (string, error) {

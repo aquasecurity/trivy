@@ -177,5 +177,5 @@ func isExternalRepo(u *url.URL) bool {
 		return false
 	}
 	h := u.Hostname()
-	return h != "localhost" && h != "127.0.0.1" && h != "::1"
+	return !strings.EqualFold(h, "localhost") && h != "127.0.0.1" && h != "::1"
 }

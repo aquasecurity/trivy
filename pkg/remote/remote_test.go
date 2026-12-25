@@ -60,6 +60,30 @@ func encode(user, pass string) string {
 	return base64.StdEncoding.EncodeToString([]byte(delimited))
 }
 
+func TestRegistryMirrorsMixedCase(t *testing.T) {
+	ref, err := name.ParseReference("Registry.Example:5000/project/image:MixedTag")
+	require.NoError(t, err)
+
+	options := types.RegistryOptions{RegistryMirrors: map[string][]string{
+		"registry.example:5000": {"mirror.example"},
+		"registry.example:5001": {"other.example"},
+	}}
+	mirrors, err := registryMirrors(ref, options)
+	require.NoError(t, err)
+	require.Len(t, mirrors, 1)
+	require.Equal(t, "mirror.example/project/image:MixedTag", mirrors[0].Name())
+
+	options.RegistryMirrors["REGISTRY.EXAMPLE:5000"] = []string{"other.example"}
+	_, err = registryMirrors(ref, options)
+	require.ErrorContains(t, err, "multiple mirror entries match registry")
+
+	options.RegistryMirrors["Registry.Example:5000"] = []string{"exact.example"}
+	mirrors, err = registryMirrors(ref, options)
+	require.NoError(t, err)
+	require.Len(t, mirrors, 1)
+	require.Equal(t, "exact.example/project/image:MixedTag", mirrors[0].Name())
+}
+
 func TestGet(t *testing.T) {
 	tr := setupPrivateRegistry(t)
 	defer tr.Close()

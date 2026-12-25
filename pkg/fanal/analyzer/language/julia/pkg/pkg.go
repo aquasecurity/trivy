@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/BurntSushi/toml"
 	"github.com/samber/lo"
@@ -26,7 +27,7 @@ func init() {
 	analyzer.RegisterPostAnalyzer(analyzer.TypeJulia, newJuliaAnalyzer)
 }
 
-const version = 1
+const version = 2
 
 var requiredFiles = []string{
 	types.JuliaManifest,
@@ -153,8 +154,8 @@ func walkDependencies(directDeps map[string]string, allPackages types.Packages, 
 	// Identify direct dependencies
 	// Everything in `directDeps` is assumed to be direct
 	visited := make(map[string]types.Package)
-	for _, uuid := range directDeps {
-		if pkg, ok := pkgsByID[uuid]; ok {
+	for _, id := range directDeps {
+		if pkg, ok := pkgsByID[strings.ToLower(id)]; ok {
 			pkg.Relationship = types.RelationshipDirect
 			pkg.Indirect = false
 			pkg.Dev = dev

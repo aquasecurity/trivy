@@ -32,6 +32,16 @@ func Test_getPrivateRegistryTokenFromEnvVars_ConvertsSiteNameToEnvVar(t *testing
 			tokenName: "TF_TOKEN_registry_example_com",
 		},
 		{
+			name:      "matches a canonical variable for a mixed-case hostname",
+			siteName:  "Registry.Example.Com",
+			tokenName: "TF_TOKEN_registry_example_com",
+		},
+		{
+			name:      "accepts an existing mixed-case variable",
+			siteName:  "Legacy.Example.Com",
+			tokenName: "TF_TOKEN_Legacy_Example_Com",
+		},
+		{
 			name:      "allows dashes in hostname to be dashes",
 			siteName:  "my-registry.example.com",
 			tokenName: "TF_TOKEN_my-registry_example_com",
@@ -48,7 +58,7 @@ func Test_getPrivateRegistryTokenFromEnvVars_ConvertsSiteNameToEnvVar(t *testing
 		},
 		{
 			name:      "handles punycode with dash to underscore conversion",
-			siteName:  "café.fr",
+			siteName:  "CAFÉ.FR",
 			tokenName: "TF_TOKEN_xn____caf__dma_fr",
 		},
 	}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"sort"
+	"strings"
 
 	"github.com/BurntSushi/toml"
 	"github.com/samber/lo"
@@ -75,7 +76,7 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 	for name, manifestDeps := range man.Dependencies {
 		for _, manifestDep := range manifestDeps {
 			version := depVersion(manifestDep.Version, man.JuliaVersion)
-			pkgID := manifestDep.UUID
+			pkgID := strings.ToLower(manifestDep.UUID)
 			pkg := ftypes.Package{
 				ID:      pkgID,
 				Name:    name,
@@ -147,7 +148,7 @@ func decodeDependency(man *primitiveManifest, dep primitiveDependency, metadata 
 			if len(primDep) > 1 {
 				return primitiveDependency{}, xerrors.Errorf("Dependency %q has invalid format (parsed multiple deps): %s", depName, primDep)
 			}
-			possibleUuids = append(possibleUuids, primDep[0].UUID)
+			possibleUuids = append(possibleUuids, strings.ToLower(primDep[0].UUID))
 		}
 		sort.Strings(possibleUuids)
 		dep.DependsOn = possibleUuids
@@ -160,7 +161,9 @@ func decodeDependency(man *primitiveManifest, dep primitiveDependency, metadata 
 	var possibleDepsMap map[string]string
 	err = metadata.PrimitiveDecode(dep.Dependencies, &possibleDepsMap)
 	if err == nil {
-		possibleUuids := lo.Values(possibleDepsMap)
+		possibleUuids := lo.Map(lo.Values(possibleDepsMap), func(id string, _ int) string {
+			return strings.ToLower(id)
+		})
 		sort.Strings(possibleUuids)
 		dep.DependsOn = possibleUuids
 		return dep, nil
