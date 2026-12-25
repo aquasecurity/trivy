@@ -1,0 +1,7 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "dependencies": {
+    "lodash-old": "npm:lodash@4.17.15"
+  }
+}
