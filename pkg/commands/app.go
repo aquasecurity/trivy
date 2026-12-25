@@ -649,11 +649,7 @@ func NewClientCommand(globalFlags *flag.GlobalFlagGroup) *cobra.Command {
 }
 
 func NewServerCommand(globalFlags *flag.GlobalFlagGroup) *cobra.Command {
-	// The Java DB is not needed for the server mode
 	dbFlagGroup := flag.NewDBFlagGroup()
-	dbFlagGroup.DownloadJavaDBOnly = nil // disable '--download-java-db-only'
-	dbFlagGroup.SkipJavaDBUpdate = nil   // disable '--skip-java-db-update'
-	dbFlagGroup.JavaDBRepositories = nil // disable '--java-db-repository'
 
 	serverFlags := flag.Flags{
 		globalFlags,

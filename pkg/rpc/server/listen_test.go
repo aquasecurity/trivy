@@ -173,7 +173,7 @@ func TestServer_newServeMux(t *testing.T) {
 			require.NoError(t, err)
 			defer func() { _ = c.Close() }()
 
-			s := NewServer("", "", "", tt.args.token, tt.args.tokenHeader, "", nil, ftypes.RegistryOptions{})
+			s := NewServer("", "", "", tt.args.token, tt.args.tokenHeader, "", nil, nil, ftypes.RegistryOptions{})
 			ts := httptest.NewServer(s.NewServeMux(t.Context(), c, dbUpdateWg, requestWg))
 			defer ts.Close()
 
@@ -204,7 +204,7 @@ func Test_VersionEndpoint(t *testing.T) {
 	require.NoError(t, err)
 	defer func() { _ = c.Close() }()
 
-	s := NewServer("", "", "testdata/testcache", "", "", "", nil, ftypes.RegistryOptions{})
+	s := NewServer("", "", "testdata/testcache", "", "", "", nil, nil, ftypes.RegistryOptions{})
 	ts := httptest.NewServer(s.NewServeMux(t.Context(), c, dbUpdateWg, requestWg))
 	defer ts.Close()
 
@@ -217,7 +217,7 @@ func Test_VersionEndpoint(t *testing.T) {
 	var versionInfo types.VersionInfo
 	require.NoError(t, json.NewDecoder(resp.Body).Decode(&versionInfo))
 
-	// Server mode excludes JavaDB and CheckBundle as they are managed on the client side
+	// Server manages JavaDB, so only VulnerabilityDB and CheckBundle are excluded.
 	expected := types.VersionInfo{
 		Version: "dev",
 		VulnerabilityDB: &metadata.Metadata{
@@ -226,6 +226,13 @@ func Test_VersionEndpoint(t *testing.T) {
 			UpdatedAt:    time.Date(2023, 7, 20, 12, 11, 37, 696263932, time.UTC),
 			DownloadedAt: time.Date(2023, 7, 25, 7, 1, 41, 239158000, time.UTC),
 		},
+		JavaDB: &metadata.Metadata{
+			Version:      1,
+			NextUpdate:   time.Date(2023, 7, 28, 1, 3, 52, 169192565, time.UTC),
+			UpdatedAt:    time.Date(2023, 7, 25, 1, 3, 52, 169192765, time.UTC),
+			DownloadedAt: time.Date(2023, 7, 25, 9, 37, 48, 906152000, time.UTC),
+		},
+		CheckBundle: nil,
 	}
 	assert.Equal(t, expected, versionInfo)
 }
