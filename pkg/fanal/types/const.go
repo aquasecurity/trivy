@@ -117,6 +117,7 @@ const (
 	PyLock         LangType = "pylock"
 	CondaPkg       LangType = "conda-pkg"
 	CondaEnv       LangType = "conda-environment"
+	CondaLock      LangType = "conda-lock"
 	PythonPkg      LangType = "python-pkg"
 	NodePkg        LangType = "node-pkg"
 	Yarn           LangType = "yarn"
@@ -241,8 +242,10 @@ const (
 
 	MixLock = "mix.lock"
 
-	CondaEnvYaml = "environment.yaml"
-	CondaEnvYml  = "environment.yml"
+	CondaEnvYaml  = "environment.yaml"
+	CondaEnvYml   = "environment.yml"
+	CondaLockYaml = "conda-lock.yaml"
+	CondaLockYml  = "conda-lock.yml"
 
 	JuliaProject  = "Project.toml"
 	JuliaManifest = "Manifest.toml"
