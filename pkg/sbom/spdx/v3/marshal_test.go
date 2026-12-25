@@ -14,6 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	dtypes "github.com/aquasecurity/trivy-db/pkg/types"
+	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/vulnerability"
 	"github.com/aquasecurity/trivy/pkg/clock"
 	"github.com/aquasecurity/trivy/pkg/digest"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
@@ -25,6 +27,47 @@ import (
 	"github.com/aquasecurity/trivy/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/uuid"
 )
+
+// log4jVulnerability returns the details of the vulnerability that is detected in several packages.
+func log4jVulnerability() dtypes.Vulnerability {
+	return dtypes.Vulnerability{
+		Title:       "log4j-core: remote code execution",
+		Description: "Apache Log4j2 allows RCE via JDBC Appender.",
+		References: []string{
+			"https://avd.aquasec.com/nvd/cve-2021-44832",
+			"https://logging.apache.org/log4j/2.x/security.html",
+			// Duplicated references are written once
+			"https://logging.apache.org/log4j/2.x/security.html",
+		},
+		// The severities of all the sources are written as annotations
+		VendorSeverity: dtypes.VendorSeverity{
+			vulnerability.NVD: dtypes.SeverityMedium,
+			// The CVSS assessment has the severity calculated from the score, not the severity of the source
+			vulnerability.RedHat: dtypes.SeverityLow,
+			// The source without CVSS
+			vulnerability.Debian: dtypes.SeverityLow,
+			vulnerability.GHSA:   dtypes.SeverityMedium,
+		},
+		CVSS: dtypes.VendorCVSS{
+			vulnerability.NVD: {
+				V2Vector: "AV:N/AC:M/Au:S/C:C/I:C/A:C",
+				V2Score:  8.5,
+				V3Vector: "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:H",
+				V3Score:  6.6,
+			},
+			vulnerability.RedHat: {
+				V3Vector: "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:H",
+				V3Score:  6.6,
+			},
+			// The CVSS without a score is not written
+			vulnerability.GHSA: {
+				V3Vector: "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:H/I:H/A:H",
+			},
+		},
+		PublishedDate:    new(time.Date(2021, 12, 28, 20, 15, 7, 123, time.UTC)),
+		LastModifiedDate: new(time.Date(2023, 11, 7, 3, 39, 0, 0, time.UTC)),
+	}
+}
 
 // bomWithoutRoot returns a BOM that has components but no root component,
 // e.g. an SPDX SBOM without a DESCRIBES relationship from SPDXRef-DOCUMENT.
@@ -309,11 +352,79 @@ func TestMarshaler_Marshal(t *testing.T) {
 								Name:    "org.apache.logging.log4j:log4j-core",
 								Version: "2.17.0",
 								Identifier: ftypes.PkgIdentifier{
+									UID: "7a5f9c2e8b1d4036",
 									PURL: &packageurl.PackageURL{
 										Type:      packageurl.TypeMaven,
 										Namespace: "org.apache.logging.log4j",
 										Name:      "log4j-core",
 										Version:   "2.17.0",
+									},
+								},
+							},
+							{
+								Name:    "org.apache.logging.log4j:log4j-api",
+								Version: "2.17.0",
+								Identifier: ftypes.PkgIdentifier{
+									UID: "c31e6b09d4a8f725",
+									PURL: &packageurl.PackageURL{
+										Type:      packageurl.TypeMaven,
+										Namespace: "org.apache.logging.log4j",
+										Name:      "log4j-api",
+										Version:   "2.17.0",
+									},
+								},
+							},
+						},
+						Vulnerabilities: []types.DetectedVulnerability{
+							{
+								VulnerabilityID:  "CVE-2021-44832",
+								PkgName:          "org.apache.logging.log4j:log4j-core",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "7a5f9c2e8b1d4036"},
+								InstalledVersion: "2.17.0",
+								FixedVersion:     "2.3.2, 2.12.4, 2.17.1",
+								Status:           dtypes.StatusFixed,
+								PrimaryURL:       "https://avd.aquasec.com/nvd/cve-2021-44832",
+								Vulnerability:    log4jVulnerability(),
+								// The data source is the supplier of the VEX assessment
+								DataSource: &dtypes.DataSource{
+									ID:   vulnerability.GHSA,
+									Name: "GitHub Security Advisory Maven",
+									URL:  "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven",
+								},
+							},
+							{
+								// The vulnerability detected in several packages is one element
+								VulnerabilityID:  "CVE-2021-44832",
+								PkgName:          "org.apache.logging.log4j:log4j-api",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "c31e6b09d4a8f725"},
+								InstalledVersion: "2.17.0",
+								FixedVersion:     "2.17.1",
+								PrimaryURL:       "https://avd.aquasec.com/nvd/cve-2021-44832",
+								Vulnerability:    log4jVulnerability(),
+							},
+							{
+								// A vulnerability without details
+								VulnerabilityID:  "CVE-2021-45105",
+								PkgName:          "org.apache.logging.log4j:log4j-core",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "7a5f9c2e8b1d4036"},
+								InstalledVersion: "2.17.0",
+								Status:           dtypes.StatusWillNotFix,
+							},
+							{
+								// Not a CVE
+								VulnerabilityID:  "GHSA-8489-44mv-ggj8",
+								PkgName:          "org.apache.logging.log4j:log4j-api",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "c31e6b09d4a8f725"},
+								InstalledVersion: "2.17.0",
+								Status:           dtypes.StatusUnderInvestigation,
+								PrimaryURL:       "https://github.com/advisories/GHSA-8489-44mv-ggj8",
+								Title:            "Improper Input Validation and Injection in Apache Log4j2",
+								CVSS: dtypes.VendorCVSS{
+									vulnerability.GHSA: {
+										V3Vector:  "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+										V3Score:   8.1,
+										V40Vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+										V40Score:  9.3,
 									},
 								},
 							},

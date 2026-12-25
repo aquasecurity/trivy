@@ -1759,7 +1759,7 @@ $ trivy image --format spdx3-json --output result.spdx3.json alpine:3.15
 The output is a JSON-LD document with the SPDX 3.0.1 context and a flat `@graph` of elements.
 It contains the packages, files, relationships, licenses, checksums and package URLs, as the SPDX 2.3 output does.
 The `spdxId` of an element is `http://trivy.dev/<target type>/<target name>-<hash>#<element ID>`, e.g. `http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Package-652652be8b6dd1b9`.
-The hash is calculated from the packages, the relationships and the Trivy version, so scanning the same target with the same content gives the same IDs, and a different content gives different IDs.
+The hash is calculated from the packages, the relationships, the vulnerabilities detected in the packages and the Trivy version, so scanning the same target with the same content gives the same IDs, and a different content gives different IDs.
 The characters that are not allowed in an IRI, such as spaces, `#` and `?` in the name of the target, are percent-encoded.
 The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDXRef-` prefix, so the elements of both documents can be matched.
 
@@ -1802,13 +1802,38 @@ The component type is in `software_primaryPurpose`.
 The properties that Trivy adds to the components are `Annotation` elements with the `Key: Value` statement.
 The `@graph` is sorted by `spdxId`, so the output of the same scan is stable.
 
+If you want to include vulnerabilities, you can enable vulnerability scanning via `--scanners vuln`.
+
+```
+$ trivy image --scanners vuln --format spdx3-json --output result.spdx3.json alpine:3.15
+```
+
+Every detected vulnerability is a `security_Vulnerability` element, and the document declares the `security` profile.
+A vulnerability detected in several packages is one element.
+The element has the vulnerability ID in `name` and `externalIdentifier` (`cve` for CVE IDs, `securityOther` for others), the title in `summary`, the description, the published and modified times, and the references in `externalRef`: the primary URL is `securityAdvisory`, the other references are `securityOther`.
+Every package with vulnerabilities has a `hasAssociatedVulnerability` relationship to them.
+The CVSS scores of a vulnerability are `security_CvssV2VulnAssessmentRelationship`, `security_CvssV3VulnAssessmentRelationship` and `security_CvssV4VulnAssessmentRelationship` elements, one per source and CVSS version.
+Each of them is a `hasAssessmentFor` relationship from the vulnerability to the packages where it is detected, and the source of the score is an `Organization` in `suppliedBy`.
+The `severity` of a CVSS v3 or v4 assessment is the qualitative rating of the score, as SPDX 3.0 defines it, so it can differ from the severity of the source.
+CVSS v2 assessments have no severity in SPDX 3.0.
+The severities of all the sources are `VendorSeverity: <source>:<severity>` annotations of the vulnerability.
+The status of a vulnerability in a package is a VEX assessment from the vulnerability to the package, and the source of the vulnerability data is an `Organization` in `suppliedBy`:
+
+- A vulnerability that the vendor is still investigating is a `security_VexUnderInvestigationVulnAssessmentRelationship` with the `underInvestigationFor` relationship type.
+- Any other vulnerability is a `security_VexAffectedVulnAssessmentRelationship` with the `affects` relationship type.
+  Its `actionStatement` tells how to fix the vulnerability: `Upgrade <package> to version <fixed version>` when there is a fixed version, otherwise the status of the vulnerability, e.g. `The vendor will not fix this vulnerability`.
+
+The VEX assessments come from matching the package versions against the vulnerability data, not from an analysis of whether the vulnerability is exploitable.
+
 The following limitations apply:
 
-- Vulnerabilities are not written yet.
+- The severity that Trivy selects for a vulnerability is not written, only the severities of the sources.
+- Suppressed vulnerabilities are not written yet.
 - The dependencies are written as `dependsOn` relationships without a scope.
   Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
 - If the scanned SBOM has no root component, e.g. an SPDX 2.3 document without a `DESCRIBES` relationship, the `software_Sbom` has no `rootElement`.
   SPDX 3.0.1 requires a `rootElement` in a collection with elements, but Trivy doesn't pick a root that the input doesn't state.
+- The vulnerabilities in an SPDX 3.0 document are not read: when Trivy scans the document, it ignores the elements of the Security profile and detects the vulnerabilities in the packages again.
 
 See [SPDX 3.0 input](../target/sbom.md#spdx-30) for the sources that Trivy reads SPDX 3.0 from, including attestations.
 
