@@ -1,5 +1,52 @@
 # Changelog
 
+## [0.78.0](https://github.com/aquasecurity/trivy/compare/v0.77.0...v0.78.0) (2026-12-25)
+
+
+### Features
+
+* **amazon:** add support for Amazon Linux 2027 ([#11724](https://github.com/aquasecurity/trivy/issues/11724)) ([7856e21](https://github.com/aquasecurity/trivy/commit/7856e2171f9101dd565c5569f465ad95038d0d85))
+* **crypto:** add check for certificates signed with MD2, MD4 or MD5 ([#11543](https://github.com/aquasecurity/trivy/issues/11543)) ([ddea349](https://github.com/aquasecurity/trivy/commit/ddea349055d66f181bbbd458585745fccf856460))
+* **crypto:** add X25519 and X448 to the algorithm catalog ([#11914](https://github.com/aquasecurity/trivy/issues/11914)) ([207ada7](https://github.com/aquasecurity/trivy/commit/207ada7fabf5373de4ac2cae62d7de09d7afc7ad))
+* **crypto:** describe DSA private keys ([#11916](https://github.com/aquasecurity/trivy/issues/11916)) ([ec07ddd](https://github.com/aquasecurity/trivy/commit/ec07ddd21cbee1b5f1b0ff8ce028669d79660ac4))
+* **crypto:** describe Ed448 and X448 private keys ([#11888](https://github.com/aquasecurity/trivy/issues/11888)) ([eaad780](https://github.com/aquasecurity/trivy/commit/eaad780a3b29864024526743a1cabdaa5a1b91fb))
+* **crypto:** describe ML-KEM and SLH-DSA keys and signature algorithms ([#11635](https://github.com/aquasecurity/trivy/issues/11635)) ([f6c5b0d](https://github.com/aquasecurity/trivy/commit/f6c5b0d9716193d3477e80be808eede14452281f))
+* **crypto:** describe ML-KEM, SLH-DSA and ML-DSA private keys in PKCS[#8](https://github.com/aquasecurity/trivy/issues/8) ([#11886](https://github.com/aquasecurity/trivy/issues/11886)) ([2461497](https://github.com/aquasecurity/trivy/commit/24614970b4908d582dcdd2a9c636047418573e1d))
+* **crypto:** describe RSA-PSS private keys in PKCS[#8](https://github.com/aquasecurity/trivy/issues/8) ([#11651](https://github.com/aquasecurity/trivy/issues/11651)) ([f7ad61f](https://github.com/aquasecurity/trivy/commit/f7ad61fa89fa4d1bebcd4471e813e6a572bb0ec9))
+* **crypto:** describe RSA-PSS public keys and signature algorithm ([#11570](https://github.com/aquasecurity/trivy/issues/11570)) ([e673057](https://github.com/aquasecurity/trivy/commit/e673057ffb9284a5ec31ebe12036ea69b8ce6ec6))
+* **crypto:** describe X25519 private keys ([#11913](https://github.com/aquasecurity/trivy/issues/11913)) ([cad0835](https://github.com/aquasecurity/trivy/commit/cad0835b15600ae29551561b1a32386b457299f4))
+* **misconf:** read version of azurerm_postgresql_flexible_server ([#11781](https://github.com/aquasecurity/trivy/issues/11781)) ([1346f75](https://github.com/aquasecurity/trivy/commit/1346f752bb6944b1be20e25422579be41a7e1f1d))
+* **sbom:** read SPDX 3.0 attestations ([#11887](https://github.com/aquasecurity/trivy/issues/11887)) ([86cdabe](https://github.com/aquasecurity/trivy/commit/86cdabeeda6557ee0625c6ed80e7ca87d67df2a3))
+* **sbom:** support SPDX 3.0 ([#11846](https://github.com/aquasecurity/trivy/issues/11846)) ([efa177a](https://github.com/aquasecurity/trivy/commit/efa177ad2ccfb54498b2649f67455d2e81b5dd14))
+* **sbom:** write vulnerabilities to SPDX 3.0 ([#11892](https://github.com/aquasecurity/trivy/issues/11892)) ([b2f6600](https://github.com/aquasecurity/trivy/commit/b2f6600b80d2763e67901dc84b5a028efc8f6d65))
+* **seal:** detect NuGet and Composer packages ([#11923](https://github.com/aquasecurity/trivy/issues/11923)) ([8f46048](https://github.com/aquasecurity/trivy/commit/8f46048fddc915403c8bfd37acb4b36290d60ed1))
+
+
+### Bug Fixes
+
+* **alpine:** fall back to the binary version for apk packages without an origin ([#12011](https://github.com/aquasecurity/trivy/issues/12011)) ([f698ead](https://github.com/aquasecurity/trivy/commit/f698ead619065499739c2ee71d6dd648e958ff37))
+* **amazon:** don't skip official packages with an unrecognized vendor ([#11774](https://github.com/aquasecurity/trivy/issues/11774)) ([775a5e4](https://github.com/aquasecurity/trivy/commit/775a5e4b4ce7cf30904ef7fda1ad0701be15d868))
+* **arm:** read database firewall rules from child and top-level resources ([#11664](https://github.com/aquasecurity/trivy/issues/11664)) ([bf10001](https://github.com/aquasecurity/trivy/commit/bf100010f98ef58e75f5657cf9b36ee74fbd0841))
+* **cloudformation:** allow '=' in parameter values ([#11516](https://github.com/aquasecurity/trivy/issues/11516)) ([4fb9fc1](https://github.com/aquasecurity/trivy/commit/4fb9fc17a2974dd576d428d3fde045a6b181543a))
+* **cloudformation:** keep Fn::Split unresolved when inputs are not strings ([#11924](https://github.com/aquasecurity/trivy/issues/11924)) ([f1ddfdf](https://github.com/aquasecurity/trivy/commit/f1ddfdf15c50553b467951b9e1828ba232e6d8eb))
+* **echo:** retain upstream advisories for Echo packages ([#11652](https://github.com/aquasecurity/trivy/issues/11652)) ([947ecbc](https://github.com/aquasecurity/trivy/commit/947ecbc53287dc7d5d6ae68674bee2a409bab3b3))
+* **misconf:** accept numeric cpu and memory in ECS container definitions ([#11804](https://github.com/aquasecurity/trivy/issues/11804)) ([6e9f177](https://github.com/aquasecurity/trivy/commit/6e9f1773c2204ba911895383f928b65580cd7f2c))
+* **misconf:** adapt ip_endpoints_config of google_container_cluster ([#11769](https://github.com/aquasecurity/trivy/issues/11769)) ([439b7ee](https://github.com/aquasecurity/trivy/commit/439b7ee50ead114f6f14cd5b6704c313e0be2f31))
+* **misconf:** resolve Terraform file paths from the root module directory ([#11820](https://github.com/aquasecurity/trivy/issues/11820)) ([4670659](https://github.com/aquasecurity/trivy/commit/4670659fafa2770aa1b3d27e06b10cd4b3f175e9))
+* **misconf:** support templatefile in Terraform ([#11802](https://github.com/aquasecurity/trivy/issues/11802)) ([ad5e976](https://github.com/aquasecurity/trivy/commit/ad5e976ec4472948596b3fbc86a2603282e284c3))
+* pass the size to free() in WASM modules to stop a memory leak ([#11901](https://github.com/aquasecurity/trivy/issues/11901)) ([0cb44f2](https://github.com/aquasecurity/trivy/commit/0cb44f24eb14681cef9b9ad0fcfd97b5127b1591))
+* **python:** parse tab-separated requirements in requirements.txt ([#11975](https://github.com/aquasecurity/trivy/issues/11975)) ([443544b](https://github.com/aquasecurity/trivy/commit/443544b89715742aa3a33bdc31187982e67731e6))
+* **python:** resolve uv dependencies by version when a package is locked in several versions ([#11314](https://github.com/aquasecurity/trivy/issues/11314)) ([02c2308](https://github.com/aquasecurity/trivy/commit/02c2308a21eeabe54f913486e3977db9e3969d67))
+* **rapidfort:** expand dpkg rf-marker coverage for debian rebuilds ([#11645](https://github.com/aquasecurity/trivy/issues/11645)) ([568ebeb](https://github.com/aquasecurity/trivy/commit/568ebeb9094c910e0e80c329c5756434f248a97a))
+* **sbom:** associate vulnerabilities with SPDX components on rescan ([#11989](https://github.com/aquasecurity/trivy/issues/11989)) ([d785f24](https://github.com/aquasecurity/trivy/commit/d785f24e0435cabed890ad0393eb8dcc123832f4))
+* **sbom:** prefix SPDX IDs of all component types with the type ([#11906](https://github.com/aquasecurity/trivy/issues/11906)) ([63cbf30](https://github.com/aquasecurity/trivy/commit/63cbf3049f1ffd039311a8305dbcd03359b1b257))
+* **sbom:** skip NOASSERTION and empty licenses in SPDX input ([#11904](https://github.com/aquasecurity/trivy/issues/11904)) ([cf414f6](https://github.com/aquasecurity/trivy/commit/cf414f6edde77224a74aa5ed2864fcf78dea4d3f))
+
+
+### Performance Improvements
+
+* **java:** decode only the licenses of embedded pom.xml files ([#11647](https://github.com/aquasecurity/trivy/issues/11647)) ([7f931f4](https://github.com/aquasecurity/trivy/commit/7f931f458b60a2d1c6cd696b7f02e0b0b4fdfba8))
+
 ## [0.77.0](https://github.com/aquasecurity/trivy/compare/v0.76.0...v0.77.0) (2026-12-01)
 
 
