@@ -197,6 +197,8 @@ type pomDependency struct {
 	GroupID    string        `xml:"groupId"`
 	ArtifactID string        `xml:"artifactId"`
 	Version    string        `xml:"version"`
+	Type       string        `xml:"type"`
+	Classifier string        `xml:"classifier"`
 	Scope      string        `xml:"scope"`
 	Optional   bool          `xml:"optional"`
 	Exclusions pomExclusions `xml:"exclusions"`
@@ -219,6 +221,10 @@ func (d pomDependency) Name() string {
 	return fmt.Sprintf("%s:%s", d.GroupID, d.ArtifactID)
 }
 
+func (d pomDependency) key() string {
+	return depKey(d.GroupID, d.ArtifactID, d.Type, d.Classifier)
+}
+
 // Resolve evaluates variables in the dependency and inherit some fields from dependencyManagement to the dependency.
 func (d pomDependency) Resolve(props map[string]string, depManagement, rootDepManagement []pomDependency) pomDependency {
 	// Evaluate variables
@@ -227,6 +233,8 @@ func (d pomDependency) Resolve(props map[string]string, depManagement, rootDepMa
 		GroupID:    evaluateVariable(d.GroupID, props, nil),
 		ArtifactID: evaluateVariable(d.ArtifactID, props, nil),
 		Version:    evaluateVariable(d.Version, props, nil),
+		Type:       evaluateVariable(d.Type, props, nil),
+		Classifier: evaluateVariable(d.Classifier, props, nil),
 		Scope:      evaluateVariable(d.Scope, props, nil),
 		Optional:   d.Optional,
 		Exclusions: d.Exclusions,
@@ -244,7 +252,7 @@ func (d pomDependency) Resolve(props map[string]string, depManagement, rootDepMa
 	// See the test "don't overwrite test scope from upper depManagement" for details.
 
 	// Inherit version, scope and optional from dependencyManagement if empty
-	if managed, found := findDep(dep.Name(), depManagement); found { // dependencyManagement from parent
+	if managed, found := findDep(dep.key(), depManagement); found { // dependencyManagement from parent
 		if dep.Version == "" {
 			dep.Version = evaluateVariable(managed.Version, props, nil)
 		}
@@ -261,7 +269,7 @@ func (d pomDependency) Resolve(props map[string]string, depManagement, rootDepMa
 
 	// If this dependency is managed in the root POM,
 	// we need to overwrite fields according to the managed dependency.
-	if managed, found := findDep(dep.Name(), rootDepManagement); found { // dependencyManagement from the root POM
+	if managed, found := findDep(dep.key(), rootDepManagement); found { // dependencyManagement from the root POM
 		if managed.Version != "" {
 			dep.Version = evaluateVariable(managed.Version, props, nil)
 		}
@@ -309,6 +317,8 @@ func (d pomDependency) ToArtifact(opts analysisOptions) artifact {
 		GroupID:      d.GroupID,
 		ArtifactID:   d.ArtifactID,
 		Version:      newVersion(d.Version),
+		Type:         d.Type,
+		Classifier:   d.Classifier,
 		Exclusions:   exclusions,
 		Locations:    locations,
 		Relationship: ftypes.RelationshipIndirect, // default
@@ -371,9 +381,9 @@ func (deps *pomDependencies) UnmarshalXML(d *xml.Decoder, _ xml.StartElement) er
 	return nil
 }
 
-func findDep(name string, depManagement []pomDependency) (pomDependency, bool) {
+func findDep(key string, depManagement []pomDependency) (pomDependency, bool) {
 	return lo.Find(depManagement, func(item pomDependency) bool {
-		return item.Name() == name
+		return item.key() == key
 	})
 }
 
