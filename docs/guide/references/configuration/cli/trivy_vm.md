@@ -76,6 +76,7 @@ trivy vm [flags] VM_IMAGE
                                                        - fix_deferred
                                                        - end_of_life
       --ignore-unfixed[=true|false]                  display only fixed vulnerabilities
+      --ignore-unlikely-affected[=true|false]        ignore vulnerabilities in packages unlikely to affect the artifact (kernel packages in container images, documentation, debug symbols and license packages)
       --ignorefile string                            specify .trivyignore file (empty string disables loading) (default ".trivyignore")
       --include-non-failures[=true|false]            include successes, available with '--scanners misconfig'
       --java-db-repository strings                   OCI repository(ies) to retrieve trivy-java-db in order of priority (default [mirror.gcr.io/aquasec/trivy-java-db:1,ghcr.io/aquasecurity/trivy-java-db:1])
