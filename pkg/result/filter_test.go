@@ -1,6 +1,7 @@
 package result_test
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -1452,6 +1453,131 @@ func TestFilter(t *testing.T) {
 			})
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, tt.args.report)
+		})
+	}
+}
+
+func TestFilter_IgnoreUnlikelyAffected(t *testing.T) {
+	severities := []dbTypes.Severity{
+		dbTypes.SeverityUnknown,
+		dbTypes.SeverityLow,
+		dbTypes.SeverityMedium,
+		dbTypes.SeverityHigh,
+		dbTypes.SeverityCritical,
+	}
+
+	pkg := func(name, srcName, uid string) ftypes.Package {
+		return ftypes.Package{
+			ID:      name + "@1.0.0",
+			Name:    name,
+			Version: "1.0.0",
+			SrcName: srcName,
+			Identifier: ftypes.PkgIdentifier{
+				UID: uid,
+			},
+		}
+	}
+	vuln := func(id, pkgName, uid string) types.DetectedVulnerability {
+		return types.DetectedVulnerability{
+			VulnerabilityID:  id,
+			PkgName:          pkgName,
+			InstalledVersion: "1.0.0",
+			FixedVersion:     "1.0.1",
+			PkgIdentifier: ftypes.PkgIdentifier{
+				UID: uid,
+			},
+			Vulnerability: dbTypes.Vulnerability{
+				Severity: dbTypes.SeverityHigh.String(),
+			},
+		}
+	}
+
+	report := func(artifactType ftypes.ArtifactType) types.Report {
+		return types.Report{
+			ArtifactType: artifactType,
+			Results: types.Results{
+				{
+					Target: "test",
+					Packages: []ftypes.Package{
+						pkg("linux-image-6.1.0", "linux", "kernel"),
+						pkg("kernel-default", "kernel-default", "suse-kernel"),
+						pkg("vim", "vim", "vim"),
+						pkg("vim-doc", "vim", "vim-doc"),
+						pkg("libc-dbg", "glibc", "libc-dbg"),
+						pkg("openssl", "openssl", "openssl"),
+					},
+					Vulnerabilities: []types.DetectedVulnerability{
+						vuln("CVE-2024-0001", "linux-image-6.1.0", "kernel"),
+						vuln("CVE-2024-0002", "kernel-default", "suse-kernel"),
+						vuln("CVE-2024-0003", "vim", "vim"),
+						vuln("CVE-2024-0004", "vim-doc", "vim-doc"),
+						vuln("CVE-2024-0005", "libc-dbg", "libc-dbg"),
+						vuln("CVE-2024-0006", "openssl", "openssl"),
+					},
+				},
+			},
+		}
+	}
+
+	tests := []struct {
+		name         string
+		artifactType ftypes.ArtifactType
+		enabled      bool
+		wantIDs      []string
+		wantIgnored  []string
+	}{
+		{
+			name:         "container image with the flag",
+			artifactType: ftypes.TypeContainerImage,
+			enabled:      true,
+			// Kernel and non-runtime packages are dropped; the rest stay.
+			wantIDs:     []string{"CVE-2024-0003", "CVE-2024-0006"},
+			wantIgnored: []string{"CVE-2024-0001", "CVE-2024-0002", "CVE-2024-0004", "CVE-2024-0005"},
+		},
+		{
+			name:         "filesystem with the flag",
+			artifactType: ftypes.TypeFilesystem,
+			enabled:      true,
+			// The kernel packages of a filesystem or VM scan are kept.
+			wantIDs:     []string{"CVE-2024-0001", "CVE-2024-0002", "CVE-2024-0003", "CVE-2024-0006"},
+			wantIgnored: []string{"CVE-2024-0004", "CVE-2024-0005"},
+		},
+		{
+			name:         "container image without the flag",
+			artifactType: ftypes.TypeContainerImage,
+			enabled:      false,
+			wantIDs:      []string{"CVE-2024-0001", "CVE-2024-0002", "CVE-2024-0003", "CVE-2024-0004", "CVE-2024-0005", "CVE-2024-0006"},
+			wantIgnored:  nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rep := report(tt.artifactType)
+			err := result.Filter(context.Background(), rep, result.FilterOptions{
+				Severities:             severities,
+				IgnoreUnlikelyAffected: tt.enabled,
+			})
+			require.NoError(t, err)
+
+			var gotIDs []string
+			for _, v := range rep.Results[0].Vulnerabilities {
+				gotIDs = append(gotIDs, v.VulnerabilityID)
+			}
+			assert.ElementsMatch(t, tt.wantIDs, gotIDs)
+
+			var gotIgnored []string
+			for _, f := range rep.Results[0].ModifiedFindings {
+				if f.Status != types.FindingStatusIgnored {
+					continue
+				}
+				assert.Equal(t, "--ignore-unlikely-affected", f.Source)
+				assert.Equal(t, "Package is unlikely to affect the artifact", f.Statement)
+				dv, ok := f.Finding.(types.DetectedVulnerability)
+				require.True(t, ok)
+				gotIgnored = append(gotIgnored, dv.VulnerabilityID)
+			}
+			assert.ElementsMatch(t, tt.wantIgnored, gotIgnored)
 		})
 	}
 }
