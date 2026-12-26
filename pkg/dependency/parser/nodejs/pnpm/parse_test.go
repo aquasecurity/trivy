@@ -112,6 +112,17 @@ func TestParse(t *testing.T) {
 	}
 }
 
+func TestParseUnsupportedLockfileVersion(t *testing.T) {
+	f, err := os.Open("testdata/pnpm-lock_v13.yaml")
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, f.Close()) })
+
+	pkgs, deps, err := NewParser().Parse(t.Context(), f)
+	require.ErrorContains(t, err, "unsupported pnpm lockfile version 13.0")
+	require.Empty(t, pkgs)
+	require.Empty(t, deps)
+}
+
 func Test_parsePnpmKey(t *testing.T) {
 	tests := []struct {
 		name        string

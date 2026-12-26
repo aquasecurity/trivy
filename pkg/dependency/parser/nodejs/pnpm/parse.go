@@ -58,6 +58,9 @@ func (p *Parser) parseLockFile(lockFile LockFile) ([]ftypes.Package, []ftypes.De
 	if lockVer < 0 {
 		return nil, nil, nil
 	}
+	if lockVer >= 10 {
+		return nil, nil, fmt.Errorf("unsupported pnpm lockfile version %v", lockFile.LockfileVersion)
+	}
 
 	var pkgs []ftypes.Package
 	var deps []ftypes.Dependency
