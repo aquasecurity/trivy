@@ -2,11 +2,16 @@ package x509
 
 import (
 	"bytes"
+	"crypto/ed25519"
+	"crypto/rand"
+	stdx509 "crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
 	"math/big"
 	"testing"
+	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -331,4 +336,129 @@ func dsaParameters(t *testing.T, p, q, g *big.Int) asn1.RawValue {
 	t.Helper()
 
 	return asn1.RawValue{FullBytes: marshalDER(t, struct{ P, Q, G *big.Int }{p, q, g})}
+}
+
+type testCertAux struct {
+	Trust  []asn1.ObjectIdentifier    `asn1:"optional"`
+	Reject []asn1.ObjectIdentifier    `asn1:"optional,tag:0"`
+	Alias  string                     `asn1:"optional,utf8"`
+	KeyID  []byte                     `asn1:"optional"`
+	Other  []pkix.AlgorithmIdentifier `asn1:"optional,tag:1"`
+}
+
+func TestTrustedCertificateObject(t *testing.T) {
+	certDER := selfSignedEd25519CertDER(t)
+	oidServerAuth := asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 3, 1}
+	oidEmailProtection := asn1.ObjectIdentifier{1, 3, 6, 1, 5, 5, 7, 3, 4}
+	oidSHA256 := asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 2, 1}
+	validAux := marshalDER(t, testCertAux{
+		Trust:  []asn1.ObjectIdentifier{oidServerAuth},
+		Reject: []asn1.ObjectIdentifier{oidEmailProtection},
+		Alias:  "Example Root CA",
+		KeyID:  []byte{0xde, 0xad, 0xbe, 0xef},
+		Other:  []pkix.AlgorithmIdentifier{{Algorithm: oidSHA256}},
+	})
+	// OpenSSL X509_CERT_AUX with trust OID 1.3.6.1.4.1.55555.2147483648 (>31-bit arc).
+	largeArcOIDAux := []byte{
+		0x30, 0x11, 0x30, 0x0f, 0x06, 0x0d,
+		0x2b, 0x06, 0x01, 0x04, 0x01, 0x83, 0xb2, 0x03, 0x88, 0x80, 0x80, 0x80, 0x00,
+	}
+
+	tests := []struct {
+		name string
+		aux  []byte
+	}{
+		{
+			name: "without aux",
+		},
+		{
+			name: "valid aux with all fields",
+			aux:  validAux,
+		},
+		{
+			name: "aux with OID arc exceeding 31 bits",
+			aux:  largeArcOIDAux,
+		},
+		{
+			name: "aux with invalid UTF-8 in alias",
+			aux:  []byte{0x30, 0x03, 0x0c, 0x01, 0xff},
+		},
+		{
+			name: "trailing bytes after valid aux",
+			aux:  append(bytes.Clone(validAux), 0x00, 0x01),
+		},
+		{
+			name: "truncated aux",
+			aux:  []byte{0x30, 0x80},
+		},
+		{
+			name: "invalid type in trust",
+			aux: marshalDER(t, struct {
+				Trust []int
+			}{Trust: []int{1}}),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			der := append(bytes.Clone(certDER), tt.aux...)
+			obj, err := trustedCertificateObject(der)
+			require.NoError(t, err)
+			assert.Equal(t, objectCertificate, obj.kind)
+			assert.Equal(t, certDER, obj.certificate.Raw)
+		})
+	}
+}
+
+func TestTrustedCertificateObjectMalformed(t *testing.T) {
+	validAux := marshalDER(t, testCertAux{
+		Trust: []asn1.ObjectIdentifier{{1, 3, 6, 1, 5, 5, 7, 3, 1}},
+		Alias: "Example Root CA",
+	})
+	nonCertSequence := marshalDER(t, struct{ Value int }{Value: 1})
+
+	tests := []struct {
+		name string
+		der  []byte
+	}{
+		{
+			name: "empty input",
+			der:  nil,
+		},
+		{
+			name: "truncated certificate sequence",
+			der:  []byte{0x30, 0x80},
+		},
+		{
+			name: "leading non-sequence",
+			der:  asn1.NullBytes,
+		},
+		{
+			name: "non-certificate sequence with valid aux",
+			der:  append(bytes.Clone(nonCertSequence), validAux...),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := trustedCertificateObject(tt.der)
+			require.ErrorIs(t, err, errMalformedCrypto)
+		})
+	}
+}
+
+func selfSignedEd25519CertDER(t *testing.T) []byte {
+	t.Helper()
+
+	pub, priv, err := ed25519.GenerateKey(rand.Reader)
+	require.NoError(t, err)
+	template := &stdx509.Certificate{
+		SerialNumber: big.NewInt(1),
+		Subject:      pkix.Name{CommonName: "trusted.test"},
+		NotBefore:    time.Unix(1, 0),
+		NotAfter:     time.Unix(2, 0),
+	}
+	der, err := stdx509.CreateCertificate(rand.Reader, template, template, pub, priv)
+	require.NoError(t, err)
+	return der
 }

@@ -334,6 +334,8 @@ func parsePEMObject(label string, der []byte) (object, error) {
 	switch label {
 	case "CERTIFICATE":
 		return certificateObject(der)
+	case "TRUSTED CERTIFICATE":
+		return trustedCertificateObject(der)
 	case "PRIVATE KEY":
 		return pkcs8PrivateKeyObject(der)
 	case "RSA PRIVATE KEY":
@@ -356,10 +358,6 @@ func parsePEMObject(label string, der []byte) (object, error) {
 		"EC PARAMETERS",
 		"DH PARAMETERS",
 		"DSA PARAMETERS",
-		// TODO: describe this certificate as well. It holds an X.509 certificate followed
-		// by the OpenSSL trust settings, so x509.ParseCertificate rejects the block as a
-		// whole and only the leading certificate is readable.
-		"TRUSTED CERTIFICATE",
 		"PKCS7",
 		"PKCS12":
 		return object{}, errUnsupportedCrypto
@@ -929,6 +927,19 @@ func certificateObject(der []byte) (object, error) {
 			signatureOID: signature.Algorithm.String(),
 		},
 	}, nil
+}
+
+// trustedCertificateObject parses a TRUSTED CERTIFICATE PEM block, which holds an X.509
+// certificate optionally followed by OpenSSL trust settings (X509_CERT_AUX). Only the
+// leading certificate is described and any trailing data is ignored, matching OpenSSL's
+// certificate extraction behavior and avoiding false negatives on non-standard AUX fields.
+func trustedCertificateObject(der []byte) (object, error) {
+	input := cryptobyte.String(der)
+	var cert cryptobyte.String
+	if !input.ReadASN1Element(&cert, cryptobyte_asn1.SEQUENCE) {
+		return object{}, errMalformedCrypto
+	}
+	return certificateObject(cert)
 }
 
 // privateKeyToObject converts a private key to an object containing its public projection.
