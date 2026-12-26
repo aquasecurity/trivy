@@ -290,7 +290,7 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 		}
 
 		// For soft requirements, skip dependency resolution that has already been resolved.
-		if uniqueArt, ok := uniqArtifacts[art.Name()]; ok {
+		if uniqueArt, ok := uniqArtifacts[art.key()]; ok {
 			if !uniqueArt.Version.shouldOverride(art.Version) {
 				continue
 			}
@@ -344,38 +344,57 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 		// Offline mode may be missing some fields.
 		if !art.IsEmpty() {
 			// Override the version
-			uniqArtifacts[art.Name()] = artifact{
+			uniqArtifacts[art.key()] = artifact{
+				GroupID:      art.GroupID,
+				ArtifactID:   art.ArtifactID,
 				Version:      art.Version,
+				Type:         art.Type,
+				Classifier:   art.Classifier,
 				Licenses:     result.artifact.Licenses,
 				Relationship: art.Relationship,
 				Locations:    art.Locations,
 			}
 
-			// save only dependency names
+			// save only dependency keys
 			// version will be determined later
 			dependsOn := xslices.Map(result.dependencies, func(a artifact) string {
-				return a.Name()
+				return a.key()
 			})
-			uniqDeps[packageID(art.Name(), art.Version.String(), root.RootFilePath)] = dependsOn
+			uniqDeps[packageID(art.key(), art.Version.String(), root.RootFilePath)] = dependsOn
 		}
 	}
 
 	// Convert to []ftypes.Package and []ftypes.Dependency
-	for name, art := range uniqArtifacts {
-		pkg := ftypes.Package{
-			ID:           packageID(name, art.Version.String(), root.RootFilePath),
-			Name:         name,
-			Version:      art.Version.String(),
-			Licenses:     art.Licenses,
-			Relationship: art.Relationship,
-			Locations:    art.Locations,
+	pkgMap := make(map[string]ftypes.Package)
+	depMap := make(map[string]set.Set[string])
+	for key, art := range uniqArtifacts {
+		pkgID := packageID(art.Name(), art.Version.String(), root.RootFilePath)
+		if existing, ok := pkgMap[pkgID]; ok {
+			if art.Relationship < existing.Relationship {
+				existing.Relationship = art.Relationship
+			}
+			existing.Locations = append(existing.Locations, art.Locations...)
+			pkgMap[pkgID] = existing
+		} else {
+			pkgMap[pkgID] = ftypes.Package{
+				ID:           pkgID,
+				Name:         art.Name(),
+				Version:      art.Version.String(),
+				Licenses:     art.Licenses,
+				Relationship: art.Relationship,
+				Locations:    art.Locations,
+			}
 		}
-		pkgs = append(pkgs, pkg)
 
-		// Convert dependency names into dependency IDs
-		dependsOn := lo.FilterMap(uniqDeps[pkg.ID], func(dependOnName string, _ int) (string, bool) {
-			ver := depVersion(dependOnName, uniqArtifacts)
-			return packageID(dependOnName, ver, root.RootFilePath), ver != ""
+		// Convert dependency keys into dependency IDs
+		artDepID := packageID(key, art.Version.String(), root.RootFilePath)
+		dependsOn := lo.FilterMap(uniqDeps[artDepID], func(dependOnKey string, _ int) (string, bool) {
+			depArt, ok := uniqArtifacts[dependOnKey]
+			if !ok {
+				return "", false
+			}
+			ver := depArt.Version.String()
+			return packageID(depArt.Name(), ver, root.RootFilePath), ver != ""
 		})
 
 		// `mvn` shows modules separately from the root package and does not show module nesting.
@@ -384,10 +403,21 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 			dependsOn = append(dependsOn, uniqModules.Items()...)
 		}
 
-		sort.Strings(dependsOn)
 		if len(dependsOn) > 0 {
+			if _, ok := depMap[pkgID]; !ok {
+				depMap[pkgID] = set.New[string]()
+			}
+			depMap[pkgID].Append(dependsOn...)
+		}
+	}
+
+	for pkgID, pkg := range pkgMap {
+		pkgs = append(pkgs, pkg)
+		if depSet, ok := depMap[pkgID]; ok {
+			dependsOn := depSet.Items()
+			sort.Strings(dependsOn)
 			deps = append(deps, ftypes.Dependency{
-				ID:        pkg.ID,
+				ID:        pkgID,
 				DependsOn: dependsOn,
 			})
 		}
@@ -397,14 +427,6 @@ func (p *Parser) parseRoot(ctx context.Context, root artifact, uniqModules set.S
 	sort.Sort(deps)
 
 	return pkgs, deps, nil
-}
-
-// depVersion finds dependency in uniqArtifacts and return its version
-func depVersion(depName string, uniqArtifacts map[string]artifact) string {
-	if art, ok := uniqArtifacts[depName]; ok {
-		return art.Version.String()
-	}
-	return ""
 }
 
 func (p *Parser) parseModule(ctx context.Context, currentPath, relativePath string) (artifact, error) {
@@ -594,11 +616,11 @@ func (p *Parser) mergeDependencyManagements(depManagements ...[]pomDependency) [
 	// The preceding argument takes precedence.
 	for _, dm := range depManagements {
 		for _, dep := range dm {
-			if uniq.Contains(dep.Name()) {
+			if uniq.Contains(dep.key()) {
 				continue
 			}
 			depManagement = append(depManagement, dep)
-			uniq.Append(dep.Name())
+			uniq.Append(dep.key())
 		}
 	}
 	return depManagement
@@ -704,7 +726,7 @@ func (p *Parser) mergeProperties(child, parent properties) properties {
 
 func (p *Parser) mergeDependencies(child, parent []pomDependency) []pomDependency {
 	return lo.UniqBy(append(child, parent...), func(d pomDependency) string {
-		return d.Name()
+		return d.key()
 	})
 }
 
