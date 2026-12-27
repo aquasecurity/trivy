@@ -118,6 +118,7 @@ func TestParseUnsupportedLockfileVersion(t *testing.T) {
 	t.Cleanup(func() { require.NoError(t, f.Close()) })
 
 	pkgs, deps, err := NewParser().Parse(t.Context(), f)
+	require.ErrorIs(t, err, ErrUnsupportedLockfileVersion)
 	require.ErrorContains(t, err, "unsupported pnpm lockfile version 13.0")
 	require.Empty(t, pkgs)
 	require.Empty(t, deps)
