@@ -22,7 +22,7 @@ func init() {
 	analyzer.RegisterPostAnalyzer(analyzer.TypeJar, newJavaLibraryAnalyzer)
 }
 
-const version = 2
+const version = 3
 
 var requiredExtensions = []string{
 	".jar",
