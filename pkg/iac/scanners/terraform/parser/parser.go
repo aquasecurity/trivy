@@ -191,9 +191,22 @@ func (p *Parser) ParseFS(ctx context.Context, dir string) error {
 		paths = append(paths, realPath)
 	}
 	sort.Strings(paths)
-	for _, path := range paths {
+	tofuFiles := make(map[string]struct{})
+	for _, pth := range paths {
+		switch {
+		case strings.HasSuffix(pth, ".tofu.json"):
+			tofuFiles[strings.TrimSuffix(pth, ".tofu.json")+".tf.json"] = struct{}{}
+		case strings.HasSuffix(pth, ".tofu"):
+			tofuFiles[strings.TrimSuffix(pth, ".tofu")+".tf"] = struct{}{}
+		}
+	}
+	for _, pth := range paths {
+		if _, shadowed := tofuFiles[pth]; shadowed {
+			p.logger.Debug("Skipping Terraform file shadowed by OpenTofu file", log.FilePath(pth))
+			continue
+		}
 		var err error
-		if err = p.ParseFile(ctx, path); err == nil {
+		if err = p.ParseFile(ctx, pth); err == nil {
 			continue
 		}
 
@@ -201,13 +214,13 @@ func (p *Parser) ParseFS(ctx context.Context, dir string) error {
 			return err
 		}
 		if diags, ok := errors.AsType[hcl.Diagnostics](err); ok {
-			errc := p.showParseErrors(p.moduleFS, path, diags)
+			errc := p.showParseErrors(p.moduleFS, pth, diags)
 			if errc == nil {
 				continue
 			}
 			p.logger.Error("Failed to get the causes of the parsing error", log.Err(errc))
 		}
-		p.logger.Error("Error parsing file", log.FilePath(path), log.Err(err))
+		p.logger.Error("Error parsing file", log.FilePath(pth), log.Err(err))
 		continue
 	}
 

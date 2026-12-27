@@ -186,6 +186,117 @@ language {
 	require.NoError(t, err)
 }
 
+// Regression test for https://github.com/aquasecurity/trivy/issues/11192
+func Test_OpenTofuShadowsTerraformFiles(t *testing.T) {
+	tests := []struct {
+		name      string
+		files     map[string]string
+		skipFiles []string
+		wantFiles []string
+		wantRes   []string
+	}{
+		{
+			name: "tofu shadows matching tf",
+			files: map[string]string{
+				"main.tofu": `resource "terraform_data" "from_tofu" {}`,
+				"main.tf":   `resource "aws_security_group" "from_tf" {}`,
+			},
+			wantFiles: []string{"main.tofu"},
+			wantRes:   []string{"terraform_data.from_tofu"},
+		},
+		{
+			name: "tofu.json shadows matching tf.json",
+			files: map[string]string{
+				"main.tofu.json": `{"resource":{"terraform_data":{"from_tofu_json":{}}}}`,
+				"main.tf.json":   `{"resource":{"aws_security_group":{"from_tf_json":{}}}}`,
+			},
+			wantFiles: []string{"main.tofu.json"},
+			wantRes:   []string{"terraform_data.from_tofu_json"},
+		},
+		{
+			name: "cross-extension files do not shadow each other",
+			files: map[string]string{
+				"hcl.tofu":       `resource "terraform_data" "hcl_tofu" {}`,
+				"hcl.tf.json":    `{"resource":{"terraform_data":{"hcl_tf_json":{}}}}`,
+				"json.tofu.json": `{"resource":{"terraform_data":{"json_tofu_json":{}}}}`,
+				"json.tf":        `resource "terraform_data" "json_tf" {}`,
+			},
+			wantFiles: []string{"hcl.tf.json", "hcl.tofu", "json.tf", "json.tofu.json"},
+			wantRes: []string{
+				"terraform_data.hcl_tf_json",
+				"terraform_data.hcl_tofu",
+				"terraform_data.json_tf",
+				"terraform_data.json_tofu_json",
+			},
+		},
+		{
+			name: "unpaired tf and tf.json remain loaded",
+			files: map[string]string{
+				"main.tofu":     `resource "terraform_data" "from_tofu" {}`,
+				"main.tf":       `resource "terraform_data" "shadowed" {}`,
+				"other.tf":      `resource "terraform_data" "unpaired_tf" {}`,
+				"other.tf.json": `{"resource":{"terraform_data":{"unpaired_tf_json":{}}}}`,
+			},
+			wantFiles: []string{"main.tofu", "other.tf", "other.tf.json"},
+			wantRes: []string{
+				"terraform_data.from_tofu",
+				"terraform_data.unpaired_tf",
+				"terraform_data.unpaired_tf_json",
+			},
+		},
+		{
+			name: "shadowed tf with invalid syntax is never parsed",
+			files: map[string]string{
+				"main.tofu": `resource "terraform_data" "from_tofu" {}`,
+				"main.tf":   `resource "broken" {`,
+			},
+			wantFiles: []string{"main.tofu"},
+			wantRes:   []string{"terraform_data.from_tofu"},
+		},
+		{
+			name: "skipped tofu file does not shadow matching tf",
+			files: map[string]string{
+				"main.tofu": `resource "terraform_data" "from_tofu" {}`,
+				"main.tf":   `resource "terraform_data" "from_tf" {}`,
+			},
+			skipFiles: []string{"main.tofu"},
+			wantFiles: []string{"main.tf"},
+			wantRes:   []string{"terraform_data.from_tf"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fs := testutil.CreateFS(tt.files)
+			opts := []Option{OptionStopOnHCLError(true)}
+			if len(tt.skipFiles) > 0 {
+				opts = append(opts, OptionWithSkipFiles(tt.skipFiles))
+			}
+
+			parser := New(fs, "", opts...)
+			require.NoError(t, parser.ParseFS(t.Context(), "."))
+
+			gotFiles := make([]string, 0, len(parser.Files()))
+			for name := range parser.Files() {
+				gotFiles = append(gotFiles, name)
+			}
+			sort.Strings(gotFiles)
+			assert.Equal(t, tt.wantFiles, gotFiles)
+
+			module, err := parser.EvaluateAll(t.Context())
+			require.NoError(t, err)
+			require.Len(t, module, 1)
+
+			var gotRes []string
+			for _, block := range module[0].GetBlocks().OfType("resource") {
+				gotRes = append(gotRes, block.FullName())
+			}
+			sort.Strings(gotRes)
+			assert.Equal(t, tt.wantRes, gotRes)
+		})
+	}
+}
+
 func Test_Modules(t *testing.T) {
 
 	fs := testutil.CreateFS(map[string]string{
