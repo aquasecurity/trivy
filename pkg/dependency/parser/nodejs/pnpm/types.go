@@ -29,6 +29,13 @@ type PackageInfo struct {
 	IsDev           bool              `yaml:"dev,omitempty"`
 	Name            string            `yaml:"name,omitempty"`
 	Version         string            `yaml:"version,omitempty"`
+
+	// PeerDependenciesMeta says which of the package's peer dependencies are optional.
+	PeerDependenciesMeta map[string]PeerDependencyMeta `yaml:"peerDependenciesMeta,omitempty"`
+}
+
+type PeerDependencyMeta struct {
+	Optional bool `yaml:"optional,omitempty"`
 }
 
 type LockFile struct {
