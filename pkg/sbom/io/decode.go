@@ -94,7 +94,7 @@ func (m *Decoder) decodeRoot(s *types.SBOM) error {
 	}
 
 	var err error
-	for _, prop := range root.Properties {
+	for _, prop := range trivyProperties(root.Properties) {
 		switch prop.Name {
 		case core.PropertyImageID:
 			s.Metadata.ImageID = prop.Value
@@ -177,7 +177,7 @@ func (m *Decoder) buildDependencyGraph() {
 
 func (m *Decoder) decodeApplication(c *core.Component) *ftypes.Application {
 	var app ftypes.Application
-	for _, prop := range c.Properties {
+	for _, prop := range trivyProperties(c.Properties) {
 		if prop.Name == core.PropertyType {
 			app.Type = ftypes.LangType(prop.Value)
 		}
@@ -408,7 +408,7 @@ func (m *Decoder) addOrphanPkgs(sbom *types.SBOM) error {
 func fillPkgFieldsFromComponentProps(props []core.Property, pkg *ftypes.Package) error {
 	buildInfo := &ftypes.BuildInfo{}
 	var err error
-	for _, prop := range props {
+	for _, prop := range trivyProperties(props) {
 		switch prop.Name {
 		case core.PropertyPkgID:
 			pkg.ID = prop.Value
@@ -450,13 +450,21 @@ func fillPkgFieldsFromComponentProps(props []core.Property, pkg *ftypes.Package)
 	return nil
 }
 
+// trivyProperties returns the properties that Trivy wrote.
+// Properties of other tools are not Trivy metadata, even if they have the same names.
+func trivyProperties(props []core.Property) []core.Property {
+	return lo.Reject(props, func(p core.Property, _ int) bool {
+		return p.External
+	})
+}
+
 // restoreDigestSources returns the hashes with the sources recorded by
 // core.PropertySourcedDigest as "<source>:<algorithm>:<value>". A record is matched to a hash by
 // its value, and the first record of a value wins. Records without a source or a matching hash
 // are ignored.
 func restoreDigestSources(props []core.Property, hashes []digest.SourcedDigest) []digest.SourcedDigest {
 	sources := make(map[digest.Digest]digest.Source)
-	for _, p := range props {
+	for _, p := range trivyProperties(props) {
 		if p.Name != core.PropertySourcedDigest {
 			continue
 		}
