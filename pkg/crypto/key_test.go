@@ -334,7 +334,7 @@ func TestDescribeRawPublicKey(t *testing.T) {
 			Value:      "1.2.840.113549.1.1.10",
 			Parameters: "key-size=2048,hash=SHA-256,mgf1-hash=SHA-256,salt-length=32",
 		},
-		Name: "RSA-PSS-SHA-256-MGF1-32-2048",
+		Name: "RSA-PSS-SHA-256-MGF1-SHA-256-32-2048",
 		Algorithm: &ftypes.CryptoAlgorithm{
 			Family:    "RSASSA-PSS",
 			Primitive: ftypes.CryptoPrimitiveSignature,
@@ -347,7 +347,7 @@ func TestDescribeRawPublicKey(t *testing.T) {
 			Value:      "1.2.840.113549.1.1.10",
 			Parameters: "key-size=2048,hash=SHA-1,mgf1-hash=SHA-1,salt-length=20",
 		},
-		Name: "RSA-PSS-SHA-1-MGF1-20-2048",
+		Name: "RSA-PSS-SHA-1-MGF1-SHA-1-20-2048",
 		Algorithm: &ftypes.CryptoAlgorithm{
 			Family:    "RSASSA-PSS",
 			Primitive: ftypes.CryptoPrimitiveSignature,
@@ -521,7 +521,7 @@ func TestDescribeRawPublicKey(t *testing.T) {
 				Kind:     ftypes.CryptoKindKey,
 				KeyType:  ftypes.CryptoKeyTypePublic,
 				Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, restrictedRSAPSS),
-				Name:     "RSA-PSS-SHA-256-MGF1-32-2048 public key",
+				Name:     "RSA-PSS-SHA-256-MGF1-SHA-256-32-2048 public key",
 				Key:      &ftypes.CryptoKey{Size: 2048},
 				Relationships: []ftypes.CryptoRelationship{{
 					Type:         ftypes.CryptoRelationshipUsedWith,
@@ -539,7 +539,7 @@ func TestDescribeRawPublicKey(t *testing.T) {
 				Kind:     ftypes.CryptoKindKey,
 				KeyType:  ftypes.CryptoKeyTypePublic,
 				Identity: ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, defaultRSAPSS),
-				Name:     "RSA-PSS-SHA-1-MGF1-20-2048 public key",
+				Name:     "RSA-PSS-SHA-1-MGF1-SHA-1-20-2048 public key",
 				Key:      &ftypes.CryptoKey{Size: 2048},
 				Relationships: []ftypes.CryptoRelationship{{
 					Type:         ftypes.CryptoRelationshipUsedWith,

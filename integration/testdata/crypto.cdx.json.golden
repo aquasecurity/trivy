@@ -239,7 +239,7 @@
     {
       "bom-ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-1%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D20",
       "type": "cryptographic-asset",
-      "name": "RSA-PSS-SHA-1-MGF1-20",
+      "name": "RSA-PSS-SHA-1-MGF1-SHA-1-20",
       "evidence": {
         "occurrences": [
           {
@@ -283,7 +283,7 @@
     {
       "bom-ref": "crypto:algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-256%2Cmgf1-hash%3DSHA-256%2Csalt-length%3D32",
       "type": "cryptographic-asset",
-      "name": "RSA-PSS-SHA-256-MGF1-32",
+      "name": "RSA-PSS-SHA-256-MGF1-SHA-256-32",
       "evidence": {
         "occurrences": [
           {

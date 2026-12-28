@@ -78,13 +78,9 @@ func describeAlgorithm(oid string, stated ftypes.CryptoAlgorithmParameters) ftyp
 func algorithmName(base string, parameters ftypes.CryptoAlgorithmParameters) string {
 	name := base
 	if pss := parameters.PSS; pss != nil {
-		// RFC 4055 recommends MGF1 with the hash of the message, so the hash of MGF1 is named
-		// only when it differs.
-		mask := "MGF1"
-		if pss.MGF1Hash != pss.Hash {
-			mask += "-" + pss.MGF1Hash
-		}
-		name += "-" + pss.Hash + "-" + mask + "-" + strconv.Itoa(pss.SaltLength)
+		// The vocabulary names the hash of MGF1 even when it is the hash of the message, as in
+		// RSA-PSS-SHA-256-MGF1-SHA-256-32.
+		name += "-" + pss.Hash + "-MGF1-" + pss.MGF1Hash + "-" + strconv.Itoa(pss.SaltLength)
 	}
 	if parameters.KeySize > 0 {
 		name += "-" + strconv.Itoa(parameters.KeySize)

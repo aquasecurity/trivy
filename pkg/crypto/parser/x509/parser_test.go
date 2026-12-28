@@ -1706,7 +1706,7 @@ func TestParseRSAPSSSignature(t *testing.T) {
 		{
 			name:           "SHA-256",
 			certificate:    fixtures.pssCertificate,
-			wantName:       "RSA-PSS-SHA-256-MGF1-32",
+			wantName:       "RSA-PSS-SHA-256-MGF1-SHA-256-32",
 			wantParameters: "hash=SHA-256,mgf1-hash=SHA-256,salt-length=32",
 		},
 		{
@@ -1715,7 +1715,7 @@ func TestParseRSAPSSSignature(t *testing.T) {
 				Algorithm:  cryptox509.OIDRSASSAPSS,
 				Parameters: asn1.RawValue{FullBytes: []byte{0x30, 0x00}},
 			}),
-			wantName:       "RSA-PSS-SHA-1-MGF1-20",
+			wantName:       "RSA-PSS-SHA-1-MGF1-SHA-1-20",
 			wantParameters: "hash=SHA-1,mgf1-hash=SHA-1,salt-length=20",
 		},
 		{

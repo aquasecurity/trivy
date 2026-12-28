@@ -211,13 +211,13 @@ func TestDescribeSignatureAlgorithm(t *testing.T) {
 				derExplicit(t, 1, mgf1DER(t, sha256)),
 				derExplicit(t, 2, derValue(t, 32)),
 			)),
-			wantName:       "RSA-PSS-SHA-256-MGF1-32",
+			wantName:       "RSA-PSS-SHA-256-MGF1-SHA-256-32",
 			wantParameters: "hash=SHA-256,mgf1-hash=SHA-256,salt-length=32",
 		},
 		{
 			name:           "RSASSA-PSS with empty parameters",
 			algorithm:      pssAlgorithm(derSequence(t)),
-			wantName:       "RSA-PSS-SHA-1-MGF1-20",
+			wantName:       "RSA-PSS-SHA-1-MGF1-SHA-1-20",
 			wantParameters: "hash=SHA-1,mgf1-hash=SHA-1,salt-length=20",
 		},
 		{
@@ -228,7 +228,7 @@ func TestDescribeSignatureAlgorithm(t *testing.T) {
 				derExplicit(t, 2, derValue(t, 20)),
 				derExplicit(t, 3, derValue(t, 1)),
 			)),
-			wantName:       "RSA-PSS-SHA-1-MGF1-20",
+			wantName:       "RSA-PSS-SHA-1-MGF1-SHA-1-20",
 			wantParameters: "hash=SHA-1,mgf1-hash=SHA-1,salt-length=20",
 		},
 		{
@@ -238,7 +238,7 @@ func TestDescribeSignatureAlgorithm(t *testing.T) {
 				derExplicit(t, 1, mgf1DER(t, sha256WithoutNULL)),
 				derExplicit(t, 2, derValue(t, 32)),
 			)),
-			wantName:       "RSA-PSS-SHA-256-MGF1-32",
+			wantName:       "RSA-PSS-SHA-256-MGF1-SHA-256-32",
 			wantParameters: "hash=SHA-256,mgf1-hash=SHA-256,salt-length=32",
 		},
 		{
@@ -258,7 +258,7 @@ func TestDescribeSignatureAlgorithm(t *testing.T) {
 				derExplicit(t, 1, mgf1DER(t, hashAlgorithmDER(t, oidSHA512224, true))),
 				derExplicit(t, 2, derValue(t, 28)),
 			)),
-			wantName:       "RSA-PSS-SHA-512/224-MGF1-28",
+			wantName:       "RSA-PSS-SHA-512/224-MGF1-SHA-512/224-28",
 			wantParameters: "hash=SHA-512/224,mgf1-hash=SHA-512/224,salt-length=28",
 		},
 		{
@@ -268,7 +268,7 @@ func TestDescribeSignatureAlgorithm(t *testing.T) {
 				derExplicit(t, 1, mgf1DER(t, hashAlgorithmDER(t, oidSHA3256, true))),
 				derExplicit(t, 2, derValue(t, 32)),
 			)),
-			wantName:       "RSA-PSS-SHA3-256-MGF1-32",
+			wantName:       "RSA-PSS-SHA3-256-MGF1-SHA3-256-32",
 			wantParameters: "hash=SHA3-256,mgf1-hash=SHA3-256,salt-length=32",
 		},
 		{
@@ -278,7 +278,7 @@ func TestDescribeSignatureAlgorithm(t *testing.T) {
 				derExplicit(t, 1, mgf1DER(t, sha256)),
 				derExplicit(t, 2, derValue(t, 0)),
 			)),
-			wantName:       "RSA-PSS-SHA-256-MGF1-0",
+			wantName:       "RSA-PSS-SHA-256-MGF1-SHA-256-0",
 			wantParameters: "hash=SHA-256,mgf1-hash=SHA-256,salt-length=0",
 		},
 		{

@@ -251,7 +251,7 @@ func TestScan(t *testing.T) {
 			want: []types.CryptoFinding{
 				sha1Finding(
 					signedCertificate("cert.pem", algorithmDescriptor(oidRSASSAPSS, "hash=SHA-1,mgf1-hash=SHA-1,salt-length=20"), valid),
-					"RSA-PSS-SHA-1-MGF1-20", oidRSASSAPSS),
+					"RSA-PSS-SHA-1-MGF1-SHA-1-20", oidRSASSAPSS),
 			},
 		},
 		{
