@@ -784,7 +784,7 @@ func TestAnalyzerGroup_AnalyzerVersions(t *testing.T) {
 				},
 				PostAnalyzers: map[string]int{
 					"dpkg":   7,
-					"jar":    2,
+					"jar":    3,
 					"poetry": 1,
 				},
 			},
