@@ -494,3 +494,6 @@ tool (
 	golang.org/x/tools/cmd/goyacc
 	sigs.k8s.io/kind
 )
+
+// Until https://github.com/aquasecurity/go-npm-version/pull/9 is merged
+replace github.com/aquasecurity/go-npm-version => github.com/DmitriyLewen/go-npm-version v0.0.0-20261228093306-2c804c29fb94
