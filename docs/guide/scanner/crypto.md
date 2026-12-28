@@ -21,7 +21,7 @@ Keystores are selected by the `.p12`, `.pfx`, `.jks` and `.keystore` extensions 
 
 | Material | Formats |
 | --- | --- |
-| X.509 certificates | PEM, DER, PKCS#12 and JKS keystores |
+| X.509 certificates | PEM (including OpenSSL `TRUSTED CERTIFICATE`), DER, PKCS#12 and JKS keystores |
 | Private keys | PKCS#1, PKCS#8, SEC1, in PEM or DER, or in PKCS#12 keystores |
 | Public keys | PKIX, in PEM or DER |
 | Encrypted private keys | PKCS#8 in PEM or DER, legacy encrypted PEM, or in PKCS#12 and JKS keystores |
