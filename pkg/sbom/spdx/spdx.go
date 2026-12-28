@@ -326,11 +326,12 @@ func normalizeLicenseExpression(license string, newOtherLicense func(license str
 
 // withoutSourcedDigests returns the component without its core.PropertySourcedDigest properties.
 // The source of a digest is not part of the package identity, so it is left out of the SPDX-ID,
-// as it is for the digests in Files.
+// as it is for the digests in Files. An external property with the same name is not a Trivy
+// digest source, so it is kept.
 func withoutSourcedDigests(c *core.Component) *core.Component {
 	cc := *c
 	cc.Properties = lo.Reject(c.Properties, func(p core.Property, _ int) bool {
-		return p.Name == core.PropertySourcedDigest
+		return !p.External && p.Name == core.PropertySourcedDigest
 	})
 	return &cc
 }
