@@ -783,7 +783,7 @@ func TestAnalyzerGroup_AnalyzerVersions(t *testing.T) {
 					"ubuntu-esm":   1,
 				},
 				PostAnalyzers: map[string]int{
-					"dpkg":   7,
+					"dpkg":   8,
 					"jar":    3,
 					"poetry": 1,
 				},
