@@ -450,8 +450,8 @@ func fillPkgFieldsFromComponentProps(props []core.Property, pkg *ftypes.Package)
 	return nil
 }
 
-// trivyProperties returns the properties that Trivy wrote.
-// Properties of other tools are not Trivy metadata, even if they have the same names.
+// trivyProperties returns the properties that are not marked as external.
+// External properties are not Trivy metadata, even if they have the same names.
 func trivyProperties(props []core.Property) []core.Property {
 	return lo.Reject(props, func(p core.Property, _ int) bool {
 		return p.External

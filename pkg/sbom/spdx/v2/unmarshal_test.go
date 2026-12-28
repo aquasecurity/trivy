@@ -397,6 +397,18 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 		{
 			name:      "happy path empty component",
 			inputFile: "testdata/happy/empty-bom.json",
+			want: types.SBOM{
+				Metadata: types.Metadata{
+					// Attribution texts of a Trivy SBOM are Trivy properties
+					ImageID: "sha256:49193a2310dbad4c02382da87ac624a80a92387a4f7536235f9ba590e5bcd7b5",
+				},
+			},
+		},
+		{
+			// Attribution texts of an SBOM of another tool are not Trivy properties,
+			// even if they have the names of Trivy properties
+			name:      "happy path attribution texts of another tool",
+			inputFile: "testdata/happy/third-party-attribution-texts.json",
 			want:      types.SBOM{},
 		},
 		{

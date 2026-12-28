@@ -218,29 +218,7 @@ func (s *SPDX) parsePackage(spdxPkg v2_3.Package) (*core.Component, error) {
 		component.Files = append(component.Files, file)
 	}
 
-	// Trivy stores properties in Annotations
-	// But previous versions stored properties in AttributionTexts
-	// So we need to check both cases to maintain backward compatibility
-	var props []string
-	if len(spdxPkg.Annotations) > 0 {
-		for _, annotation := range spdxPkg.Annotations {
-			props = append(props, annotation.AnnotationComment)
-		}
-	} else if len(spdxPkg.PackageAttributionTexts) > 0 {
-		for _, attr := range spdxPkg.PackageAttributionTexts {
-			props = append(props, attr)
-		}
-	}
-	for _, prop := range props {
-		k, v, ok := strings.Cut(prop, ": ")
-		if !ok {
-			continue
-		}
-		component.Properties = append(component.Properties, core.Property{
-			Name:  k,
-			Value: v,
-		})
-	}
+	component.Properties = s.parseProperties(&spdxPkg)
 
 	// For backward-compatibility
 	// Older Trivy versions put the file path in "sourceInfo" and the package type in "name".
@@ -324,6 +302,42 @@ func (s *SPDX) parseExternalReferences(refs []*v2_3.PackageExternalReference) (*
 		return &packageURL, nil
 	}
 	return nil, nil
+}
+
+// parseProperties returns the "Key: Value" statements of the package as properties.
+// Trivy stores properties in Annotations, but previous versions stored them in AttributionTexts,
+// so both are checked to maintain backward compatibility.
+// Only annotations by Trivy, and attribution texts of a Trivy SBOM, are Trivy properties;
+// other statements are external ones, even if they have the names of Trivy properties.
+func (s *SPDX) parseProperties(spdxPkg *v2_3.Package) []core.Property {
+	var props []core.Property
+	add := func(statement string, external bool) {
+		k, v, ok := strings.Cut(statement, ": ")
+		if !ok {
+			return
+		}
+		props = append(props, core.Property{
+			Name:     k,
+			Value:    v,
+			External: external,
+		})
+	}
+
+	if len(spdxPkg.Annotations) > 0 {
+		for _, annotation := range spdxPkg.Annotations {
+			add(annotation.AnnotationComment, !isTrivyAnnotator(annotation.Annotator))
+		}
+	} else {
+		for _, attr := range spdxPkg.PackageAttributionTexts {
+			add(attr, !s.trivySBOM)
+		}
+	}
+	return props
+}
+
+// isTrivyAnnotator reports whether the annotation was made by Trivy ("Tool: trivy-<version>").
+func isTrivyAnnotator(annotator common.Annotator) bool {
+	return annotator.AnnotatorType == PackageAnnotatorToolField && strings.HasPrefix(annotator.Annotator, spdx.CreatorTool+"-")
 }
 
 func (s *SPDX) isTrivySBOM(spdxDocument *v2_3.Document) bool {

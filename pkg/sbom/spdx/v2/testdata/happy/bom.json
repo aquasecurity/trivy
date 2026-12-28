@@ -207,6 +207,30 @@
 					"annotationDate": "2024-10-29T06:50:38Z",
 					"annotationType": "OTHER",
 					"comment": "LayerDiffID: sha256:dd565ff850e7003356e2b252758f9bdc1ff2803f61e995e24c7844f6297f8fc3"
+				},
+				{
+					"annotator": "Tool: other-tool",
+					"annotationDate": "2024-10-29T06:50:38Z",
+					"annotationType": "OTHER",
+					"comment": "SrcName: not-musl"
+				},
+				{
+					"annotator": "Person: Jane Doe",
+					"annotationDate": "2024-10-29T06:50:38Z",
+					"annotationType": "REVIEW",
+					"comment": "PkgID: reviewed-musl"
+				},
+				{
+					"annotator": "Person: trivy-fan",
+					"annotationDate": "2024-10-29T06:50:38Z",
+					"annotationType": "OTHER",
+					"comment": "SrcName: person-musl"
+				},
+				{
+					"annotator": "Tool: trivyx-1.0",
+					"annotationDate": "2024-10-29T06:50:38Z",
+					"annotationType": "OTHER",
+					"comment": "SrcVersion: 9.9.9"
 				}
 			],
 			"externalRefs": [
