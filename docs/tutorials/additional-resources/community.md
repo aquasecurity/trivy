@@ -21,6 +21,7 @@ Below is a list of additional resources from the community.
 ## SBOM, Attestation & related
 
 - [Attesting Image Scans With Kyverno](https://neonmirrors.net/post/2022-07/attesting-image-scans-kyverno/)
+- [Generate a CycloneDX SBOM with Trivy and validate it locally with ehbom](https://github.com/EmbedHarbor/ehbom/blob/main/docs/syft-trivy.md)
 
 ## Trivy Kubernetes
 
