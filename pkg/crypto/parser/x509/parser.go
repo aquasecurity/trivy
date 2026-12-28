@@ -931,8 +931,7 @@ func certificateObject(der []byte) (object, error) {
 
 // trustedCertificateObject parses a TRUSTED CERTIFICATE PEM block, which holds an X.509
 // certificate optionally followed by OpenSSL trust settings (X509_CERT_AUX). Only the
-// leading certificate is described and any trailing data is ignored, matching OpenSSL's
-// certificate extraction behavior and avoiding false negatives on non-standard AUX fields.
+// leading certificate is described and any trailing data is ignored.
 func trustedCertificateObject(der []byte) (object, error) {
 	input := cryptobyte.String(der)
 	var cert cryptobyte.String
