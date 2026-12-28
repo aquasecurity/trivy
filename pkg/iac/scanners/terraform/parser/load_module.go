@@ -29,6 +29,11 @@ func (d *ModuleDefinition) inputVars() map[string]cty.Value {
 	if inputs == nil {
 		return make(map[string]cty.Value)
 	}
+	for name := range inputs {
+		if d.Parser.nullInputs[nullInputKey(d.Definition, name)] {
+			delete(inputs, name)
+		}
+	}
 	return inputs
 }
 

@@ -325,6 +325,24 @@ func (a *Attribute) NullableValue() cty.Value {
 	return a.value(true)
 }
 
+// ValueInScope evaluates the expression with the given variables, which take
+// precedence over the ones in the context of the block. Unlike Value, it does
+// not replace null and unknown values.
+func (a *Attribute) ValueInScope(variables map[string]cty.Value) (val cty.Value) {
+	if a == nil {
+		return cty.NilVal
+	}
+	defer func() {
+		if err := recover(); err != nil {
+			val = cty.DynamicVal
+		}
+	}()
+	scope := a.ctx.Inner().NewChild()
+	scope.Variables = variables
+	val, _ = a.hclAttribute.Expr.Value(scope)
+	return val
+}
+
 func (a *Attribute) Name() string {
 	if a == nil {
 		return ""

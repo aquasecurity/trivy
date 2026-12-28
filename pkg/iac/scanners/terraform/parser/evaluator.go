@@ -36,6 +36,7 @@ type evaluator struct {
 	projectRootPath   string // root module directory
 	modulePath        string
 	moduleName        string
+	submodules        []*submodule
 	ignores           ignore.Rules
 	parentParser      *Parser
 	allowDownloads    bool
@@ -176,6 +177,7 @@ func (e *evaluator) EvaluateAll(ctx context.Context) (terraform.Modules, map[str
 
 func (e *evaluator) evaluateSubmodules(ctx context.Context, parent *terraform.Module, fsMap map[string]fs.FS) terraform.Modules {
 	submodules := e.loadSubmodules(ctx)
+	e.submodules = submodules
 
 	if len(submodules) == 0 {
 		return nil

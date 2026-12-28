@@ -58,6 +58,8 @@ type Parser struct {
 	// cwd is optional, if left to empty string, 'os.Getwd'
 	// will be used for populating 'path.cwd' in terraform.
 	cwd string
+	// nullInputs is shared by the parsers of all modules
+	nullInputs nullInputs
 }
 
 // New creates a new Parser
@@ -73,6 +75,7 @@ func New(moduleFS fs.FS, moduleSource string, opts ...Option) *Parser {
 		configsFS:      moduleFS,
 		logger:         slog.Default(),
 		tfvars:         make(map[string]cty.Value),
+		nullInputs:     make(nullInputs),
 	}
 
 	for _, option := range opts {
@@ -95,6 +98,7 @@ func (p *Parser) newModuleParser(moduleFS fs.FS, moduleSource, modulePath, modul
 	mp.skipFiles = p.skipFiles
 	mp.skipDirs = p.skipDirs
 	mp.options = p.options
+	mp.nullInputs = p.nullInputs
 	p.children = append(p.children, mp)
 	for _, option := range p.options {
 		option(mp)
@@ -385,14 +389,28 @@ func inputVariableType(b *terraform.Block) cty.Type {
 }
 
 func (p *Parser) EvaluateAll(ctx context.Context) (terraform.Modules, error) {
-	e, err := p.Load(ctx)
-	if errors.Is(err, ErrNoFiles) {
-		return nil, nil
-	} else if err != nil {
-		return nil, err
+	var modules terraform.Modules
+	var fsMap map[string]fs.FS
+
+	for i := range maxEvaluations {
+		e, err := p.Load(ctx)
+		if errors.Is(err, ErrNoFiles) {
+			return nil, nil
+		} else if err != nil {
+			return nil, err
+		}
+
+		modules, fsMap = e.EvaluateAll(ctx)
+		if !e.updateNullInputs(e.inputVars) {
+			break
+		}
+		if i == maxEvaluations-1 {
+			p.logger.Debug("Some non-nullable variables may be left without their default")
+			break
+		}
+		p.logger.Debug("Evaluating again with the defaults of non-nullable variables")
 	}
 
-	modules, fsMap := e.EvaluateAll(ctx)
 	p.logger.Debug("Finished parsing module")
 	p.fsMap = fsMap
 	return modules, nil

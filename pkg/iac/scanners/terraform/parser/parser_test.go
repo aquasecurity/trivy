@@ -3650,3 +3650,295 @@ resource "test" "this" {
 		})
 	}
 }
+
+func Test_NonNullableVariable(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string // arguments of the module block
+		variable string // body of the variable block
+		expected cty.Value
+	}{
+		{
+			name:     "null uses the default",
+			input:    `val = null`,
+			variable: "type = string\ndefault = \"def\"\nnullable = false",
+			expected: cty.StringVal("def"),
+		},
+		{
+			name:     "null uses the default without a type",
+			input:    `val = null`,
+			variable: "default = \"def\"\nnullable = false",
+			expected: cty.StringVal("def"),
+		},
+		{
+			name:     "null reached through a variable uses the default",
+			input:    `val = var.unset`,
+			variable: "type = string\ndefault = \"def\"\nnullable = false",
+			expected: cty.StringVal("def"),
+		},
+		{
+			name:     "unset optional field of each.value uses the default",
+			input:    "for_each = var.items\nval = each.value.val",
+			variable: "type = string\ndefault = \"def\"\nnullable = false",
+			expected: cty.StringVal("def"),
+		},
+		{
+			name:     "value is kept",
+			input:    `val = "set"`,
+			variable: "type = string\ndefault = \"def\"\nnullable = false",
+			expected: cty.StringVal("set"),
+		},
+		{
+			name:     "null is kept when nullable is true",
+			input:    `val = null`,
+			variable: "type = string\ndefault = \"def\"\nnullable = true",
+			expected: cty.DynamicVal,
+		},
+		{
+			name:     "null is kept when nullable is not set",
+			input:    `val = null`,
+			variable: "type = string\ndefault = \"def\"",
+			expected: cty.DynamicVal,
+		},
+		{
+			name:     "unknown does not use the default",
+			input:    `val = aws_vpc.this.main_route_table_id`,
+			variable: "type = string\ndefault = \"def\"\nnullable = false",
+			expected: cty.UnknownVal(cty.String),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			modules := parse(t, map[string]string{
+				"main.tf": `
+variable "unset" {
+  type    = string
+  default = null
+}
+
+variable "items" {
+  type    = map(object({ val = optional(string) }))
+  default = { a = {} }
+}
+
+resource "aws_vpc" "this" {}
+
+module "child" {
+  source = "./child"
+  ` + tt.input + `
+}`,
+				"child/main.tf": `
+variable "val" {
+  ` + tt.variable + `
+}
+
+resource "foo" "this" {
+  val = var.val
+}`,
+			})
+
+			resources := modules.GetResourcesByType("foo")
+			require.Len(t, resources, 1)
+			got := resources[0].GetAttribute("val").Value()
+			if tt.expected.IsKnown() {
+				assert.Equal(t, tt.expected, got)
+			} else {
+				assert.False(t, got.IsKnown(), "expected an unresolved value, got %#v", got)
+			}
+		})
+	}
+}
+
+func Test_NonNullableVariable_NestedNull(t *testing.T) {
+	const child = `
+variable "val" {
+  type     = string
+  default  = "def"
+  nullable = false
+}
+
+resource "foo" "this" {
+  val = var.val
+}`
+
+	tests := []struct {
+		name     string
+		wrapper  string // body of the wrapper module, where var.val is unknown
+		expected string // empty for a value that is not resolved
+	}{
+		{
+			name:    "unknown variable",
+			wrapper: "module \"child\" {\nsource = \"../child\"\nval = var.val\n}",
+		},
+		{
+			name:    "unknown value in a local object",
+			wrapper: "locals {\nobj = { val = var.val }\n}\nmodule \"child\" {\nsource = \"../child\"\nval = local.obj.val\n}",
+		},
+		{
+			name:    "unknown value in for_each",
+			wrapper: "module \"child\" {\nsource = \"../child\"\nfor_each = { a = { val = var.val } }\nval = each.value.val\n}",
+		},
+		{
+			name:     "null in a local object",
+			wrapper:  "locals {\nobj = { val = null }\n}\nmodule \"child\" {\nsource = \"../child\"\nval = local.obj.val\n}",
+			expected: "def",
+		},
+		{
+			name:     "null in for_each",
+			wrapper:  "module \"child\" {\nsource = \"../child\"\nfor_each = { a = { val = null } }\nval = each.value.val\n}",
+			expected: "def",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			modules := parse(t, map[string]string{
+				"main.tf": `
+resource "aws_vpc" "this" {}
+
+module "wrapper" {
+  source = "./wrapper"
+  val    = aws_vpc.this.main_route_table_id
+}`,
+				"wrapper/main.tf": "variable \"val\" {\ntype = string\n}\n" + tt.wrapper,
+				"child/main.tf":   child,
+			})
+
+			resources := modules.GetResourcesByType("foo")
+			require.Len(t, resources, 1)
+			attr := resources[0].GetAttribute("val")
+			if tt.expected == "" {
+				assert.False(t, attr.IsResolvable())
+				return
+			}
+			assert.Equal(t, tt.expected, attr.Value().AsString())
+		})
+	}
+}
+
+// The argument of the consumer is null at first, but not once the producer uses
+// its default.
+func Test_NonNullableVariable_StopsBeingNull(t *testing.T) {
+	const child = `
+variable "val" {
+  type     = string
+  default  = "def"
+  nullable = false
+}
+
+resource "foo" "this" {
+  val = var.val
+}
+
+output "result" {
+  value = var.val == "def" ? "def" : "none"
+}`
+
+	modules := parse(t, map[string]string{
+		"main.tf": `
+module "producer" {
+  source = "./producer"
+  val    = null
+}
+
+module "consumer" {
+  source = "./consumer"
+  val    = module.producer.result == "none" ? null : "set"
+}`,
+		"producer/main.tf": child,
+		"consumer/main.tf": child,
+	})
+
+	var got []string
+	for _, foo := range modules.GetResourcesByType("foo") {
+		got = append(got, foo.GetAttribute("val").Value().AsString())
+	}
+	assert.ElementsMatch(t, []string{"def", "set"}, got)
+}
+
+// Blocks are expanded with the default, not with the null that is passed.
+func Test_NonNullableVariable_ExpandsBlocks(t *testing.T) {
+	modules := parse(t, map[string]string{
+		"main.tf": `
+module "child" {
+  source = "./child"
+  items  = null
+}`,
+		"child/main.tf": `
+variable "items" {
+  type     = list(string)
+  default  = ["a", "b"]
+  nullable = false
+}
+
+resource "foo" "this" {
+  dynamic "item" {
+    for_each = var.items
+    content {
+      name = item.value
+    }
+  }
+}
+
+resource "bar" "this" {
+  count = length(var.items)
+}
+
+resource "baz" "this" {
+  for_each = toset(var.items)
+}`,
+	})
+
+	foos := modules.GetResourcesByType("foo")
+	require.Len(t, foos, 1)
+	assert.Len(t, foos[0].GetBlocks("item"), 2)
+	assert.Len(t, modules.GetResourcesByType("bar"), 2)
+	assert.Len(t, modules.GetResourcesByType("baz"), 2)
+}
+
+// The consumer is evaluated before the module that produces its input, so the
+// input is null at first.
+func Test_SubmoduleBlocksFollowInputResolvedLater(t *testing.T) {
+	modules := parse(t, map[string]string{
+		"main.tf": `
+module "a_consumer" {
+  source = "./consumer"
+  items  = try(module.b_producer.items, null)
+}
+
+module "b_producer" {
+  source = "./producer"
+}`,
+		"producer/main.tf": `
+output "items" {
+  value = ["real"]
+}`,
+		"consumer/main.tf": `
+variable "items" {
+  type     = list(string)
+  default  = ["def1", "def2"]
+  nullable = false
+}
+
+resource "foo" "this" {
+  dynamic "item" {
+    for_each = var.items
+    content {
+      name = item.value
+    }
+  }
+}
+
+resource "bar" "this" {
+  count = length(var.items)
+}`,
+	})
+
+	foos := modules.GetResourcesByType("foo")
+	require.Len(t, foos, 1)
+	items := foos[0].GetBlocks("item")
+	require.Len(t, items, 1)
+	assert.Equal(t, "real", items[0].GetAttribute("name").Value().AsString())
+	assert.Len(t, modules.GetResourcesByType("bar"), 1)
+}
