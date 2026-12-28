@@ -635,9 +635,52 @@ repositories:
 			},
 			want: imageReport([]types.Result{
 				infinityLoopOSPackagesResult(types.Result{
-					Vulnerabilities: []types.DetectedVulnerability{
-						vuln3,
-					},
+					Vulnerabilities:  []types.DetectedVulnerability{},
+					ModifiedFindings: []types.ModifiedFinding{modifiedFinding(vuln3, vulnerableCodeNotInExecutePath, "testdata/openvex-oci.json")},
+				}),
+			}),
+		},
+		{
+			name: "isolated cycle for OS packages, no matching statement",
+			args: args{
+				report: imageReport([]types.Result{
+					infinityLoopOSPackagesResult(types.Result{
+						Vulnerabilities: []types.DetectedVulnerability{
+							vuln4, // CVE-2024-10000 is not in the VEX document
+						},
+					}),
+				}),
+				opts: vex.Options{
+					Sources: []vex.Source{{Type: vex.TypeFile, FilePath: "testdata/openvex-oci.json"}},
+				},
+			},
+			want: imageReport([]types.Result{
+				infinityLoopOSPackagesResult(types.Result{
+					Vulnerabilities: []types.DetectedVulnerability{vuln4},
+				}),
+			}),
+		},
+		{
+			name: "connected cycle for OS packages",
+			args: args{
+				// - oci:debian?tag=12
+				//     - pkg:deb/debian/base-files@5.3
+				//        - pkg:deb/debian/bash@5.3
+				//           - pkg:deb/debian/base-files2@5.3
+				//              - pkg:deb/debian/bash@5.3
+				report: imageReport([]types.Result{
+					connectedCycleOSPackagesResult(types.Result{
+						Vulnerabilities: []types.DetectedVulnerability{vuln3},
+					}),
+				}),
+				opts: vex.Options{
+					Sources: []vex.Source{{Type: vex.TypeFile, FilePath: "testdata/openvex-oci.json"}},
+				},
+			},
+			want: imageReport([]types.Result{
+				connectedCycleOSPackagesResult(types.Result{
+					Vulnerabilities:  []types.DetectedVulnerability{},
+					ModifiedFindings: []types.ModifiedFinding{modifiedFinding(vuln3, vulnerableCodeNotInExecutePath, "testdata/openvex-oci.json")},
 				}),
 			}),
 		},
@@ -883,6 +926,22 @@ func bashPackagesResult(result types.Result) types.Result {
 		baseFiles2Pkg,
 	}
 
+	return result
+}
+
+func connectedCycleOSPackagesResult(result types.Result) types.Result {
+	result.Type = ftypes.Debian
+	result.Class = types.ClassOSPkg
+
+	bashPkg := clonePackage(bashPackage)
+	baseFilesPkg := clonePackage(baseFilesPackage)
+	baseFiles2Pkg := clonePackage(baseFiles2Package)
+
+	baseFilesPkg.DependsOn = []string{bashPkg.ID}
+	bashPkg.DependsOn = []string{baseFiles2Pkg.ID}
+	baseFiles2Pkg.DependsOn = []string{bashPkg.ID}
+
+	result.Packages = []ftypes.Package{bashPkg, baseFilesPkg, baseFiles2Pkg}
 	return result
 }
 
