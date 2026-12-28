@@ -28,7 +28,7 @@ type algorithm struct {
 // as well.
 //
 // A name follows the naming pattern the CycloneDX cryptography vocabulary defines for
-// the family: RSASSA-PKCS1 carries the pattern RSA-PKCS1-1.5[-{digestAlgorithm}][-{keyLength}],
+// the family: RSASSA-PKCS1 carries the pattern RSA-PKCS1-1.5[-{hashAlgorithm}][-{keyLength}],
 // which yields RSA-PKCS1-1.5-SHA-256 for sha256WithRSAEncryption. A signature name stops
 // at the digest: the key length in the pattern describes the key that produced the
 // signature, and that key belongs to the issuer, while a certificate carries the key of
@@ -37,11 +37,20 @@ type algorithm struct {
 // An OID with no family has no pattern to follow, because the vocabulary defines one per
 // family. Its name is built by the same rule as every other: the base name carries the
 // values of the parameters that distinguish the asset, which yields RSA-2048 and EC-P-256.
-//
-// RSA-PSS is absent on purpose: its variants share one OID and differ only in the
-// signature parameters, so identifying it needs parameter-aware handling.
 var algorithms = map[string]algorithm{
 	// Certificate signature algorithms.
+	"1.2.840.113549.1.1.2": {
+		name:          "RSA-PKCS1-1.5-MD2",
+		family:        "RSASSA-PKCS1",
+		primitive:     ftypes.CryptoPrimitiveSignature,
+		strengthBasis: signatureStrengthBasis,
+	},
+	"1.2.840.113549.1.1.3": {
+		name:          "RSA-PKCS1-1.5-MD4",
+		family:        "RSASSA-PKCS1",
+		primitive:     ftypes.CryptoPrimitiveSignature,
+		strengthBasis: signatureStrengthBasis,
+	},
 	"1.2.840.113549.1.1.4": {
 		name:          "RSA-PKCS1-1.5-MD5",
 		family:        "RSASSA-PKCS1",
@@ -72,7 +81,7 @@ var algorithms = map[string]algorithm{
 		primitive:     ftypes.CryptoPrimitiveSignature,
 		strengthBasis: signatureStrengthBasis,
 	},
-	// The ISO arc carries a second OID for SHA-1 with RSA, which makecert.exe has been
+	// The OIW arc carries a second OID for SHA-1 with RSA, which makecert.exe has been
 	// known to produce. The two OIDs name one algorithm but stay two assets, because an
 	// algorithm is identified by the OID the certificate carries.
 	"1.3.14.3.2.29": {
@@ -127,6 +136,18 @@ var algorithms = map[string]algorithm{
 		},
 		strengthBasis: rsaStrengthBasis,
 	},
+	// RSASSA-PSS uses one OID for both the key and the signature algorithm. Its parameters
+	// other than the key size are not read, so keys of one size share one asset, and all
+	// signatures share one asset.
+	"1.2.840.113549.1.1.10": {
+		name:      "RSA-PSS",
+		family:    "RSASSA-PSS",
+		primitive: ftypes.CryptoPrimitiveSignature,
+		parameterNames: []ftypes.CryptoAlgorithmParameterName{
+			ftypes.CryptoParameterKeySize,
+		},
+		strengthBasis: rsaStrengthBasis,
+	},
 	"1.2.840.10045.2.1": {
 		name:      "EC",
 		primitive: ftypes.CryptoPrimitiveUnknown,
@@ -145,6 +166,18 @@ var algorithms = map[string]algorithm{
 			ftypes.CryptoParameterSubgroupSize,
 		},
 		strengthBasis: dsaStrengthBasis,
+	},
+	"1.3.101.110": {
+		name:          "x25519",
+		family:        "ECDH",
+		primitive:     ftypes.CryptoPrimitiveKeyAgree,
+		strengthBasis: x25519StrengthBasis,
+	},
+	"1.3.101.111": {
+		name:          "x448",
+		family:        "ECDH",
+		primitive:     ftypes.CryptoPrimitiveKeyAgree,
+		strengthBasis: x448StrengthBasis,
 	},
 
 	// Ed25519 and Ed448 each use one OID as both the key and the signature algorithm, and
@@ -172,20 +205,81 @@ var algorithms = map[string]algorithm{
 		name:          "ML-DSA-44",
 		family:        "ML-DSA",
 		primitive:     ftypes.CryptoPrimitiveSignature,
-		strengthBasis: mldsaStrengthBasis(2),
+		strengthBasis: postQuantumStrengthBasis(2),
 	},
 	"2.16.840.1.101.3.4.3.18": {
 		name:          "ML-DSA-65",
 		family:        "ML-DSA",
 		primitive:     ftypes.CryptoPrimitiveSignature,
-		strengthBasis: mldsaStrengthBasis(3),
+		strengthBasis: postQuantumStrengthBasis(3),
 	},
 	"2.16.840.1.101.3.4.3.19": {
 		name:          "ML-DSA-87",
 		family:        "ML-DSA",
 		primitive:     ftypes.CryptoPrimitiveSignature,
-		strengthBasis: mldsaStrengthBasis(5),
+		strengthBasis: postQuantumStrengthBasis(5),
 	},
+
+	// ML-KEM has an OID per parameter set, and FIPS 203 section 8 assigns each a NIST category.
+	// See https://www.rfc-editor.org/rfc/rfc9935#section-3
+	"2.16.840.1.101.3.4.4.1": {
+		name:          "ML-KEM-512",
+		family:        "ML-KEM",
+		primitive:     ftypes.CryptoPrimitiveKEM,
+		strengthBasis: postQuantumStrengthBasis(1),
+	},
+	"2.16.840.1.101.3.4.4.2": {
+		name:          "ML-KEM-768",
+		family:        "ML-KEM",
+		primitive:     ftypes.CryptoPrimitiveKEM,
+		strengthBasis: postQuantumStrengthBasis(3),
+	},
+	"2.16.840.1.101.3.4.4.3": {
+		name:          "ML-KEM-1024",
+		family:        "ML-KEM",
+		primitive:     ftypes.CryptoPrimitiveKEM,
+		strengthBasis: postQuantumStrengthBasis(5),
+	},
+
+	// SLH-DSA has an OID per parameter set, each used as both the key and the signature
+	// algorithm, and FIPS 205 section 11 assigns each a NIST category. Unlike HashML-DSA,
+	// HashSLH-DSA is allowed in X.509, so its OIDs are listed too, named with the pre-hash
+	// function the OID fixes.
+	// See https://www.rfc-editor.org/rfc/rfc9909#section-3
+	"2.16.840.1.101.3.4.3.20": slhdsa("SLH-DSA-SHA2-128s", 1),
+	"2.16.840.1.101.3.4.3.21": slhdsa("SLH-DSA-SHA2-128f", 1),
+	"2.16.840.1.101.3.4.3.22": slhdsa("SLH-DSA-SHA2-192s", 3),
+	"2.16.840.1.101.3.4.3.23": slhdsa("SLH-DSA-SHA2-192f", 3),
+	"2.16.840.1.101.3.4.3.24": slhdsa("SLH-DSA-SHA2-256s", 5),
+	"2.16.840.1.101.3.4.3.25": slhdsa("SLH-DSA-SHA2-256f", 5),
+	"2.16.840.1.101.3.4.3.26": slhdsa("SLH-DSA-SHAKE-128s", 1),
+	"2.16.840.1.101.3.4.3.27": slhdsa("SLH-DSA-SHAKE-128f", 1),
+	"2.16.840.1.101.3.4.3.28": slhdsa("SLH-DSA-SHAKE-192s", 3),
+	"2.16.840.1.101.3.4.3.29": slhdsa("SLH-DSA-SHAKE-192f", 3),
+	"2.16.840.1.101.3.4.3.30": slhdsa("SLH-DSA-SHAKE-256s", 5),
+	"2.16.840.1.101.3.4.3.31": slhdsa("SLH-DSA-SHAKE-256f", 5),
+	"2.16.840.1.101.3.4.3.35": slhdsa("HashSLH-DSA-SHA2-128s-SHA-256", 1),
+	"2.16.840.1.101.3.4.3.36": slhdsa("HashSLH-DSA-SHA2-128f-SHA-256", 1),
+	"2.16.840.1.101.3.4.3.37": slhdsa("HashSLH-DSA-SHA2-192s-SHA-512", 3),
+	"2.16.840.1.101.3.4.3.38": slhdsa("HashSLH-DSA-SHA2-192f-SHA-512", 3),
+	"2.16.840.1.101.3.4.3.39": slhdsa("HashSLH-DSA-SHA2-256s-SHA-512", 5),
+	"2.16.840.1.101.3.4.3.40": slhdsa("HashSLH-DSA-SHA2-256f-SHA-512", 5),
+	"2.16.840.1.101.3.4.3.41": slhdsa("HashSLH-DSA-SHAKE-128s-SHAKE128", 1),
+	"2.16.840.1.101.3.4.3.42": slhdsa("HashSLH-DSA-SHAKE-128f-SHAKE128", 1),
+	"2.16.840.1.101.3.4.3.43": slhdsa("HashSLH-DSA-SHAKE-192s-SHAKE256", 3),
+	"2.16.840.1.101.3.4.3.44": slhdsa("HashSLH-DSA-SHAKE-192f-SHAKE256", 3),
+	"2.16.840.1.101.3.4.3.45": slhdsa("HashSLH-DSA-SHAKE-256s-SHAKE256", 5),
+	"2.16.840.1.101.3.4.3.46": slhdsa("HashSLH-DSA-SHAKE-256f-SHAKE256", 5),
+}
+
+// slhdsa describes an SLH-DSA or HashSLH-DSA parameter set by its name and NIST category.
+func slhdsa(name string, category int) algorithm {
+	return algorithm{
+		name:          name,
+		family:        "SLH-DSA",
+		primitive:     ftypes.CryptoPrimitiveSignature,
+		strengthBasis: postQuantumStrengthBasis(category),
+	}
 }
 
 // AlgorithmName returns the name of the algorithm an OID identifies, or the OID itself if

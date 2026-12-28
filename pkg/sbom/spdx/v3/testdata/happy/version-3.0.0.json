@@ -1,0 +1,75 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.0/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.0",
+      "created": "2024-03-06T00:00:00Z",
+      "createdBy": ["https://example.com/spdxdocs/app-1#Org"]
+    },
+    {
+      "type": "Organization",
+      "spdxId": "https://example.com/spdxdocs/app-1#Org",
+      "creationInfo": "_:creationinfo",
+      "name": "Example"
+    },
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://example.com/spdxdocs/app-1",
+      "creationInfo": "_:creationinfo",
+      "profileConformance": ["core", "software"],
+      "rootElement": ["https://example.com/spdxdocs/app-1#Sbom"]
+    },
+    {
+      "type": "software_Sbom",
+      "spdxId": "https://example.com/spdxdocs/app-1#Sbom",
+      "creationInfo": "_:creationinfo",
+      "rootElement": ["https://example.com/spdxdocs/app-1#App"],
+      "software_sbomType": ["build"]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.com/spdxdocs/app-1#App",
+      "creationInfo": "_:creationinfo",
+      "name": "app",
+      "software_packageVersion": "1.0.0",
+      "software_primaryPurpose": "application"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.com/spdxdocs/app-1#Lodash",
+      "creationInfo": "_:creationinfo",
+      "name": "lodash",
+      "software_packageVersion": "4.17.21",
+      "software_primaryPurpose": "library",
+      "externalIdentifier": [
+        {
+          "type": "ExternalIdentifier",
+          "externalIdentifierType": "packageUrl",
+          "identifier": "pkg:npm/lodash@4.17.21"
+        }
+      ],
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha512",
+          "hashValue": "bf690311ee7b95e713ba568322e3533f2dd1cb880b189e99d4edef13592b81764daec43e2c54c61d5c558dc5cfb35ecb85b65519e74026ff17675b6f8f916f4a"
+        },
+        {
+          "type": "Hash",
+          "algorithm": "sha384",
+          "hashValue": "0a1b2c3d4e5f60718293a4b5c6d7e8f9"
+        }
+      ]
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://example.com/spdxdocs/app-1#Rel1",
+      "creationInfo": "_:creationinfo",
+      "from": "https://example.com/spdxdocs/app-1#App",
+      "relationshipType": "dependsOn",
+      "to": ["https://example.com/spdxdocs/app-1#Lodash"]
+    }
+  ]
+}

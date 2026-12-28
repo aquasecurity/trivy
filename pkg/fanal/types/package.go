@@ -79,6 +79,7 @@ type PkgIdentifier struct {
 	UID    string                 `json:",omitempty"` // Calculated by the package struct
 	PURL   *packageurl.PackageURL `json:"-"`
 	BOMRef string                 `json:",omitempty"` // For CycloneDX
+	SPDXID string                 `json:",omitempty"` // For SPDX
 }
 
 // MarshalJSON customizes the JSON encoding of PkgIdentifier.
@@ -125,7 +126,7 @@ func (id *PkgIdentifier) UnmarshalJSON(data []byte) error {
 }
 
 func (id *PkgIdentifier) Empty() bool {
-	return id.UID == "" && id.PURL == nil && id.BOMRef == ""
+	return id.UID == "" && id.PURL == nil && id.BOMRef == "" && id.SPDXID == ""
 }
 
 func (id *PkgIdentifier) Match(s string) bool {

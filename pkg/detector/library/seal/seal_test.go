@@ -224,6 +224,66 @@ func TestSealSecurity_Match(t *testing.T) {
 			pkgVer:  "2.0.7.0.1.sp1p1",
 			want:    library.Candidate,
 		},
+		// NuGet - no-prefix only; "-spN" suffix is a candidate (verified against DB)
+		{
+			name:    "nuget non-seal package without version suffix",
+			eco:     ecosystem.NuGet,
+			pkgName: "log4net",
+			pkgVer:  "2.0.5",
+			want:    library.NoMatch,
+		},
+		{
+			name:    "nuget seal package with no-prefix name and version suffix",
+			eco:     ecosystem.NuGet,
+			pkgName: "log4net",
+			pkgVer:  "2.0.5-sp1",
+			want:    library.Candidate,
+		},
+		{
+			// Private version: "spN" carries an extra "pM" iteration.
+			name:    "nuget seal package with private version suffix",
+			eco:     ecosystem.NuGet,
+			pkgName: "log4net",
+			pkgVer:  "2.0.5-sp1p1",
+			want:    library.Candidate,
+		},
+		{
+			name:    "nuget package with maven-style +spN suffix is not matched",
+			eco:     ecosystem.NuGet,
+			pkgName: "log4net",
+			pkgVer:  "2.0.5+sp1",
+			want:    library.NoMatch,
+		},
+		// Composer - no-prefix only; "+spN" suffix is authoritative
+		{
+			name:    "composer non-seal package without version suffix",
+			eco:     ecosystem.Composer,
+			pkgName: "phpseclib/phpseclib",
+			pkgVer:  "3.0.23",
+			want:    library.NoMatch,
+		},
+		{
+			name:    "composer seal package with no-prefix name and version suffix",
+			eco:     ecosystem.Composer,
+			pkgName: "phpseclib/phpseclib",
+			pkgVer:  "3.0.23+sp1",
+			want:    library.Matched,
+		},
+		{
+			// Private version: "spN" carries an extra "pM" iteration.
+			name:    "composer seal package with private version suffix",
+			eco:     ecosystem.Composer,
+			pkgName: "phpseclib/phpseclib",
+			pkgVer:  "3.0.23+sp1p1",
+			want:    library.Matched,
+		},
+		{
+			name:    "composer package with npm-style -spN suffix is not matched",
+			eco:     ecosystem.Composer,
+			pkgName: "phpseclib/phpseclib",
+			pkgVer:  "3.0.23-sp1",
+			want:    library.NoMatch,
+		},
 		// Unsupported ecosystem
 		{
 			name:    "erlang package is not supported",

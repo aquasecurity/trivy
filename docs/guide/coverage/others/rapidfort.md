@@ -1,8 +1,5 @@
 # RapidFort
 
-!!! warning "EXPERIMENTAL"
-    Scanning results may be inaccurate.
-
 This page describes the details of the [RapidFort](https://www.rapidfort.com/) curated vulnerability feed.
 RapidFort publishes curated builds of container images based on [Ubuntu](../os/ubuntu.md), [Debian](../os/debian.md), [Alpine](../os/alpine.md), [Red Hat Enterprise Linux](../os/rhel.md), [Oracle Linux](../os/oracle.md), [Rocky Linux](../os/rocky.md), [AlmaLinux](../os/alma.md) and [Amazon Linux](../os/amazon.md), together with the corresponding security advisories.
 

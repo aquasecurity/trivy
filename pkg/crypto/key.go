@@ -35,35 +35,66 @@ func DescribeKey(
 	return describeKeyAsset(identity, keyAlgorithm, keyType, size, curve), keyAlgorithm, nil
 }
 
-// DescribeRawPublicKey describes a key from its SubjectPublicKeyInfo DER without decoding
-// the key itself. The algorithm comes from the OID, the curve stays unset, and the size is
-// set only when the OID fixes it. The key is identified by the digest of the
-// SubjectPublicKeyInfo.
+// DescribeRawPublicKey describes a key from its SubjectPublicKeyInfo DER. The algorithm
+// comes from the OID and the curve stays unset. The size is set when the OID fixes it, and
+// for an RSASSA-PSS key it is the size of the modulus. The key is identified by the digest
+// of the SubjectPublicKeyInfo.
 func DescribeRawPublicKey(
 	spki []byte,
 	keyType ftypes.CryptoKeyType,
 ) (key, keyAlgorithm ftypes.CryptoAssetInfo, err error) {
-	oid, err := ParseSubjectPublicKeyInfo(spki)
+	oid, size, err := parseSubjectPublicKeyInfo(spki)
 	if err != nil {
 		return ftypes.CryptoAssetInfo{}, ftypes.CryptoAssetInfo{}, err
 	}
 
 	algorithmOID := oid.String()
 	identity := ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, spki)
-	size := fixedKeySizes[algorithmOID]
 	keyAlgorithm = DescribeAlgorithm(algorithmOID, size, 0, "")
 	return describeKeyAsset(identity, keyAlgorithm, keyType, size, ""), keyAlgorithm, nil
 }
 
 // fixedKeySizes holds the key size in bits for the algorithms whose OID fixes it. The size
-// is the length of the encoded key, defined by RFC 8032 as the parameter b for EdDSA and by
-// RFC 7748 for X25519 and X448.
-// See https://www.rfc-editor.org/rfc/rfc8032#section-5.2
-// See https://www.rfc-editor.org/rfc/rfc7748#section-5
+// is the length of the encoded key, defined by these documents:
+//   - Ed448 by the parameter b of RFC 8032, https://www.rfc-editor.org/rfc/rfc8032#section-5.2
+//   - X25519 and X448 by RFC 7748, https://www.rfc-editor.org/rfc/rfc7748#section-5
+//   - ML-KEM by FIPS 203, https://csrc.nist.gov/pubs/fips/203/final
+//   - ML-DSA by FIPS 204, https://csrc.nist.gov/pubs/fips/204/final
+//   - SLH-DSA and HashSLH-DSA as 2n by FIPS 205, https://csrc.nist.gov/pubs/fips/205/final
 var fixedKeySizes = map[string]int{
-	"1.3.101.110": 256, // X25519
-	"1.3.101.111": 448, // X448
-	"1.3.101.113": 456, // Ed448
+	"1.3.101.110":             256,      // X25519
+	"1.3.101.111":             448,      // X448
+	"1.3.101.113":             456,      // Ed448
+	"2.16.840.1.101.3.4.4.1":  800 * 8,  // ML-KEM-512
+	"2.16.840.1.101.3.4.4.2":  1184 * 8, // ML-KEM-768
+	"2.16.840.1.101.3.4.4.3":  1568 * 8, // ML-KEM-1024
+	"2.16.840.1.101.3.4.3.17": 1312 * 8, // ML-DSA-44
+	"2.16.840.1.101.3.4.3.18": 1952 * 8, // ML-DSA-65
+	"2.16.840.1.101.3.4.3.19": 2592 * 8, // ML-DSA-87
+	"2.16.840.1.101.3.4.3.20": 32 * 8,   // SLH-DSA-SHA2-128s
+	"2.16.840.1.101.3.4.3.21": 32 * 8,   // SLH-DSA-SHA2-128f
+	"2.16.840.1.101.3.4.3.22": 48 * 8,   // SLH-DSA-SHA2-192s
+	"2.16.840.1.101.3.4.3.23": 48 * 8,   // SLH-DSA-SHA2-192f
+	"2.16.840.1.101.3.4.3.24": 64 * 8,   // SLH-DSA-SHA2-256s
+	"2.16.840.1.101.3.4.3.25": 64 * 8,   // SLH-DSA-SHA2-256f
+	"2.16.840.1.101.3.4.3.26": 32 * 8,   // SLH-DSA-SHAKE-128s
+	"2.16.840.1.101.3.4.3.27": 32 * 8,   // SLH-DSA-SHAKE-128f
+	"2.16.840.1.101.3.4.3.28": 48 * 8,   // SLH-DSA-SHAKE-192s
+	"2.16.840.1.101.3.4.3.29": 48 * 8,   // SLH-DSA-SHAKE-192f
+	"2.16.840.1.101.3.4.3.30": 64 * 8,   // SLH-DSA-SHAKE-256s
+	"2.16.840.1.101.3.4.3.31": 64 * 8,   // SLH-DSA-SHAKE-256f
+	"2.16.840.1.101.3.4.3.35": 32 * 8,   // HashSLH-DSA-SHA2-128s-SHA-256
+	"2.16.840.1.101.3.4.3.36": 32 * 8,   // HashSLH-DSA-SHA2-128f-SHA-256
+	"2.16.840.1.101.3.4.3.37": 48 * 8,   // HashSLH-DSA-SHA2-192s-SHA-512
+	"2.16.840.1.101.3.4.3.38": 48 * 8,   // HashSLH-DSA-SHA2-192f-SHA-512
+	"2.16.840.1.101.3.4.3.39": 64 * 8,   // HashSLH-DSA-SHA2-256s-SHA-512
+	"2.16.840.1.101.3.4.3.40": 64 * 8,   // HashSLH-DSA-SHA2-256f-SHA-512
+	"2.16.840.1.101.3.4.3.41": 32 * 8,   // HashSLH-DSA-SHAKE-128s-SHAKE128
+	"2.16.840.1.101.3.4.3.42": 32 * 8,   // HashSLH-DSA-SHAKE-128f-SHAKE128
+	"2.16.840.1.101.3.4.3.43": 48 * 8,   // HashSLH-DSA-SHAKE-192s-SHAKE256
+	"2.16.840.1.101.3.4.3.44": 48 * 8,   // HashSLH-DSA-SHAKE-192f-SHAKE256
+	"2.16.840.1.101.3.4.3.45": 64 * 8,   // HashSLH-DSA-SHAKE-256s-SHAKE256
+	"2.16.840.1.101.3.4.3.46": 64 * 8,   // HashSLH-DSA-SHAKE-256f-SHAKE256
 }
 
 // describeKeyAsset describes a public or private key whose identity is the digest of the
@@ -153,9 +184,16 @@ func publicKeyInfo(pub stdcrypto.PublicKey) (ftypes.CryptoIdentity, string, erro
 	return ftypes.DigestIdentity(ftypes.CryptoMethodSPKISHA256, der), oid.String(), nil
 }
 
-// oidDSA identifies a DSA public key, defined by RFC 3279 section 2.3.2.
-// See https://datatracker.ietf.org/doc/html/rfc3279#section-2.3.2
-var oidDSA = asn1.ObjectIdentifier{1, 2, 840, 10040, 4, 1}
+var (
+	// oidDSA identifies a DSA public key, defined by RFC 3279 section 2.3.2.
+	// See https://datatracker.ietf.org/doc/html/rfc3279#section-2.3.2
+	oidDSA = asn1.ObjectIdentifier{1, 2, 840, 10040, 4, 1}
+
+	// oidRSASSAPSS identifies an RSA key restricted to RSASSA-PSS signatures, defined by
+	// RFC 4055 section 1.2. The key itself is the PKCS#1 RSAPublicKey of rsaEncryption.
+	// See https://datatracker.ietf.org/doc/html/rfc4055#section-1.2
+	oidRSASSAPSS = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 10}
+)
 
 // MarshalPublicKey encodes a public key as PKIX SubjectPublicKeyInfo, the canonical form a
 // key is identified by. A DSA key is encoded here, because crypto/x509 parses that form but
@@ -204,18 +242,27 @@ func marshalDSAPublicKey(pub *dsa.PublicKey) ([]byte, error) {
 }
 
 // ParseSubjectPublicKeyInfo reads the algorithm OID out of SubjectPublicKeyInfo DER. A key
-// of an algorithm whose OID fixes the key size is rejected when its length differs.
+// of an algorithm whose OID fixes the key size is rejected when its length differs, and an
+// RSASSA-PSS key is rejected when it is not a valid RSA public key.
 func ParseSubjectPublicKeyInfo(der []byte) (asn1.ObjectIdentifier, error) {
+	oid, _, err := parseSubjectPublicKeyInfo(der)
+	return oid, err
+}
+
+// parseSubjectPublicKeyInfo reads the algorithm OID and the key size in bits out of
+// SubjectPublicKeyInfo DER. The size is zero for a key whose size is not known without
+// decoding it.
+func parseSubjectPublicKeyInfo(der []byte) (asn1.ObjectIdentifier, int, error) {
 	var info struct {
 		Algorithm        pkix.AlgorithmIdentifier
 		SubjectPublicKey asn1.BitString
 	}
 	rest, err := asn1.Unmarshal(der, &info)
 	if err != nil {
-		return nil, xerrors.Errorf("unmarshal subject public key info: %w", err)
+		return nil, 0, xerrors.Errorf("unmarshal subject public key info: %w", err)
 	}
 	if len(rest) > 0 {
-		return nil, xerrors.Errorf("subject public key info is followed by %d bytes", len(rest))
+		return nil, 0, xerrors.Errorf("subject public key info is followed by %d bytes", len(rest))
 	}
 
 	// The identity is the digest of these bytes, so a key written with extra elements would
@@ -223,15 +270,23 @@ func ParseSubjectPublicKeyInfo(der []byte) (asn1.ObjectIdentifier, error) {
 	// target struct does not declare, and re-encoding detects them.
 	encoded, err := asn1.Marshal(info)
 	if err != nil {
-		return nil, xerrors.Errorf("marshal subject public key info: %w", err)
+		return nil, 0, xerrors.Errorf("marshal subject public key info: %w", err)
 	}
 	if !bytes.Equal(encoded, der) {
-		return nil, xerrors.New("subject public key info does not round-trip")
+		return nil, 0, xerrors.New("subject public key info does not round-trip")
 	}
 
 	oid := info.Algorithm.Algorithm
-	if size, ok := fixedKeySizes[oid.String()]; ok && info.SubjectPublicKey.BitLength != size {
-		return nil, xerrors.Errorf("%s key is %d bits instead of %d", oid, info.SubjectPublicKey.BitLength, size)
+	if oid.Equal(oidRSASSAPSS) {
+		pub, err := x509.ParsePKCS1PublicKey(info.SubjectPublicKey.RightAlign())
+		if err != nil {
+			return nil, 0, xerrors.Errorf("parse RSASSA-PSS public key: %w", err)
+		}
+		return oid, pub.N.BitLen(), nil
 	}
-	return oid, nil
+	size, ok := fixedKeySizes[oid.String()]
+	if ok && info.SubjectPublicKey.BitLength != size {
+		return nil, 0, xerrors.Errorf("%s key is %d bits instead of %d", oid, info.SubjectPublicKey.BitLength, size)
+	}
+	return oid, size, nil
 }

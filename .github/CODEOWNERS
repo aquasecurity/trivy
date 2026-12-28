@@ -15,6 +15,16 @@ pkg/fanal/analyzer/config/            @nikpivkin
 pkg/config/aws/                       @nikpivkin
 pkg/iac/                              @nikpivkin
 
+# Crypto scanning
+docs/guide/scanner/crypto.md     @nikpivkin @knqyf263 @DmitriyLewen
+internal/cryptotest/             @nikpivkin @knqyf263 @DmitriyLewen
+pkg/crypto/                      @nikpivkin @knqyf263 @DmitriyLewen
+pkg/fanal/analyzer/crypto/       @nikpivkin @knqyf263 @DmitriyLewen
+pkg/fanal/types/crypto*.go       @nikpivkin @knqyf263 @DmitriyLewen
+pkg/report/table/crypto*.go      @nikpivkin @knqyf263 @DmitriyLewen
+pkg/sbom/cyclonedx/crypto*.go    @nikpivkin @knqyf263 @DmitriyLewen
+pkg/types/crypto.go              @nikpivkin @knqyf263 @DmitriyLewen
+
 # Helm chart
 helm/trivy/ @afdesk
 # Chart.yaml is bumped automatically by CI, so trivy team may approve it.

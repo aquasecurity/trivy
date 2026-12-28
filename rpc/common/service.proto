@@ -79,6 +79,7 @@ message PkgIdentifier {
   string purl = 1;
   string bom_ref = 2;
   string uid = 3;
+  string spdx_id = 4;
 }
 
 message Location {
@@ -248,6 +249,7 @@ message SecretFinding {
   string match = 8;
   Layer layer = 10;
   int32 offset = 11;
+  bytes custom = 12;
 
   reserved 9; // deprecated 'deleted'
 }

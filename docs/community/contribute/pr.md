@@ -9,6 +9,17 @@ Thank you for taking interest in contributing to Trivy!
 1. Your PR is more likely to be accepted if it includes tests (We have not historically been very strict about tests, but we would like to improve this!).
 1. If your PR affects the user experience in some way, please update the README.md and the CLI help accordingly.
 
+## AI-assisted contributions
+You may use AI/LLM tools to help you create a pull request, as long as you follow these rules:
+
+- Review and understand all generated content (code, tests, prose) before asking maintainers to review it. You are responsible for the change, not the tool.
+- Make sure the PR description follows the [PR template](https://github.com/aquasecurity/trivy/blob/main/.github/pull_request_template.md).
+- Don't list AI tools as commit authors or co-authors (for example, in `Co-authored-by` trailers).
+- Answer maintainer questions and review comments yourself.
+
+If you are unwilling or unable to follow these rules, please close your PR.
+Maintainers may close PRs that don't follow them without a detailed review.
+
 ## Development
 Install the necessary tools for development by following their respective installation instructions.
 

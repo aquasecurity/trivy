@@ -142,19 +142,16 @@ func (d *Driver) DetectVulnerabilities(pkgID, pkgName, pkgVer string) ([]types.D
 	return vulns, nil
 }
 
-// advisories resolves the advisory bucket for the package and returns the
-// matching advisories together with the version comparer to use.
+// advisories returns the advisories and version comparer for the package.
 //
-// For supplier packages (e.g. Seal Security), it prefers the supplier-specific
-// bucket and comparer. When the supplier match is only a candidate (a version
-// suffix that can also appear on real packages, e.g. `-spN` on Go/npm), the
-// supplier bucket is used only if it actually contains advisories for the
-// package; otherwise it falls back to the default ecosystem bucket.
+// Suppliers choose their own advisory sources and precedence rules. When the
+// supplier match is only a candidate, the supplier result is used only if it
+// contains advisories; otherwise detection falls back to the default ecosystem.
 func (d *Driver) advisories(normalizedName, pkgVer string) ([]dbTypes.Advisory, compare.Comparer, error) {
 	if v, res := lookupSupplier(d.ecosystem, normalizedName, pkgVer); res != NoMatch {
-		advisories, err := d.dbc.GetAdvisories(v.BucketPrefix(d.ecosystem), normalizedName)
+		advisories, err := v.Advisories(d.dbc, d.ecosystem, normalizedName)
 		if err != nil {
-			return nil, nil, xerrors.Errorf("failed to get %s advisories: %w", d.ecosystem, err)
+			return nil, nil, xerrors.Errorf("failed to get %s %s advisories: %w", v.Name(), d.ecosystem, err)
 		}
 		if res == Matched || len(advisories) > 0 {
 			return advisories, v.Comparer(d.ecosystem, d.comparer), nil

@@ -43,7 +43,7 @@ For details on Seal's naming and versioning, see the Seal documentation:
 
 ### Renamed packages
 
-Renamed packages carry an ecosystem-specific name prefix and, except for Maven, also carry the `spN` version suffix. See the [Seal documentation](https://docs.sealsecurity.io/reference/naming-and-versioning/renamed-packages) for the full naming and versioning details.
+Renamed packages carry an ecosystem-specific name prefix and, except for Maven, also carry the `spN` version suffix. NuGet and Composer packages are not renamed; they are only shipped as [no-prefix packages](#no-prefix-packages). See the [Seal documentation](https://docs.sealsecurity.io/reference/naming-and-versioning/renamed-packages) for the full naming and versioning details.
 
 | Ecosystem | Package Pattern | Example |
 |-----------|----------------|---------|
@@ -64,7 +64,9 @@ Some Seal packages keep their upstream (no-prefix) name and only add a patch-lev
 | Node.js (npm) | `-spN` | `ejs` `3.1.8-sp1` |
 | Go | `-spN` | `golang.org/x/crypto` `0.26.0-sp1` |
 | Ruby (RubyGems) | `.0.1.spN` | `rack` `2.0.7.0.1.sp1` |
+| .NET (NuGet) | `-spN` | `log4net` `2.0.5-sp1` |
+| PHP (Composer) | `+spN` | `phpseclib/phpseclib` `3.0.23+sp1` |
 
 !!! note
-    For Maven and pip, the `+spN` suffix cannot collide with real package versions, so the match is authoritative.
-    For npm, Go, and Ruby, the `-spN` / `.0.1.spN` suffix can also appear on real packages, so Trivy confirms the match by looking the package up in the Seal advisory database; if the package is not found there, it falls back to the standard ecosystem advisories.
+    For Maven, pip, and Composer, the `+spN` suffix cannot collide with real package versions, so the match is authoritative.
+    For npm, Go, Ruby, and NuGet, the `-spN` / `.0.1.spN` suffix can also appear on real packages, so Trivy confirms the match by looking the package up in the Seal advisory database; if the package is not found there, it falls back to the standard ecosystem advisories.

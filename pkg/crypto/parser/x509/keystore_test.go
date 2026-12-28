@@ -1,6 +1,7 @@
 package x509_test
 
 import (
+	"crypto/mlkem"
 	"crypto/x509/pkix"
 	"encoding/asn1"
 	"slices"
@@ -36,11 +37,26 @@ func TestParseKeystoreObjects(t *testing.T) {
 		Keystore: ftypes.CryptoKeystorePKCS12,
 	}
 
+	oidMLKEM768 := asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 2}
+	mlkemKey, err := mlkem.GenerateKey768()
+	require.NoError(t, err)
+	mlkemDER := pkcs8Key(t, oidMLKEM768, seedOnlyKey(t, mlkemKey.Bytes()))
+	mlkemAssets := privateKeyAssets(t, marshalSPKI(t, oidMLKEM768, mlkemKey.EncapsulationKey().Bytes()), "ML-KEM-768 private key")
+	mlkemAssets[0].Encoding = ftypes.CryptoEncodingDER
+	mlkemAssets[0].Keystore = ftypes.CryptoKeystorePKCS12
+
 	tests := []struct {
 		name    string
 		objects []cryptox509.KeystoreObject
 		want    []ftypes.CryptoAsset
 	}{
+		{
+			name: "ML-KEM private key",
+			objects: []cryptox509.KeystoreObject{
+				{Kind: cryptox509.KeystorePrivateKey, DER: mlkemDER},
+			},
+			want: mlkemAssets,
+		},
 		{
 			name: "encrypted private key",
 			objects: []cryptox509.KeystoreObject{

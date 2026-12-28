@@ -17,6 +17,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/dependency/parser/java/jar"
 	"github.com/aquasecurity/trivy/pkg/dependency/parser/java/jar/sonatype"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
+	xio "github.com/aquasecurity/trivy/pkg/x/io"
 )
 
 var (
@@ -411,6 +412,75 @@ func TestParse(t *testing.T) {
 	}
 }
 
+func TestParseMainManifest(t *testing.T) {
+	const mainManifest = "Manifest-Version: 1.0\n" +
+		"Implementation-Vendor-Id: org.example\n" +
+		"Implementation-Title: main\n" +
+		"Implementation-Version: 1.0.0\n"
+	const nestedManifest = "Manifest-Version: 1.0\n" +
+		"Bundle-SymbolicName: org.example.nested\n" +
+		"Bundle-Name: nested\n" +
+		"Bundle-Version: 9.9.9\n"
+
+	tests := []struct {
+		name  string
+		files [][2]string // zip entries, in archive order
+		want  []ftypes.Package
+	}{
+		{
+			name: "nested manifest after the main one",
+			files: [][2]string{
+				{"META-INF/MANIFEST.MF", mainManifest},
+				{"META-INF/versions/9/OSGI-INF/MANIFEST.MF", nestedManifest},
+			},
+			want: []ftypes.Package{{Name: "org.example:main", Version: "1.0.0", FilePath: "main.jar"}},
+		},
+		{
+			name: "nested manifest before the main one",
+			files: [][2]string{
+				{"META-INF/versions/9/OSGI-INF/MANIFEST.MF", nestedManifest},
+				{"META-INF/MANIFEST.MF", mainManifest},
+			},
+			want: []ftypes.Package{{Name: "org.example:main", Version: "1.0.0", FilePath: "main.jar"}},
+		},
+		{
+			name: "main manifest in another letter case",
+			files: [][2]string{
+				{"meta-inf/manifest.mf", mainManifest},
+			},
+			want: []ftypes.Package{{Name: "org.example:main", Version: "1.0.0", FilePath: "main.jar"}},
+		},
+		{
+			name: "only a nested manifest",
+			files: [][2]string{
+				{"META-INF/versions/9/OSGI-INF/MANIFEST.MF", nestedManifest},
+			},
+			want: nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			zw := zip.NewWriter(&buf)
+			for _, f := range tt.files {
+				w, err := zw.Create(f[0])
+				require.NoError(t, err)
+				_, err = w.Write([]byte(f[1]))
+				require.NoError(t, err)
+			}
+			require.NoError(t, zw.Close())
+
+			r := bytes.NewReader(buf.Bytes())
+			p := jar.NewParser(nil, jar.WithFilePath("main.jar"), jar.WithOffline(true), jar.WithSize(r.Size()))
+
+			got, _, err := p.Parse(t.Context(), r)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
 func TestParsePluginLicenseNames(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -452,7 +522,7 @@ func TestParsePluginLicenseNames(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			m, err := jar.ParseManifest(manifestZipEntry(t, tt.manifest))
+			m, err := jar.ParseManifest(zipEntry(t, "META-INF/MANIFEST.MF", tt.manifest))
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, m.PluginLicenseNames())
 		})
@@ -546,12 +616,71 @@ func TestDecodePomLicenses(t *testing.T) {
 			xml:  `<project><licenses><license><name></name><url>https://example.com/my-license</url></license></licenses></project>`,
 			want: nil,
 		},
+		{
+			name: "default namespace",
+			xml:  `<project xmlns="http://maven.apache.org/POM/4.0.0"><licenses><license><name>MIT</name></license></licenses></project>`,
+			want: []string{"MIT"},
+		},
+		{
+			name: "namespace prefix",
+			xml:  `<pom:project xmlns:pom="http://maven.apache.org/POM/4.0.0"><pom:licenses><pom:license><pom:name>MIT</pom:name></pom:license></pom:licenses></pom:project>`,
+			want: []string{"MIT"},
+		},
+		{
+			name: "licenses after dependencies",
+			xml:  `<project><dependencies><dependency><groupId>com.example</groupId></dependency></dependencies><licenses><license><name>MIT</name></license></licenses></project>`,
+			want: []string{"MIT"},
+		},
+		{
+			name: "licenses below the root are ignored",
+			xml:  `<project><build><plugins><plugin><configuration><licenses><license><name>MIT</name></license></licenses></configuration></plugin></plugins></build></project>`,
+			want: nil,
+		},
+		{
+			name: "license url in a comment",
+			xml:  `<!-- http://www.apache.org/licenses/LICENSE-2.0 --><project><parent><groupId>com.example</groupId></parent></project>`,
+			want: nil,
+		},
+		{
+			name: "ISO-8859-1",
+			xml:  "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><project><licenses><license><name>Licen\xe7a</name></license></licenses></project>",
+			want: []string{"Licença"},
+		},
+		{
+			name: "broken XML after licenses",
+			xml:  `<project><licenses><license><name>MIT</name></license></licenses><broken`,
+			want: []string{"MIT"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := jar.DecodePomLicenses(strings.NewReader(tt.xml))
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestParsePomLicensesLimit(t *testing.T) {
+	pom := `<project><licenses><license><name>MIT</name></license></licenses></project>`
+	tests := []struct {
+		name    string
+		size    int
+		wantErr error
+	}{
+		{name: "at the limit", size: jar.MaxPomSize},
+		{name: "past the limit", size: jar.MaxPomSize + 1, wantErr: xio.ErrLimitExceeded},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			content := pom + strings.Repeat(" ", tt.size-len(pom))
+			got, err := jar.ParsePomLicenses(zipEntry(t, "META-INF/maven/g/a/pom.xml", content))
+			if tt.wantErr != nil {
+				require.ErrorIs(t, err, tt.wantErr)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, []string{"MIT"}, got)
 		})
 	}
 }
@@ -748,21 +877,21 @@ func TestParseManifestFolding(t *testing.T) {
 				" SE-2.0.txt" + tt.eol +
 				"Bundle-Name: Example" + tt.eol
 
-			m, err := jar.ParseManifest(manifestZipEntry(t, mf))
+			m, err := jar.ParseManifest(zipEntry(t, "META-INF/MANIFEST.MF", mf))
 			require.NoError(t, err)
 			assert.Equal(t, "https://www.apache.org/licenses/LICENSE-2.0.txt", m.BundleLicense())
 		})
 	}
 }
 
-// manifestZipEntry packs the given MANIFEST.MF content into a zip archive and
-// returns its entry, as parseManifest reads the manifest straight from the JAR.
-func manifestZipEntry(t *testing.T, content string) *zip.File {
+// zipEntry packs content into a zip archive under name and returns its entry,
+// as parseManifest and parsePomLicenses read their files straight from the JAR.
+func zipEntry(t *testing.T, name, content string) *zip.File {
 	t.Helper()
 
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
-	w, err := zw.Create("META-INF/MANIFEST.MF")
+	w, err := zw.Create(name)
 	require.NoError(t, err)
 	_, err = w.Write([]byte(content))
 	require.NoError(t, err)
