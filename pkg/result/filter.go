@@ -104,10 +104,10 @@ func filterVulnerabilities(result *types.Result, severities []string, ignoreStat
 			continue
 		}
 
-		// Check if there is a duplicate vulnerability.
-		// SBOM components may be identical except for their BOM-Refs or SPDX IDs, and each of them must keep its vulnerabilities.
-		key := fmt.Sprintf("%s/%s/%s/%s/%s/%s/%s", vuln.VulnerabilityID, vuln.PkgID, vuln.PkgName, vuln.InstalledVersion, vuln.PkgPath,
-			vuln.PkgIdentifier.BOMRef, vuln.PkgIdentifier.SPDXID)
+		// Check if there is a duplicate vulnerability in the same package.
+		// Packages with the same name and version may have different UIDs,
+		// e.g. SBOM components with different BOM-Refs or SPDX IDs.
+		key := fmt.Sprintf("%s/%s", vuln.VulnerabilityID, vuln.PkgIdentifier.UID)
 		if old, ok := uniqVulns[key]; ok && !shouldOverwrite(old, vuln) {
 			continue
 		}

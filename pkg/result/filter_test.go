@@ -993,6 +993,7 @@ func TestFilter(t *testing.T) {
 								{
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgName:          "foo",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "01"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1002,6 +1003,7 @@ func TestFilter(t *testing.T) {
 								{
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgName:          "foo",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "01"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1011,6 +1013,7 @@ func TestFilter(t *testing.T) {
 								{
 									VulnerabilityID:  "CVE-2019-0002",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1020,6 +1023,7 @@ func TestFilter(t *testing.T) {
 								{
 									VulnerabilityID:  "CVE-2019-0002",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.5",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1029,6 +1033,7 @@ func TestFilter(t *testing.T) {
 								{
 									VulnerabilityID:  "CVE-2018-0001",
 									PkgName:          "baz",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "03"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1038,6 +1043,7 @@ func TestFilter(t *testing.T) {
 								{
 									VulnerabilityID:  "CVE-2018-0001",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1047,6 +1053,7 @@ func TestFilter(t *testing.T) {
 								{
 									VulnerabilityID:  "CVE-2018-0002",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1056,6 +1063,7 @@ func TestFilter(t *testing.T) {
 								{
 									VulnerabilityID:  "CVE-2018-0002",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "04"},
 									InstalledVersion: "2.0.0",
 									FixedVersion:     "",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1079,6 +1087,7 @@ func TestFilter(t *testing.T) {
 							{
 								VulnerabilityID:  "CVE-2018-0001",
 								PkgName:          "bar",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1088,6 +1097,7 @@ func TestFilter(t *testing.T) {
 							{
 								VulnerabilityID:  "CVE-2019-0002",
 								PkgName:          "bar",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.5",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1097,6 +1107,7 @@ func TestFilter(t *testing.T) {
 							{
 								VulnerabilityID:  "CVE-2018-0002",
 								PkgName:          "bar",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1106,6 +1117,7 @@ func TestFilter(t *testing.T) {
 							{
 								VulnerabilityID:  "CVE-2018-0002",
 								PkgName:          "bar",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "04"},
 								InstalledVersion: "2.0.0",
 								FixedVersion:     "",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1115,6 +1127,7 @@ func TestFilter(t *testing.T) {
 							{
 								VulnerabilityID:  "CVE-2018-0001",
 								PkgName:          "baz",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "03"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1137,6 +1150,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgPath:          "some/path/a.jar",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "01"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1147,6 +1161,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgPath:          "some/other/path/a.jar",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1157,6 +1172,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0002",
 									PkgName:          "baz",
 									PkgPath:          "some/path/b.jar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "03"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1167,6 +1183,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0002",
 									PkgPath:          "some/path/b.jar",
 									PkgName:          "baz",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "03"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1177,6 +1194,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0003",
 									PkgPath:          "some/path/c.jar",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "04"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1187,6 +1205,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0003",
 									PkgName:          "bar",
 									PkgPath:          "some/path/c.jar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "04"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1197,6 +1216,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0003",
 									PkgName:          "bar",
 									PkgPath:          "some/other/path/c.jar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "05"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1221,6 +1241,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0001",
 								PkgPath:          "some/other/path/a.jar",
 								PkgName:          "bar",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.4",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1231,6 +1252,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0001",
 								PkgPath:          "some/path/a.jar",
 								PkgName:          "bar",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "01"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.4",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1241,6 +1263,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0003",
 								PkgName:          "bar",
 								PkgPath:          "some/other/path/c.jar",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "05"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1251,6 +1274,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0003",
 								PkgName:          "bar",
 								PkgPath:          "some/path/c.jar",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "04"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.4",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1261,6 +1285,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0002",
 								PkgPath:          "some/path/b.jar",
 								PkgName:          "baz",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "03"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.4",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1334,7 +1359,7 @@ func TestFilter(t *testing.T) {
 			},
 		},
 		{
-			name: "happy path with duplicates and different BOM-Refs or SPDX IDs",
+			name: "happy path with duplicates and different package UIDs",
 			args: args{
 				report: types.Report{
 					Results: types.Results{
@@ -1344,7 +1369,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo@1.2.3",
 									PkgName:          "foo",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "03", BOMRef: "ref-b"},
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "04", SPDXID: "SPDXRef-b"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1355,7 +1380,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo@1.2.3",
 									PkgName:          "foo",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "04", BOMRef: "ref-a"},
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02", BOMRef: "ref-b"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1366,7 +1391,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo@1.2.3",
 									PkgName:          "foo",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "01", SPDXID: "SPDXRef-b"},
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "05", SPDXID: "SPDXRef-c"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1377,7 +1402,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo@1.2.3",
 									PkgName:          "foo",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02", SPDXID: "SPDXRef-a"},
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "01", BOMRef: "ref-a"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1388,7 +1413,18 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo@1.2.3",
 									PkgName:          "foo",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "03", BOMRef: "ref-b"},
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "03", SPDXID: "SPDXRef-a"},
+									InstalledVersion: "1.2.3",
+									FixedVersion:     "1.2.4",
+									Vulnerability: dbTypes.Vulnerability{
+										Severity: dbTypes.SeverityCritical.String(),
+									},
+								},
+								{
+									VulnerabilityID:  "CVE-2019-0001",
+									PkgID:            "foo@1.2.3",
+									PkgName:          "foo",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "04", SPDXID: "SPDXRef-b"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.5",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1399,7 +1435,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo@1.2.3",
 									PkgName:          "foo",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "04", BOMRef: "ref-a"},
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02", BOMRef: "ref-b"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.5",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1410,7 +1446,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo@1.2.3",
 									PkgName:          "foo",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "01", SPDXID: "SPDXRef-b"},
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "05", SPDXID: "SPDXRef-c"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.5",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1421,30 +1457,18 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo@1.2.3",
 									PkgName:          "foo",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02", SPDXID: "SPDXRef-a"},
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "01", BOMRef: "ref-a"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.5",
 									Vulnerability: dbTypes.Vulnerability{
 										Severity: dbTypes.SeverityCritical.String(),
 									},
 								},
-								// The same package found twice, e.g. listed twice in a lock file
 								{
-									VulnerabilityID:  "CVE-2019-0002",
-									PkgID:            "bar@1.2.3",
-									PkgName:          "bar",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "05"},
-									InstalledVersion: "1.2.3",
-									FixedVersion:     "1.2.4",
-									Vulnerability: dbTypes.Vulnerability{
-										Severity: dbTypes.SeverityCritical.String(),
-									},
-								},
-								{
-									VulnerabilityID:  "CVE-2019-0002",
-									PkgID:            "bar@1.2.3",
-									PkgName:          "bar",
-									PkgIdentifier:    ftypes.PkgIdentifier{UID: "06"},
+									VulnerabilityID:  "CVE-2019-0001",
+									PkgID:            "foo@1.2.3",
+									PkgName:          "foo",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "03", SPDXID: "SPDXRef-a"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.5",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1464,10 +1488,10 @@ func TestFilter(t *testing.T) {
 					{
 						Vulnerabilities: []types.DetectedVulnerability{
 							{
-								VulnerabilityID:  "CVE-2019-0002",
-								PkgID:            "bar@1.2.3",
-								PkgName:          "bar",
-								PkgIdentifier:    ftypes.PkgIdentifier{UID: "06"},
+								VulnerabilityID:  "CVE-2019-0001",
+								PkgID:            "foo@1.2.3",
+								PkgName:          "foo",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "01", BOMRef: "ref-a"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.5",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1478,7 +1502,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0001",
 								PkgID:            "foo@1.2.3",
 								PkgName:          "foo",
-								PkgIdentifier:    ftypes.PkgIdentifier{UID: "02", SPDXID: "SPDXRef-a"},
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "02", BOMRef: "ref-b"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.5",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1489,7 +1513,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0001",
 								PkgID:            "foo@1.2.3",
 								PkgName:          "foo",
-								PkgIdentifier:    ftypes.PkgIdentifier{UID: "01", SPDXID: "SPDXRef-b"},
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "03", SPDXID: "SPDXRef-a"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.5",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1500,7 +1524,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0001",
 								PkgID:            "foo@1.2.3",
 								PkgName:          "foo",
-								PkgIdentifier:    ftypes.PkgIdentifier{UID: "04", BOMRef: "ref-a"},
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "04", SPDXID: "SPDXRef-b"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.5",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1511,7 +1535,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0001",
 								PkgID:            "foo@1.2.3",
 								PkgName:          "foo",
-								PkgIdentifier:    ftypes.PkgIdentifier{UID: "03", BOMRef: "ref-b"},
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "05", SPDXID: "SPDXRef-c"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.5",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1534,6 +1558,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo:1.2.3::abcdef1234567001",
 									PkgName:          "foo",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "01"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1544,6 +1569,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0001",
 									PkgID:            "foo:1.2.3::abcdef1234567002",
 									PkgName:          "foo",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1554,6 +1580,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0002",
 									PkgID:            "bar@1.2.3",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "03"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1564,6 +1591,7 @@ func TestFilter(t *testing.T) {
 									VulnerabilityID:  "CVE-2019-0002",
 									PkgID:            "bar@1.2.3",
 									PkgName:          "bar",
+									PkgIdentifier:    ftypes.PkgIdentifier{UID: "03"},
 									InstalledVersion: "1.2.3",
 									FixedVersion:     "1.2.4",
 									Vulnerability: dbTypes.Vulnerability{
@@ -1588,6 +1616,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0002",
 								PkgID:            "bar@1.2.3",
 								PkgName:          "bar",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "03"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.4",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1598,6 +1627,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0001",
 								PkgID:            "foo:1.2.3::abcdef1234567001",
 								PkgName:          "foo",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "01"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.4",
 								Vulnerability: dbTypes.Vulnerability{
@@ -1608,6 +1638,7 @@ func TestFilter(t *testing.T) {
 								VulnerabilityID:  "CVE-2019-0001",
 								PkgID:            "foo:1.2.3::abcdef1234567002",
 								PkgName:          "foo",
+								PkgIdentifier:    ftypes.PkgIdentifier{UID: "02"},
 								InstalledVersion: "1.2.3",
 								FixedVersion:     "1.2.4",
 								Vulnerability: dbTypes.Vulnerability{
