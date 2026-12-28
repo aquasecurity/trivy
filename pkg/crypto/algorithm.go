@@ -25,9 +25,7 @@ func DescribeAlgorithm(oid string, size, subgroupSize int, curve string) ftypes.
 func DescribeSignatureAlgorithm(identifier pkix.AlgorithmIdentifier) ftypes.CryptoAssetInfo {
 	var parameters ftypes.CryptoAlgorithmParameters
 	if identifier.Algorithm.Equal(oidRSASSAPSS) {
-		if pss, err := parsePSSParameters(identifier.Parameters.FullBytes); err == nil {
-			parameters.PSS = pss
-		}
+		parameters.PSS = parsePSSParameters(identifier.Parameters.FullBytes)
 	}
 	return describeAlgorithm(identifier.Algorithm.String(), parameters)
 }

@@ -1,11 +1,11 @@
 package crypto
 
 import (
+	"bytes"
 	"encoding/asn1"
 
 	"golang.org/x/crypto/cryptobyte"
 	cryptobyteasn1 "golang.org/x/crypto/cryptobyte/asn1"
-	"golang.org/x/xerrors"
 
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 )
@@ -45,13 +45,14 @@ var pssHashes = map[string]string{
 // parsePSSParameters reads RSASSA-PSS-params as RFC 4055 section 3.1 defines them. An absent
 // field takes its default, which is SHA-1, MGF1 with SHA-1, a salt of 20 bytes and the trailer
 // field 1, and a field that holds its default is read the same way. A hash outside pssHashes,
-// a mask other than MGF1 and another trailer field are rejected.
+// a mask other than MGF1 and another trailer field are not supported. It returns nil when the
+// parameters are absent, malformed or not supported.
 // See https://www.rfc-editor.org/rfc/rfc4055#section-3.1
-func parsePSSParameters(der []byte) (*ftypes.CryptoPSSParameters, error) {
+func parsePSSParameters(der []byte) *ftypes.CryptoPSSParameters {
 	input := cryptobyte.String(der)
 	var params cryptobyte.String
 	if !input.ReadASN1(&params, cryptobyteasn1.SEQUENCE) || !input.Empty() {
-		return nil, xerrors.New("malformed RSASSA-PSS parameters")
+		return nil
 	}
 
 	pss := &ftypes.CryptoPSSParameters{
@@ -63,86 +64,76 @@ func parsePSSParameters(der []byte) (*ftypes.CryptoPSSParameters, error) {
 	var hashAlgorithm cryptobyte.String
 	var present bool
 	if !params.ReadOptionalASN1(&hashAlgorithm, &present, cryptobyteasn1.Tag(0).Constructed().ContextSpecific()) {
-		return nil, xerrors.New("malformed hash algorithm")
+		return nil
 	}
 	if present {
-		hash, err := readHashAlgorithm(hashAlgorithm)
-		if err != nil {
-			return nil, xerrors.Errorf("read hash algorithm: %w", err)
+		hash, ok := readHashAlgorithm(hashAlgorithm)
+		if !ok {
+			return nil
 		}
 		pss.Hash = hash
 	}
 
 	var maskGenAlgorithm cryptobyte.String
 	if !params.ReadOptionalASN1(&maskGenAlgorithm, &present, cryptobyteasn1.Tag(1).Constructed().ContextSpecific()) {
-		return nil, xerrors.New("malformed mask generation algorithm")
+		return nil
 	}
 	if present {
-		hash, err := readMaskGenAlgorithm(maskGenAlgorithm)
-		if err != nil {
-			return nil, xerrors.Errorf("read mask generation algorithm: %w", err)
+		hash, ok := readMaskGenAlgorithm(maskGenAlgorithm)
+		if !ok {
+			return nil
 		}
 		pss.MGF1Hash = hash
 	}
 
 	if !params.ReadOptionalASN1Integer(&pss.SaltLength, cryptobyteasn1.Tag(2).Constructed().ContextSpecific(), pssDefaultSaltLength) ||
 		pss.SaltLength < 0 {
-		return nil, xerrors.New("malformed salt length")
+		return nil
 	}
 
 	var trailerField int
-	if !params.ReadOptionalASN1Integer(&trailerField, cryptobyteasn1.Tag(3).Constructed().ContextSpecific(), pssTrailerField) {
-		return nil, xerrors.New("malformed trailer field")
-	}
-	if trailerField != pssTrailerField {
-		return nil, xerrors.Errorf("trailer field %d is not supported", trailerField)
+	if !params.ReadOptionalASN1Integer(&trailerField, cryptobyteasn1.Tag(3).Constructed().ContextSpecific(), pssTrailerField) ||
+		trailerField != pssTrailerField {
+		return nil
 	}
 
 	// The fields are read in the order RFC 4055 defines, so a field out of order is left here.
 	if !params.Empty() {
-		return nil, xerrors.New("RSASSA-PSS parameters have unexpected fields")
+		return nil
 	}
-	return pss, nil
+	return pss
 }
 
 // readMaskGenAlgorithm reads the MGF1 AlgorithmIdentifier that fills der and names the hash
 // of MGF1.
-func readMaskGenAlgorithm(der cryptobyte.String) (string, error) {
-	var algorithm cryptobyte.String
-	var oid asn1.ObjectIdentifier
-	if !der.ReadASN1(&algorithm, cryptobyteasn1.SEQUENCE) || !der.Empty() ||
-		!algorithm.ReadASN1ObjectIdentifier(&oid) {
-		return "", xerrors.New("malformed algorithm identifier")
+func readMaskGenAlgorithm(der cryptobyte.String) (string, bool) {
+	oid, parameters, ok := readAlgorithmIdentifier(der)
+	if !ok || !oid.Equal(oidMGF1) {
+		return "", false
 	}
-	if !oid.Equal(oidMGF1) {
-		return "", xerrors.Errorf("mask generation function %s is not supported", oid)
-	}
-	return readHashAlgorithm(algorithm)
+	return readHashAlgorithm(parameters)
 }
 
 // readHashAlgorithm reads the hash AlgorithmIdentifier that fills der and names the hash. The
 // parameters are NULL or absent, which RFC 4055 section 2.1 treats as equal.
 // See https://www.rfc-editor.org/rfc/rfc4055#section-2.1
-func readHashAlgorithm(der cryptobyte.String) (string, error) {
+func readHashAlgorithm(der cryptobyte.String) (string, bool) {
+	oid, parameters, ok := readAlgorithmIdentifier(der)
+	if !ok || (!parameters.Empty() && !bytes.Equal(parameters, asn1.NullBytes)) {
+		return "", false
+	}
+	name, ok := pssHashes[oid.String()]
+	return name, ok
+}
+
+// readAlgorithmIdentifier reads the AlgorithmIdentifier that fills der and returns its OID and
+// the DER of its parameters, which is empty when they are absent.
+func readAlgorithmIdentifier(der cryptobyte.String) (asn1.ObjectIdentifier, cryptobyte.String, bool) {
 	var algorithm cryptobyte.String
 	var oid asn1.ObjectIdentifier
 	if !der.ReadASN1(&algorithm, cryptobyteasn1.SEQUENCE) || !der.Empty() ||
 		!algorithm.ReadASN1ObjectIdentifier(&oid) {
-		return "", xerrors.New("malformed algorithm identifier")
+		return nil, nil, false
 	}
-	if algorithm.PeekASN1Tag(cryptobyteasn1.NULL) {
-		var null cryptobyte.String
-		if !algorithm.ReadASN1(&null, cryptobyteasn1.NULL) || !null.Empty() {
-			return "", xerrors.New("malformed NULL parameters")
-		}
-	}
-	if !algorithm.Empty() {
-		return "", xerrors.Errorf("hash %s has parameters other than NULL", oid)
-	}
-
-	name, known := pssHashes[oid.String()]
-	if !known {
-		return "", xerrors.Errorf("hash %s is not supported", oid)
-	}
-	return name, nil
+	return oid, algorithm, true
 }

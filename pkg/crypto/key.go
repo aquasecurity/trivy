@@ -283,13 +283,12 @@ func parseSubjectPublicKeyInfo(der []byte) (asn1.ObjectIdentifier, ftypes.Crypto
 		if err != nil {
 			return nil, ftypes.CryptoAlgorithmParameters{}, xerrors.Errorf("parse RSASSA-PSS public key: %w", err)
 		}
-		parameters := ftypes.CryptoAlgorithmParameters{KeySize: pub.N.BitLen()}
-		// A key without parameters may sign with any of them. Parameters that cannot be read
-		// are left out the same way and do not reject the key.
-		if pss, err := parsePSSParameters(info.Algorithm.Parameters.FullBytes); err == nil {
-			parameters.PSS = pss
-		}
-		return oid, parameters, nil
+		return oid, ftypes.CryptoAlgorithmParameters{
+			KeySize: pub.N.BitLen(),
+			// A key without parameters may sign with any of them. Parameters that cannot be
+			// read are left out the same way and do not reject the key.
+			PSS: parsePSSParameters(info.Algorithm.Parameters.FullBytes),
+		}, nil
 	}
 	size, ok := fixedKeySizes[oid.String()]
 	if ok && info.SubjectPublicKey.BitLength != size {
