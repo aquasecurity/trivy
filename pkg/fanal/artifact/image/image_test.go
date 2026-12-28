@@ -37,7 +37,7 @@ import (
 
 // Common blob IDs used across multiple test cases to reduce duplication
 const (
-	alpineBaseLayerID     = "sha256:a6aeee7c1819976bb8ed6e4aadc41c0fd0a9d60a140dea25871ff037b45346b1"
+	alpineBaseLayerID     = "sha256:9f475a4320fb6c3b25cefd386dc188f6251f7d6250b630c235416c62af9eb22d"
 	alpineBaseLayerDiffID = "sha256:beee9f30bc1f711043e78d4a2be0668955d4b761d587d6f60c2c8dc081efb203"
 	alpineArtifactID      = "sha256:3c709d2a158be3a97051e10cd0e30f047225cb9505101feb3fadcd395c2e0408"
 	composerImageID       = "sha256:a187dde48cd289ac374ad8539930628314bc581a481cdb41409c9289419ddb72"
@@ -609,7 +609,7 @@ func TestArtifact_Inspect(t *testing.T) {
 			},
 			wantBlobs: []cachetest.WantBlob{
 				{
-					ID: "sha256:b9197aa85310995d145284e7905f0b912bb8287042295872d7832801e1001154",
+					ID: "sha256:005fbe2077fe480574117b37e89a3de816040e8e331ae0628d7fa47613f0b026",
 					BlobInfo: types.BlobInfo{
 						SchemaVersion: types.BlobJSONSchemaVersion,
 						Size:          3061760,
@@ -703,7 +703,7 @@ func TestArtifact_Inspect(t *testing.T) {
 					},
 				},
 				{
-					ID: "sha256:d906c67f5cd8ce75ad5734e328d83b6a840ef53e5ef2fd734a1dacdd5f6e983d",
+					ID: "sha256:e7487e1abd2bae9dc64b0ec7012e363ba58a66579c5d3a6e2f4c5a06eae6fef0",
 					BlobInfo: types.BlobInfo{
 						SchemaVersion: types.BlobJSONSchemaVersion,
 						Size:          15441920,
@@ -804,7 +804,7 @@ func TestArtifact_Inspect(t *testing.T) {
 					},
 				},
 				{
-					ID: "sha256:1fa5a531525db30710df775554196ca8a5071cb0f9057579ede8d31687a01d62",
+					ID: "sha256:f8f7ab64e298668f532d7e33d875afed139b54a9f73cb368759346b5ddca23a0",
 					BlobInfo: types.BlobInfo{
 						SchemaVersion: types.BlobJSONSchemaVersion,
 						Size:          29696,
@@ -1025,7 +1025,7 @@ func TestArtifact_Inspect(t *testing.T) {
 					},
 				},
 				{
-					ID: "sha256:12c6fe34e31d3fda253fe3d44a9e2e6bf8638bf1b6879509e440f1c9e8938f77",
+					ID: "sha256:142dd8597d853a85324b73f995a3f20423fca3491f2fe60ad8426bd3400027f3",
 					BlobInfo: types.BlobInfo{
 						SchemaVersion: types.BlobJSONSchemaVersion,
 						Size:          6656,
@@ -1942,10 +1942,10 @@ func TestArtifact_Inspect(t *testing.T) {
 				Type: types.TypeContainerImage,
 				ID:   "sha256:0bebf0773ffd87baa7c64fbdbdf79a24ae125e3f99a8adebe52d1ccbe6bed16b",
 				BlobIDs: []string{
-					"sha256:b9197aa85310995d145284e7905f0b912bb8287042295872d7832801e1001154",
-					"sha256:d906c67f5cd8ce75ad5734e328d83b6a840ef53e5ef2fd734a1dacdd5f6e983d",
-					"sha256:1fa5a531525db30710df775554196ca8a5071cb0f9057579ede8d31687a01d62",
-					"sha256:12c6fe34e31d3fda253fe3d44a9e2e6bf8638bf1b6879509e440f1c9e8938f77",
+					"sha256:005fbe2077fe480574117b37e89a3de816040e8e331ae0628d7fa47613f0b026",
+					"sha256:e7487e1abd2bae9dc64b0ec7012e363ba58a66579c5d3a6e2f4c5a06eae6fef0",
+					"sha256:f8f7ab64e298668f532d7e33d875afed139b54a9f73cb368759346b5ddca23a0",
+					"sha256:142dd8597d853a85324b73f995a3f20423fca3491f2fe60ad8426bd3400027f3",
 				},
 				ImageMetadata: artifact.ImageMetadata{
 					ID: "sha256:58701fd185bda36cab0557bb6438661831267aa4a9e0b54211c4d5317a48aff4",
