@@ -3103,6 +3103,23 @@ You're not viewing the latest version of the documentation.
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Fixed Version">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#packages-from-other-releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Packages From Other Releases
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -8659,6 +8676,23 @@ You're not viewing the latest version of the documentation.
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Fixed Version">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#packages-from-other-releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Packages From Other Releases
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -8785,6 +8819,10 @@ For example, for CVE-2023-3269, the fixed version for Debian 12 (bookworm) is li
 This patch is provided in <a href="https://security-tracker.debian.org/tracker/DSA-5448-1">DSA-5448-1</a>.
 Note that this is different from the upstream fixed version, which is <code>6.5</code>.
 Typically, only the upstream information gets listed on <a href="https://nvd.nist.gov/vuln/detail/CVE-2023-3269">NVD</a>, so it's important not to get confused.</p>
+<h4 id="packages-from-other-releases">Packages From Other Releases<a class="headerlink" href="#packages-from-other-releases" title="Permanent link">&para;</a></h4>
+<p>Trivy can't tell that a package was installed from another Debian release or suite, such as <code>bookworm-backports</code> or <code>sid</code>, because the package database (<code>/var/lib/dpkg/status</code>) doesn't record it.
+Such packages are checked as if they belonged to the <strong>detected release</strong>, which may lead to false positives or false negatives.</p>
+<p>For example, if the detected release is <code>bookworm</code>, Trivy reports <a href="https://security-tracker.debian.org/tracker/CVE-2023-36811">CVE-2023-36811</a> for <code>borgbackup</code> <code>1.4.0-4~bpo12+1</code> from <code>bookworm-backports</code>: this version contains the fix, but <code>bookworm</code> itself has no fixed version, so Trivy reports the vulnerability for any installed version.</p>
 <h3 id="severity">Severity<a class="headerlink" href="#severity" title="Permanent link">&para;</a></h3>
 <p>Trivy calculates the severity of an issue based on the 'Urgency' metric found in the Security Tracker.
 If 'Urgency' isn't provided by Debian, the severity from the NVD is taken into account.</p>
@@ -8814,7 +8852,7 @@ As a result, Trivy will display it as "Low".</p>
 </tr>
 <tr>
 <td style="text-align: center;">Will Not Fix</td>
-<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
 </tr>
 <tr>
 <td style="text-align: center;">Fix Deferred</td>
