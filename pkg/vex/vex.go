@@ -172,11 +172,10 @@ func filterVulnerabilities(result *types.Result, bom *core.BOM, fn NotAffected) 
 		}
 
 		reached := reachRoot(c, c, bom.Components(), bom.Parents(), notAffectedFn)
-		// A second traverse of the BOM tree is executed to search for
-		// OS packages that are isolated and not linked to the OS. This
-		// allows them to be connected back to the OS root and check if
-		// they should be VEXed or not. This implements the fix for
-		// issue 3 as discussed in
+		// A second traverse of the BOM tree is executed to search for OS packages
+		// that are isolated and not linked to the OS. This allows them to be
+		// connected back to the OS root and check if they should be VEXed or not.
+		// This implements the fix for issue 3 as discussed in
 		// https://github.com/aquasecurity/trivy/pull/11304#issuecomment-8061774753
 		if reached && osComp != nil {
 			reached = reachRoot(osComp, c, bom.Components(), bom.Parents(), notAffectedFn)
