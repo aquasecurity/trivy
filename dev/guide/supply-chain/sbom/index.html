@@ -10605,6 +10605,23 @@ The element IDs of the packages and files are the SPDX 2.3 IDs without the <code
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">&quot;creationInfo&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;_:creationinfo&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;extension&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">&quot;extension_cdxProperty&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">              </span><span class="nt">&quot;extension_cdxPropName&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;aquasecurity:trivy:PkgID&quot;</span><span class="p">,</span>
+<span class="w">              </span><span class="nt">&quot;extension_cdxPropValue&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;musl@1.2.2-r7&quot;</span><span class="p">,</span>
+<span class="w">              </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;extension_CdxPropertyEntry&quot;</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">              </span><span class="nt">&quot;extension_cdxPropName&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;aquasecurity:trivy:PkgType&quot;</span><span class="p">,</span>
+<span class="w">              </span><span class="nt">&quot;extension_cdxPropValue&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;alpine&quot;</span><span class="p">,</span>
+<span class="w">              </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;extension_CdxPropertyEntry&quot;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">          </span><span class="p">],</span>
+<span class="w">          </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;extension_CdxPropertiesExtension&quot;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">],</span>
 <span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;musl&quot;</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">&quot;software_packageUrl&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;pkg:apk/alpine/musl@1.2.2-r7?arch=x86_64&amp;distro=3.15.0&quot;</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">&quot;software_packageVersion&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.2.2-r7&quot;</span><span class="p">,</span>
@@ -10620,7 +10637,9 @@ The element IDs of the packages and files are the SPDX 2.3 IDs without the <code
 </details>
 
 <p>The component type is in <code>software_primaryPurpose</code>.
-The properties that Trivy adds to the components are <code>Annotation</code> elements with the <code>Key: Value</code> statement.
+The properties that Trivy adds to the components and that no other SPDX field holds are entries of an <code>extension_CdxPropertiesExtension</code> in <code>extension</code> of the package, and their names have the <code>aquasecurity:trivy:</code> prefix.
+Other properties, e.g. from the scanned SBOM, keep their names.
+When Trivy reads an SPDX 3.0 document, it reads the properties only from these extensions and ignores <code>Annotation</code> elements.
 The <code>@graph</code> is sorted by <code>spdxId</code>, so the output of the same scan is stable.</p>
 <p>If you want to include vulnerabilities, you can enable vulnerability scanning via <code>--scanners vuln</code>.</p>
 <div class="highlight"><pre><span></span><code>$ trivy image --scanners vuln --format spdx3-json --output result.spdx3.json alpine:3.15
@@ -10633,7 +10652,7 @@ The CVSS scores of a vulnerability are <code>security_CvssV2VulnAssessmentRelati
 Each of them is a <code>hasAssessmentFor</code> relationship from the vulnerability to the packages where it is detected, and the source of the score is an <code>Organization</code> in <code>suppliedBy</code>.
 The <code>severity</code> of a CVSS v3 or v4 assessment is the qualitative rating of the score, as SPDX 3.0 defines it, so it can differ from the severity of the source.
 CVSS v2 assessments have no severity in SPDX 3.0.
-The severities of all the sources are <code>VendorSeverity: &lt;source&gt;:&lt;severity&gt;</code> annotations of the vulnerability.
+The severities of all the sources are <code>aquasecurity:trivy:VendorSeverity:&lt;source&gt;</code> properties in the extension of the vulnerability, and the value is the severity, e.g. <code>MEDIUM</code>.
 The status of a vulnerability in a package is a VEX assessment from the vulnerability to the package, and the source of the vulnerability data is an <code>Organization</code> in <code>suppliedBy</code>:</p>
 <ul>
 <li>A vulnerability that the vendor is still investigating is a <code>security_VexUnderInvestigationVulnAssessmentRelationship</code> with the <code>underInvestigationFor</code> relationship type.</li>
@@ -10653,7 +10672,7 @@ The status of a vulnerability in a package is a VEX assessment from the vulnerab
 </ul>
 <p>See <a href="../../target/sbom/#spdx-30">SPDX 3.0 input</a> for the sources that Trivy reads SPDX 3.0 from, including attestations.</p>
 <h3 id="package-digests">Package Digests<a class="headerlink" href="#package-digests" title="Permanent link">&para;</a></h3>
-<p>Trivy writes the <a href="../package-digests/">package digests</a> to CycloneDX <code>hashes</code> and SPDX <code>checksums</code>. These fields cannot hold the source of a digest, so Trivy writes it to the <code>aquasecurity:trivy:SourcedDigest</code> property in CycloneDX and to the <code>SourcedDigest</code> annotation in SPDX. The value has the <code>&lt;source&gt;:&lt;algorithm&gt;:&lt;value&gt;</code> form and refers to the hash with the same value. A hash without such a property has no known source.</p>
+<p>Trivy writes the <a href="../package-digests/">package digests</a> to CycloneDX <code>hashes</code> and SPDX <code>checksums</code>. These fields cannot hold the source of a digest, so Trivy writes it to the <code>aquasecurity:trivy:SourcedDigest</code> property in CycloneDX and SPDX 3.0 and to the <code>SourcedDigest</code> annotation in SPDX 2.3. The value has the <code>&lt;source&gt;:&lt;algorithm&gt;:&lt;value&gt;</code> form and refers to the hash with the same value. A hash without such a property has no known source.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">&quot;hashes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">  </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">&quot;alg&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SHA-1&quot;</span><span class="p">,</span>
@@ -10667,7 +10686,7 @@ The status of a vulnerability in a package is a VEX assessment from the vulnerab
 <span class="w">  </span><span class="p">}</span>
 <span class="p">]</span>
 </code></pre></div>
-<p>In SPDX, if a package was read from its own file, such as a JAR or a metadata file, Trivy puts the digests of the package on the file element that the package contains, for example the <code>java-archive</code> and <code>file-content</code> digests. The <code>SourcedDigest</code> annotations stay on the package. Packages from lock files and binaries, such as <code>go.mod</code> or a Go binary, and OS packages have their digests in the package <code>checksums</code>. The annotation holds the value in <code>comment</code> after the <code>SourcedDigest:</code> prefix.</p>
+<p>In SPDX 2.3, if a package was read from its own file, such as a JAR or a metadata file, Trivy puts the digests of the package on the file element that the package contains, for example the <code>java-archive</code> and <code>file-content</code> digests. The <code>SourcedDigest</code> annotations stay on the package. Packages from lock files and binaries, such as <code>go.mod</code> or a Go binary, and OS packages have their digests in the package <code>checksums</code>. The annotation holds the value in <code>comment</code> after the <code>SourcedDigest:</code> prefix.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">&quot;checksums&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">  </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">&quot;algorithm&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SHA1&quot;</span><span class="p">,</span>
@@ -10683,7 +10702,7 @@ The status of a vulnerability in a package is a VEX assessment from the vulnerab
 <span class="w">  </span><span class="p">}</span>
 <span class="p">]</span>
 </code></pre></div>
-<p>SPDX 3.0 follows the same rules, but the hashes are in <code>verifiedUsing</code> of the package or the file element. The <code>SourcedDigest</code> annotation is a separate <code>Annotation</code> element whose <code>subject</code> is the package, and the value is in <code>statement</code> after the <code>SourcedDigest:</code> prefix.</p>
+<p>SPDX 3.0 follows the same rules, but the hashes are in <code>verifiedUsing</code> of the package or the file element, and the source is the <code>aquasecurity:trivy:SourcedDigest</code> property in the extension of the package.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;software_Package&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;spdxId&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http://trivy.dev/container_image/alpine:3.10-2f8a5d9c1e7b3a64#Package-5d43902b18ed2e2c&quot;</span><span class="p">,</span>
@@ -10693,13 +10712,19 @@ The status of a vulnerability in a package is a VEX assessment from the vulnerab
 <span class="w">      </span><span class="nt">&quot;algorithm&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sha1&quot;</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">&quot;hashValue&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;b1d943abdafd90a5481993600d7ea690f64c6871&quot;</span>
 <span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;extension&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;extension_CdxPropertiesExtension&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;extension_cdxProperty&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;extension_CdxPropertyEntry&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;extension_cdxPropName&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;aquasecurity:trivy:SourcedDigest&quot;</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">&quot;extension_cdxPropValue&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;apk-installed-db:sha1:b1d943abdafd90a5481993600d7ea690f64c6871&quot;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
-<span class="p">},</span>
-<span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Annotation&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;annotationType&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;other&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;subject&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http://trivy.dev/container_image/alpine:3.10-2f8a5d9c1e7b3a64#Package-5d43902b18ed2e2c&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;statement&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SourcedDigest: apk-installed-db:sha1:b1d943abdafd90a5481993600d7ea690f64c6871&quot;</span>
 <span class="p">}</span>
 </code></pre></div>
 <p>When Trivy reads an SBOM, it restores the sources from these properties. The restored source is what the SBOM claims, and Trivy does not verify it. A hash without a property gets the <code>sbom</code> source.</p>

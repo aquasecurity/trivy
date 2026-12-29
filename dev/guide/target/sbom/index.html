@@ -8772,7 +8772,9 @@ Trivy reads SPDX 3.0 documents from three sources:</p>
 <li><a href="../container_image/#discover-sbom-referencing-the-container-image">OCI referrers</a> with the <code>application/spdx+json</code> artifact type, when <code>--sbom-sources oci</code> is set.</li>
 </ul>
 <p>Trivy also reads SPDX 3.0 <a href="#sbom-attestation">attestations</a>: in-toto attestations and Sigstore bundles with the <code>https://spdx.dev/Document/v3</code> or <code>https://spdx.dev/Document</code> predicate type.
-Trivy takes the packages, their package URLs, checksums, files, licenses, <code>contains</code> and <code>dependsOn</code> relationships and the annotations with properties.
+Trivy takes the packages, their package URLs, checksums, files, licenses, <code>contains</code> and <code>dependsOn</code> relationships and the properties in <code>extension_CdxPropertiesExtension</code> extensions of the packages.
+A property with the <code>aquasecurity:trivy:</code> prefix is a Trivy property, and other properties are kept as external ones and are not read as Trivy metadata, even if they have the same names.
+<code>Annotation</code> elements are ignored.
 Only the declared licenses written as <code>simplelicensing_LicenseExpression</code> are read; concluded licenses, licenses of the ExpandedLicensing profile, <code>NONE</code> and <code>NOASSERTION</code> are skipped.
 The package that the root <code>software_Sbom</code> or the <code>SpdxDocument</code> points to is the root component.
 The type of a component is taken from <code>software_primaryPurpose</code>, and an unknown purpose is handled as a library.
