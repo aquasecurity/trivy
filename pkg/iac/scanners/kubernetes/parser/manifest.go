@@ -2,6 +2,7 @@ package parser
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/samber/lo"
 	"gopkg.in/yaml.v3"
@@ -43,6 +44,60 @@ func (m *Manifest) ToRego() any {
 		return nil
 	}
 	return m.Content.ToRego()
+}
+
+// expand returns the objects of a Kubernetes list as separate manifests.
+// A list without objects and any other manifest are returned as is.
+func (m *Manifest) expand() []*Manifest {
+	if m.Content == nil {
+		return []*Manifest{m}
+	}
+
+	list := m.Content.Value.(map[string]*ManifestNode)
+	kind, ok := list["kind"]
+	if !ok {
+		return []*Manifest{m}
+	}
+	kindName, _ := kind.Value.(string)
+	itemKind, ok := strings.CutSuffix(kindName, "List")
+	if !ok {
+		return []*Manifest{m}
+	}
+	items, ok := list["items"]
+	if !ok || items.Type != TagSlice {
+		return []*Manifest{m}
+	}
+
+	var manifests []*Manifest
+	for _, item := range items.Value.([]*ManifestNode) {
+		if item.Type != TagMap {
+			continue
+		}
+
+		// The API server omits apiVersion and kind from the items of typed lists.
+		if itemKind != "" {
+			fields := item.Value.(map[string]*ManifestNode)
+			if _, ok := fields["kind"]; !ok {
+				node := *kind
+				node.Value = itemKind
+				fields["kind"] = &node
+			}
+			if apiVersion, ok := list["apiVersion"]; ok && fields["apiVersion"] == nil {
+				fields["apiVersion"] = apiVersion
+			}
+		}
+
+		itemManifest := &Manifest{
+			FilePath: m.FilePath,
+			Content:  item,
+		}
+		manifests = append(manifests, itemManifest.expand()...)
+	}
+	// Keep the list so that the file is still reported.
+	if len(manifests) == 0 {
+		return []*Manifest{m}
+	}
+	return manifests
 }
 
 func ManifestFromJSON(path string, data []byte) (*Manifest, error) {

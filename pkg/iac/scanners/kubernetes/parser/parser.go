@@ -25,7 +25,7 @@ func Parse(_ context.Context, r io.Reader, path string) ([]*Manifest, error) {
 		if err != nil {
 			return nil, err
 		}
-		return []*Manifest{manifest}, nil
+		return manifest.expand(), nil
 	}
 
 	var manifests []*Manifest
@@ -48,7 +48,7 @@ func Parse(_ context.Context, r io.Reader, path string) ([]*Manifest, error) {
 				n.StartLine += offset
 				n.EndLine += offset
 			})
-			manifests = append(manifests, manifest)
+			manifests = append(manifests, manifest.expand()...)
 		}
 
 		offset += countLines(partial)

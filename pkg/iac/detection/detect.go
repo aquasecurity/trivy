@@ -223,8 +223,6 @@ func detectKubernetes(name string, r io.ReadSeeker) bool {
 		return false
 	}
 
-	expectedProperties := []string{"apiVersion", "kind", "metadata"}
-
 	if IsType(name, r, FileTypeJSON) {
 		if resetReader(r) == nil {
 			return false
@@ -235,12 +233,7 @@ func detectKubernetes(name string, r io.ReadSeeker) bool {
 			return false
 		}
 
-		for _, expected := range expectedProperties {
-			if _, ok := result[expected]; !ok {
-				return false
-			}
-		}
-		return true
+		return isKubernetesObject(result)
 	}
 
 	// at this point, we need to inspect bytes
@@ -261,19 +254,28 @@ func detectKubernetes(name string, r io.ReadSeeker) bool {
 		if err := yaml.Unmarshal(partial, &result); err != nil {
 			continue
 		}
-		match := true
-		for _, expected := range expectedProperties {
-			if _, ok := result[expected]; !ok {
-				match = false
-				break
-			}
-		}
-		if match {
+		if isKubernetesObject(result) {
 			return true
 		}
 	}
 
 	return false
+}
+
+func isKubernetesObject(obj map[string]any) bool {
+	for _, expected := range []string{"apiVersion", "kind"} {
+		if _, ok := obj[expected]; !ok {
+			return false
+		}
+	}
+	if _, ok := obj["metadata"]; ok {
+		return true
+	}
+
+	// Lists are valid without metadata.
+	kind, _ := obj["kind"].(string)
+	_, hasItems := obj["items"].([]any)
+	return hasItems && strings.HasSuffix(kind, "List")
 }
 
 func detectAnsible(name string, _ io.ReadSeeker) bool {
