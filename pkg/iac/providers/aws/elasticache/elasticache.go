@@ -21,6 +21,7 @@ type ReplicationGroup struct {
 	Metadata                 iacTypes.Metadata
 	TransitEncryptionEnabled iacTypes.BoolValue
 	AtRestEncryptionEnabled  iacTypes.BoolValue
+	SnapshotRetentionLimit   iacTypes.IntValue // days
 }
 
 type SecurityGroup struct {

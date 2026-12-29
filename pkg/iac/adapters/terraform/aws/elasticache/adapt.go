@@ -67,10 +67,14 @@ func adaptReplicationGroup(resource *terraform.Block) elasticache.ReplicationGro
 	atRestEncryptionAttr := resource.GetAttribute("at_rest_encryption_enabled")
 	atRestEncryptionVal := atRestEncryptionAttr.AsBoolValueOrDefault(false, resource)
 
+	snapshotRetentionAttr := resource.GetAttribute("snapshot_retention_limit")
+	snapshotRetentionVal := snapshotRetentionAttr.AsIntValueOrDefault(0, resource)
+
 	return elasticache.ReplicationGroup{
 		Metadata:                 resource.GetMetadata(),
 		TransitEncryptionEnabled: transitEncryptionVal,
 		AtRestEncryptionEnabled:  atRestEncryptionVal,
+		SnapshotRetentionLimit:   snapshotRetentionVal,
 	}
 }
 

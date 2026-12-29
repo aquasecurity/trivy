@@ -71,11 +71,13 @@ func Test_adaptReplicationGroup(t *testing.T) {
 				replication_group_description = "my foo cluster"
 				transit_encryption_enabled = true
 				at_rest_encryption_enabled = true
+				snapshot_retention_limit = 7
 		}
 `,
 			expected: elasticache.ReplicationGroup{
 				TransitEncryptionEnabled: iacTypes.BoolTest(true),
 				AtRestEncryptionEnabled:  iacTypes.BoolTest(true),
+				SnapshotRetentionLimit:   iacTypes.IntTest(7),
 			},
 		},
 		{
@@ -165,6 +167,7 @@ func TestLines(t *testing.T) {
 		replication_group_description = "my foo cluster"
 		transit_encryption_enabled = true
 		at_rest_encryption_enabled = true
+		snapshot_retention_limit = 7
 	}
 
 	resource "aws_security_group" "bar" {
@@ -201,7 +204,7 @@ func TestLines(t *testing.T) {
 	assert.Equal(t, 11, cluster.SnapshotRetentionLimit.GetMetadata().Range().GetEndLine())
 
 	assert.Equal(t, 14, replicationGroup.Metadata.Range().GetStartLine())
-	assert.Equal(t, 19, replicationGroup.Metadata.Range().GetEndLine())
+	assert.Equal(t, 20, replicationGroup.Metadata.Range().GetEndLine())
 
 	assert.Equal(t, 17, replicationGroup.TransitEncryptionEnabled.GetMetadata().Range().GetStartLine())
 	assert.Equal(t, 17, replicationGroup.TransitEncryptionEnabled.GetMetadata().Range().GetEndLine())
@@ -209,10 +212,13 @@ func TestLines(t *testing.T) {
 	assert.Equal(t, 18, replicationGroup.AtRestEncryptionEnabled.GetMetadata().Range().GetStartLine())
 	assert.Equal(t, 18, replicationGroup.AtRestEncryptionEnabled.GetMetadata().Range().GetEndLine())
 
-	assert.Equal(t, 25, securityGroup.Metadata.Range().GetStartLine())
-	assert.Equal(t, 29, securityGroup.Metadata.Range().GetEndLine())
+	assert.Equal(t, 19, replicationGroup.SnapshotRetentionLimit.GetMetadata().Range().GetStartLine())
+	assert.Equal(t, 19, replicationGroup.SnapshotRetentionLimit.GetMetadata().Range().GetEndLine())
 
-	assert.Equal(t, 28, securityGroup.Description.GetMetadata().Range().GetStartLine())
-	assert.Equal(t, 28, securityGroup.Description.GetMetadata().Range().GetEndLine())
+	assert.Equal(t, 26, securityGroup.Metadata.Range().GetStartLine())
+	assert.Equal(t, 30, securityGroup.Metadata.Range().GetEndLine())
+
+	assert.Equal(t, 29, securityGroup.Description.GetMetadata().Range().GetStartLine())
+	assert.Equal(t, 29, securityGroup.Description.GetMetadata().Range().GetEndLine())
 
 }
