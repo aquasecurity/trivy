@@ -3,6 +3,9 @@ package compute
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
 	"github.com/aquasecurity/trivy/internal/testutil"
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/common"
 	"github.com/aquasecurity/trivy/pkg/iac/adapters/terraform/tftestutil"
@@ -216,6 +219,66 @@ func Test_adaptNetworks(t *testing.T) {
 			modules := tftestutil.CreateModulesFromSource(t, test.terraform, ".tf")
 			adapted := adaptNetworks(modules)
 			testutil.AssertDefsecEqual(t, test.expected, adapted)
+		})
+	}
+}
+
+func Test_adaptFirewallSourceRanges(t *testing.T) {
+	tests := []struct {
+		name     string
+		sources  string
+		expected []string
+	}{
+		{
+			name:     "no sources",
+			expected: []string{"0.0.0.0/0"},
+		},
+		{
+			name:    "only source tags",
+			sources: `source_tags = ["bastion"]`,
+		},
+		{
+			name:    "only source service accounts",
+			sources: `source_service_accounts = ["bastion@example.iam.gserviceaccount.com"]`,
+		},
+		{
+			name:    "source tags are unknown",
+			sources: `source_tags = var.unknown`,
+		},
+		{
+			name: "source ranges and source tags",
+			sources: `source_ranges = ["0.0.0.0/0"]
+  source_tags = ["bastion"]`,
+			expected: []string{"0.0.0.0/0"},
+		},
+		{
+			name: "empty source tags and service accounts",
+			sources: `source_tags = []
+  source_service_accounts = []`,
+			expected: []string{"0.0.0.0/0"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			modules := tftestutil.CreateModulesFromSource(t, `resource "google_compute_firewall" "example" {
+  network = "test"
+  `+tt.sources+`
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+}`, ".tf")
+
+			networks := adaptNetworks(modules)
+			require.Len(t, networks, 1)
+			require.Len(t, networks[0].Firewall.IngressRules, 1)
+
+			var got []string
+			for _, source := range networks[0].Firewall.IngressRules[0].SourceRanges {
+				got = append(got, source.Value())
+			}
+			assert.Equal(t, tt.expected, got)
 		})
 	}
 }
