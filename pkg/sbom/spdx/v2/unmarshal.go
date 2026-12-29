@@ -19,6 +19,42 @@ import (
 	"github.com/aquasecurity/trivy/pkg/sbom/spdx"
 )
 
+// relationshipMapping defines how an SPDX relationship type is read.
+type relationshipMapping struct {
+	relType string // DESCRIBES, CONTAINS or DEPENDS_ON
+	inverse bool   // The parent is on the right side, e.g. "child DEPENDENCY_OF parent"
+}
+
+// relationshipMappings contains the supported relationship types.
+// Other types, such as GENERATED_FROM and OTHER, are ignored as they don't describe dependencies.
+// cf. https://spdx.github.io/spdx-spec/v2.3/relationships-between-SPDX-elements/
+var relationshipMappings = map[string]relationshipMapping{
+	common.TypeRelationshipDescribe:   {relType: RelationShipDescribe},
+	"DESCRIBE":                        {relType: RelationShipDescribe},
+	common.TypeRelationshipDescribeBy: {relType: RelationShipDescribe, inverse: true},
+
+	common.TypeRelationshipContains:            {relType: RelationShipContains},
+	"CONTAIN":                                  {relType: RelationShipContains},
+	common.TypeRelationshipContainedBy:         {relType: RelationShipContains, inverse: true},
+	common.TypeRelationshipOptionalComponentOf: {relType: RelationShipContains, inverse: true},
+	common.TypeRelationshipPackageOf:           {relType: RelationShipContains, inverse: true},
+
+	common.TypeRelationshipDependsOn:       {relType: RelationShipDependsOn},
+	common.TypeRelationshipStaticLink:      {relType: RelationShipDependsOn},
+	common.TypeRelationshipDynamicLink:     {relType: RelationShipDependsOn},
+	common.TypeRelationshipHasPrerequisite: {relType: RelationShipDependsOn},
+	common.TypeRelationshipPrerequisiteFor: {relType: RelationShipDependsOn, inverse: true},
+	common.TypeRelationshipDependencyOf:    {relType: RelationShipDependsOn, inverse: true},
+
+	// The scope (build, dev, etc.) is not kept, as core.Relationship has no field for it.
+	common.TypeRelationshipBuildDependencyOf:    {relType: RelationShipDependsOn, inverse: true},
+	common.TypeRelationshipDevDependencyOf:      {relType: RelationShipDependsOn, inverse: true},
+	common.TypeRelationshipOptionalDependencyOf: {relType: RelationShipDependsOn, inverse: true},
+	common.TypeRelationshipProvidedDependencyOf: {relType: RelationShipDependsOn, inverse: true},
+	common.TypeRelationshipTestDependencyOf:     {relType: RelationShipDependsOn, inverse: true},
+	common.TypeRelationshipRuntimeDependencyOf:  {relType: RelationShipDependsOn, inverse: true},
+}
+
 type SPDX struct {
 	*core.BOM
 
@@ -74,6 +110,9 @@ func (s *SPDX) unmarshal(spdxDocument *v2_3.Document) error {
 		s.pkgFiles = make(map[common.ElementID]core.File)
 	}
 
+	// Make all relationships point from the parent to the child
+	spdxDocument.Relationships = normalizeRelationships(spdxDocument.Relationships)
+
 	// Parse files and find file paths for packages
 	s.parseFiles(spdxDocument)
 
@@ -86,7 +125,7 @@ func (s *SPDX) unmarshal(spdxDocument *v2_3.Document) error {
 	// Parse relationships and build the dependency graph
 	for _, rel := range spdxDocument.Relationships {
 		// Skip the DESCRIBES relationship.
-		if rel.Relationship == common.TypeRelationshipDescribe || rel.Relationship == "DESCRIBE" {
+		if rel.Relationship == RelationShipDescribe {
 			continue
 		}
 
@@ -116,8 +155,7 @@ func (s *SPDX) parseFiles(spdxDocument *v2_3.Document) {
 		})
 
 	for _, rel := range spdxDocument.Relationships {
-		if rel.Relationship != common.TypeRelationshipContains && rel.Relationship != "CONTAIN" {
-			// Skip the DESCRIBES relationship.
+		if rel.Relationship != RelationShipContains {
 			continue
 		}
 
@@ -275,17 +313,31 @@ func (s *SPDX) parseType(pkg v2_3.Package) core.ComponentType {
 	}
 }
 
+// normalizeRelationships converts the supported relationships into DESCRIBES, CONTAINS and DEPENDS_ON
+// that point from the parent to the child, and drops the others.
+func normalizeRelationships(rels []*v2_3.Relationship) []*v2_3.Relationship {
+	return lo.Filter(rels, func(rel *v2_3.Relationship, _ int) bool {
+		// A null element in the relationships array decodes to a nil pointer.
+		if rel == nil {
+			return false
+		}
+		mapping, ok := relationshipMappings[rel.Relationship]
+		if !ok {
+			return false
+		}
+		rel.Relationship = mapping.relType
+		if mapping.inverse {
+			rel.RefA, rel.RefB = rel.RefB, rel.RefA
+		}
+		return true
+	})
+}
+
 func (s *SPDX) parseRelationshipType(rel string) core.RelationshipType {
-	switch rel {
-	case common.TypeRelationshipDescribe:
-		return core.RelationshipDescribes
-	case common.TypeRelationshipContains, "CONTAIN":
-		return core.RelationshipContains
-	case common.TypeRelationshipDependsOn:
+	if rel == RelationShipDependsOn {
 		return core.RelationshipDependsOn
-	default:
-		return core.RelationshipContains
 	}
+	return core.RelationshipContains
 }
 
 func (s *SPDX) parseExternalReferences(refs []*v2_3.PackageExternalReference) (*packageurl.PackageURL, error) {
