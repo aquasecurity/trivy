@@ -6,6 +6,7 @@ import (
 	"github.com/aquasecurity/go-version/pkg/semver"
 	"github.com/aquasecurity/trivy/pkg/iac/framework"
 	"github.com/aquasecurity/trivy/pkg/log"
+	"github.com/aquasecurity/trivy/pkg/set"
 )
 
 type RegoModuleFilter func(module *ast.Module, metadata *StaticMetadata) bool
@@ -70,6 +71,20 @@ func isMinimumVersionSupported(metadata *StaticMetadata, module *ast.Module, tv 
 func FrameworksFilter(frameworks []framework.Framework) RegoModuleFilter {
 	return func(_ *ast.Module, metadata *StaticMetadata) bool {
 		return metadata.matchAnyFramework(frameworks)
+	}
+}
+
+// FrameworksOrCheckIDsFilter returns a filter that allows modules associated
+// with the specified frameworks, or modules whose ID, AVD ID, or aliases match
+// one of the given check IDs. An empty frameworks list keeps the default
+// framework, matching FrameworksFilter.
+func FrameworksOrCheckIDsFilter(frameworks []framework.Framework, checkIDs []string) RegoModuleFilter {
+	ids := set.New(checkIDs...)
+	return func(module *ast.Module, metadata *StaticMetadata) bool {
+		if FrameworksFilter(frameworks)(module, metadata) {
+			return true
+		}
+		return metadata.matchesCheckID(ids)
 	}
 }
 

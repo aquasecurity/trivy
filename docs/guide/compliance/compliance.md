@@ -15,6 +15,8 @@ Compliance report is currently supported in the following targets (trivy sub-com
 Add the `--compliance` flag to the command line, and set its value to the desired report.
 For example: `trivy k8s cluster --compliance k8s-nsa` (see below for built-in and custom reports)
 
+A compliance scan runs the checks named in the selected spec, including checks that are not part of a normal scan. After upgrading, some controls that previously reported PASS may FAIL because those checks now run.
+
 ### Options
 
 The following flags are compatible with the `--compliance` flag and allow customizing its output:

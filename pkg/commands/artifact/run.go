@@ -767,6 +767,7 @@ func initMisconfScannerOption(ctx context.Context, opts flag.Options) (misconf.S
 		DisableEmbeddedPolicies:  disableEmbedded,
 		DisableEmbeddedLibraries: disableEmbedded,
 		IncludeDeprecatedChecks:  opts.IncludeDeprecatedChecks,
+		CheckIDs:                 complianceMisconfigCheckIDs(opts),
 		RegoErrorLimit:           opts.RegoOptions.ErrorLimit,
 		TfExcludeDownloaded:      opts.TfExcludeDownloaded,
 		RawConfigScanners:        opts.RawConfigScanners,
@@ -786,6 +787,13 @@ func initMisconfScannerOption(ctx context.Context, opts flag.Options) (misconf.S
 
 	misconfOpts.RegoScanner = regoScanner
 	return misconfOpts, nil
+}
+
+func complianceMisconfigCheckIDs(opts flag.Options) []string {
+	if opts.Compliance.Spec.ID == "" {
+		return nil
+	}
+	return opts.Compliance.CheckIDs()[types.MisconfigScanner]
 }
 
 func resolveAnsibleExtraVars(inputs []string) (map[string]any, error) {

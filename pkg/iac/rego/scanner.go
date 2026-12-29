@@ -68,6 +68,7 @@ type Scanner struct {
 	dataFS                   fs.FS
 	dataDirs                 []string
 	frameworks               []framework.Framework
+	checkIDs                 []string
 	includeDeprecatedChecks  bool
 	includeEmbeddedPolicies  bool
 	includeEmbeddedLibraries bool
@@ -116,7 +117,7 @@ func NewScanner(opts ...options.ScannerOption) *Scanner {
 
 	s.moduleFilters = append(
 		s.moduleFilters,
-		FrameworksFilter(s.frameworks),
+		FrameworksOrCheckIDsFilter(s.frameworks, s.checkIDs),
 		IncludeDeprecatedFilter(s.includeDeprecatedChecks),
 	)
 

@@ -1008,6 +1008,86 @@ deny {
 	}
 }
 
+func Test_RegoScanning_ComplianceCheckIDs(t *testing.T) {
+	const defaultCheck = `# METADATA
+# title: Default check
+# description: Check included in a normal scan
+# scope: package
+# custom:
+#   id: DEF-0001
+#   severity: LOW
+package defsec.defaultcheck
+
+deny {
+    input.evil
+}
+`
+	const complianceOnlyCheck = `# METADATA
+# title: Compliance-only check
+# description: Check that belongs only to a compliance framework
+# scope: package
+# custom:
+#   id: AWS-0171
+#   avd_id: AVD-AWS-0171
+#   aliases:
+#     - AVD-AWS-0171
+#   severity: LOW
+#   frameworks:
+#     cis-aws-1.4:
+#       - "3.10"
+package defsec.compliancecheck
+
+deny {
+    input.evil
+}
+`
+
+	srcFS := testutil.CreateFS(map[string]string{
+		"policies/default.rego":         defaultCheck,
+		"policies/compliance_only.rego": complianceOnlyCheck,
+	})
+
+	scan := func(t *testing.T, opts ...options.ScannerOption) []string {
+		t.Helper()
+		scannerOpts := append([]options.ScannerOption{rego.WithPolicyDirs("policies")}, opts...)
+		scanner := rego.NewScanner(scannerOpts...)
+		require.NoError(t, scanner.LoadPolicies(srcFS))
+
+		results, err := scanner.ScanInput(t.Context(), types.SourceJSON, rego.Input{
+			Path: "/evil.lol",
+			Contents: map[string]any{
+				"evil": true,
+			},
+			FS: srcFS,
+		})
+		require.NoError(t, err)
+
+		ids := make([]string, 0, len(results))
+		for _, result := range results {
+			ids = append(ids, result.Rule().ID)
+		}
+		return ids
+	}
+
+	t.Run("normal scan skips compliance-only checks", func(t *testing.T) {
+		ids := scan(t)
+		assert.Contains(t, ids, "DEF-0001")
+		assert.NotContains(t, ids, "AWS-0171")
+	})
+
+	t.Run("compliance scan runs checks named by ID", func(t *testing.T) {
+		ids := scan(t, rego.WithCheckIDs("AWS-0171"))
+		assert.Contains(t, ids, "DEF-0001")
+		assert.Contains(t, ids, "AWS-0171")
+	})
+
+	t.Run("compliance scan runs checks named by alias", func(t *testing.T) {
+		ids := scan(t, rego.WithCheckIDs("AVD-AWS-0171"))
+		assert.Contains(t, ids, "DEF-0001")
+		assert.Contains(t, ids, "AWS-0171")
+	})
+}
+
 func Test_RegoScanner_WithCustomSchemas(t *testing.T) {
 
 	schema := `{
