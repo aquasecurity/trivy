@@ -1,6 +1,7 @@
 package crypto_test
 
 import (
+	stdx509 "crypto/x509"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -146,6 +147,19 @@ func TestAssessStrength(t *testing.T) {
 			assert.Equal(t, new(6), original.NISTQuantumSecurityLevel)
 		})
 	}
+
+	t.Run("RSA-PSS key with parameters", func(t *testing.T) {
+		fixtures := newKeyFixtures(t)
+		spki := marshalPSSSPKI(t, stdx509.MarshalPKCS1PublicKey(fixtures.rsaPublic), derSequence(t))
+		_, info, err := crypto.DescribeRawPublicKey(spki, ftypes.CryptoKeyTypePublic)
+		require.NoError(t, err)
+		require.Equal(t, "key-size=2048,hash=SHA-1,mgf1-hash=SHA-1,salt-length=20", info.Identity.Parameters)
+		assets := []ftypes.CryptoAsset{{CryptoAssetInfo: info}}
+
+		crypto.AssessStrength(assets)
+		assert.Equal(t, new(112), assets[0].Algorithm.ClassicalSecurityLevel)
+		assert.Equal(t, new(0), assets[0].Algorithm.NISTQuantumSecurityLevel)
+	})
 
 	t.Run("assets that are not algorithms identified by an OID", func(t *testing.T) {
 		rsa := crypto.DescribeAlgorithm("1.2.840.113549.1.1.1", 2048, 0, "")

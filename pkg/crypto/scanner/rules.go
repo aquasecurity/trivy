@@ -22,7 +22,7 @@ var rules = []rule{
 		title:    "SHA-1 certificate signature",
 		severity: dbTypes.SeverityMedium,
 		kind:     ftypes.CryptoKindCertificate,
-		match:    matchSignatureHash(sha1SignatureOIDs),
+		match:    matchSignatureHash(hashesWithSHA1),
 		message:  signatureMessage,
 	},
 	{
@@ -62,7 +62,7 @@ var rules = []rule{
 		title:    "MD2, MD4 or MD5 certificate signature",
 		severity: dbTypes.SeverityHigh,
 		kind:     ftypes.CryptoKindCertificate,
-		match:    matchSignatureHash(brokenSignatureHashOIDs),
+		match:    matchSignatureHash(hashesWithBrokenHash),
 		message:  signatureMessage,
 	},
 }
@@ -83,8 +83,7 @@ const (
 	minSecurityLevel = 112
 )
 
-// sha1SignatureOIDs are the signature algorithms that hash with SHA-1. RSASSA-PSS names its
-// hash in parameters that are not collected, so it is left out.
+// sha1SignatureOIDs are the signature algorithms whose OID fixes SHA-1 as the hash.
 var sha1SignatureOIDs = []string{
 	"1.2.840.113549.1.1.5", // sha1WithRSAEncryption, RFC 3279 section 2.2.1
 	"1.3.14.3.2.29",        // sha1WithRSAEncryption under the OIW arc
@@ -99,17 +98,37 @@ var brokenSignatureHashOIDs = []string{
 	"1.2.840.113549.1.1.4", // md5WithRSAEncryption, RFC 3279 section 2.2.1
 }
 
-func matchSignatureHash(oids []string) func(ftypes.CryptoAsset, time.Time) (types.CryptoEvidence, bool) {
+// sha1HashName is the name of SHA-1 in the hash parameter of an RSASSA-PSS algorithm.
+const sha1HashName = "SHA-1"
+
+func matchSignatureHash(hashesWith func(ftypes.CryptoIdentity) bool) func(ftypes.CryptoAsset, time.Time) (types.CryptoEvidence, bool) {
 	return func(asset ftypes.CryptoAsset, _ time.Time) (types.CryptoEvidence, bool) {
 		signature, found := relatedAlgorithm(asset, ftypes.CryptoRelationshipSignedWith)
-		if !found || !slices.Contains(oids, signature.Value) {
+		if !found || !hashesWith(signature) {
 			return types.CryptoEvidence{}, false
 		}
 		return types.CryptoEvidence{
-			SignatureAlgorithm:    crypto.AlgorithmName(signature.Value),
+			SignatureAlgorithm:    crypto.AlgorithmName(signature),
 			SignatureAlgorithmOID: signature.Value,
 		}, true
 	}
+}
+
+// hashesWithBrokenHash reports whether a signature algorithm hashes with MD2, MD4 or MD5.
+// RSASSA-PSS allows none of them, so only the OID is checked.
+func hashesWithBrokenHash(signature ftypes.CryptoIdentity) bool {
+	return slices.Contains(brokenSignatureHashOIDs, signature.Value)
+}
+
+// hashesWithSHA1 reports whether a signature algorithm hashes the message with SHA-1. An
+// RSASSA-PSS signature names the hash in its parameters. The hash of MGF1 is not checked,
+// because a SHA-1 collision forges a signature only through the hash of the message.
+func hashesWithSHA1(signature ftypes.CryptoIdentity) bool {
+	if signature.Value == oidRSASSAPSS {
+		parameters, err := signature.AlgorithmParameters()
+		return err == nil && parameters.PSS != nil && parameters.PSS.Hash == sha1HashName
+	}
+	return slices.Contains(sha1SignatureOIDs, signature.Value)
 }
 
 func matchSmallRSAKey(asset ftypes.CryptoAsset, _ time.Time) (types.CryptoEvidence, bool) {

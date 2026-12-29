@@ -13,8 +13,8 @@ type strengthBasis struct {
 	// nistCategory is the NIST post-quantum security category. It is nil for an algorithm
 	// with no basis, which then gets neither level.
 	nistCategory *int
-	// classicalStrengths maps the canonical parameters of an asset to its classical strength
-	// in bits. Parameters it does not list have no estimate.
+	// classicalStrengths maps the canonical key size, subgroup size and curve of an asset to
+	// its classical strength in bits. Parameters it does not list have no estimate.
 	classicalStrengths map[string]int
 }
 
@@ -131,13 +131,19 @@ func AssessStrength(assets []ftypes.CryptoAsset) {
 }
 
 // securityLevels assesses the levels of an algorithm identity from the basis the catalog
-// holds for its OID.
+// holds for its OID. The RSASSA-PSS parameters restrict how a key signs and leave the
+// classical strength of the key unchanged.
 func securityLevels(identity ftypes.CryptoIdentity) (classical, nistCategory *int) {
 	basis := algorithms[identity.Value].strengthBasis
 	if basis.nistCategory == nil {
 		return nil, nil
 	}
-	if bits, found := basis.classicalStrengths[identity.Parameters]; found {
+	parameters, err := identity.AlgorithmParameters()
+	if err != nil {
+		return nil, new(*basis.nistCategory)
+	}
+	parameters.PSS = nil
+	if bits, found := basis.classicalStrengths[parameters.String()]; found {
 		classical = new(bits)
 	}
 	return classical, new(*basis.nistCategory)

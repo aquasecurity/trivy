@@ -136,15 +136,18 @@ var algorithms = map[string]algorithm{
 		},
 		strengthBasis: rsaStrengthBasis,
 	},
-	// RSASSA-PSS uses one OID for both the key and the signature algorithm. Its parameters
-	// other than the key size are not read, so keys of one size share one asset, and all
-	// signatures share one asset.
+	// RSASSA-PSS uses one OID for both the key and the signature algorithm, and with every
+	// hash. A signature states its hashes and salt length in the parameters, and a key may
+	// state them to restrict the signatures it makes.
 	"1.2.840.113549.1.1.10": {
 		name:      "RSA-PSS",
 		family:    "RSASSA-PSS",
 		primitive: ftypes.CryptoPrimitiveSignature,
 		parameterNames: []ftypes.CryptoAlgorithmParameterName{
 			ftypes.CryptoParameterKeySize,
+			ftypes.CryptoParameterHash,
+			ftypes.CryptoParameterMGF1Hash,
+			ftypes.CryptoParameterSaltLength,
 		},
 		strengthBasis: rsaStrengthBasis,
 	},
@@ -282,10 +285,16 @@ func slhdsa(name string, category int) algorithm {
 	}
 }
 
-// AlgorithmName returns the name of the algorithm an OID identifies, or the OID itself if
-// the catalog does not list it.
-func AlgorithmName(oid string) string {
-	return lookupAlgorithm(oid).name
+// AlgorithmName returns the name of the algorithm an identity describes. An OID the catalog
+// does not list names the algorithm itself, and parameters that cannot be decoded are left
+// out of the name.
+func AlgorithmName(identity ftypes.CryptoIdentity) string {
+	found := lookupAlgorithm(identity.Value)
+	parameters, err := identity.AlgorithmParameters()
+	if err != nil {
+		return found.name
+	}
+	return algorithmName(found.name, parameters)
 }
 
 // lookupAlgorithm reports what the catalog knows about an OID. An OID the table does not
