@@ -79,12 +79,24 @@ type object struct {
 	encryptedMethod ftypes.CryptoIdentityMethod
 	// curve names the curve of objectECAlgorithm.
 	curve string
-	// encoding identifies the source encoding.
-	encoding ftypes.CryptoEncoding
-	// keystore identifies the keystore the object is stored in.
-	keystore ftypes.CryptoKeystoreType
 	// keyFormat identifies the source key container format.
 	keyFormat ftypes.CryptoKeyFormat
+}
+
+// origin states where the bytes of an object were found.
+type origin struct {
+	encoding ftypes.CryptoEncoding
+	// keystore is empty for an object outside a keystore.
+	keystore ftypes.CryptoKeystoreType
+}
+
+func pemOrigin() origin { return origin{encoding: ftypes.CryptoEncodingPEM} }
+
+func derOrigin() origin { return origin{encoding: ftypes.CryptoEncodingDER} }
+
+// keystoreOrigin is the origin of an object in a keystore, which stores objects in DER.
+func keystoreOrigin(keystore ftypes.CryptoKeystoreType) origin {
+	return origin{encoding: ftypes.CryptoEncodingDER, keystore: keystore}
 }
 
 type encryptedPrivateKeyInfo struct {
@@ -194,7 +206,7 @@ func Parse(ctx context.Context, filePath string, content []byte) ([]ftypes.Crypt
 
 // describe describes objects as assets found in filePath, reporting each asset once per
 // container format.
-func describe(filePath string, objects iter.Seq[object]) ([]ftypes.CryptoAsset, error) {
+func describe(filePath string, objects iter.Seq2[object, origin]) ([]ftypes.CryptoAsset, error) {
 	type assetKey struct {
 		descriptor ftypes.CryptoDescriptor
 		format     ftypes.CryptoKeyFormat
@@ -202,8 +214,8 @@ func describe(filePath string, objects iter.Seq[object]) ([]ftypes.CryptoAsset, 
 
 	var assets []ftypes.CryptoAsset
 	seen := set.New[assetKey]()
-	for obj := range objects {
-		described, err := objectToAssets(obj)
+	for obj, src := range objects {
+		described, err := objectToAssets(obj, src)
 		if err != nil {
 			return nil, err
 		}
@@ -226,8 +238,8 @@ func describe(filePath string, objects iter.Seq[object]) ([]ftypes.CryptoAsset, 
 
 // parse sniffs content because eligible extensions such as .crt, .cer, and .key do not reliably identify PEM or DER.
 // It decodes PEM blocks first, then falls back to DER when no valid PEM block is found.
-func parse(ctx context.Context, content []byte) iter.Seq[object] {
-	return func(yield func(object) bool) {
+func parse(ctx context.Context, content []byte) iter.Seq2[object, origin] {
+	return func(yield func(object, origin) bool) {
 		var decodedPEM, recognized bool
 		// pem.Decode scans past malformed leading data and returns the next valid block.
 		for rest := content; ; {
@@ -247,7 +259,7 @@ func parse(ctx context.Context, content []byte) iter.Seq[object] {
 				logParseError(ctx, err, log.String("pem_type", block.Type))
 				continue
 			}
-			if !yield(obj) {
+			if !yield(obj, pemOrigin()) {
 				return
 			}
 		}
@@ -266,29 +278,16 @@ func parse(ctx context.Context, content []byte) iter.Seq[object] {
 			logParseError(ctx, err)
 			return
 		}
-		obj.encoding = ftypes.CryptoEncodingDER
-		yield(obj)
+		yield(obj, derOrigin())
 	}
 }
 
-// parsePEMBlock parses a supported PEM block and records its source encoding.
+// parsePEMBlock parses a supported PEM block.
 func parsePEMBlock(block *pem.Block) (object, error) {
 	if block.Headers["Proc-Type"] == "4,ENCRYPTED" || block.Headers["DEK-Info"] != "" {
-		obj, err := parseRFC1423EncryptedPrivateKey(block)
-		if err != nil {
-			return object{}, err
-		}
-		obj.encoding = ftypes.CryptoEncodingPEM
-		return obj, nil
+		return parseRFC1423EncryptedPrivateKey(block)
 	}
-
-	obj, err := parsePEMObject(block.Type, block.Bytes)
-	if err != nil {
-		return object{}, err
-	}
-
-	obj.encoding = ftypes.CryptoEncodingPEM
-	return obj, nil
+	return parsePEMObject(block.Type, block.Bytes)
 }
 
 // parseRFC1423EncryptedPrivateKey validates an encrypted PEM block and retains only its canonical form.

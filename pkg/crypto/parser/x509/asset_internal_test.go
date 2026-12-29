@@ -36,7 +36,7 @@ func TestObjectToAssetsInvariants(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := objectToAssets(tt.object)
+			_, err := objectToAssets(tt.object, derOrigin())
 			require.ErrorContains(t, err, tt.wantErr)
 		})
 	}
