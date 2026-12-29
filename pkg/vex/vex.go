@@ -150,6 +150,11 @@ func filterVulnerabilities(result *types.Result, bom *core.BOM, fn NotAffected) 
 		return component.PkgIdentifier.UID, component
 	})
 
+	var osComp *core.Component
+	if result.Class == types.ClassOSPkg {
+		osComp = findOSComponent(bom.Components())
+	}
+
 	result.Vulnerabilities = lo.Filter(result.Vulnerabilities, func(vuln types.DetectedVulnerability, _ int) bool {
 		c, ok := components[vuln.PkgIdentifier.UID]
 		if !ok {
@@ -166,7 +171,16 @@ func filterVulnerabilities(result *types.Result, bom *core.BOM, fn NotAffected) 
 			return notAffected
 		}
 
-		if !reachRoot(c, bom.Components(), bom.Parents(), notAffectedFn) {
+		reached := reachRoot(c, c, bom.Components(), bom.Parents(), notAffectedFn)
+		// A second traverse of the BOM tree is executed to search for OS packages
+		// that are isolated and not linked to the OS. This allows them to be
+		// connected back to the OS root and check if they should be VEXed or not.
+		// This implements the fix for issue 3 as discussed in
+		// https://github.com/aquasecurity/trivy/pull/11304#issuecomment-8061774753
+		if reached && osComp != nil {
+			reached = reachRoot(osComp, c, bom.Components(), bom.Parents(), notAffectedFn)
+		}
+		if !reached {
 			result.ModifiedFindings = append(result.ModifiedFindings, modified)
 			return false
 		}
@@ -174,8 +188,18 @@ func filterVulnerabilities(result *types.Result, bom *core.BOM, fn NotAffected) 
 	})
 }
 
-// reachRoot traverses the component tree from the leaf to the root and returns true if the leaf reaches the root.
-func reachRoot(leaf *core.Component, components map[uuid.UUID]*core.Component, parents map[uuid.UUID][]uuid.UUID,
+func findOSComponent(comps map[uuid.UUID]*core.Component) *core.Component {
+	for _, c := range comps {
+		if c.Type == core.TypeOS {
+			return c
+		}
+	}
+	return nil
+}
+
+// reachRoot traverses the component tree from start to the root, checking VEX statements for leaf on each component,
+// and returns true if the root is reached without a matching statement (i.e. the finding must be kept).
+func reachRoot(start, leaf *core.Component, components map[uuid.UUID]*core.Component, parents map[uuid.UUID][]uuid.UUID,
 	notAffected func(c, leaf *core.Component) bool,
 ) bool {
 	if notAffected(leaf, nil) {
@@ -215,5 +239,5 @@ func reachRoot(leaf *core.Component, components map[uuid.UUID]*core.Component, p
 		return false
 	}
 
-	return dfs(leaf, set.New[uuid.UUID]())
+	return dfs(start, set.New[uuid.UUID]())
 }

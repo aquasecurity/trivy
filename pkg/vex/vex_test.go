@@ -610,13 +610,13 @@ repositories:
 			}),
 		},
 		{
-			name: "infinity loop for OS packages",
+			name: "isolated cycle for OS packages",
 			args: args{
 				// - oci:debian?tag=12
-				//     - pkg:deb/debian/bash@5.3
-				//        - pkg:deb/debian/base-files@5.3
+				//     - debian (OS component)
+				// - pkg:deb/debian/bash@5.3 (not linked to the OS component)
 				//     - pkg:deb/debian/base-files@5.3
-				//        - pkg:deb/debian/bash@5.3
+				//         - pkg:deb/debian/bash@5.3
 				report: imageReport([]types.Result{
 					infinityLoopOSPackagesResult(types.Result{
 						Vulnerabilities: []types.DetectedVulnerability{
@@ -635,9 +635,71 @@ repositories:
 			},
 			want: imageReport([]types.Result{
 				infinityLoopOSPackagesResult(types.Result{
-					Vulnerabilities: []types.DetectedVulnerability{
-						vuln3,
-					},
+					Vulnerabilities:  []types.DetectedVulnerability{},
+					ModifiedFindings: []types.ModifiedFinding{modifiedFinding(vuln3, vulnerableCodeNotInExecutePath, "testdata/openvex-oci.json")},
+				}),
+			}),
+		},
+		{
+			name: "isolated cycle for OS packages, product mismatch",
+			args: args{
+				report: imageReport([]types.Result{
+					infinityLoopOSPackagesResult(types.Result{
+						Vulnerabilities: []types.DetectedVulnerability{vuln3},
+					}),
+				}),
+				opts: vex.Options{
+					Sources: []vex.Source{{Type: vex.TypeFile, FilePath: "testdata/openvex-oci-mismatch.json"}},
+				},
+			},
+			want: imageReport([]types.Result{
+				infinityLoopOSPackagesResult(types.Result{
+					Vulnerabilities: []types.DetectedVulnerability{vuln3},
+				}),
+			}),
+		},
+		{
+			name: "isolated cycle for language-specific packages is not linked to the OS",
+			args: args{
+				// The OS component exists, but only the language-specific packages form the cycle
+
+				report: imageReport([]types.Result{
+					{Type: ftypes.Debian, Class: types.ClassOSPkg},
+					infinityLoopLangPackagesResult(types.Result{
+						Vulnerabilities: []types.DetectedVulnerability{vuln3},
+					}),
+				}),
+				opts: vex.Options{
+					Sources: []vex.Source{{Type: vex.TypeFile, FilePath: "testdata/openvex-oci.json"}},
+				},
+			},
+			want: imageReport([]types.Result{
+				{Type: ftypes.Debian, Class: types.ClassOSPkg},
+				infinityLoopLangPackagesResult(types.Result{
+					Vulnerabilities: []types.DetectedVulnerability{vuln3},
+				}),
+			}),
+		},
+		{
+			name: "OS package suppressed through an intermediate package",
+			args: args{
+				// - oci:debian?tag=12
+				//     - debian (OS component)
+				//         - pkg:deb/debian/base-files@5.3
+				//             - pkg:deb/debian/bash@5.3
+				report: imageReport([]types.Result{
+					bashViaBaseFilesResult(types.Result{
+						Vulnerabilities: []types.DetectedVulnerability{vuln3},
+					}),
+				}),
+				opts: vex.Options{
+					Sources: []vex.Source{{Type: vex.TypeFile, FilePath: "testdata/openvex-os-intermediate.json"}},
+				},
+			},
+			want: imageReport([]types.Result{
+				bashViaBaseFilesResult(types.Result{
+					Vulnerabilities:  []types.DetectedVulnerability{},
+					ModifiedFindings: []types.ModifiedFinding{modifiedFinding(vuln3, vulnerableCodeNotInExecutePath, "testdata/openvex-os-intermediate.json")},
 				}),
 			}),
 		},
@@ -883,6 +945,26 @@ func bashPackagesResult(result types.Result) types.Result {
 		baseFiles2Pkg,
 	}
 
+	return result
+}
+
+func bashViaBaseFilesResult(result types.Result) types.Result {
+	result.Type = ftypes.Debian
+	result.Class = types.ClassOSPkg
+
+	bashPkg := clonePackage(bashPackage)
+	baseFilesPkg := clonePackage(baseFilesPackage)
+	baseFilesPkg.DependsOn = []string{bashPkg.ID}
+
+	result.Packages = []ftypes.Package{bashPkg, baseFilesPkg}
+	return result
+}
+
+// infinityLoopLangPackagesResult is the same cycle as infinityLoopOSPackagesResult, but for language-specific packages.
+func infinityLoopLangPackagesResult(result types.Result) types.Result {
+	result = infinityLoopOSPackagesResult(result)
+	result.Type = ftypes.Jar
+	result.Class = types.ClassLangPkg
 	return result
 }
 
