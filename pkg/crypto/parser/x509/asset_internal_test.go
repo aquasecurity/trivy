@@ -8,36 +8,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestObjectToAssetsInvariants covers the branches that report a broken invariant of this
-// package. Parsing produces no object that reaches them, so they are covered here rather
-// than through Parse.
-func TestObjectToAssetsInvariants(t *testing.T) {
-	tests := []struct {
-		name    string
-		object  object
-		wantErr string
-	}{
-		{
-			name:    "object kind without a description",
-			object:  object{},
-			wantErr: "has no description",
-		},
-		{
-			name: "certificate without a key",
-			object: object{
-				kind: objectCertificate,
-				certificate: certificate{
-					Certificate: &stdx509.Certificate{SerialNumber: big.NewInt(1)},
-				},
-			},
-			wantErr: "describe certificate key",
-		},
+// TestDescribeCertificateWithoutKey covers an error that parsing never leads to, because it
+// rejects a certificate whose key cannot be described.
+func TestDescribeCertificateWithoutKey(t *testing.T) {
+	cert := certificate{
+		Certificate: &stdx509.Certificate{SerialNumber: big.NewInt(1)},
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			_, err := objectToAssets(tt.object, derOrigin())
-			require.ErrorContains(t, err, tt.wantErr)
-		})
-	}
+	_, err := cert.describe(derOrigin())
+	require.ErrorContains(t, err, "describe certificate key")
 }

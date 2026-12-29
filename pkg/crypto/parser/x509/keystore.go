@@ -67,6 +67,6 @@ func parseKeystoreObject(o KeystoreObject) (object, error) {
 	case KeystoreEncryptedPrivateKey:
 		return encryptedPKCS8Object(o.DER)
 	default:
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	}
 }

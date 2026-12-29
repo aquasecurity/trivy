@@ -14,30 +14,9 @@ import (
 	xslices "github.com/aquasecurity/trivy/pkg/x/slices"
 )
 
-// objectToAssets describes a parsed object found in the given origin as assets. An error
-// means the description itself is broken.
-func objectToAssets(obj object, src origin) ([]ftypes.CryptoAsset, error) {
-	switch obj.kind {
-	case objectCertificate:
-		return describeCertificate(obj.certificate, src)
-	case objectPublicKey:
-		return describeStandaloneKey(obj, ftypes.CryptoKeyTypePublic, src)
-	case objectPrivateKey:
-		return describeStandaloneKey(obj, ftypes.CryptoKeyTypePrivate, src)
-	case objectEncryptedPrivateKey:
-		return describeEncryptedPrivateKey(obj, src), nil
-	case objectECAlgorithm:
-		algorithm := crypto.DescribeAlgorithm(oidECPublicKey.String(), 0, 0, obj.curve)
-		// An algorithm has no format or encoding.
-		return []ftypes.CryptoAsset{{CryptoAssetInfo: algorithm}}, nil
-	default:
-		return nil, xerrors.Errorf("object kind %d has no description", obj.kind)
-	}
-}
-
-// describeCertificate describes a certificate, the algorithm it is signed with, the key
-// it carries and the algorithm of that key.
-func describeCertificate(cert certificate, src origin) ([]ftypes.CryptoAsset, error) {
+// describe describes a certificate, the algorithm it is signed with, the key it carries and
+// the algorithm of that key.
+func (cert certificate) describe(src origin) ([]ftypes.CryptoAsset, error) {
 	// The full distinguished name is reported, because a certificate authority often
 	// identifies itself by organization alone and carries no common name.
 	subject := cert.Subject.String()
@@ -111,17 +90,16 @@ func describeKey(pub any, spki []byte, keyType ftypes.CryptoKeyType) (key, keyAl
 	return crypto.DescribeKey(pub, keyType)
 }
 
-// describeStandaloneKey describes a key object as the key itself and the algorithm it
-// belongs to.
-func describeStandaloneKey(obj object, keyType ftypes.CryptoKeyType, src origin) ([]ftypes.CryptoAsset, error) {
-	key, keyAlgorithm, err := describeKey(obj.publicKey, obj.rawPublicKey, keyType)
+// describe describes a key as the key itself and the algorithm it belongs to.
+func (k standaloneKey) describe(src origin) ([]ftypes.CryptoAsset, error) {
+	key, keyAlgorithm, err := describeKey(k.publicKey, k.rawPublicKey, k.keyType)
 	if err != nil {
-		return nil, xerrors.Errorf("describe %s key: %w", keyType, err)
+		return nil, xerrors.Errorf("describe %s key: %w", k.keyType, err)
 	}
 	return []ftypes.CryptoAsset{
 		{
 			CryptoAssetInfo: key,
-			Format:          obj.keyFormat,
+			Format:          k.keyFormat,
 			Encoding:        src.encoding,
 			Keystore:        src.keystore,
 		},
@@ -130,15 +108,22 @@ func describeStandaloneKey(obj object, keyType ftypes.CryptoKeyType, src origin)
 	}, nil
 }
 
-// describeEncryptedPrivateKey describes an encrypted private key container.
-func describeEncryptedPrivateKey(obj object, src origin) []ftypes.CryptoAsset {
-	key := crypto.DescribeEncryptedKey(obj.encryptedMethod, obj.encrypted, obj.keyFormat)
+// describe describes an encrypted private key container.
+func (k encryptedKey) describe(src origin) ([]ftypes.CryptoAsset, error) {
+	key := crypto.DescribeEncryptedKey(k.method, k.canonical, k.keyFormat)
 	return []ftypes.CryptoAsset{{
 		CryptoAssetInfo: key,
-		Format:          obj.keyFormat,
+		Format:          k.keyFormat,
 		Encoding:        src.encoding,
 		Keystore:        src.keystore,
-	}}
+	}}, nil
+}
+
+// describe describes the algorithm alone. An algorithm has no format or encoding, so the
+// origin is not recorded.
+func (a ecAlgorithm) describe(origin) ([]ftypes.CryptoAsset, error) {
+	algorithm := crypto.DescribeAlgorithm(oidECPublicKey.String(), 0, 0, a.curve)
+	return []ftypes.CryptoAsset{{CryptoAssetInfo: algorithm}}, nil
 }
 
 // keyUsageBits lists every RFC 5280 key usage bit. The order is fixed so that a
