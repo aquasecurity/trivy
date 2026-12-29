@@ -133,6 +133,7 @@ func (r Reference) RefersTo(other Reference) bool {
 }
 
 func (r *Reference) SetKey(key cty.Value) {
+	key, _ = key.Unmark()
 	if key.IsNull() || !key.IsKnown() {
 		return
 	}
