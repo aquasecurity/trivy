@@ -126,7 +126,7 @@ func (e *evaluator) exportOutputs() cty.Value {
 		if attr.IsNil() {
 			continue
 		}
-		data[block.Label()] = attr.MarkedValue()
+		data[block.Label()] = attr.NullableValue()
 		e.logger.Debug(
 			"Added module output",
 			log.String("block", block.Label()),
@@ -160,7 +160,7 @@ func (e *evaluator) EvaluateAll(ctx context.Context) (terraform.Modules, map[str
 
 	// Final expansion round to handle any previously deferred for_each blocks
 	// that now have correct local values
-	e.blocks = e.expandBlockForEaches(e.blocks)
+	e.blocks = e.expandDynamicBlocks(e.expandBlockForEaches(e.blocks, true)...)
 
 	// rootModule is initialized here, but not fully evaluated until all submodules are evaluated.
 	// Initializing it up front to keep the module hierarchy of parents correct.
@@ -296,7 +296,7 @@ func (e *evaluator) evaluateSteps() {
 }
 
 func (e *evaluator) expandBlocks(blocks terraform.Blocks) terraform.Blocks {
-	return e.expandDynamicBlocks(e.expandBlockForEaches(e.expandBlockCounts(blocks))...)
+	return e.expandDynamicBlocks(e.expandBlockForEaches(e.expandBlockCounts(blocks), false)...)
 }
 
 func (e *evaluator) expandDynamicBlocks(blocks ...*terraform.Block) terraform.Blocks {
@@ -317,7 +317,9 @@ func isBlockSupportsForEachMetaArgument(block *terraform.Block) bool {
 	}, block.Type())
 }
 
-func (e *evaluator) expandBlockForEaches(blocks terraform.Blocks) terraform.Blocks {
+// expandBlockForEaches replaces blocks that have for_each with their instances.
+// A block that refers to a local with unknown elements is deferred, unless lastPass is true.
+func (e *evaluator) expandBlockForEaches(blocks terraform.Blocks, lastPass bool) terraform.Blocks {
 
 	var forEachFiltered terraform.Blocks
 
@@ -325,7 +327,12 @@ func (e *evaluator) expandBlockForEaches(blocks terraform.Blocks) terraform.Bloc
 
 		forEachAttr := block.GetAttribute("for_each")
 
-		if forEachAttr.IsNil() || block.IsExpanded() || !isBlockSupportsForEachMetaArgument(block) || e.shouldDeferForEachExpansion(forEachAttr) {
+		if forEachAttr.IsNil() || block.IsExpanded() || !isBlockSupportsForEachMetaArgument(block) {
+			forEachFiltered = append(forEachFiltered, block)
+			continue
+		}
+
+		if !lastPass && e.shouldDeferForEachExpansion(forEachAttr) {
 			forEachFiltered = append(forEachFiltered, block)
 			continue
 		}
@@ -337,13 +344,19 @@ func (e *evaluator) expandBlockForEaches(blocks terraform.Blocks) terraform.Bloc
 				log.String("block", block.FullName()),
 				log.String("value", forEachVal.GoString()),
 			)
+			// Keep a deferred block so that its findings are not lost.
+			if lastPass {
+				forEachFiltered = append(forEachFiltered, block)
+			}
 			continue
 		}
 
+		hasKeys := forEachVal.Type().IsMapType() || forEachVal.Type().IsObjectType()
 		clones := make(map[string]cty.Value)
 		_ = forEachAttr.Each(func(key cty.Value, val cty.Value) {
 
-			if val.IsNull() {
+			// Without keys, the value identifies the instance, so it cannot be null.
+			if val.IsNull() && !hasKeys {
 				return
 			}
 
@@ -363,8 +376,7 @@ func (e *evaluator) expandBlockForEaches(blocks terraform.Blocks) terraform.Bloc
 			// if the argument is a collection but not a map, then the resource identifier
 			// is the value of the collection. The exception is the use of for-each inside a dynamic block,
 			// because in this case the collection element may not be a primitive value.
-			if (forEachVal.Type().IsCollectionType() || forEachVal.Type().IsTupleType()) &&
-				!forEachVal.Type().IsMapType() {
+			if !hasKeys {
 				stringVal, err := convert.Convert(val, cty.String)
 				if err != nil {
 					e.logger.Debug(
@@ -502,13 +514,14 @@ func (e *evaluator) evaluateVariable(b *terraform.Block) (cty.Value, error) {
 		defaults = def
 	}
 
-	var val cty.Value
+	val, exists := e.inputVars[b.Label()]
+	isSet := exists && val.Type() != cty.NilType
+	// Null passed to a non-nullable variable selects the default.
+	useDefault := !isSet || (val.IsNull() && attributes["nullable"].IsFalse())
 
-	if override, exists := e.inputVars[b.Label()]; exists && override.Type() != cty.NilType {
-		val = override
-	} else if def, exists := attributes["default"]; exists {
+	if def, exists := attributes["default"]; exists && useDefault {
 		val = def.NullableValue()
-	} else {
+	} else if !isSet {
 		return cty.NilVal, errors.New("no value found")
 	}
 
@@ -561,7 +574,7 @@ func (e *evaluator) getValuesByBlockType(blockType string) cty.Value {
 			}
 			values[b.Label()] = val
 		case "locals", "moved", "import":
-			localValues := b.Values().AsValueMap()
+			localValues := b.NullableValues().AsValueMap()
 			maps.Copy(values, localValues)
 		case "provider", "module", "check":
 			if b.Label() == "" {
@@ -684,7 +697,7 @@ func (e *evaluator) localHasDynamicValues(localVal cty.Value) bool {
 	// Only the structure of the value matters here, so the marks are dropped.
 	localVal, _ = localVal.UnmarkDeep()
 
-	if !localVal.Type().IsObjectType() {
+	if localVal.IsNull() || !localVal.Type().IsObjectType() {
 		return false
 	}
 
@@ -695,6 +708,11 @@ func (e *evaluator) localHasDynamicValues(localVal cty.Value) bool {
 
 	// Check if the local contains DynamicVal which indicates unresolved references
 	for _, val := range valueMap {
+		// Null is a resolved value.
+		if val.IsNull() {
+			continue
+		}
+
 		if !val.IsKnown() {
 			return true
 		}
