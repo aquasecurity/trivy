@@ -17,7 +17,8 @@
 		{
 			"SPDXID": "SPDXRef-ContainerImage-7f428bd075b13fe8",
 			"attributionTexts": [
-				"SchemaVersion: 2"
+				"SchemaVersion: 2",
+				"ImageID: sha256:49193a2310dbad4c02382da87ac624a80a92387a4f7536235f9ba590e5bcd7b5"
 			],
 			"filesAnalyzed": false,
 			"name": "maven-test-project"

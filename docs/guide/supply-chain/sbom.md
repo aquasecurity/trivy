@@ -1784,6 +1784,23 @@ The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDX
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "musl@1.2.2-r7",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "musl",
       "software_packageUrl": "pkg:apk/alpine/musl@1.2.2-r7?arch=x86_64&distro=3.15.0",
       "software_packageVersion": "1.2.2-r7",
@@ -1799,7 +1816,9 @@ The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDX
 </details>
 
 The component type is in `software_primaryPurpose`.
-The properties that Trivy adds to the components are `Annotation` elements with the `Key: Value` statement.
+The properties that Trivy adds to the components and that no other SPDX field holds are entries of an `extension_CdxPropertiesExtension` in `extension` of the package, and their names have the `aquasecurity:trivy:` prefix.
+Other properties, e.g. from the scanned SBOM, keep their names.
+When Trivy reads an SPDX 3.0 document, it reads the properties only from these extensions and ignores `Annotation` elements.
 The `@graph` is sorted by `spdxId`, so the output of the same scan is stable.
 
 If you want to include vulnerabilities, you can enable vulnerability scanning via `--scanners vuln`.
@@ -1816,7 +1835,7 @@ The CVSS scores of a vulnerability are `security_CvssV2VulnAssessmentRelationshi
 Each of them is a `hasAssessmentFor` relationship from the vulnerability to the packages where it is detected, and the source of the score is an `Organization` in `suppliedBy`.
 The `severity` of a CVSS v3 or v4 assessment is the qualitative rating of the score, as SPDX 3.0 defines it, so it can differ from the severity of the source.
 CVSS v2 assessments have no severity in SPDX 3.0.
-The severities of all the sources are `VendorSeverity: <source>:<severity>` annotations of the vulnerability.
+The severities of all the sources are `aquasecurity:trivy:VendorSeverity:<source>` properties in the extension of the vulnerability, and the value is the severity, e.g. `MEDIUM`.
 The status of a vulnerability in a package is a VEX assessment from the vulnerability to the package, and the source of the vulnerability data is an `Organization` in `suppliedBy`:
 
 - A vulnerability that the vendor is still investigating is a `security_VexUnderInvestigationVulnAssessmentRelationship` with the `underInvestigationFor` relationship type.
@@ -1838,7 +1857,7 @@ The following limitations apply:
 See [SPDX 3.0 input](../target/sbom.md#spdx-30) for the sources that Trivy reads SPDX 3.0 from, including attestations.
 
 ### Package Digests
-Trivy writes the [package digests](package-digests.md) to CycloneDX `hashes` and SPDX `checksums`. These fields cannot hold the source of a digest, so Trivy writes it to the `aquasecurity:trivy:SourcedDigest` property in CycloneDX and to the `SourcedDigest` annotation in SPDX. The value has the `<source>:<algorithm>:<value>` form and refers to the hash with the same value. A hash without such a property has no known source.
+Trivy writes the [package digests](package-digests.md) to CycloneDX `hashes` and SPDX `checksums`. These fields cannot hold the source of a digest, so Trivy writes it to the `aquasecurity:trivy:SourcedDigest` property in CycloneDX and SPDX 3.0 and to the `SourcedDigest` annotation in SPDX 2.3. The value has the `<source>:<algorithm>:<value>` form and refers to the hash with the same value. A hash without such a property has no known source.
 
 ```json
 "hashes": [
@@ -1855,7 +1874,7 @@ Trivy writes the [package digests](package-digests.md) to CycloneDX `hashes` and
 ]
 ```
 
-In SPDX, if a package was read from its own file, such as a JAR or a metadata file, Trivy puts the digests of the package on the file element that the package contains, for example the `java-archive` and `file-content` digests. The `SourcedDigest` annotations stay on the package. Packages from lock files and binaries, such as `go.mod` or a Go binary, and OS packages have their digests in the package `checksums`. The annotation holds the value in `comment` after the `SourcedDigest: ` prefix.
+In SPDX 2.3, if a package was read from its own file, such as a JAR or a metadata file, Trivy puts the digests of the package on the file element that the package contains, for example the `java-archive` and `file-content` digests. The `SourcedDigest` annotations stay on the package. Packages from lock files and binaries, such as `go.mod` or a Go binary, and OS packages have their digests in the package `checksums`. The annotation holds the value in `comment` after the `SourcedDigest: ` prefix.
 
 ```json
 "checksums": [
@@ -1874,7 +1893,7 @@ In SPDX, if a package was read from its own file, such as a JAR or a metadata fi
 ]
 ```
 
-SPDX 3.0 follows the same rules, but the hashes are in `verifiedUsing` of the package or the file element. The `SourcedDigest` annotation is a separate `Annotation` element whose `subject` is the package, and the value is in `statement` after the `SourcedDigest: ` prefix.
+SPDX 3.0 follows the same rules, but the hashes are in `verifiedUsing` of the package or the file element, and the source is the `aquasecurity:trivy:SourcedDigest` property in the extension of the package.
 
 ```json
 {
@@ -1886,13 +1905,19 @@ SPDX 3.0 follows the same rules, but the hashes are in `verifiedUsing` of the pa
       "algorithm": "sha1",
       "hashValue": "b1d943abdafd90a5481993600d7ea690f64c6871"
     }
+  ],
+  "extension": [
+    {
+      "type": "extension_CdxPropertiesExtension",
+      "extension_cdxProperty": [
+        {
+          "type": "extension_CdxPropertyEntry",
+          "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+          "extension_cdxPropValue": "apk-installed-db:sha1:b1d943abdafd90a5481993600d7ea690f64c6871"
+        }
+      ]
+    }
   ]
-},
-{
-  "type": "Annotation",
-  "annotationType": "other",
-  "subject": "http://trivy.dev/container_image/alpine:3.10-2f8a5d9c1e7b3a64#Package-5d43902b18ed2e2c",
-  "statement": "SourcedDigest: apk-installed-db:sha1:b1d943abdafd90a5481993600d7ea690f64c6871"
 }
 ```
 

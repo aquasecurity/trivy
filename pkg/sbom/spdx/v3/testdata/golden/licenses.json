@@ -35,79 +35,24 @@
       "type": "SpdxDocument"
     },
     {
-      "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-1a72a80b0ef282ee",
-      "statement": "SchemaVersion: 2",
-      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Filesystem-fe0cebd5ff9d7a1c",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-26335f8527c211a",
-      "statement": "PkgID: com.example:example:1.0.0::abcdef1234567001",
-      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Package-69cd7625c68537c7",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-34aaaf6d674725fe",
-      "statement": "PkgID: com.example:another:3.0.0::abcdef1234567003",
-      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Package-dc59a71f8606f5db",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-84e0b755d451d9f5",
-      "statement": "PkgType: pom",
-      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Package-69cd7625c68537c7",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-c991bcaffe2ef308",
-      "statement": "PkgType: pom",
-      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Package-dc59a71f8606f5db",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-df6322752e7c49c7",
-      "statement": "Type: pom",
-      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Application-800d9e6e0f88ab3a",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-edeec30150b3f0c8",
-      "statement": "PkgType: pom",
-      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Package-68bd9e45fd54519f",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-f6d5799e1ebd9c43",
-      "statement": "PkgID: com.example:other:2.0.0::abcdef1234567002",
-      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Package-68bd9e45fd54519f",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-fe6763fb25ebe5d7",
-      "statement": "Class: lang-pkgs",
-      "subject": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Application-800d9e6e0f88ab3a",
-      "type": "Annotation"
-    },
-    {
-      "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:Class",
+              "extension_cdxPropValue": "lang-pkgs",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:Type",
+              "extension_cdxPropValue": "pom",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "pom.xml",
       "software_primaryPurpose": "application",
       "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Application-800d9e6e0f88ab3a",
@@ -115,6 +60,18 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SchemaVersion",
+              "extension_cdxPropValue": "2",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "my project #1/pom.xml",
       "software_primaryPurpose": "source",
       "spdxId": "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Filesystem-fe0cebd5ff9d7a1c",
@@ -190,6 +147,23 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "com.example:other:2.0.0::abcdef1234567002",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "pom",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "com.example:other",
       "software_packageVersion": "2.0.0",
       "software_primaryPurpose": "library",
@@ -199,6 +173,23 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "com.example:example:1.0.0::abcdef1234567001",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "pom",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "com.example:example",
       "software_packageUrl": "pkg:maven/com.example/example@1.0.0",
       "software_packageVersion": "1.0.0",
@@ -209,6 +200,23 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "com.example:another:3.0.0::abcdef1234567003",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "pom",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "com.example:another",
       "software_packageVersion": "3.0.0",
       "software_primaryPurpose": "library",
@@ -269,15 +277,6 @@
     {
       "creationInfo": "_:creationinfo",
       "element": [
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-1a72a80b0ef282ee",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-26335f8527c211a",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-34aaaf6d674725fe",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-84e0b755d451d9f5",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-c991bcaffe2ef308",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-df6322752e7c49c7",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-edeec30150b3f0c8",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-f6d5799e1ebd9c43",
-        "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Annotation-fe6763fb25ebe5d7",
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Application-800d9e6e0f88ab3a",
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#Filesystem-fe0cebd5ff9d7a1c",
         "http://trivy.dev/filesystem/my%20project%20%231/pom.xml-ac8643b0b064e0c7#LicenseExpression-8e0f9788c911fd58",

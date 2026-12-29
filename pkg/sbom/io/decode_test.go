@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/aquasecurity/trivy/pkg/digest"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/sbom/core"
 	sbomio "github.com/aquasecurity/trivy/pkg/sbom/io"
@@ -496,6 +497,153 @@ func TestDecoder_Decode_OSPackages(t *testing.T) {
 								Licenses:   []string{"MIT"},
 								Identifier: ftypes.PkgIdentifier{
 									PURL: orphanedApkComponent.PkgIdentifier.PURL,
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			// Properties of other tools may have the names of Trivy properties, but they are not Trivy metadata.
+			// Read as Trivy properties, they would break decoding ("SrcEpoch") or override the decoded fields.
+			name: "external properties with the names of Trivy properties should be ignored",
+			setupBOM: func() *core.BOM {
+				bom := core.NewBOM(core.Options{})
+				root := &core.Component{
+					Root: true,
+					Type: core.TypeContainerImage,
+					Name: "alpine:3.20",
+					Properties: core.Properties{
+						{
+							Name:     core.PropertyImageID,
+							Value:    "sha256:external",
+							External: true,
+						},
+					},
+				}
+				osPkg := &core.Component{
+					Type:    core.TypeLibrary,
+					Name:    "busybox",
+					Version: "1.37.0-r42",
+					PkgIdentifier: ftypes.PkgIdentifier{
+						PURL: busyboxComponent.PkgIdentifier.PURL,
+					},
+					Files: []core.File{
+						{
+							Digests: []digest.SourcedDigest{
+								{
+									Digest: "sha1:1ff2cf7a0a53c1e83c8649f27b95aaa07bd4a83e",
+									Source: digest.SourceSBOM,
+								},
+							},
+						},
+					},
+					Properties: core.Properties{
+						{
+							Name:     core.PropertyPkgID,
+							Value:    "external-id",
+							External: true,
+						},
+						{
+							Name:     core.PropertySourcedDigest,
+							Value:    "external:sha1:1ff2cf7a0a53c1e83c8649f27b95aaa07bd4a83e",
+							External: true,
+						},
+						{
+							Name:     core.PropertySrcEpoch,
+							Value:    "unknown",
+							External: true,
+						},
+					},
+				}
+				app := &core.Component{
+					Type: core.TypeApplication,
+					Name: "package-lock.json",
+					Properties: core.Properties{
+						{
+							Name:  core.PropertyType,
+							Value: string(ftypes.Npm),
+						},
+						{
+							Name:     core.PropertyType,
+							Value:    string(ftypes.Pip),
+							External: true,
+						},
+					},
+				}
+				lib := &core.Component{
+					Type:    core.TypeLibrary,
+					Name:    "lodash",
+					Version: "4.17.21",
+					PkgIdentifier: ftypes.PkgIdentifier{
+						PURL: &packageurl.PackageURL{
+							Type:    packageurl.TypeNPM,
+							Name:    "lodash",
+							Version: "4.17.21",
+						},
+					},
+				}
+
+				osComponent := &core.Component{
+					Type:    core.TypeOS,
+					Name:    "wolfi",
+					Version: "20230201",
+				}
+
+				bom.AddComponent(root)
+				bom.AddRelationship(root, osComponent, core.RelationshipContains)
+				bom.AddRelationship(osComponent, osPkg, core.RelationshipContains)
+				bom.AddRelationship(root, app, core.RelationshipContains)
+				bom.AddRelationship(app, lib, core.RelationshipContains)
+				return bom
+			},
+			wantSBOM: types.SBOM{
+				Metadata: types.Metadata{
+					OS: &ftypes.OS{
+						Family: ftypes.Wolfi,
+						Name:   "20230201",
+					},
+				},
+				Packages: []ftypes.PackageInfo{
+					{
+						Packages: ftypes.Packages{
+							{
+								ID:         "busybox@1.37.0-r42",
+								Name:       "busybox",
+								Version:    "1.37.0-r42",
+								Arch:       "aarch64",
+								SrcName:    "busybox",
+								SrcVersion: "1.37.0-r42",
+								Identifier: ftypes.PkgIdentifier{
+									PURL: busyboxComponent.PkgIdentifier.PURL,
+								},
+								Digest: "sha1:1ff2cf7a0a53c1e83c8649f27b95aaa07bd4a83e",
+								Digests: []digest.SourcedDigest{
+									{
+										Digest: "sha1:1ff2cf7a0a53c1e83c8649f27b95aaa07bd4a83e",
+										Source: digest.SourceSBOM,
+									},
+								},
+							},
+						},
+					},
+				},
+				Applications: []ftypes.Application{
+					{
+						Type:     ftypes.Npm,
+						FilePath: "package-lock.json",
+						Packages: ftypes.Packages{
+							{
+								ID:      "lodash@4.17.21",
+								Name:    "lodash",
+								Version: "4.17.21",
+								Identifier: ftypes.PkgIdentifier{
+									PURL: &packageurl.PackageURL{
+										Type:    packageurl.TypeNPM,
+										Name:    "lodash",
+										Version: "4.17.21",
+									},
 								},
 							},
 						},

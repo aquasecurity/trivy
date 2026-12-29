@@ -36,727 +36,44 @@
       "type": "SpdxDocument"
     },
     {
-      "annotationType": "other",
       "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-12f26bd288ea8960",
-      "statement": "VendorSeverity: photon:MEDIUM",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a68c55fb20135",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-2073fc08817ba3e6",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6834f53d75ec6dff",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-22bd8ca3ff5f7571",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-3d96d6bb61f44e3b",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-24805785fa9b6aec",
-      "statement": "VendorSeverity: amazon:MEDIUM",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a69c55fb2028e",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-2767ba316e86a6af",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c151f8561ea8fe14",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-2c997a4216abc004",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-71d8cab8a845f655",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-3012720ed082aac7",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-9094c3ffd6614689",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-305d6b1374204269",
-      "statement": "SourcedDigest: apk-installed-db:sha1:bacb380dfa6f2f5e8dc366144f09b3181001cf76",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6717891361296c34",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-3413bd77a44085a4",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-85ec7236f7161363",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-341927472d136aed",
-      "statement": "RepoTag: ghcr.io/aquasecurity/trivy-test-images:alpine-310",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#ContainerImage-f7ee0dcc06a4ce45",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-39f16002bd16911e",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6834f53d75ec6dff",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-43e21d7be8ccad5d",
-      "statement": "VendorSeverity: redhat:LOW",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a69c55fb2028e",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-47472179ad27e981",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6717891361296c34",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-4c92de707d7a19cb",
-      "statement": "DiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#ContainerImage-f7ee0dcc06a4ce45",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-4e189552553e9f11",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-140e12cbe7843a55",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-4ed4df4a361cb2d6",
-      "statement": "PkgID: alpine-keys@2.1-r2",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-eac6f011e20c0df0",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-546f962ec0922eb7",
-      "statement": "PkgID: alpine-baselayout@3.1.2-r0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6834f53d75ec6dff",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-57619803fc2f1cdb",
-      "statement": "SourcedDigest: apk-installed-db:sha1:0d69933c7cd071e82acb24c6e4268e4752f7a3f7",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c4ad41f0e1deeda9",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-57e28814b7122be3",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-9094c3ffd6614689",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-5a4f8029d6e3379e",
-      "statement": "SourcedDigest: apk-installed-db:sha1:6f37a428d6f8de036a523d42e6b0c99288153c38",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-1085a6a276668f0c",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-628119dbfca5ee4",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-dd3bc32416c34606",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-628329ffb90ed4e8",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-dd3bc32416c34606",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-629ebde0be07b2e1",
-      "statement": "PkgID: musl@1.1.22-r3",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-34fc6db989200101",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-63e8909cc08466b2",
-      "statement": "VendorSeverity: ubuntu:LOW",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a69c55fb2028e",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-64f360cd0c9e9306",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-a02a084d5e1b4183",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-69ce5c71d4be1358",
-      "statement": "SourcedDigest: apk-installed-db:sha1:1ff2cf7a0a53c1e83c8649f27b95aaa07bd4a83e",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-71d8cab8a845f655",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-6b1ddbab20b3d2bb",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-9094c3ffd6614689",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-6d63cab1c883da50",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-dd3bc32416c34606",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-6e11c8b1de1347f",
-      "statement": "Class: os-pkgs",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#OperatingSystem-d70c8c70b9d429b0",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-6f5144ccaf14c3a8",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c4ad41f0e1deeda9",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-7363ebf7ccb67385",
-      "statement": "PkgID: libssl1.1@1.1.1c-r0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-1085a6a276668f0c",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-73e513f6fe2fc715",
-      "statement": "ImageID: sha256:961769676411f082461f9ef46626dd7a2d1e2b2a38e6a44364bcbecf51e66dd4",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#ContainerImage-f7ee0dcc06a4ce45",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-74ce09110934f7d6",
-      "statement": "VendorSeverity: oracle-oval:MEDIUM",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a69c55fb2028e",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-780000901c650d3d",
-      "statement": "SourcedDigest: apk-installed-db:sha1:1f7afca8301f00cef8a9797124721d9f8c16f586",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-a02a084d5e1b4183",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-7b9c770777e177c6",
-      "statement": "VendorSeverity: nvd:MEDIUM",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a69c55fb2028e",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-7d77258434b64bf",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c151f8561ea8fe14",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-7ec256887a8e2662",
-      "statement": "PkgID: zlib@1.2.11-r1",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6717891361296c34",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-823f341721eea899",
-      "statement": "PkgID: ca-certificates-cacert@20190108-r0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c4ad41f0e1deeda9",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-8280017e3930e829",
-      "statement": "SchemaVersion: 2",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#ContainerImage-f7ee0dcc06a4ce45",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-82cb10f5d4e2b6de",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-a02a084d5e1b4183",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-833665efe36f03bb",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-eac6f011e20c0df0",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-86798de42d753b63",
-      "statement": "SourcedDigest: apk-installed-db:sha1:574d490311b68db01c0a3e44f5491be0cdc79250",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6834f53d75ec6dff",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-87117e8c5bee386c",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c4ad41f0e1deeda9",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-89f394d79f74eed5",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-1085a6a276668f0c",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-8bd685a62d3a045",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-140e12cbe7843a55",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-93064d8f388eabe0",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-71d8cab8a845f655",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-95418131ef0ca9a2",
-      "statement": "Size: 5843968",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#ContainerImage-f7ee0dcc06a4ce45",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-9946794445fee135",
-      "statement": "PkgID: musl-utils@1.1.22-r3",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-9094c3ffd6614689",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-9ae2a6ceb1857663",
-      "statement": "SourcedDigest: apk-installed-db:sha1:547053af84ac3667548b11b990d7b80ef23b9a3f",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-3d96d6bb61f44e3b",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-9ecf6fa504e3ad7c",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-34fc6db989200101",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a1d31c9bff726501",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-3d96d6bb61f44e3b",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a658e7d89065219b",
-      "statement": "Type: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#OperatingSystem-d70c8c70b9d429b0",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a6d31c3eacd1a97",
-      "statement": "SourcedDigest: apk-installed-db:sha1:8bb14c727be819d07a1e9d8b998dc94bde989205",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-9094c3ffd6614689",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a81cddccf47a221b",
-      "statement": "Reference: ghcr.io/aquasecurity/trivy-test-images:alpine-310",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#ContainerImage-f7ee0dcc06a4ce45",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a94e595f1cdd2a5d",
-      "statement": "SourcedDigest: apk-installed-db:sha1:f149b608e1e33cfad61fbcf9e3fdb6494f7d691a",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-85ec7236f7161363",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-adb58c239365bd6",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-a02a084d5e1b4183",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-af640287353d1f95",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-140e12cbe7843a55",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-b22a574b3c16a31c",
-      "statement": "VendorSeverity: nvd:MEDIUM",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a68c55fb20135",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-b5c26e4e5cc2fd6d",
-      "statement": "PkgID: apk-tools@2.10.4-r2",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c151f8561ea8fe14",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-b7ab80a35b1c135f",
-      "statement": "VendorSeverity: amazon:LOW",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a68c55fb20135",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-b7c3863c9d9a3268",
-      "statement": "SourcedDigest: apk-installed-db:sha1:9c244d7f4909bffcef4c67380b6aed145c41a232",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-140e12cbe7843a55",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-ba6e1c5f60569a38",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c4ad41f0e1deeda9",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-bce81dcad89a5b50",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-85ec7236f7161363",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-bd822e9b78cc0078",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-85ec7236f7161363",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-c4ad2230d360c5d1",
-      "statement": "PkgID: busybox@1.30.1-r2",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-140e12cbe7843a55",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-c76de0c5edf582ba",
-      "statement": "VendorSeverity: oracle-oval:LOW",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a68c55fb20135",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-c87e14e9a9ae23b7",
-      "statement": "SourcedDigest: apk-installed-db:sha1:e6393c9419776955346cddd70ad4ec66082a2705",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c151f8561ea8fe14",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-c90ce1e3f05c0117",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-eac6f011e20c0df0",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-ca0fd6c7c9d6be93",
-      "statement": "PkgID: libcrypto1.1@1.1.1c-r0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-3d96d6bb61f44e3b",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-ca7dc99d3e592876",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6834f53d75ec6dff",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-cb6b0c50f379d30c",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-71d8cab8a845f655",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-d1774e8689284676",
-      "statement": "VendorSeverity: photon:MEDIUM",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a69c55fb2028e",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-d41863cc3810c1e8",
-      "statement": "VendorSeverity: ubuntu:LOW",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a68c55fb20135",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-d48388de05d344fb",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-c151f8561ea8fe14",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-da06fc95da280fb5",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6717891361296c34",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-dd47cdd5be61a34b",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-eac6f011e20c0df0",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-de96883b66b36c0b",
-      "statement": "PkgID: ssl_client@1.30.1-r2",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-a02a084d5e1b4183",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-def97d8c2bbc3401",
-      "statement": "PkgID: libc-utils@0.7.1-r0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-71d8cab8a845f655",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e01a3206e3b70695",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-1085a6a276668f0c",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e06a706857c79fa3",
-      "statement": "PkgID: scanelf@1.2.3-r0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-dd3bc32416c34606",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e403787aa4da1119",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-6717891361296c34",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e6cc9312f81c49fd",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-1085a6a276668f0c",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e70377af6d4d52ca",
-      "statement": "SourcedDigest: apk-installed-db:sha1:d489e0f3fbb5548758f5ccd2c5a0cef70260ef62",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-34fc6db989200101",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e826f0756aad6f20",
-      "statement": "PkgType: alpine",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-34fc6db989200101",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f1a03d4c1ab7876f",
-      "statement": "VendorSeverity: redhat:LOW",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Vulnerability-ea0a68c55fb20135",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f22ecfc57d5ac885",
-      "statement": "PkgID: libtls-standalone@2.9.1-r0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-85ec7236f7161363",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f5adc97a6bd91434",
-      "statement": "LayerDigest: sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-34fc6db989200101",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f6df7f10da1219d5",
-      "statement": "LayerDiffID: sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-3d96d6bb61f44e3b",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f90c95f6b58770d8",
-      "statement": "SourcedDigest: apk-installed-db:sha1:cb3059ce358cea0f5f78a0220a2980e6c4916a94",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-dd3bc32416c34606",
-      "type": "Annotation"
-    },
-    {
-      "annotationType": "other",
-      "creationInfo": "_:creationinfo",
-      "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-ff26a84a1624eb10",
-      "statement": "SourcedDigest: apk-installed-db:sha1:6dd672e2dabc14aa324cf9cd4553e98b69a769c1",
-      "subject": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Package-eac6f011e20c0df0",
-      "type": "Annotation"
-    },
-    {
-      "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:DiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:ImageID",
+              "extension_cdxPropValue": "sha256:961769676411f082461f9ef46626dd7a2d1e2b2a38e6a44364bcbecf51e66dd4",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:Reference",
+              "extension_cdxPropValue": "ghcr.io/aquasecurity/trivy-test-images:alpine-310",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:RepoTag",
+              "extension_cdxPropValue": "ghcr.io/aquasecurity/trivy-test-images:alpine-310",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SchemaVersion",
+              "extension_cdxPropValue": "2",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:Size",
+              "extension_cdxPropValue": "5843968",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "integration/testdata/fixtures/images/alpine-310.tar.gz",
       "software_primaryPurpose": "container",
       "spdxId": "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#ContainerImage-f7ee0dcc06a4ce45",
@@ -900,6 +217,23 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:Class",
+              "extension_cdxPropValue": "os-pkgs",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:Type",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "alpine",
       "software_packageVersion": "3.10.2",
       "software_primaryPurpose": "operatingSystem",
@@ -932,6 +266,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "libssl1.1@1.1.1c-r0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:6f37a428d6f8de036a523d42e6b0c99288153c38",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "libssl1.1",
       "software_packageUrl": "pkg:apk/alpine/libssl1.1@1.1.1c-r0?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "1.1.1c-r0",
@@ -949,6 +315,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "busybox@1.30.1-r2",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:9c244d7f4909bffcef4c67380b6aed145c41a232",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "busybox",
       "software_packageUrl": "pkg:apk/alpine/busybox@1.30.1-r2?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "1.30.1-r2",
@@ -966,6 +364,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "musl@1.1.22-r3",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:d489e0f3fbb5548758f5ccd2c5a0cef70260ef62",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "musl",
       "software_packageUrl": "pkg:apk/alpine/musl@1.1.22-r3?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "1.1.22-r3",
@@ -983,6 +413,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "libcrypto1.1@1.1.1c-r0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:547053af84ac3667548b11b990d7b80ef23b9a3f",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "libcrypto1.1",
       "software_packageUrl": "pkg:apk/alpine/libcrypto1.1@1.1.1c-r0?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "1.1.1c-r0",
@@ -1000,6 +462,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "zlib@1.2.11-r1",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:bacb380dfa6f2f5e8dc366144f09b3181001cf76",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "zlib",
       "software_packageUrl": "pkg:apk/alpine/zlib@1.2.11-r1?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "1.2.11-r1",
@@ -1017,6 +511,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "alpine-baselayout@3.1.2-r0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:574d490311b68db01c0a3e44f5491be0cdc79250",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "alpine-baselayout",
       "software_packageUrl": "pkg:apk/alpine/alpine-baselayout@3.1.2-r0?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "3.1.2-r0",
@@ -1034,6 +560,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "libc-utils@0.7.1-r0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:1ff2cf7a0a53c1e83c8649f27b95aaa07bd4a83e",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "libc-utils",
       "software_packageUrl": "pkg:apk/alpine/libc-utils@0.7.1-r0?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "0.7.1-r0",
@@ -1051,6 +609,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "libtls-standalone@2.9.1-r0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:f149b608e1e33cfad61fbcf9e3fdb6494f7d691a",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "libtls-standalone",
       "software_packageUrl": "pkg:apk/alpine/libtls-standalone@2.9.1-r0?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "2.9.1-r0",
@@ -1068,6 +658,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "musl-utils@1.1.22-r3",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:8bb14c727be819d07a1e9d8b998dc94bde989205",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "musl-utils",
       "software_packageUrl": "pkg:apk/alpine/musl-utils@1.1.22-r3?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "1.1.22-r3",
@@ -1085,6 +707,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "ssl_client@1.30.1-r2",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:1f7afca8301f00cef8a9797124721d9f8c16f586",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "ssl_client",
       "software_packageUrl": "pkg:apk/alpine/ssl_client@1.30.1-r2?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "1.30.1-r2",
@@ -1102,6 +756,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "apk-tools@2.10.4-r2",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:e6393c9419776955346cddd70ad4ec66082a2705",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "apk-tools",
       "software_packageUrl": "pkg:apk/alpine/apk-tools@2.10.4-r2?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "2.10.4-r2",
@@ -1119,6 +805,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "ca-certificates-cacert@20190108-r0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:0d69933c7cd071e82acb24c6e4268e4752f7a3f7",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "ca-certificates-cacert",
       "software_packageUrl": "pkg:apk/alpine/ca-certificates-cacert@20190108-r0?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "20190108-r0",
@@ -1136,6 +854,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "scanelf@1.2.3-r0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:cb3059ce358cea0f5f78a0220a2980e6c4916a94",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "scanelf",
       "software_packageUrl": "pkg:apk/alpine/scanelf@1.2.3-r0?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "1.2.3-r0",
@@ -1153,6 +903,38 @@
     },
     {
       "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDiffID",
+              "extension_cdxPropValue": "sha256:03901b4a2ea88eeaad62dbe59b072b28b6efa00491962b8741081c5df50c65e0",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:LayerDigest",
+              "extension_cdxPropValue": "sha256:9d48c3bd43c520dc2784e868a780e976b207cbf493eaff8c6596eb871cbd9609",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "alpine-keys@2.1-r2",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+              "extension_cdxPropValue": "apk-installed-db:sha1:6dd672e2dabc14aa324cf9cd4553e98b69a769c1",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "name": "alpine-keys",
       "software_packageUrl": "pkg:apk/alpine/alpine-keys@2.1-r2?arch=x86_64&distro=3.10.2",
       "software_packageVersion": "2.1-r2",
@@ -1477,96 +1259,6 @@
     {
       "creationInfo": "_:creationinfo",
       "element": [
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-12f26bd288ea8960",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-2073fc08817ba3e6",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-22bd8ca3ff5f7571",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-24805785fa9b6aec",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-2767ba316e86a6af",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-2c997a4216abc004",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-3012720ed082aac7",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-305d6b1374204269",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-3413bd77a44085a4",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-341927472d136aed",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-39f16002bd16911e",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-43e21d7be8ccad5d",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-47472179ad27e981",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-4c92de707d7a19cb",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-4e189552553e9f11",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-4ed4df4a361cb2d6",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-546f962ec0922eb7",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-57619803fc2f1cdb",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-57e28814b7122be3",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-5a4f8029d6e3379e",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-628119dbfca5ee4",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-628329ffb90ed4e8",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-629ebde0be07b2e1",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-63e8909cc08466b2",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-64f360cd0c9e9306",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-69ce5c71d4be1358",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-6b1ddbab20b3d2bb",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-6d63cab1c883da50",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-6e11c8b1de1347f",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-6f5144ccaf14c3a8",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-7363ebf7ccb67385",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-73e513f6fe2fc715",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-74ce09110934f7d6",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-780000901c650d3d",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-7b9c770777e177c6",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-7d77258434b64bf",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-7ec256887a8e2662",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-823f341721eea899",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-8280017e3930e829",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-82cb10f5d4e2b6de",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-833665efe36f03bb",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-86798de42d753b63",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-87117e8c5bee386c",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-89f394d79f74eed5",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-8bd685a62d3a045",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-93064d8f388eabe0",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-95418131ef0ca9a2",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-9946794445fee135",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-9ae2a6ceb1857663",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-9ecf6fa504e3ad7c",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a1d31c9bff726501",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a658e7d89065219b",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a6d31c3eacd1a97",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a81cddccf47a221b",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-a94e595f1cdd2a5d",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-adb58c239365bd6",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-af640287353d1f95",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-b22a574b3c16a31c",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-b5c26e4e5cc2fd6d",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-b7ab80a35b1c135f",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-b7c3863c9d9a3268",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-ba6e1c5f60569a38",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-bce81dcad89a5b50",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-bd822e9b78cc0078",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-c4ad2230d360c5d1",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-c76de0c5edf582ba",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-c87e14e9a9ae23b7",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-c90ce1e3f05c0117",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-ca0fd6c7c9d6be93",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-ca7dc99d3e592876",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-cb6b0c50f379d30c",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-d1774e8689284676",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-d41863cc3810c1e8",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-d48388de05d344fb",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-da06fc95da280fb5",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-dd47cdd5be61a34b",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-de96883b66b36c0b",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-def97d8c2bbc3401",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e01a3206e3b70695",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e06a706857c79fa3",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e403787aa4da1119",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e6cc9312f81c49fd",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e70377af6d4d52ca",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-e826f0756aad6f20",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f1a03d4c1ab7876f",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f22ecfc57d5ac885",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f5adc97a6bd91434",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f6df7f10da1219d5",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-f90c95f6b58770d8",
-        "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#Annotation-ff26a84a1624eb10",
         "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#ContainerImage-f7ee0dcc06a4ce45",
         "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#CvssV2-5099ca56a852ddca",
         "http://trivy.dev/container_image/integration/testdata/fixtures/images/alpine-310.tar.gz-c464cc4fc3fe5b02#CvssV2-b19365ac1dd859af",
@@ -1704,6 +1396,43 @@
     {
       "creationInfo": "_:creationinfo",
       "description": "There is an overflow bug in the x64_64 Montgomery squaring procedure used in exponentiation with 512-bit moduli. No EC algorithms are affected. Analysis suggests that attacks against 2-prime RSA1024, 3-prime RSA1536, and DSA1024 as a result of this defect would be very difficult to perform and are not believed likely. Attacks against DH512 are considered just feasible. However, for an attack the target would have to re-use the DH512 private key, which is not recommended anyway. Also applications directly using the low level API BN_mod_exp may be affected if they use BN_FLG_CONSTTIME. Fixed in OpenSSL 1.1.1e (Affected 1.1.1-1.1.1d). Fixed in OpenSSL 1.0.2u (Affected 1.0.2-1.0.2t).",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:amazon",
+              "extension_cdxPropValue": "LOW",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:nvd",
+              "extension_cdxPropValue": "MEDIUM",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:oracle-oval",
+              "extension_cdxPropValue": "LOW",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:photon",
+              "extension_cdxPropValue": "MEDIUM",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:redhat",
+              "extension_cdxPropValue": "LOW",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:ubuntu",
+              "extension_cdxPropValue": "LOW",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "externalIdentifier": [
         {
           "externalIdentifierType": "cve",
@@ -1940,6 +1669,43 @@
     {
       "creationInfo": "_:creationinfo",
       "description": "OpenSSL 1.1.1 introduced a rewritten random number generator (RNG). This was intended to include protection in the event of a fork() system call in order to ensure that the parent and child processes did not share the same RNG state. However this protection was not being used in the default case. A partial mitigation for this issue is that the output from a high precision timer is mixed into the RNG state so the likelihood of a parent and child process sharing state is significantly reduced. If an application already calls OPENSSL_init_crypto() explicitly using OPENSSL_INIT_ATFORK then this problem does not occur at all. Fixed in OpenSSL 1.1.1d (Affected 1.1.1-1.1.1c).",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:amazon",
+              "extension_cdxPropValue": "MEDIUM",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:nvd",
+              "extension_cdxPropValue": "MEDIUM",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:oracle-oval",
+              "extension_cdxPropValue": "MEDIUM",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:photon",
+              "extension_cdxPropValue": "MEDIUM",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:redhat",
+              "extension_cdxPropValue": "LOW",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:VendorSeverity:ubuntu",
+              "extension_cdxPropValue": "LOW",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
       "externalIdentifier": [
         {
           "externalIdentifierType": "cve",
