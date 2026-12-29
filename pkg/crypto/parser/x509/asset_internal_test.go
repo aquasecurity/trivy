@@ -6,8 +6,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-
-	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 )
 
 // TestObjectToAssetsInvariants covers the branches that report a broken invariant of this
@@ -23,14 +21,6 @@ func TestObjectToAssetsInvariants(t *testing.T) {
 			name:    "object kind without a description",
 			object:  object{},
 			wantErr: "has no description",
-		},
-		{
-			name: "encrypted private key without a container format",
-			object: object{
-				kind:      objectEncryptedPrivateKey,
-				keyFormat: ftypes.CryptoKeyFormatPKCS8,
-			},
-			wantErr: "has no identification method",
 		},
 		{
 			name: "certificate without a key",

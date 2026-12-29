@@ -25,7 +25,7 @@ func objectToAssets(obj object) ([]ftypes.CryptoAsset, error) {
 	case objectPrivateKey:
 		return describeStandaloneKey(obj, ftypes.CryptoKeyTypePrivate)
 	case objectEncryptedPrivateKey:
-		return describeEncryptedPrivateKey(obj)
+		return describeEncryptedPrivateKey(obj), nil
 	case objectECAlgorithm:
 		algorithm := crypto.DescribeAlgorithm(oidECPublicKey.String(), 0, 0, obj.curve)
 		// An algorithm has no format or encoding.
@@ -134,27 +134,15 @@ func describeStandaloneKey(obj object, keyType ftypes.CryptoKeyType) ([]ftypes.C
 	}, nil
 }
 
-// describeEncryptedPrivateKey describes an encrypted private key container. The container
-// format selects the identification method, because each method digests a different
-// canonical form.
-func describeEncryptedPrivateKey(obj object) ([]ftypes.CryptoAsset, error) {
-	var method ftypes.CryptoIdentityMethod
-	switch obj.encryption {
-	case encryptionFormatPKCS8:
-		method = ftypes.CryptoMethodEncryptedPKCS8SHA256
-	case encryptionFormatRFC1423:
-		method = ftypes.CryptoMethodEncryptedRFC1423SHA256
-	default:
-		return nil, xerrors.Errorf("encryption format %d has no identification method", obj.encryption)
-	}
-
-	key := crypto.DescribeEncryptedKey(method, obj.encrypted, obj.keyFormat)
+// describeEncryptedPrivateKey describes an encrypted private key container.
+func describeEncryptedPrivateKey(obj object) []ftypes.CryptoAsset {
+	key := crypto.DescribeEncryptedKey(obj.encryptedMethod, obj.encrypted, obj.keyFormat)
 	return []ftypes.CryptoAsset{{
 		CryptoAssetInfo: key,
 		Format:          obj.keyFormat,
 		Encoding:        obj.encoding,
 		Keystore:        obj.keystore,
-	}}, nil
+	}}
 }
 
 // keyUsageBits lists every RFC 5280 key usage bit. The order is fixed so that a

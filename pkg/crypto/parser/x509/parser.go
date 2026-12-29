@@ -53,16 +53,6 @@ const (
 	objectECAlgorithm
 )
 
-// encryptionFormat identifies the container format of an encrypted private key.
-type encryptionFormat uint8
-
-const (
-	// encryptionFormatPKCS8 identifies an encrypted PKCS#8 container.
-	encryptionFormatPKCS8 encryptionFormat = iota + 1
-	// encryptionFormatRFC1423 identifies an RFC 1423 encrypted PEM container.
-	encryptionFormatRFC1423
-)
-
 // certificate is a parsed certificate together with the decoded identifier of the algorithm
 // it is signed with, which crypto/x509 reports as an enumeration that carries neither its OID
 // nor its parameters.
@@ -84,8 +74,9 @@ type object struct {
 	rawPublicKey []byte
 	// encrypted contains the canonical form an encrypted private-key container is identified by.
 	encrypted []byte
-	// encryption identifies the encrypted private-key container format.
-	encryption encryptionFormat
+	// encryptedMethod identifies how an encrypted private-key container is identified. Each
+	// method digests a different canonical form.
+	encryptedMethod ftypes.CryptoIdentityMethod
 	// curve names the curve of objectECAlgorithm.
 	curve string
 	// encoding identifies the source encoding.
@@ -324,10 +315,10 @@ func parseRFC1423EncryptedPrivateKey(block *pem.Block) (object, error) {
 		return object{}, errMalformedCrypto
 	}
 	return object{
-		kind:       objectEncryptedPrivateKey,
-		encrypted:  encoded,
-		encryption: encryptionFormatRFC1423,
-		keyFormat:  keyFormat,
+		kind:            objectEncryptedPrivateKey,
+		encrypted:       encoded,
+		encryptedMethod: ftypes.CryptoMethodEncryptedRFC1423SHA256,
+		keyFormat:       keyFormat,
 	}, nil
 }
 
@@ -1020,10 +1011,10 @@ func encryptedPKCS8Object(der []byte) (object, error) {
 		return object{}, errMalformedCrypto
 	}
 	return object{
-		kind:       objectEncryptedPrivateKey,
-		encrypted:  der,
-		encryption: encryptionFormatPKCS8,
-		keyFormat:  ftypes.CryptoKeyFormatPKCS8,
+		kind:            objectEncryptedPrivateKey,
+		encrypted:       der,
+		encryptedMethod: ftypes.CryptoMethodEncryptedPKCS8SHA256,
+		keyFormat:       ftypes.CryptoKeyFormatPKCS8,
 	}, nil
 }
 
