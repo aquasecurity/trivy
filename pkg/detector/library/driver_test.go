@@ -572,6 +572,44 @@ func TestDriver_Detect(t *testing.T) {
 			want: nil,
 		},
 		{
+			name: "seal security cargo no-prefix package with build metadata",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.Cargo,
+			args: args{
+				pkgName: "openssl-src",
+				pkgVer:  "300.1.1-sp1+3.1.1",
+			},
+			want: []types.DetectedVulnerability{
+				{
+					VulnerabilityID:  "CVE-2023-2650",
+					PkgName:          "openssl-src",
+					InstalledVersion: "300.1.1-sp1+3.1.1",
+					FixedVersion:     "300.1.1-sp2+3.1.1",
+					DataSource: &dbTypes.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+			},
+		},
+		{
+			name: "seal security cargo no-prefix package with build metadata at fixed version",
+			fixtures: []string{
+				"testdata/fixtures/seal.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			libType: ftypes.Cargo,
+			args: args{
+				pkgName: "openssl-src",
+				pkgVer:  "300.1.1-sp2+3.1.1",
+			},
+			want: nil,
+		},
+		{
 			name: "seal security rust binary no-prefix package at fixed version",
 			fixtures: []string{
 				"testdata/fixtures/seal.yaml",

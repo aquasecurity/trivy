@@ -136,6 +136,14 @@
             VulnerableVersions:
               - ">= 9.3.0-sp0, < 9.3.0-sp999"
               - ">= 9.3.1-sp0, < 9.3.1-sp1"
+    - bucket: "openssl-src"
+      pairs:
+        - key: "CVE-2023-2650"
+          value:
+            PatchedVersions:
+              - "300.1.1-sp2+3.1.1"
+            VulnerableVersions:
+              - ">= 300.1.1-sp0+3.1.1, < 300.1.1-sp2+3.1.1"
 
 - bucket: "cargo::GitHub Security Advisory Rust"
   pairs:
