@@ -27,10 +27,12 @@ func getDistributions(ctx parser.FileContext) (distributions []cloudfront.Distri
 				},
 			},
 			DefaultCacheBehaviour:  getDefaultCacheBehaviour(r),
-			OrdererCacheBehaviours: nil,
+			OrdererCacheBehaviours: getOrderedCacheBehaviours(r),
 			ViewerCertificate: cloudfront.ViewerCertificate{
-				Metadata:               r.Metadata(),
-				MinimumProtocolVersion: r.GetStringProperty("DistributionConfig.ViewerCertificate.MinimumProtocolVersion"),
+				Metadata:                     r.Metadata(),
+				CloudfrontDefaultCertificate: r.GetBoolProperty("DistributionConfig.ViewerCertificate.CloudFrontDefaultCertificate"),
+				SSLSupportMethod:             r.GetStringProperty("DistributionConfig.ViewerCertificate.SslSupportMethod"),
+				MinimumProtocolVersion:       r.GetStringProperty("DistributionConfig.ViewerCertificate.MinimumProtocolVersion"),
 			},
 		}
 
@@ -51,6 +53,20 @@ func getDefaultCacheBehaviour(r *parser.Resource) cloudfront.CacheBehaviour {
 		Metadata:             defaultCache.Metadata(),
 		ViewerProtocolPolicy: defaultCache.GetStringProperty("ViewerProtocolPolicy"),
 	}
+}
+
+func getOrderedCacheBehaviours(r *parser.Resource) []cloudfront.CacheBehaviour {
+	var behaviors []cloudfront.CacheBehaviour
+	for _, orderedCache := range r.GetProperty("DistributionConfig.CacheBehaviors").AsList() {
+		if orderedCache.IsNil() {
+			continue
+		}
+		behaviors = append(behaviors, cloudfront.CacheBehaviour{
+			Metadata:             orderedCache.Metadata(),
+			ViewerProtocolPolicy: orderedCache.GetStringProperty("ViewerProtocolPolicy"),
+		})
+	}
+	return behaviors
 }
 
 func hasV2Logging(distribution *parser.Resource, deliverySources, deliveries []*parser.Resource) iacTypes.BoolValue {
