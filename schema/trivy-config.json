@@ -266,6 +266,10 @@
                 "type": "string"
               },
               "description": "indicate the node labels that the node-collector job should exclude from scanning (example: kubernetes.io/arch:arm64,team:dev)"
+            },
+            "policy": {
+              "type": "string",
+              "description": "specify the Rego file path to filter Kubernetes artifacts from scanning"
             }
           }
         },

@@ -178,6 +178,9 @@ kubernetes:
     # Same as '--exclude-owned'
     owned: false
 
+    # Same as '--exclude-policy'
+    policy: ""
+
   # Same as '--exclude-kinds'
   excludeKinds: []
 
