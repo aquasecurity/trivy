@@ -276,40 +276,40 @@ See https://avd.aquasec.com/misconfig/ksv012
 You can see the config type next to each file name.
 
 !!! example
-``` bash
-Dockerfile (dockerfile)
-=======================
-Tests: 23 (SUCCESSES: 22, FAILURES: 1)
-Failures: 1 (HIGH: 1, CRITICAL: 0)
+    ``` bash
+    Dockerfile (dockerfile)
+    =======================
+    Tests: 23 (SUCCESSES: 22, FAILURES: 1)
+    Failures: 1 (HIGH: 1, CRITICAL: 0)
 
-...
+    ...
 
-deployment.yaml (kubernetes)
-============================
-Tests: 28 (SUCCESSES: 15, FAILURES: 13)
-Failures: 13 (MEDIUM: 4, HIGH: 1, CRITICAL: 0)
+    deployment.yaml (kubernetes)
+    ============================
+    Tests: 28 (SUCCESSES: 15, FAILURES: 13)
+    Failures: 13 (MEDIUM: 4, HIGH: 1, CRITICAL: 0)
 
-...
+    ...
 
-main.tf (terraform)
-===================
-Tests: 23 (SUCCESSES: 14, FAILURES: 9)
-Failures: 9 (HIGH: 6, CRITICAL: 1)
+    main.tf (terraform)
+    ===================
+    Tests: 23 (SUCCESSES: 14, FAILURES: 9)
+    Failures: 9 (HIGH: 6, CRITICAL: 1)
 
-...
+    ...
 
-bucket.yaml (cloudformation)
-============================
-Tests: 9 (SUCCESSES: 3, FAILURES: 6)
-Failures: 6 (UNKNOWN: 0, LOW: 0, MEDIUM: 2, HIGH: 4, CRITICAL: 0)
+    bucket.yaml (cloudformation)
+    ============================
+    Tests: 9 (SUCCESSES: 3, FAILURES: 6)
+    Failures: 6 (UNKNOWN: 0, LOW: 0, MEDIUM: 2, HIGH: 4, CRITICAL: 0)
 
-...
+    ...
 
-mysql-8.8.26.tar:templates/primary/statefulset.yaml (helm)
-==========================================================
-Tests: 20 (SUCCESSES: 18, FAILURES: 2)
-Failures: 2 (MEDIUM: 2, HIGH: 0, CRITICAL: 0)
-```
+    mysql-8.8.26.tar:templates/primary/statefulset.yaml (helm)
+    ==========================================================
+    Tests: 20 (SUCCESSES: 18, FAILURES: 2)
+    Failures: 2 (MEDIUM: 2, HIGH: 0, CRITICAL: 0)
+    ```
 
 ## Scan raw configurations
 IaC configurations from cloud providers such as Terraform, CloudFormation, and ARM are converted into a unified structure that is exported to Rego. Checks are developed only for the unified structure, not for each configuration type with its own structure. This avoids duplication and simplifies maintenance. Using the unified structure has a limitation: it is not possible to create checks for resources or attributes that are not exported.
