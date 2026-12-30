@@ -936,6 +936,29 @@ func TestSecretScanner(t *testing.T) {
 		},
 		Offset: 18,
 	}
+	perplexityMasked := strings.Repeat("*", 53)
+	wantFindingPerplexity := types.SecretFinding{
+		RuleID:    "perplexity-api-key",
+		Category:  secret.CategoryPerplexity,
+		Title:     "Perplexity API Key",
+		Severity:  "CRITICAL",
+		StartLine: 1,
+		EndLine:   1,
+		Match:     perplexityMasked,
+		Code: types.Code{
+			Lines: []types.Line{
+				{
+					Number:      1,
+					Content:     perplexityMasked,
+					Highlighted: perplexityMasked,
+					IsCause:     true,
+					FirstCause:  true,
+					LastCause:   true,
+				},
+			},
+		},
+		Offset: 0,
+	}
 	wantFindingGrafanaQuoted := types.SecretFinding{
 		RuleID:    "grafana-api-token",
 		Category:  secret.CategoryGrafana,
@@ -1832,6 +1855,15 @@ func TestSecretScanner(t *testing.T) {
 			want: types.Secret{
 				FilePath: filepath.Join("testdata", "hugging-face-secret.txt"),
 				Findings: []types.SecretFinding{wantFindingHuggingFace},
+			},
+		},
+		{
+			name:          "find Perplexity API key",
+			configPath:    filepath.Join("testdata", "config.yaml"),
+			inputFilePath: filepath.Join("testdata", "perplexity-api-key.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "perplexity-api-key.txt"),
+				Findings: []types.SecretFinding{wantFindingPerplexity},
 			},
 		},
 		{
