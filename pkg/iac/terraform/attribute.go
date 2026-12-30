@@ -290,11 +290,7 @@ func (a *Attribute) value(nullable bool) (ctyVal cty.Value) {
 		}
 	}()
 	ctyVal, _ = a.hclAttribute.Expr.Value(a.ctx.Inner())
-	if nullable {
-		if !ctyVal.IsKnown() || ctyVal.IsNull() {
-			return cty.NullVal(cty.DynamicPseudoType)
-		}
-	} else if ctyVal.IsNull() {
+	if !nullable && ctyVal.IsNull() {
 		return cty.DynamicVal
 	}
 	return ctyVal

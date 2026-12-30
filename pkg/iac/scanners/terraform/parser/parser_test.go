@@ -2809,6 +2809,317 @@ resource "foo" "this" {
 	}
 }
 
+func Test_NullAndUnknownModuleArguments(t *testing.T) {
+	const (
+		nullable    = "type = string\ndefault = \"def\""
+		nonNullable = nullable + "\nnullable = false"
+	)
+
+	tests := []struct {
+		name     string
+		args     string // arguments of the module call
+		variable string // body of the variable in the called module
+		expected string // empty if the value is not resolved
+	}{
+		{
+			name:     "null for non-nullable variable",
+			args:     `val = null`,
+			variable: nonNullable,
+			expected: "def",
+		},
+		{
+			name:     "null for non-nullable variable without type",
+			args:     `val = null`,
+			variable: "default = \"def\"\nnullable = false",
+			expected: "def",
+		},
+		{
+			name:     "null for non-nullable variable without default",
+			args:     `val = null`,
+			variable: "type = string\nnullable = false",
+			expected: "null",
+		},
+		{
+			name:     "null for nullable variable",
+			args:     `val = null`,
+			variable: nullable,
+			expected: "null",
+		},
+		{
+			name:     "value for non-nullable variable",
+			args:     `val = "set"`,
+			variable: nonNullable,
+			expected: "set",
+		},
+		{
+			name:     "null from tfvars",
+			args:     `val = var.from_tfvars`,
+			variable: nullable,
+			expected: "root def",
+		},
+		{
+			name:     "null from optional field",
+			args:     "for_each = var.items\nval = each.value.val",
+			variable: nonNullable,
+			expected: "def",
+		},
+		{
+			name:     "null from local for non-nullable variable",
+			args:     `val = local.unset`,
+			variable: nonNullable,
+			expected: "def",
+		},
+		{
+			name:     "null from local for nullable variable",
+			args:     `val = local.unset`,
+			variable: nullable,
+			expected: "null",
+		},
+		{
+			name:     "null from module output for non-nullable variable",
+			args:     `val = module.outputs.unset`,
+			variable: nonNullable,
+			expected: "def",
+		},
+		{
+			name:     "null from module output for nullable variable",
+			args:     `val = module.outputs.unset`,
+			variable: nullable,
+			expected: "null",
+		},
+		{
+			name:     "unknown for non-nullable variable",
+			args:     `val = aws_vpc.this.main_route_table_id`,
+			variable: nonNullable,
+		},
+		{
+			name:     "unknown for nullable variable",
+			args:     `val = aws_vpc.this.main_route_table_id`,
+			variable: nullable,
+		},
+		{
+			name:     "unknown from module output",
+			args:     `val = module.outputs.unknown`,
+			variable: nonNullable,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			modules := parse(t, map[string]string{
+				"main.tf": `
+variable "from_tfvars" {
+  type     = string
+  default  = "root def"
+  nullable = false
+}
+
+variable "items" {
+  type    = map(object({ val = optional(string) }))
+  default = { a = {} }
+}
+
+locals {
+  unset = null
+}
+
+resource "aws_vpc" "this" {}
+
+module "outputs" {
+  source = "./outputs"
+}
+
+module "wrapper" {
+  source = "./wrapper"
+  ` + tt.args + `
+}`,
+				"main.tfvars": `from_tfvars = null`,
+				"outputs/main.tf": `
+resource "aws_vpc" "this" {}
+
+output "unset" {
+  value = null
+}
+
+output "unknown" {
+  value = aws_vpc.this.main_route_table_id
+}`,
+				"wrapper/main.tf": `
+variable "val" {
+  type = string
+}
+
+module "child" {
+  source = "../child"
+  val    = var.val
+}`,
+				"child/main.tf": `
+variable "val" {
+  ` + tt.variable + `
+}
+
+resource "foo" "this" {
+  val = var.val == null ? "null" : var.val
+}`,
+			}, OptionWithTFVarsPaths("main.tfvars"))
+
+			resources := modules.GetResourcesByType("foo")
+			require.Len(t, resources, 1)
+
+			attr := resources[0].GetAttribute("val")
+			if tt.expected == "" {
+				assert.False(t, attr.IsResolvable())
+				return
+			}
+			require.True(t, attr.IsResolvable())
+			assert.Equal(t, tt.expected, attr.Value().AsString())
+		})
+	}
+}
+
+func Test_NonNullableVariableDefault_ExpandsBlocks(t *testing.T) {
+	modules := parse(t, map[string]string{
+		"main.tf": `
+module "child" {
+  source = "./child"
+  items  = null
+}`,
+		"child/main.tf": `
+variable "items" {
+  type     = list(object({ name = optional(string, "a") }))
+  default  = [{}, { name = "b" }]
+  nullable = false
+}
+
+resource "foo" "this" {
+  count = length(var.items)
+  name  = var.items[count.index].name
+}`,
+	})
+
+	var names []string
+	for _, foo := range modules.GetResourcesByType("foo") {
+		names = append(names, foo.GetAttribute("name").Value().AsString())
+	}
+	assert.Equal(t, []string{"a", "b"}, names)
+}
+
+func Test_ForEachWithNullLocal(t *testing.T) {
+	tests := []struct {
+		name     string
+		forEach  string
+		expected []string
+	}{
+		{
+			name:    "null object",
+			forEach: `local.obj != null ? { a = local.obj } : {}`,
+		},
+		{
+			name:     "null map value",
+			forEach:  `{ a = local.unset, b = "val" }`,
+			expected: []string{"a", "b"},
+		},
+		{
+			name:     "null map values in local",
+			forEach:  `local.items`,
+			expected: []string{"a", "b", "c"},
+		},
+		{
+			name:     "null list element",
+			forEach:  `[local.unset, "b"]`,
+			expected: []string{"b"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			modules := parse(t, map[string]string{
+				"main.tf": `
+variable "obj" {
+  type    = object({ name = string })
+  default = null
+}
+
+locals {
+  unset = null
+  obj   = var.obj
+  items = { a = null, b = var.obj, c = "val" }
+}
+
+resource "foo" "this" {
+  for_each = ` + tt.forEach + `
+  key      = each.key
+}`,
+			})
+
+			var keys []string
+			for _, foo := range modules.GetResourcesByType("foo") {
+				keys = append(keys, foo.GetAttribute("key").Value().AsString())
+			}
+			assert.ElementsMatch(t, tt.expected, keys)
+		})
+	}
+}
+
+func Test_ForEachWithUnknownLocalElement(t *testing.T) {
+	tests := []struct {
+		name     string
+		forEach  string
+		expected []string
+	}{
+		{
+			name:     "unknown map value",
+			forEach:  `local.keys`,
+			expected: []string{`this["data"]`, `this["logs"]`},
+		},
+		{
+			name:     "unknown for_each",
+			forEach:  `{ for k, v in local.keys : k => v if v == "k" }`,
+			expected: []string{"this"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			modules := parse(t, map[string]string{
+				"main.tf": `
+resource "aws_kms_key" "this" {}
+
+module "child" {
+  source = "./child"
+  key    = aws_kms_key.this.key_id
+}`,
+				"child/main.tf": `
+variable "key" {
+  type = string
+}
+
+locals {
+  keys = { logs = "k", data = var.key }
+}
+
+resource "foo" "this" {
+  for_each = ` + tt.forEach + `
+
+  dynamic "item" {
+    for_each = ["a"]
+    content {
+      val = item.value
+    }
+  }
+}`,
+			})
+
+			var names []string
+			for _, foo := range modules.GetResourcesByType("foo") {
+				names = append(names, foo.NameLabel())
+				assert.Len(t, foo.GetBlocks("item"), 1)
+			}
+			assert.ElementsMatch(t, tt.expected, names)
+		})
+	}
+}
+
 func TestAttrRefToNullVariable(t *testing.T) {
 	fsys := fstest.MapFS{
 		"main.tf": &fstest.MapFile{Data: []byte(`variable "name" {

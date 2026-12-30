@@ -144,6 +144,16 @@ func Test_Attribute_Marks(t *testing.T) {
 	assert.True(t, attr.NullableValue().IsMarked())
 }
 
+func Test_Attribute_NullableValue(t *testing.T) {
+	null := newTestAttribute(t, "null", nil)
+	assert.True(t, null.NullableValue().IsNull())
+	assert.False(t, null.Value().IsKnown())
+
+	unknown := newTestAttribute(t, "val", map[string]cty.Value{"val": cty.UnknownVal(cty.String)})
+	assert.False(t, unknown.NullableValue().IsKnown())
+	assert.False(t, unknown.NullableValue().IsNull())
+}
+
 func Test_Attribute_AccessorsIgnoreMarks(t *testing.T) {
 	newAttr := func(t *testing.T, val cty.Value) *Attribute {
 		t.Helper()
