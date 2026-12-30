@@ -41,7 +41,15 @@ func (w *FS) Walk(root string, opt Option, fn WalkFunc) error {
 func (w *FS) WalkDirFunc(root string, fn WalkFunc, opt Option) fs.WalkDirFunc {
 	return func(filePath string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return err
+			// A walk error is reported for the root and for every entry that cannot be read
+			// (e.g. lstat failing on a Windows filesystem mounted on Linux). The root is
+			// required to scan anything at all, but an entry that cannot be read cannot be
+			// analyzed either, so it is skipped instead of aborting the whole scan.
+			if filePath == root {
+				return err
+			}
+			log.Debug("Skipping unreadable path", log.String("path", filePath), log.Err(err))
+			return nil
 		}
 
 		// For exported rootfs (e.g. images/alpine/etc/alpine-release)
@@ -66,7 +74,8 @@ func (w *FS) WalkDirFunc(root string, fn WalkFunc, opt Option) fs.WalkDirFunc {
 
 		info, err := d.Info()
 		if err != nil {
-			return xerrors.Errorf("file info error: %w", err)
+			log.Debug("Skipping path with unreadable file info", log.String("path", filePath), log.Err(err))
+			return nil
 		}
 
 		if err = fn(relPath, info, fileOpener(filePath)); err != nil {
