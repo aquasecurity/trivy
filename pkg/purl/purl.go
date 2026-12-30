@@ -461,7 +461,7 @@ func purlType(t ftypes.TargetType) string {
 		return packageurl.TypeNuget
 	case ftypes.Composer, ftypes.ComposerVendor:
 		return packageurl.TypeComposer
-	case ftypes.CondaPkg, ftypes.CondaEnv:
+	case ftypes.CondaPkg, ftypes.CondaEnv, ftypes.CondaLock:
 		return packageurl.TypeConda
 	case ftypes.PythonPkg, ftypes.Pip, ftypes.Pipenv, ftypes.Poetry, ftypes.Uv, ftypes.PyLock:
 		return packageurl.TypePyPi
