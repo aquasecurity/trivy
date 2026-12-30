@@ -122,6 +122,16 @@ func WithFrameworks(frameworks ...framework.Framework) options.ScannerOption {
 	}
 }
 
+// WithCheckIDs keeps checks whose ID, AVD ID, or aliases match the given IDs,
+// in addition to checks selected by the frameworks filter.
+func WithCheckIDs(ids ...string) options.ScannerOption {
+	return func(s options.ConfigurableScanner) {
+		if ss, ok := s.(*Scanner); ok {
+			ss.checkIDs = ids
+		}
+	}
+}
+
 func WithTrivyVersion(version string) options.ScannerOption {
 	return func(s options.ConfigurableScanner) {
 		if ss, ok := s.(*Scanner); ok {

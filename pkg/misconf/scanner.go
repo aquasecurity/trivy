@@ -64,6 +64,7 @@ type ScannerOption struct {
 	DisableEmbeddedLibraries bool
 	IncludeDeprecatedChecks  bool
 	RegoErrorLimit           int
+	CheckIDs                 []string
 
 	HelmValues              []string
 	HelmValueFiles          []string
@@ -94,6 +95,7 @@ func (o *ScannerOption) Sort() {
 	sort.Strings(o.Namespaces)
 	sort.Strings(o.PolicyPaths)
 	sort.Strings(o.DataPaths)
+	sort.Strings(o.CheckIDs)
 }
 
 type Scanner struct {
@@ -286,6 +288,10 @@ func initRegoOptions(opt ScannerOption) ([]options.ScannerOption, error) {
 
 	if len(opt.Namespaces) > 0 {
 		opts = append(opts, rego.WithPolicyNamespaces(opt.Namespaces...))
+	}
+
+	if len(opt.CheckIDs) > 0 {
+		opts = append(opts, rego.WithCheckIDs(opt.CheckIDs...))
 	}
 	return opts, nil
 }

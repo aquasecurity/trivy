@@ -18,6 +18,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/iac/scan"
 	"github.com/aquasecurity/trivy/pkg/iac/severity"
 	iacTypes "github.com/aquasecurity/trivy/pkg/iac/types"
+	"github.com/aquasecurity/trivy/pkg/set"
 )
 
 const annotationScopePackage = "package"
@@ -191,6 +192,16 @@ func (sm *StaticMetadata) matchAnyFramework(frameworks []framework.Framework) bo
 		_, exists := sm.Frameworks[fw]
 		return exists
 	})
+}
+
+func (sm *StaticMetadata) matchesCheckID(ids set.Set[string]) bool {
+	if ids.Contains(sm.ID) {
+		return true
+	}
+	if sm.AVDID != "" && ids.Contains(sm.AVDID) {
+		return true
+	}
+	return slices.ContainsFunc(sm.Aliases, ids.Contains)
 }
 
 func (sm *StaticMetadata) FromAnnotations(annotations *ast.Annotations) error {

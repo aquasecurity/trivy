@@ -111,6 +111,93 @@ func TestFrameworksFilter(t *testing.T) {
 	}
 }
 
+func TestFrameworksOrCheckIDsFilter(t *testing.T) {
+	module := &ast.Module{}
+
+	tests := []struct {
+		name     string
+		metadata *rego.StaticMetadata
+		filterFw []framework.Framework
+		checkIDs []string
+		expected bool
+	}{
+		{
+			name: "default framework check is kept without extra IDs",
+			metadata: &rego.StaticMetadata{
+				ID: "AWS-0001",
+				Frameworks: map[framework.Framework][]string{
+					framework.Default: {},
+				},
+			},
+			expected: true,
+		},
+		{
+			name: "compliance-only check is skipped without extra IDs",
+			metadata: &rego.StaticMetadata{
+				ID: "AWS-0171",
+				Frameworks: map[framework.Framework][]string{
+					framework.CIS_AWS_1_4: {"3.10"},
+				},
+			},
+			expected: false,
+		},
+		{
+			name: "compliance-only check is kept when its ID is requested",
+			metadata: &rego.StaticMetadata{
+				ID: "AWS-0171",
+				Frameworks: map[framework.Framework][]string{
+					framework.CIS_AWS_1_4: {"3.10"},
+				},
+			},
+			checkIDs: []string{"AWS-0171"},
+			expected: true,
+		},
+		{
+			name: "compliance-only check is kept when an alias is requested",
+			metadata: &rego.StaticMetadata{
+				ID:      "AWS-0171",
+				AVDID:   "AVD-AWS-0171",
+				Aliases: []string{"AVD-AWS-0171", "enable-object-write-logging"},
+				Frameworks: map[framework.Framework][]string{
+					framework.CIS_AWS_1_4: {"3.10"},
+				},
+			},
+			checkIDs: []string{"AVD-AWS-0171"},
+			expected: true,
+		},
+		{
+			name: "unrelated extra IDs do not keep a compliance-only check",
+			metadata: &rego.StaticMetadata{
+				ID: "AWS-0171",
+				Frameworks: map[framework.Framework][]string{
+					framework.CIS_AWS_1_4: {"3.10"},
+				},
+			},
+			checkIDs: []string{"AWS-0172"},
+			expected: false,
+		},
+		{
+			name: "default framework check stays loaded when extra IDs are set",
+			metadata: &rego.StaticMetadata{
+				ID: "AWS-0001",
+				Frameworks: map[framework.Framework][]string{
+					framework.Default: {},
+				},
+			},
+			checkIDs: []string{"AWS-0171"},
+			expected: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			filter := rego.FrameworksOrCheckIDsFilter(tt.filterFw, tt.checkIDs)
+			result := filter(module, tt.metadata)
+			assert.Equal(t, tt.expected, result)
+		})
+	}
+}
+
 func TestIncludeDeprecatedFilter(t *testing.T) {
 	module := &ast.Module{}
 

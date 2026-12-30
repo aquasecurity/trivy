@@ -26,6 +26,7 @@ func TestCalcKey(t *testing.T) {
 		data              []string
 		secretConfigPath  string
 		detectionPriority types.DetectionPriority
+		checkIDs          []string
 	}
 	tests := []struct {
 		name    string
@@ -264,6 +265,7 @@ func TestCalcKey(t *testing.T) {
 				MisconfScannerOption: misconf.ScannerOption{
 					PolicyPaths: tt.args.policy,
 					DataPaths:   tt.args.data,
+					CheckIDs:    tt.args.checkIDs,
 				},
 
 				SecretScannerOption: analyzer.SecretScannerOption{
@@ -284,4 +286,43 @@ func TestCalcKey(t *testing.T) {
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func TestCalcKey_ComplianceCheckIDs(t *testing.T) {
+	analyzerVersions := analyzer.Versions{
+		Analyzers: map[string]int{
+			"alpine": 1,
+			"debian": 1,
+		},
+	}
+	hookVersions := map[string]int{
+		"python-pkg": 1,
+	}
+
+	normalScan, err := CalcKey("sha256:5c534be56eca62e756ef2ef51523feda0f19cd7c15bb0c015e3d6e3ae090bf6e", 1, analyzerVersions, hookVersions, artifact.Option{})
+	require.NoError(t, err)
+
+	complianceScan, err := CalcKey("sha256:5c534be56eca62e756ef2ef51523feda0f19cd7c15bb0c015e3d6e3ae090bf6e", 1, analyzerVersions, hookVersions, artifact.Option{
+		MisconfScannerOption: misconf.ScannerOption{
+			CheckIDs: []string{"AWS-0171", "AWS-0172"},
+		},
+	})
+	require.NoError(t, err)
+	assert.NotEqual(t, normalScan, complianceScan, "compliance scans must not reuse a normal scan cache entry")
+
+	reordered, err := CalcKey("sha256:5c534be56eca62e756ef2ef51523feda0f19cd7c15bb0c015e3d6e3ae090bf6e", 1, analyzerVersions, hookVersions, artifact.Option{
+		MisconfScannerOption: misconf.ScannerOption{
+			CheckIDs: []string{"AWS-0172", "AWS-0171"},
+		},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, complianceScan, reordered, "check ID order must not change the cache key")
+
+	otherSpec, err := CalcKey("sha256:5c534be56eca62e756ef2ef51523feda0f19cd7c15bb0c015e3d6e3ae090bf6e", 1, analyzerVersions, hookVersions, artifact.Option{
+		MisconfScannerOption: misconf.ScannerOption{
+			CheckIDs: []string{"AWS-0171"},
+		},
+	})
+	require.NoError(t, err)
+	assert.NotEqual(t, complianceScan, otherSpec, "different compliance check IDs must produce different cache keys")
 }

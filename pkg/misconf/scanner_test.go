@@ -11,6 +11,8 @@ import (
 
 	"github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/iac/detection"
+	"github.com/aquasecurity/trivy/pkg/iac/rego"
+	iacTypes "github.com/aquasecurity/trivy/pkg/iac/types"
 	"github.com/aquasecurity/trivy/pkg/mapfs"
 )
 
@@ -175,6 +177,71 @@ func Test_createPolicyFS(t *testing.T) {
 		require.NoError(t, os.MkdirAll(filepath.Join(tmpDir, "subdir", "testdir"), 0o750))
 		f, got, err := CreatePolicyFS([]string{filepath.Join(tmpDir, "subdir", "testdir")})
 		assertFS(t, tmpDir, f, got, err)
+	})
+}
+
+func TestScannerOption_SortCheckIDs(t *testing.T) {
+	o := ScannerOption{
+		CheckIDs: []string{"AWS-0172", "AWS-0171"},
+	}
+	o.Sort()
+	assert.Equal(t, []string{"AWS-0171", "AWS-0172"}, o.CheckIDs)
+}
+
+func TestInitRegoScanner_ComplianceCheckIDs(t *testing.T) {
+	policyDir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(policyDir, "compliance_only.rego"), []byte(`# METADATA
+# title: Compliance-only check
+# description: Check that belongs only to a compliance framework
+# scope: package
+# custom:
+#   id: AWS-0171
+#   severity: LOW
+#   frameworks:
+#     cis-aws-1.4:
+#       - "3.10"
+#   input:
+#     selector:
+#       - type: json
+package user.compliancecheck
+
+deny {
+    input.evil
+}
+`), 0o600))
+
+	scanIDs := func(t *testing.T, checkIDs []string) []string {
+		t.Helper()
+		scanner, err := InitRegoScanner(ScannerOption{
+			DisableEmbeddedPolicies:  true,
+			DisableEmbeddedLibraries: true,
+			PolicyPaths:              []string{policyDir},
+			Namespaces:               []string{"user"},
+			CheckIDs:                 checkIDs,
+		})
+		require.NoError(t, err)
+
+		results, err := scanner.ScanInput(t.Context(), iacTypes.SourceJSON, rego.Input{
+			Path: "test.json",
+			Contents: map[string]any{
+				"evil": true,
+			},
+		})
+		require.NoError(t, err)
+
+		ids := make([]string, 0, len(results))
+		for _, result := range results {
+			ids = append(ids, result.Rule().ID)
+		}
+		return ids
+	}
+
+	t.Run("normal scan skips compliance-only checks", func(t *testing.T) {
+		assert.NotContains(t, scanIDs(t, nil), "AWS-0171")
+	})
+
+	t.Run("compliance scan runs named checks", func(t *testing.T) {
+		assert.Contains(t, scanIDs(t, []string{"AWS-0171"}), "AWS-0171")
 	})
 }
 
