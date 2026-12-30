@@ -169,9 +169,11 @@ func (m *Decoder) buildDependencyGraph() {
 			if !ok {
 				continue
 			}
-			pkg.DependsOn = append(pkg.DependsOn, dep.ID)
+			// The same packages may be linked by several relationships, e.g. CONTAINS and DEPENDENCY_OF.
+			if !slices.Contains(pkg.DependsOn, dep.ID) {
+				pkg.DependsOn = append(pkg.DependsOn, dep.ID)
+			}
 		}
-		continue
 	}
 }
 
