@@ -80,6 +80,7 @@ trivy rootfs [flags] ROOTDIR
                                                        - fix_deferred
                                                        - end_of_life
       --ignore-unfixed[=true|false]                  display only fixed vulnerabilities
+      --ignore-unlikely-affected[=true|false]        ignore vulnerabilities in packages unlikely to affect the artifact (kernel packages in container images, documentation, debug symbols and license packages)
       --ignored-licenses strings                     specify a list of licenses to ignore
       --ignorefile string                            specify .trivyignore file (empty string disables loading) (default ".trivyignore")
       --include-deprecated-checks[=true|false]       include deprecated checks

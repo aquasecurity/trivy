@@ -230,6 +230,25 @@ Total: 527 (UNKNOWN: 0, LOW: 276, MEDIUM: 83, HIGH: 158, CRITICAL: 10)
 $ trivy image --ignore-unfixed ruby:2.4.0
 ```
 
+### By Likelihood of Being Affected
+
+Some packages are present in an artifact but are unlikely to be affected by their vulnerabilities in practice.
+The `--ignore-unlikely-affected` flag filters those out:
+
+- **Kernel packages in container images.** Containers share the host kernel, so a vulnerability in the kernel packages shipped in the image cannot be exploited from inside the container. This applies to container images only; `trivy rootfs` and `trivy vm` still report kernel packages, because there the kernel is the one that runs.
+- **Non-runtime packages, in every artifact type.** Documentation (`-doc`, `-docs`), debug symbol (`-dbg`, `-debug`) and license (`-license`) packages do not run in production.
+
+```bash
+$ trivy image --ignore-unlikely-affected alpine:3.20
+```
+
+The filtering is a judgement about the operational context, not a statement that the vulnerability does not exist, so it is off by default.
+Filtered findings are reported as suppressed and are shown again with [`--show-suppressed`](#suppression):
+
+```bash
+$ trivy image --ignore-unlikely-affected --show-suppressed alpine:3.20
+```
+
 ## Suppression
 You can filter the results by
 

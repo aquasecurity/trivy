@@ -957,6 +957,10 @@
             ]
           },
           "description": "order of data sources for selecting vulnerability severity level"
+        },
+        "ignore-unlikely-affected": {
+          "type": "boolean",
+          "description": "ignore vulnerabilities in packages unlikely to affect the artifact (kernel packages in container images, documentation, debug symbols and license packages)"
         }
       }
     }

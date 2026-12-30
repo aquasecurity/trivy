@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/rego"
@@ -14,6 +15,7 @@ import (
 	"golang.org/x/xerrors"
 
 	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
+	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/vex"
 	xslices "github.com/aquasecurity/trivy/pkg/x/slices"
@@ -33,6 +35,10 @@ type FilterOptions struct {
 	IgnoreLicenses     []string
 	CacheDir           string
 	VEXSources         []vex.Source
+
+	// IgnoreUnlikelyAffected drops vulnerabilities in packages that are unlikely to
+	// affect the artifact in its operational context. See the --ignore-unlikely-affected flag.
+	IgnoreUnlikelyAffected bool
 }
 
 // Filter filters out the report
@@ -43,7 +49,7 @@ func Filter(ctx context.Context, report types.Report, opts FilterOptions) error 
 	}
 
 	for i := range report.Results {
-		if err = FilterResult(ctx, &report.Results[i], ignoreConf, opts); err != nil {
+		if err = FilterResult(ctx, report.ArtifactType, &report.Results[i], ignoreConf, opts); err != nil {
 			return xerrors.Errorf("unable to filter vulnerabilities: %w", err)
 		}
 	}
@@ -60,11 +66,11 @@ func Filter(ctx context.Context, report types.Report, opts FilterOptions) error 
 }
 
 // FilterResult filters out the result
-func FilterResult(ctx context.Context, result *types.Result, ignoreConf IgnoreConfig, opt FilterOptions) error {
+func FilterResult(ctx context.Context, artifactType ftypes.ArtifactType, result *types.Result, ignoreConf IgnoreConfig, opt FilterOptions) error {
 	// Convert dbTypes.Severity to string
 	severities := xslices.Map(opt.Severities, dbTypes.Severity.String)
 
-	filterVulnerabilities(result, severities, opt.IgnoreStatuses, ignoreConf)
+	filterVulnerabilities(result, artifactType, severities, opt.IgnoreStatuses, ignoreConf, opt.IgnoreUnlikelyAffected)
 	filterMisconfigurations(result, severities, opt.IncludeNonFailures, ignoreConf)
 	filterSecrets(result, severities, ignoreConf)
 	filterLicenses(result, severities, opt.IgnoreLicenses, ignoreConf)
@@ -81,7 +87,14 @@ func FilterResult(ctx context.Context, result *types.Result, ignoreConf IgnoreCo
 	return nil
 }
 
-func filterVulnerabilities(result *types.Result, severities []string, ignoreStatuses []dbTypes.Status, ignoreConfig IgnoreConfig) {
+func filterVulnerabilities(result *types.Result, artifactType ftypes.ArtifactType, severities []string,
+	ignoreStatuses []dbTypes.Status, ignoreConfig IgnoreConfig, ignoreUnlikelyAffected bool) {
+	// Index the packages once so each vulnerability can be traced back to the package
+	// it was detected in without scanning the list per vulnerability.
+	pkgByUID := lo.KeyBy(result.Packages, func(pkg ftypes.Package) string {
+		return pkg.Identifier.UID
+	})
+
 	uniqVulns := make(map[string]types.DetectedVulnerability)
 	for _, vuln := range result.Vulnerabilities {
 		if vuln.Severity == "" {
@@ -102,6 +115,16 @@ func filterVulnerabilities(result *types.Result, severities []string, ignoreStat
 			result.ModifiedFindings = append(result.ModifiedFindings,
 				types.NewModifiedFinding(vuln, types.FindingStatusIgnored, f.Statement, ignoreConfig.FilePath))
 			continue
+		}
+
+		// Filter unlikely affected packages
+		if ignoreUnlikelyAffected {
+			if pkg, ok := pkgByUID[vuln.PkgIdentifier.UID]; ok && isUnlikelyAffected(pkg, artifactType) {
+				result.ModifiedFindings = append(result.ModifiedFindings,
+					types.NewModifiedFinding(vuln, types.FindingStatusIgnored,
+						"Package is unlikely to affect the artifact", "--ignore-unlikely-affected"))
+				continue
+			}
 		}
 
 		// Check if there is a duplicate vulnerability
@@ -349,4 +372,35 @@ func evaluate[T types.Finding](ctx context.Context, query rego.PreparedEvalQuery
 func shouldOverwrite(oldVuln, newVuln types.DetectedVulnerability) bool {
 	// The same vulnerability must be picked always.
 	return oldVuln.FixedVersion < newVuln.FixedVersion
+}
+
+// isUnlikelyAffected reports whether a vulnerability in pkg is unlikely to affect the
+// artifact in its operational context. Kernel packages only qualify for container
+// images, where the kernel comes from the host; non-runtime packages qualify everywhere.
+func isUnlikelyAffected(pkg ftypes.Package, artifactType ftypes.ArtifactType) bool {
+	if artifactType == ftypes.TypeContainerImage && isKernelPackage(pkg) {
+		return true
+	}
+	return isNonRuntimePackage(pkg.Name)
+}
+
+// isKernelPackage reports whether the package belongs to the kernel source package.
+func isKernelPackage(pkg ftypes.Package) bool {
+	// Debian, Ubuntu and Alpine name the source package "linux" or "linux-*".
+	if pkg.SrcName == "linux" || strings.HasPrefix(pkg.SrcName, "linux-") {
+		return true
+	}
+	// RHEL, CentOS, Fedora, SUSE and Amazon Linux use "kernel" and "kernel-*".
+	return strings.HasPrefix(pkg.SrcName, "kernel")
+}
+
+// isNonRuntimePackage reports whether the package does not contribute to runtime
+// functionality: documentation, debug symbols and license packages.
+func isNonRuntimePackage(pkgName string) bool {
+	for _, suffix := range []string{"-doc", "-docs", "-dbg", "-debug", "-license"} {
+		if strings.HasSuffix(pkgName, suffix) {
+			return true
+		}
+	}
+	return false
 }

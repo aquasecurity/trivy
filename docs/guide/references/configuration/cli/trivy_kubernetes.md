@@ -85,6 +85,7 @@ trivy kubernetes [flags] [CONTEXT]
                                                        - fix_deferred
                                                        - end_of_life
       --ignore-unfixed[=true|false]                  display only fixed vulnerabilities
+      --ignore-unlikely-affected[=true|false]        ignore vulnerabilities in packages unlikely to affect the artifact (kernel packages in container images, documentation, debug symbols and license packages)
       --ignorefile string                            specify .trivyignore file (empty string disables loading) (default ".trivyignore")
       --image-src strings                            image source(s) to use, in priority order (allowed values: docker,containerd,podman,remote) (default [docker,containerd,podman,remote])
       --include-deprecated-checks[=true|false]       include deprecated checks
