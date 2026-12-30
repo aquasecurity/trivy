@@ -28,9 +28,10 @@ import (
 var (
 	// Maven, PyPI and Composer: "$version+spN[pM]" (e.g. "9.4.48+sp1", "4.2.8+sp1p1").
 	plusSealSuffix = regexp.MustCompile(`\+sp\d+(?:p\d+)?$`)
-	// npm, NuGet and Cargo: "$version-spN[pM]" (e.g. "3.1.8-sp1", "2.0.5-sp1p1"),
-	// before the upstream build metadata for Cargo (e.g. "300.1.1-sp1+3.1.1").
-	dashSealSuffix  = regexp.MustCompile(`-sp\d+(?:p\d+)?$`)
+	// npm and NuGet: "$version-spN[pM]" (e.g. "3.1.8-sp1", "2.0.5-sp1p1").
+	dashSealSuffix = regexp.MustCompile(`-sp\d+(?:p\d+)?$`)
+	// Cargo: "$version-spN[pM]", optionally followed by the upstream build metadata
+	// (e.g. "9.3.1-sp1", "300.1.1-sp1+3.1.1").
 	cargoSealSuffix = regexp.MustCompile(`^[^+]+-sp\d+(?:p\d+)?(?:\+[0-9A-Za-z.-]+)?$`)
 	// Go: "$version-spN[pM]", optionally followed by the "+incompatible" build
 	// metadata Go adds to major-version-2+ modules without a /vN path
