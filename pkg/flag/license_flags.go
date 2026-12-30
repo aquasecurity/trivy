@@ -1,6 +1,10 @@
 package flag
 
 import (
+	"math"
+
+	"golang.org/x/xerrors"
+
 	"github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/licensing/expression"
 )
@@ -117,6 +121,10 @@ func (f *LicenseFlagGroup) Flags() []Flagger {
 }
 
 func (f *LicenseFlagGroup) ToOptions(opts *Options) error {
+	if level := f.LicenseConfidenceLevel.Value(); math.IsNaN(level) || level < 0 || level > 1 {
+		return xerrors.New("'--license-confidence-level' must be between 0 and 1")
+	}
+
 	licenseCategories := make(map[types.LicenseCategory][]string)
 	licenseCategories[types.CategoryForbidden] = f.LicenseForbidden.Value()
 	licenseCategories[types.CategoryRestricted] = f.LicenseRestricted.Value()
