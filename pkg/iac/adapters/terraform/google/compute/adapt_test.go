@@ -172,6 +172,10 @@ func TestLines(t *testing.T) {
 	assert.Equal(t, 54, network.Firewall.Metadata.Range().GetStartLine())
 	assert.Equal(t, 62, network.Firewall.Metadata.Range().GetEndLine())
 
+	require.Len(t, network.Firewalls, 1)
+	assert.Equal(t, 54, network.Firewalls[0].Metadata.Range().GetStartLine())
+	assert.Equal(t, 62, network.Firewalls[0].Metadata.Range().GetEndLine())
+
 	assert.Equal(t, 55, network.Firewall.Name.GetMetadata().Range().GetStartLine())
 	assert.Equal(t, 55, network.Firewall.Name.GetMetadata().Range().GetEndLine())
 
