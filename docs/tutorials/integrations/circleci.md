@@ -1,7 +1,9 @@
 # CircleCI
 
-```
-$ cat .circleci/config.yml
+Add this configuration to `.circleci/config.yml`:
+
+```yaml
+version: 2.1
 jobs:
   build:
     docker:
@@ -21,7 +23,6 @@ jobs:
           name: Scan the local image with trivy
           command: trivy image --exit-code 0 --no-progress trivy-ci-test:${CIRCLE_SHA1}
 workflows:
-  version: 2
   release:
     jobs:
       - build
