@@ -110,7 +110,7 @@ var builtinRules = []Rule{
 		Title:           "AWS Access Key ID",
 		Regex:           MustCompile(`\b(?P<secret>(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16})\b`),
 		SecretGroupName: "secret",
-		Keywords:        []string{"AKIA", "AGPA", "AIDA", "AROA", "AIPA", "ANPA", "ANVA", "ASIA"},
+		Keywords:        []string{"A3T", "AKIA", "AGPA", "AIDA", "AROA", "AIPA", "ANPA", "ANVA", "ASIA"},
 		ExcludeBlock: ExcludeBlock{
 			Description: "Access key ID in pre-signed URLs, pre-signed POST forms and Authorization headers, which carry a signature instead of the secret key",
 			Regexes: []*Regexp{
@@ -504,7 +504,7 @@ var builtinRules = []Rule{
 		Title:    "EasyPost API token",
 		Severity: "LOW",
 		Regex:    MustCompile(`['\"]EZ[AT]K(?i)[a-z0-9]{54}['\"]`),
-		Keywords: []string{"EZAK", "EZAT"},
+		Keywords: []string{"EZAK", "EZTK"},
 	},
 	{
 		ID:              "fastly-api-token",
@@ -911,7 +911,10 @@ var builtinRules = []Rule{
 		Regex:           MustCompile(`(?i)(?:azure[_\-]?devops|ado)[_\-]?(?:pat|token|personal.?access.?token)\s*[:=]\s*["']?(?P<secret>[a-z2-7]{52})["']?`),
 		SecretGroupName: "secret",
 		Keywords: []string{
-			"azure_devops", "azuredevops", "azure-devops", "ado_pat", "ado_token", "ado-pat", "ado-token",
+			"azure_devops", "azuredevops", "azure-devops",
+			"ado_pat", "ado-pat", "adopat",
+			"ado_token", "ado-token", "adotoken",
+			"ado_personal", "ado-personal", "adopersonal",
 		},
 	},
 	{

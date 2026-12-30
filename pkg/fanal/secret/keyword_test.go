@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -274,6 +275,37 @@ func TestKeywordIndexOnTestdata(t *testing.T) {
 			want := searchEachKeywordUnicode(builtinRules, content)
 			assert.ElementsMatch(t, want, searchEachKeyword(builtinRules, content))
 			assert.ElementsMatch(t, want, candidateRules(builtinRules, content))
+		})
+	}
+}
+
+// A rule is only tried on content that holds one of its keywords, so every
+// spelling its regex accepts has to carry a keyword too. Otherwise the
+// prefilter drops content the regex would match.
+func TestBuiltinRuleKeywordsCoverRegex(t *testing.T) {
+	tests := []struct {
+		ruleID  string
+		name    string
+		content string
+	}{
+		{"aws-access-key-id", "A3T prefix", "key = A3TX" + strings.Repeat("A", 16)},
+		{"easypost-api-token", "production key", `token = "EZAK` + strings.Repeat("a1", 27) + `"`},
+		{"easypost-api-token", "test key", `token = "EZTK` + strings.Repeat("a1", 27) + `"`},
+		{"azure-devops-pat", "ADO_PAT", "ADO_PAT=" + strings.Repeat("a", 52)},
+		{"azure-devops-pat", "ADOPAT", "ADOPAT=" + strings.Repeat("a", 52)},
+		{"azure-devops-pat", "ADOTOKEN", "ADOTOKEN=" + strings.Repeat("a", 52)},
+		{"azure-devops-pat", "ADO_PERSONAL_ACCESS_TOKEN", "ADO_PERSONAL_ACCESS_TOKEN=" + strings.Repeat("a", 52)},
+		{"azure-devops-pat", "ado-personal-access-token", "ado-personal-access-token: " + strings.Repeat("a", 52)},
+		{"azure-devops-pat", "AzureDevOpsPersonalAccessToken", "AzureDevOpsPersonalAccessToken=" + strings.Repeat("a", 52)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.ruleID+"/"+tt.name, func(t *testing.T) {
+			idx := slices.IndexFunc(builtinRules, func(r Rule) bool { return r.ID == tt.ruleID })
+			require.NotEqual(t, -1, idx)
+			require.True(t, builtinRules[idx].Regex.MatchString(tt.content),
+				"the regex of %s should match %q", tt.ruleID, tt.content)
+			assert.Contains(t, candidateRules(builtinRules, []byte(tt.content)), tt.ruleID,
+				"the keywords of %s should let %q through", tt.ruleID, tt.content)
 		})
 	}
 }
