@@ -35,6 +35,21 @@ func adaptTrail(resource *terraform.Block) cloudtrail.Trail {
 	KMSKeyIDAttr := resource.GetAttribute("kms_key_id")
 	KMSKeyIDVal := KMSKeyIDAttr.AsStringValueOrDefault("", resource)
 
+	return cloudtrail.Trail{
+		Metadata:                  resource.GetMetadata(),
+		Name:                      nameVal,
+		EnableLogFileValidation:   enableLogFileValidationVal,
+		IsMultiRegion:             isMultiRegionVal,
+		KMSKeyID:                  KMSKeyIDVal,
+		CloudWatchLogsLogGroupArn: resource.GetAttribute("cloud_watch_logs_group_arn").AsStringValueOrDefault("", resource),
+		IsLogging:                 resource.GetAttribute("enable_logging").AsBoolValueOrDefault(true, resource),
+		BucketName:                resource.GetAttribute("s3_bucket_name").AsStringValueOrDefault("", resource),
+		EventSelectors:            adaptEventSelectors(resource),
+		AdvancedEventSelectors:    adaptAdvancedEventSelectors(resource),
+	}
+}
+
+func adaptEventSelectors(resource *terraform.Block) []cloudtrail.EventSelector {
 	var selectors []cloudtrail.EventSelector
 	for _, selBlock := range resource.GetBlocks("event_selector") {
 		var resources []cloudtrail.DataResource
@@ -45,23 +60,36 @@ func adaptTrail(resource *terraform.Block) cloudtrail.Trail {
 				Values:   resBlock.GetAttribute("values").AsStringValues(),
 			})
 		}
-		selector := cloudtrail.EventSelector{
+		selectors = append(selectors, cloudtrail.EventSelector{
 			Metadata:      selBlock.GetMetadata(),
 			DataResources: resources,
 			ReadWriteType: selBlock.GetAttribute("read_write_type").AsStringValueOrDefault("All", selBlock),
-		}
-		selectors = append(selectors, selector)
+		})
 	}
+	return selectors
+}
 
-	return cloudtrail.Trail{
-		Metadata:                  resource.GetMetadata(),
-		Name:                      nameVal,
-		EnableLogFileValidation:   enableLogFileValidationVal,
-		IsMultiRegion:             isMultiRegionVal,
-		KMSKeyID:                  KMSKeyIDVal,
-		CloudWatchLogsLogGroupArn: resource.GetAttribute("cloud_watch_logs_group_arn").AsStringValueOrDefault("", resource),
-		IsLogging:                 resource.GetAttribute("enable_logging").AsBoolValueOrDefault(true, resource),
-		BucketName:                resource.GetAttribute("s3_bucket_name").AsStringValueOrDefault("", resource),
-		EventSelectors:            selectors,
+func adaptAdvancedEventSelectors(resource *terraform.Block) []cloudtrail.AdvancedEventSelector {
+	var selectors []cloudtrail.AdvancedEventSelector
+	for _, selBlock := range resource.GetBlocks("advanced_event_selector") {
+		var fieldSelectors []cloudtrail.AdvancedFieldSelector
+		for _, fieldBlock := range selBlock.GetBlocks("field_selector") {
+			fieldSelectors = append(fieldSelectors, cloudtrail.AdvancedFieldSelector{
+				Metadata:      fieldBlock.GetMetadata(),
+				Field:         fieldBlock.GetAttribute("field").AsStringValueOrDefault("", fieldBlock),
+				Equals:        fieldBlock.GetAttribute("equals").AsStringValues(),
+				NotEquals:     fieldBlock.GetAttribute("not_equals").AsStringValues(),
+				StartsWith:    fieldBlock.GetAttribute("starts_with").AsStringValues(),
+				NotStartsWith: fieldBlock.GetAttribute("not_starts_with").AsStringValues(),
+				EndsWith:      fieldBlock.GetAttribute("ends_with").AsStringValues(),
+				NotEndsWith:   fieldBlock.GetAttribute("not_ends_with").AsStringValues(),
+			})
+		}
+		selectors = append(selectors, cloudtrail.AdvancedEventSelector{
+			Metadata:       selBlock.GetMetadata(),
+			Name:           selBlock.GetAttribute("name").AsStringValueOrDefault("", selBlock),
+			FieldSelectors: fieldSelectors,
+		})
 	}
+	return selectors
 }
