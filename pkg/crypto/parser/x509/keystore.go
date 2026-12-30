@@ -43,16 +43,14 @@ type KeystoreObject struct {
 // ParseKeystoreObjects describes DER objects stored in the given keystore as assets. An
 // object that cannot be read is logged and skipped, and a repeated asset is reported once.
 func ParseKeystoreObjects(ctx context.Context, filePath string, objects iter.Seq[KeystoreObject], keystore ftypes.CryptoKeystoreType) ([]ftypes.CryptoAsset, error) {
-	parsed := func(yield func(object) bool) {
+	parsed := func(yield func(object, origin) bool) {
 		for o := range objects {
 			obj, err := parseKeystoreObject(o)
 			if err != nil {
 				logParseError(ctx, err, log.String("keystore_object", o.Kind.String()))
 				continue
 			}
-			obj.encoding = ftypes.CryptoEncodingDER
-			obj.keystore = keystore
-			if !yield(obj) {
+			if !yield(obj, keystoreOrigin(keystore)) {
 				return
 			}
 		}
@@ -69,6 +67,6 @@ func parseKeystoreObject(o KeystoreObject) (object, error) {
 	case KeystoreEncryptedPrivateKey:
 		return encryptedPKCS8Object(o.DER)
 	default:
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	}
 }

@@ -404,8 +404,9 @@ func TestTrustedCertificateObject(t *testing.T) {
 			der := append(bytes.Clone(certDER), tt.aux...)
 			obj, err := trustedCertificateObject(der)
 			require.NoError(t, err)
-			assert.Equal(t, objectCertificate, obj.kind)
-			assert.Equal(t, certDER, obj.certificate.Raw)
+			cert, ok := obj.(certificate)
+			require.True(t, ok)
+			assert.Equal(t, certDER, cert.Raw)
 		})
 	}
 }

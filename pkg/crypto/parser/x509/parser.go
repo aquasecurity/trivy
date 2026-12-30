@@ -36,32 +36,12 @@ import (
 	"github.com/aquasecurity/trivy/pkg/set"
 )
 
-// objectKind identifies the kind of parsed cryptographic object.
-type objectKind uint8
-
-const (
-	// objectCertificate identifies an X.509 certificate.
-	objectCertificate objectKind = iota + 1
-	// objectPrivateKey identifies a private key projected to its public key.
-	objectPrivateKey
-	// objectPublicKey identifies a public key.
-	objectPublicKey
-	// objectEncryptedPrivateKey identifies an opaque encrypted private key.
-	objectEncryptedPrivateKey
-	// objectECAlgorithm identifies a certificate or key on an EC curve crypto/x509 does
-	// not support. Only its algorithm is read.
-	objectECAlgorithm
-)
-
-// encryptionFormat identifies the container format of an encrypted private key.
-type encryptionFormat uint8
-
-const (
-	// encryptionFormatPKCS8 identifies an encrypted PKCS#8 container.
-	encryptionFormatPKCS8 encryptionFormat = iota + 1
-	// encryptionFormatRFC1423 identifies an RFC 1423 encrypted PEM container.
-	encryptionFormatRFC1423
-)
+// object is a parsed cryptographic object.
+type object interface {
+	// describe describes the object found in the given origin as assets. An error means the
+	// description itself is broken.
+	describe(src origin) ([]ftypes.CryptoAsset, error)
+}
 
 // certificate is a parsed certificate together with the decoded identifier of the algorithm
 // it is signed with, which crypto/x509 reports as an enumeration that carries neither its OID
@@ -71,29 +51,51 @@ type certificate struct {
 	signatureAlgorithm pkix.AlgorithmIdentifier
 }
 
-// object carries the material of a parsed cryptographic object from parsing to description.
-type object struct {
-	// kind identifies the parsed object kind.
-	kind objectKind
-	// certificate contains the parsed certificate for objectCertificate.
-	certificate certificate
+// standaloneKey is a public key, or a private key projected to its public key, that has a
+// container of its own.
+type standaloneKey struct {
+	// keyType states whether the container holds a public or a private key.
+	keyType ftypes.CryptoKeyType
 	// publicKey contains a public key or the public projection of a private key.
 	publicKey any
 	// rawPublicKey contains the SubjectPublicKeyInfo DER of a public key whose algorithm
 	// crypto/x509 does not decode into a supported key.
 	rawPublicKey []byte
-	// encrypted contains the canonical form an encrypted private-key container is identified by.
-	encrypted []byte
-	// encryption identifies the encrypted private-key container format.
-	encryption encryptionFormat
-	// curve names the curve of objectECAlgorithm.
-	curve string
-	// encoding identifies the source encoding.
-	encoding ftypes.CryptoEncoding
-	// keystore identifies the keystore the object is stored in.
-	keystore ftypes.CryptoKeystoreType
 	// keyFormat identifies the source key container format.
 	keyFormat ftypes.CryptoKeyFormat
+}
+
+// encryptedKey is an opaque encrypted private key.
+type encryptedKey struct {
+	// canonical contains the canonical form the container is identified by.
+	canonical []byte
+	// method identifies how the container is identified. Each method digests a different
+	// canonical form.
+	method ftypes.CryptoIdentityMethod
+	// keyFormat identifies the source key container format.
+	keyFormat ftypes.CryptoKeyFormat
+}
+
+// ecAlgorithm is the algorithm of a certificate or key on an EC curve crypto/x509 does not
+// support. Nothing else is read from such a certificate or key.
+type ecAlgorithm struct {
+	curve string
+}
+
+// origin states where the bytes of an object were found.
+type origin struct {
+	encoding ftypes.CryptoEncoding
+	// keystore is empty for an object outside a keystore.
+	keystore ftypes.CryptoKeystoreType
+}
+
+func pemOrigin() origin { return origin{encoding: ftypes.CryptoEncodingPEM} }
+
+func derOrigin() origin { return origin{encoding: ftypes.CryptoEncodingDER} }
+
+// keystoreOrigin is the origin of an object in a keystore, which stores objects in DER.
+func keystoreOrigin(keystore ftypes.CryptoKeystoreType) origin {
+	return origin{encoding: ftypes.CryptoEncodingDER, keystore: keystore}
 }
 
 type encryptedPrivateKeyInfo struct {
@@ -203,7 +205,7 @@ func Parse(ctx context.Context, filePath string, content []byte) ([]ftypes.Crypt
 
 // describe describes objects as assets found in filePath, reporting each asset once per
 // container format.
-func describe(filePath string, objects iter.Seq[object]) ([]ftypes.CryptoAsset, error) {
+func describe(filePath string, objects iter.Seq2[object, origin]) ([]ftypes.CryptoAsset, error) {
 	type assetKey struct {
 		descriptor ftypes.CryptoDescriptor
 		format     ftypes.CryptoKeyFormat
@@ -211,8 +213,8 @@ func describe(filePath string, objects iter.Seq[object]) ([]ftypes.CryptoAsset, 
 
 	var assets []ftypes.CryptoAsset
 	seen := set.New[assetKey]()
-	for obj := range objects {
-		described, err := objectToAssets(obj)
+	for obj, src := range objects {
+		described, err := obj.describe(src)
 		if err != nil {
 			return nil, err
 		}
@@ -235,8 +237,8 @@ func describe(filePath string, objects iter.Seq[object]) ([]ftypes.CryptoAsset, 
 
 // parse sniffs content because eligible extensions such as .crt, .cer, and .key do not reliably identify PEM or DER.
 // It decodes PEM blocks first, then falls back to DER when no valid PEM block is found.
-func parse(ctx context.Context, content []byte) iter.Seq[object] {
-	return func(yield func(object) bool) {
+func parse(ctx context.Context, content []byte) iter.Seq2[object, origin] {
+	return func(yield func(object, origin) bool) {
 		var decodedPEM, recognized bool
 		// pem.Decode scans past malformed leading data and returns the next valid block.
 		for rest := content; ; {
@@ -256,7 +258,7 @@ func parse(ctx context.Context, content []byte) iter.Seq[object] {
 				logParseError(ctx, err, log.String("pem_type", block.Type))
 				continue
 			}
-			if !yield(obj) {
+			if !yield(obj, pemOrigin()) {
 				return
 			}
 		}
@@ -275,35 +277,22 @@ func parse(ctx context.Context, content []byte) iter.Seq[object] {
 			logParseError(ctx, err)
 			return
 		}
-		obj.encoding = ftypes.CryptoEncodingDER
-		yield(obj)
+		yield(obj, derOrigin())
 	}
 }
 
-// parsePEMBlock parses a supported PEM block and records its source encoding.
+// parsePEMBlock parses a supported PEM block.
 func parsePEMBlock(block *pem.Block) (object, error) {
 	if block.Headers["Proc-Type"] == "4,ENCRYPTED" || block.Headers["DEK-Info"] != "" {
-		obj, err := parseRFC1423EncryptedPrivateKey(block)
-		if err != nil {
-			return object{}, err
-		}
-		obj.encoding = ftypes.CryptoEncodingPEM
-		return obj, nil
+		return parseRFC1423EncryptedPrivateKey(block)
 	}
-
-	obj, err := parsePEMObject(block.Type, block.Bytes)
-	if err != nil {
-		return object{}, err
-	}
-
-	obj.encoding = ftypes.CryptoEncodingPEM
-	return obj, nil
+	return parsePEMObject(block.Type, block.Bytes)
 }
 
 // parseRFC1423EncryptedPrivateKey validates an encrypted PEM block and retains only its canonical form.
 func parseRFC1423EncryptedPrivateKey(block *pem.Block) (object, error) {
 	if block.Headers["Proc-Type"] != "4,ENCRYPTED" || block.Headers["DEK-Info"] == "" || len(block.Bytes) == 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 
 	var keyFormat ftypes.CryptoKeyFormat
@@ -315,19 +304,18 @@ func parseRFC1423EncryptedPrivateKey(block *pem.Block) (object, error) {
 	case "EC PRIVATE KEY":
 		keyFormat = ftypes.CryptoKeyFormatSEC1
 	default:
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	}
 
 	// Re-encoding normalizes header order, line endings, and Base64 wrapping.
 	encoded := pem.EncodeToMemory(block)
 	if encoded == nil {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
-	return object{
-		kind:       objectEncryptedPrivateKey,
-		encrypted:  encoded,
-		encryption: encryptionFormatRFC1423,
-		keyFormat:  keyFormat,
+	return encryptedKey{
+		canonical: encoded,
+		method:    ftypes.CryptoMethodEncryptedRFC1423SHA256,
+		keyFormat: keyFormat,
 	}, nil
 }
 
@@ -361,9 +349,9 @@ func parsePEMObject(label string, der []byte) (object, error) {
 		"DSA PARAMETERS",
 		"PKCS7",
 		"PKCS12":
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	default:
-		return object{}, errNotCryptographic
+		return nil, errNotCryptographic
 	}
 }
 
@@ -371,7 +359,7 @@ func parsePEMObject(label string, der []byte) (object, error) {
 func privateKeyObject[K any](der []byte, format ftypes.CryptoKeyFormat, parseKey func([]byte) (K, error)) (object, error) {
 	privateKey, err := parseKey(der)
 	if err != nil {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	return privateKeyToObject(privateKey, format)
 }
@@ -391,7 +379,7 @@ func pkcs8PrivateKeyObject(der []byte) (object, error) {
 		case key.Algo.Algorithm.Equal(oidECPublicKey) && isP192(key.Algo.Parameters.FullBytes):
 			// The curve is stored in the outer AlgorithmIdentifier, so the key may omit it.
 			if _, ok := parseP192PrivateKey(key.PrivateKey); !ok {
-				return object{}, errMalformedCrypto
+				return nil, errMalformedCrypto
 			}
 			return p192AlgorithmObject(), nil
 		}
@@ -450,7 +438,7 @@ func slhdsaPrivateKeyObject(key pkcs8PrivateKey, n int) (object, error) {
 	// RFC 9909 stores the key as raw bytes. It is 4n bytes long and ends with its public key
 	// of 2n bytes.
 	if len(key.Algo.Parameters.FullBytes) != 0 || len(key.PrivateKey) != 4*n {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	return rawPrivateKeyObject(key.Algo, key.PrivateKey[2*n:])
 }
@@ -466,11 +454,11 @@ var mlkemSchemes = map[string]kem.Scheme{
 // See https://www.rfc-editor.org/rfc/rfc9935#section-6
 func mlkemPrivateKeyObject(key pkcs8PrivateKey, scheme kem.Scheme) (object, error) {
 	if len(key.Algo.Parameters.FullBytes) != 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	privateKey, err := parseModuleLatticePrivateKey(key.PrivateKey, scheme.SeedSize(), scheme.PrivateKeySize())
 	if err != nil {
-		return object{}, err
+		return nil, err
 	}
 
 	var publicKey kem.PublicKey
@@ -479,13 +467,13 @@ func mlkemPrivateKeyObject(key pkcs8PrivateKey, scheme kem.Scheme) (object, erro
 	} else {
 		decapsulationKey, err := scheme.UnmarshalBinaryPrivateKey(privateKey.expanded)
 		if err != nil {
-			return object{}, errMalformedCrypto
+			return nil, errMalformedCrypto
 		}
 		publicKey = decapsulationKey.Public()
 	}
 	encoded, err := publicKey.MarshalBinary()
 	if err != nil {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	return rawPrivateKeyObject(key.Algo, encoded)
 }
@@ -501,18 +489,18 @@ var mldsaSchemes = map[string]sign.Scheme{
 // See https://www.rfc-editor.org/rfc/rfc9881#section-6
 func mldsaPrivateKeyObject(key pkcs8PrivateKey, scheme sign.Scheme) (object, error) {
 	if len(key.Algo.Parameters.FullBytes) != 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	privateKey, err := parseModuleLatticePrivateKey(key.PrivateKey, scheme.SeedSize(), scheme.PrivateKeySize())
 	if err != nil {
-		return object{}, err
+		return nil, err
 	}
 
 	var publicKey stdcrypto.PublicKey
 	if privateKey.form == formExpanded {
 		signer, err := scheme.UnmarshalBinaryPrivateKey(privateKey.expanded)
 		if err != nil {
-			return object{}, errMalformedCrypto
+			return nil, errMalformedCrypto
 		}
 		publicKey = signer.Public()
 	} else {
@@ -520,7 +508,7 @@ func mldsaPrivateKeyObject(key pkcs8PrivateKey, scheme sign.Scheme) (object, err
 	}
 	encoded, err := publicKey.(sign.PublicKey).MarshalBinary()
 	if err != nil {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	return rawPrivateKeyObject(key.Algo, encoded)
 }
@@ -539,11 +527,11 @@ func curvePrivateKeyObject(key pkcs8PrivateKey, derivePublicKey func([]byte) ([]
 	var privateKey []byte
 	rest, err := asn1.Unmarshal(key.PrivateKey, &privateKey)
 	if err != nil || len(rest) > 0 || len(key.Algo.Parameters.FullBytes) != 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	publicKey, err := derivePublicKey(privateKey)
 	if err != nil {
-		return object{}, err
+		return nil, err
 	}
 	return rawPrivateKeyObject(key.Algo, publicKey)
 }
@@ -644,16 +632,16 @@ func parseModuleLatticePrivateKey(der []byte, seedSize, expandedSize int) (modul
 
 // rawPrivateKeyObject is the object of a private key whose public key is kept as an encoded
 // SubjectPublicKeyInfo under algorithm, parameters included.
-func rawPrivateKeyObject(algorithm pkix.AlgorithmIdentifier, publicKey []byte) (object, error) {
+func rawPrivateKeyObject(algorithm pkix.AlgorithmIdentifier, publicKey []byte) (standaloneKey, error) {
 	spki, err := asn1.Marshal(subjectPublicKeyInfo{
 		Algorithm:        algorithm,
 		SubjectPublicKey: asn1.BitString{Bytes: publicKey, BitLength: 8 * len(publicKey)},
 	})
 	if err != nil {
-		return object{}, errMalformedCrypto
+		return standaloneKey{}, errMalformedCrypto
 	}
-	return object{
-		kind:         objectPrivateKey,
+	return standaloneKey{
+		keyType:      ftypes.CryptoKeyTypePrivate,
 		rawPublicKey: spki,
 		keyFormat:    ftypes.CryptoKeyFormatPKCS8,
 	}, nil
@@ -670,7 +658,7 @@ func ecPrivateKeyObject(der []byte) (object, error) {
 	if key, ok := parseP192PrivateKey(der); ok && key.NamedCurveOID != nil {
 		return p192AlgorithmObject(), nil
 	}
-	return object{}, errMalformedCrypto
+	return nil, errMalformedCrypto
 }
 
 // parseP192PrivateKey parses a SEC 1 EC private key and reports whether it can be a P-192 key.
@@ -748,20 +736,17 @@ func isP192Point(point asn1.BitString) bool {
 // p192AlgorithmObject is the object of a certificate or key on P-192, which is described by
 // its algorithm alone.
 func p192AlgorithmObject() object {
-	return object{
-		kind:  objectECAlgorithm,
-		curve: "P-192",
-	}
+	return ecAlgorithm{curve: "P-192"}
 }
 
 // rsaPrivateKeyObject reads an RSA private key in PKCS#1 and projects it to its public key.
 func rsaPrivateKeyObject(der []byte, format ftypes.CryptoKeyFormat) (object, error) {
 	publicKey, err := parseRSAPrivateKey(der)
 	if err != nil {
-		return object{}, err
+		return nil, err
 	}
-	return object{
-		kind:      objectPrivateKey,
+	return standaloneKey{
+		keyType:   ftypes.CryptoKeyTypePrivate,
 		publicKey: publicKey,
 		keyFormat: format,
 	}, nil
@@ -774,16 +759,16 @@ func rsaPrivateKeyObject(der []byte, format ftypes.CryptoKeyFormat) (object, err
 func rsaPSSPrivateKeyObject(key pkcs8PrivateKey) (object, error) {
 	publicKey, err := parseRSAPrivateKey(key.PrivateKey)
 	if err != nil {
-		return object{}, err
+		return nil, err
 	}
 	obj, err := rawPrivateKeyObject(key.Algo, stdx509.MarshalPKCS1PublicKey(publicKey))
 	if err != nil {
-		return object{}, err
+		return nil, err
 	}
 	// The key is described from this encoding, which rejects a public exponent over 2^31-1
 	// that a private key may carry.
 	if _, err := crypto.ParseSubjectPublicKeyInfo(obj.rawPublicKey); err != nil {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	return obj, nil
 }
@@ -826,22 +811,22 @@ func dsaPrivateKeyObject(parameters, der []byte) (object, error) {
 		Trailing asn1.RawValue `asn1:"optional"`
 	}
 	if _, err := asn1.Unmarshal(parameters, &params); err != nil || len(params.Trailing.FullBytes) != 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	if params.P.Sign() <= 0 || params.Q.Sign() <= 0 || params.G.Sign() <= 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	// Bound the cost of exponentiation by the largest FFC pair in NIST SP 800-57 Part 1 Rev. 5, Table 2.
 	if params.P.BitLen() > 15360 || params.Q.BitLen() > 512 {
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	}
 	var x *big.Int
 	rest, err := asn1.Unmarshal(der, &x)
 	if err != nil || len(rest) != 0 || x.Sign() <= 0 || x.Cmp(params.Q) >= 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
-	return object{
-		kind: objectPrivateKey,
+	return standaloneKey{
+		keyType: ftypes.CryptoKeyTypePrivate,
 		publicKey: &dsa.PublicKey{
 			Parameters: dsa.Parameters{P: params.P, Q: params.Q, G: params.G},
 			Y:          new(big.Int).Exp(params.G, x, params.P),
@@ -877,21 +862,21 @@ func parseDERObject(der []byte) (object, error) {
 	}
 
 	if _, err := stdx509.ParseCertificateRequest(der); err == nil {
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	}
 	if _, err := stdx509.ParseRevocationList(der); err == nil {
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	}
 
 	var raw asn1.RawValue
 	rest, err := asn1.Unmarshal(der, &raw)
 	if err == nil && len(rest) == 0 && raw.Class == asn1.ClassUniversal && raw.Tag == asn1.TagSequence && raw.IsCompound {
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	}
 	if len(der) > 0 && der[0] == byte(asn1.TagSequence)|0x20 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
-	return object{}, errNotCryptographic
+	return nil, errNotCryptographic
 }
 
 // certificateObject parses a certificate and reads the OID of its signature algorithm out
@@ -902,7 +887,7 @@ func certificateObject(der []byte) (object, error) {
 		if isP192Certificate(der) {
 			return p192AlgorithmObject(), nil
 		}
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 
 	// The OID is read from the encoding because crypto/x509 reports the algorithm as an
@@ -910,23 +895,20 @@ func certificateObject(der []byte) (object, error) {
 	// value.
 	var signature pkix.AlgorithmIdentifier
 	if _, err := asn1.Unmarshal(parsed.RawSignatureAlgorithm, &signature); err != nil {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 
 	// crypto/x509 checks the encoding only of a key it decodes, and any other key is
 	// described from its encoding later.
 	if !isSupportedPublicKey(parsed.PublicKey) {
 		if _, err := crypto.ParseSubjectPublicKeyInfo(parsed.RawSubjectPublicKeyInfo); err != nil {
-			return object{}, errMalformedCrypto
+			return nil, errMalformedCrypto
 		}
 	}
 
-	return object{
-		kind: objectCertificate,
-		certificate: certificate{
-			Certificate:        parsed,
-			signatureAlgorithm: signature,
-		},
+	return certificate{
+		Certificate:        parsed,
+		signatureAlgorithm: signature,
 	}, nil
 }
 
@@ -937,7 +919,7 @@ func trustedCertificateObject(der []byte) (object, error) {
 	input := cryptobyte.String(der)
 	var cert cryptobyte.String
 	if !input.ReadASN1Element(&cert, cryptobyte_asn1.SEQUENCE) {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	return certificateObject(cert)
 }
@@ -946,22 +928,22 @@ func trustedCertificateObject(der []byte) (object, error) {
 func privateKeyToObject(privateKey any, format ftypes.CryptoKeyFormat) (object, error) {
 	key, ok := privateKey.(interface{ Public() stdcrypto.PublicKey })
 	if !ok {
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	}
 	publicKey := key.Public()
 	if isSupportedPublicKey(publicKey) {
-		return object{
-			kind:      objectPrivateKey,
+		return standaloneKey{
+			keyType:   ftypes.CryptoKeyTypePrivate,
 			publicKey: publicKey,
 			keyFormat: format,
 		}, nil
 	}
 	spki, err := stdx509.MarshalPKIXPublicKey(publicKey)
 	if err != nil {
-		return object{}, errUnsupportedCrypto
+		return nil, errUnsupportedCrypto
 	}
-	return object{
-		kind:         objectPrivateKey,
+	return standaloneKey{
+		keyType:      ftypes.CryptoKeyTypePrivate,
 		rawPublicKey: spki,
 		keyFormat:    format,
 	}, nil
@@ -986,8 +968,8 @@ var decodedKeyAlgorithms = []asn1.ObjectIdentifier{
 func publicKeyObject(der []byte) (object, error) {
 	publicKey, parseErr := stdx509.ParsePKIXPublicKey(der)
 	if parseErr == nil && isSupportedPublicKey(publicKey) {
-		return object{
-			kind:      objectPublicKey,
+		return standaloneKey{
+			keyType:   ftypes.CryptoKeyTypePublic,
 			publicKey: publicKey,
 			keyFormat: ftypes.CryptoKeyFormatPKIX,
 		}, nil
@@ -998,15 +980,15 @@ func publicKeyObject(der []byte) (object, error) {
 
 	oid, err := crypto.ParseSubjectPublicKeyInfo(der)
 	if err != nil {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
 	// A key of an algorithm crypto/x509 decodes is malformed only when decoding failed. An
 	// X25519 key decodes into a key that is not supported and is kept in its encoded form.
 	if parseErr != nil && slices.ContainsFunc(decodedKeyAlgorithms, oid.Equal) {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
-	return object{
-		kind:         objectPublicKey,
+	return standaloneKey{
+		keyType:      ftypes.CryptoKeyTypePublic,
 		rawPublicKey: der,
 		keyFormat:    ftypes.CryptoKeyFormatPKIX,
 	}, nil
@@ -1017,13 +999,12 @@ func encryptedPKCS8Object(der []byte) (object, error) {
 	var encrypted encryptedPrivateKeyInfo
 	rest, err := asn1.Unmarshal(der, &encrypted)
 	if err != nil || len(rest) != 0 || len(encrypted.Algorithm.Algorithm) == 0 || len(encrypted.EncryptedData) == 0 {
-		return object{}, errMalformedCrypto
+		return nil, errMalformedCrypto
 	}
-	return object{
-		kind:       objectEncryptedPrivateKey,
-		encrypted:  der,
-		encryption: encryptionFormatPKCS8,
-		keyFormat:  ftypes.CryptoKeyFormatPKCS8,
+	return encryptedKey{
+		canonical: der,
+		method:    ftypes.CryptoMethodEncryptedPKCS8SHA256,
+		keyFormat: ftypes.CryptoKeyFormatPKCS8,
 	}, nil
 }
 

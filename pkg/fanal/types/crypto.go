@@ -237,7 +237,7 @@ type CryptoAsset struct {
 	FilePath string `json:",omitempty"`
 	// Format is empty for a key with no container of its own, such as the key of a certificate.
 	Format CryptoKeyFormat `json:",omitempty"`
-	// Encoding is empty for a derived asset, such as an algorithm.
+	// Encoding is empty for an algorithm and for a key with no container of its own.
 	Encoding CryptoEncoding `json:",omitempty"`
 	// Keystore is empty for material outside a keystore.
 	Keystore CryptoKeystoreType `json:",omitempty"`
@@ -267,6 +267,12 @@ func (a CryptoAsset) Validate() error {
 	}
 	if a.Encoding != "" && a.Kind == CryptoKindAlgorithm {
 		return xerrors.Errorf("asset kind %q has no encoded form", a.Kind)
+	}
+	if a.Encoding != "" && a.Kind == CryptoKindKey && a.Format == "" {
+		return xerrors.Errorf("key without a container has no encoded form")
+	}
+	if a.Encoding == "" && (a.Kind == CryptoKindCertificate || a.Format != "") {
+		return xerrors.Errorf("asset kind %q requires an encoding", a.Kind)
 	}
 
 	switch a.Keystore {

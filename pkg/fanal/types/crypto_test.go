@@ -221,6 +221,27 @@ func TestCryptoAssetValidate(t *testing.T) {
 			wantErr: `unknown encoding "SSH"`,
 		},
 		{
+			name: "certificate without an encoding",
+			asset: cryptotest.CertificateAsset(cryptotest.WithMutate(func(a *types.CryptoAsset) {
+				a.Encoding = ""
+			})),
+			wantErr: `asset kind "certificate" requires an encoding`,
+		},
+		{
+			name: "key container without an encoding",
+			asset: cryptotest.PublicKeyAsset(cryptotest.WithMutate(func(a *types.CryptoAsset) {
+				a.Encoding = ""
+			})),
+			wantErr: `asset kind "key" requires an encoding`,
+		},
+		{
+			name: "encoding on a key without a container",
+			asset: cryptotest.PublicKeyAsset(cryptotest.WithMutate(func(a *types.CryptoAsset) {
+				a.Format = ""
+			})),
+			wantErr: "key without a container has no encoded form",
+		},
+		{
 			name: "unknown keystore type",
 			asset: cryptotest.CertificateAsset(cryptotest.WithMutate(func(a *types.CryptoAsset) {
 				a.Keystore = "JCEKS"
