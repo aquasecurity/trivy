@@ -24,10 +24,13 @@ func Test_adaptKey(t *testing.T) {
 			resource "aws_kms_key" "example" {
 				enable_key_rotation = true
 				key_usage = "SIGN_VERIFY"
+				customer_master_key_spec = "RSA_2048"
 			}
 `,
 			expected: kms.Key{
 				Usage:           iacTypes.StringTest(kms.KeyUsageSignAndVerify),
+				KeySpec:         iacTypes.StringTest("RSA_2048"),
+				Origin:          iacTypes.StringTest("AWS_KMS"),
 				RotationEnabled: iacTypes.BoolTest(true),
 			},
 		},
@@ -38,7 +41,35 @@ func Test_adaptKey(t *testing.T) {
 			}
 `,
 			expected: kms.Key{
-				Usage: iacTypes.StringTest("ENCRYPT_DECRYPT"),
+				Usage:   iacTypes.StringTest("ENCRYPT_DECRYPT"),
+				KeySpec: iacTypes.StringTest("SYMMETRIC_DEFAULT"),
+				Origin:  iacTypes.StringTest("AWS_KMS"),
+			},
+		},
+		{
+			name: "external key store",
+			terraform: `
+			resource "aws_kms_key" "example" {
+				xks_key_id = "xks-1234567890abcdef0"
+			}
+`,
+			expected: kms.Key{
+				Usage:   iacTypes.StringTest("ENCRYPT_DECRYPT"),
+				KeySpec: iacTypes.StringTest("SYMMETRIC_DEFAULT"),
+				Origin:  iacTypes.StringTest("EXTERNAL_KEY_STORE"),
+			},
+		},
+		{
+			name: "custom key store",
+			terraform: `
+			resource "aws_kms_key" "example" {
+				custom_key_store_id = "cks-1234567890abcdef0"
+			}
+`,
+			expected: kms.Key{
+				Usage:   iacTypes.StringTest("ENCRYPT_DECRYPT"),
+				KeySpec: iacTypes.StringTest("SYMMETRIC_DEFAULT"),
+				Origin:  iacTypes.StringTest("AWS_CLOUDHSM"),
 			},
 		},
 	}
