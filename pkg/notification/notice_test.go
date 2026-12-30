@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -476,4 +477,42 @@ func getOptionsForArgs(t *testing.T, commandArgs []string, ignoreParseError bool
 	opts, err := flags.ToOptions(commandArgs)
 	require.NoError(t, err)
 	return &opts
+}
+
+func TestTelemetryConfigFileFlags(t *testing.T) {
+	viper.Reset()
+	t.Cleanup(viper.Reset)
+
+	cfg := "pkg:\n  types:\n    - os\nlicense:\n  forbidden:\n    - GPL-3.0\n"
+	viper.SetConfigType("yaml")
+	require.NoError(t, viper.ReadConfig(strings.NewReader(cfg)))
+
+	flags := flag.Flags{
+		flag.NewGlobalFlagGroup(),
+		flag.NewLicenseFlagGroup(),
+		flag.NewPackageFlagGroup(),
+		flag.NewScanFlagGroup(),
+	}
+	cmd := &cobra.Command{}
+	flags.AddFlags(cmd)
+	require.NoError(t, cmd.ParseFlags(nil))
+	require.NoError(t, flags.Bind(cmd))
+	opts, err := flags.ToOptions(nil)
+	require.NoError(t, err)
+
+	updates := newUpdatesServer(t, "0.60.0", nil)
+	server := httptest.NewServer(http.HandlerFunc(updates.handler))
+	defer server.Close()
+
+	v := NewVersionChecker("fs", &opts)
+	v.updatesApi = server.URL
+	v.RunUpdateCheck(t.Context())
+
+	require.Eventually(t, func() bool { return v.done }, time.Second*5, 50*time.Millisecond)
+	require.NotNil(t, updates.lastRequest)
+
+	gotFlags := updates.lastRequest.Header.Get("Trivy-Flags")
+	assert.Equal(t, "--license.forbidden=*** --pkg-types=os", gotFlags)
+	assert.NotContains(t, gotFlags, "license.notice")
+	assert.NotContains(t, gotFlags, "license.restricted")
 }

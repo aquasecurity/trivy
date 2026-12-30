@@ -226,7 +226,10 @@ func (v *VersionChecker) getFlags() string {
 	for _, f := range v.cliOptions.GetUsedFlags() {
 		name := f.GetName()
 		if name == "" {
-			continue // Skip flags without a name
+			name = f.GetConfigName()
+		}
+		if name == "" {
+			continue // Skip flags without a name or config name
 		}
 		value := lo.Ternary(!f.IsTelemetrySafe(), "***", getFlagValue(f))
 
