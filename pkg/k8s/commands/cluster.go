@@ -21,6 +21,7 @@ func clusterRun(ctx context.Context, opts flag.Options, cluster k8s.Cluster) err
 	if err := validateReportArguments(opts); err != nil {
 		return err
 	}
+	opts = normalizeComplianceReportFormat(ctx, opts)
 	var artifacts []*k8sArtifacts.Artifact
 	var err error
 	switch opts.Format {
@@ -100,4 +101,12 @@ func getComplianceCommands(opts flag.Options) []string {
 		}
 	}
 	return commands
+}
+
+func normalizeComplianceReportFormat(ctx context.Context, opts flag.Options) flag.Options {
+	if opts.Compliance.Spec.ID != "" && opts.ReportFormat == "all" && opts.Format == types.FormatTable {
+		log.WarnContext(ctx, "Compliance based results in table format only have summary styled output. Overriding '--report all' to '--report summary'.")
+		opts.ReportFormat = "summary"
+	}
+	return opts
 }
