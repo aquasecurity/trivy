@@ -45,6 +45,11 @@
         ID: "ghsa"
         Name: "GitHub Security Advisory Go"
         URL: "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Ago"
+    - key: "cargo::GitHub Security Advisory Rust"
+      value:
+        ID: "ghsa"
+        Name: "GitHub Security Advisory Rust"
+        URL: "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Arust"
     - key: "julia::Julia Ecosystem Security Advisories"
       value:
         ID: "julia"
@@ -81,6 +86,11 @@
         Name: "Seal Security Database"
         URL: "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip"
     - key: "seal composer::Seal Security Database"
+      value:
+        ID: "seal"
+        Name: "Seal Security Database"
+        URL: "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip"
+    - key: "seal cargo::Seal Security Database"
       value:
         ID: "seal"
         Name: "Seal Security Database"

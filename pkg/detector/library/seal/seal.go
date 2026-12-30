@@ -30,6 +30,9 @@ var (
 	plusSealSuffix = regexp.MustCompile(`\+sp\d+(?:p\d+)?$`)
 	// npm and NuGet: "$version-spN[pM]" (e.g. "3.1.8-sp1", "2.0.5-sp1p1").
 	dashSealSuffix = regexp.MustCompile(`-sp\d+(?:p\d+)?$`)
+	// Cargo: "$version-spN[pM]", optionally followed by the upstream build metadata
+	// (e.g. "9.3.1-sp1", "300.1.1-sp1+3.1.1").
+	cargoSealSuffix = regexp.MustCompile(`^[^+]+-sp\d+(?:p\d+)?(?:\+[0-9A-Za-z.-]+)?$`)
 	// Go: "$version-spN[pM]", optionally followed by the "+incompatible" build
 	// metadata Go adds to major-version-2+ modules without a /vN path
 	// (e.g. "v1.1.1-sp1", "v2.0.0-sp1p1+incompatible").
@@ -51,6 +54,7 @@ var (
 		ecosystem.Composer: {plusSealSuffix, library.Matched},
 		ecosystem.Npm:      {dashSealSuffix, library.Candidate},
 		ecosystem.NuGet:    {dashSealSuffix, library.Candidate},
+		ecosystem.Cargo:    {cargoSealSuffix, library.Candidate},
 		ecosystem.Go:       {goSealSuffix, library.Candidate},
 		ecosystem.RubyGems: {rubySealSuffix, library.Candidate},
 	}
@@ -78,11 +82,11 @@ func init() {
 // (e.g. "+sp1"/"-sp1"/".sp1"). They are detected by that suffix:
 //   - Maven/PyPI/Composer: the "+spN" suffix cannot collide with real versions,
 //     so a suffix match is authoritative (Matched).
-//   - Go/npm/Ruby/NuGet: the "-spN"/".spN" suffix can also appear on real
+//   - Go/npm/Ruby/NuGet/Cargo: the "-spN"/".spN" suffix can also appear on real
 //     packages, so a suffix match is only a Candidate, confirmed against the
 //     Seal advisory bucket (see library.Driver.advisories).
 //
-// NuGet and Composer packages are only shipped under the no-prefix scheme.
+// NuGet, Composer and Cargo packages are only shipped under the no-prefix scheme.
 //
 // See also: pkg/detector/ospkg/seal/ for the OS package equivalent.
 type sealSecurity struct {
