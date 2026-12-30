@@ -285,6 +285,20 @@ func TestSealSecurity_Match(t *testing.T) {
 			want:    library.NoMatch,
 		},
 		{
+			name:    "cargo seal package",
+			eco:     ecosystem.Cargo,
+			pkgName: "seal-regex",
+			pkgVer:  "1.4.2-sp1",
+			want:    library.Matched,
+		},
+		{
+			name:    "cargo seal package without version suffix",
+			eco:     ecosystem.Cargo,
+			pkgName: "seal-regex",
+			pkgVer:  "1.4.2",
+			want:    library.Matched,
+		},
+		{
 			name:    "cargo non-seal package without version suffix",
 			eco:     ecosystem.Cargo,
 			pkgName: "jsonwebtoken",

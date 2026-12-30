@@ -77,6 +77,7 @@ func init() {
 //   - Python:  seal-$name
 //   - Go:      sealsecurity.io/$name
 //   - Ruby:    seal-$name
+//   - Cargo:   seal-$name
 //
 // No-prefix packages keep the upstream name and only add a version suffix
 // (e.g. "+sp1"/"-sp1"/".sp1"). They are detected by that suffix:
@@ -86,7 +87,7 @@ func init() {
 //     packages, so a suffix match is only a Candidate, confirmed against the
 //     Seal advisory bucket (see library.Driver.advisories).
 //
-// NuGet, Composer and Cargo packages are only shipped under the no-prefix scheme.
+// NuGet and Composer packages are only shipped under the no-prefix scheme.
 //
 // See also: pkg/detector/ospkg/seal/ for the OS package equivalent.
 type sealSecurity struct {
@@ -119,8 +120,8 @@ func isRenamed(eco ecosystem.Type, pkgName string) bool {
 		// e.g. seal.sp1.org.eclipse.jetty:jetty-http
 		rest, ok := strings.CutPrefix(pkgName, "seal.sp")
 		return ok && rest != "" && unicode.IsDigit(rune(rest[0]))
-	case ecosystem.Pip, ecosystem.RubyGems:
-		// e.g. seal-django, seal-rack
+	case ecosystem.Pip, ecosystem.RubyGems, ecosystem.Cargo:
+		// e.g. seal-django, seal-rack, seal-regex
 		return strings.HasPrefix(pkgName, "seal-")
 	case ecosystem.Npm:
 		// e.g. @seal-security/ejs
