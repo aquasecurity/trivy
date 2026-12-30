@@ -3,6 +3,7 @@ package yarn
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
 	"io"
 	"regexp"
@@ -22,6 +23,10 @@ var (
 	yarnPatternRegexp    = regexp.MustCompile(`^\s?\\?"?(?P<package>\S+?)@(?:(?P<protocol>\S+?):)?(?P<version>.+?)\\?"?:?$`)
 	yarnVersionRegexp    = regexp.MustCompile(`^"?version:?"?\s+"?(?P<version>[^"]+)"?`)
 	yarnDependencyRegexp = regexp.MustCompile(`\s{4,}"?(?P<package>.+?)"?:?\s"?(?:(?P<protocol>\S+?):)?(?P<version>[^"]+)"?`)
+	// Taken from Yarn (DESCRIPTOR_REGEX_LOOSE)
+	// cf. https://github.com/yarnpkg/berry/blob/fef92b195a858acbec577579e03cd90425df8769/packages/yarnpkg-core/sources/structUtils.ts#L402
+	yarnDescriptorRegexp = regexp.MustCompile(`^(?:@([^/]+?)/)?([^@/]+?)(?:@(.+))?$`)
+	yarnMetadataRegexp   = regexp.MustCompile(`(?m)^__metadata:`)
 )
 
 type LockFile struct {
@@ -31,6 +36,9 @@ type LockFile struct {
 type Library struct {
 	Patterns []string
 	Name     string
+	// Alias is the name the package is installed under when it comes from an npm alias,
+	// e.g. "lodash-old" for "lodash-old@npm:lodash@4.17.15". The package ID uses it, as dependencies refer to it.
+	Alias    string
 	Version  string
 	Location ftypes.Location
 }
@@ -91,6 +99,30 @@ func parsePackagePatterns(target string) (packagename, protocol string, patterns
 		return packageID(packagename, version)
 	})
 	return
+}
+
+// parseAliasName returns the real package name if one of the block patterns installs the package
+// through an npm alias, e.g. "lodash" for `"lodash-old@npm:lodash@4.17.15":`.
+func parseAliasName(target string, berry bool) string {
+	for _, pattern := range strings.Split(target, ", ") {
+		_, protocol, rng, err := parsePattern(pattern)
+		if err != nil || protocol != "npm" {
+			continue
+		}
+		m := yarnDescriptorRegexp.FindStringSubmatch(rng)
+		// Yarn v1 always reads a package name after `npm:`, with an optional range (e.g. `foo-ms@npm:ms`).
+		// cf. https://github.com/yarnpkg/yarn/blob/328fd596de935acc6c3e134741748fcc62ec3739/src/resolvers/exotics/registry-resolver.js#L12
+		// Yarn v2+ uses `npm:` for regular ranges and tags too (e.g. `node-gyp@npm:latest`), an alias always has a range.
+		// cf. https://github.com/yarnpkg/berry/blob/fef92b195a858acbec577579e03cd90425df8769/packages/plugin-npm/sources/NpmRemapResolver.ts#L11-L12
+		if m == nil || (berry && m[3] == "") {
+			continue
+		}
+		if m[1] != "" {
+			return "@" + m[1] + "/" + m[2]
+		}
+		return m[2]
+	}
+	return ""
 }
 
 func getVersion(target string) (version string, err error) {
@@ -172,7 +204,7 @@ func (p *Parser) scanBlocks(data []byte, atEOF bool) (advance int, token []byte,
 	return 0, nil, nil
 }
 
-func (p *Parser) parseBlock(block []byte, lineNum int) (lib Library, deps []string, newLine int, err error) {
+func (p *Parser) parseBlock(block []byte, lineNum int, berry bool) (lib Library, deps []string, newLine int, err error) {
 	var (
 		emptyLines int // lib can start with empty lines first
 		skipBlock  bool
@@ -231,6 +263,10 @@ func (p *Parser) parseBlock(block []byte, lineNum int) (lib Library, deps []stri
 			}
 			lib.Patterns = patterns
 			lib.Name = name
+			if realName := parseAliasName(line, berry); realName != "" {
+				lib.Alias = name
+				lib.Name = realName
+			}
 			continue
 		}
 	}
@@ -293,9 +329,11 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 	scanner := bufio.NewScanner(r)
 	scanner.Split(p.scanBlocks)
 	dependsOn := make(map[string][]string)
+	var berry bool // only yarn v2+ lock files have the __metadata block, it comes before the packages
 	for scanner.Scan() {
 		block := scanner.Bytes()
-		lib, deps, newLine, err := p.parseBlock(block, lineNumber)
+		berry = berry || yarnMetadataRegexp.Match(block)
+		lib, deps, newLine, err := p.parseBlock(block, lineNumber, berry)
 		lineNumber = newLine + 2
 		if err != nil {
 			return nil, nil, nil, err
@@ -303,7 +341,7 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 			continue
 		}
 
-		pkgID := packageID(lib.Name, lib.Version)
+		pkgID := packageID(cmp.Or(lib.Alias, lib.Name), lib.Version)
 		pkgs = append(pkgs, ftypes.Package{
 			ID:        pkgID,
 			Name:      lib.Name,
