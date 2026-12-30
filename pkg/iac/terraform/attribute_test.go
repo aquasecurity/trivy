@@ -154,6 +154,52 @@ func Test_Attribute_NullableValue(t *testing.T) {
 	assert.False(t, unknown.NullableValue().IsNull())
 }
 
+func Test_Attribute_OrDefault_NullAndUnknown(t *testing.T) {
+	parent := &Block{}
+	null := newTestAttribute(t, "null", nil)
+	unknown := newTestAttribute(t, "val", map[string]cty.Value{"val": cty.DynamicVal})
+
+	t.Run("string", func(t *testing.T) {
+		val := null.AsStringValueOrDefault("def", parent)
+		assert.Equal(t, "def", val.Value())
+		assert.True(t, val.GetMetadata().IsDefault())
+		assert.False(t, unknown.AsStringValueOrDefault("def", parent).GetMetadata().IsResolvable())
+	})
+
+	t.Run("bytes", func(t *testing.T) {
+		val := null.AsBytesValueOrDefault([]byte("def"), parent)
+		assert.Equal(t, []byte("def"), val.Value())
+		assert.True(t, val.GetMetadata().IsDefault())
+		assert.False(t, unknown.AsBytesValueOrDefault([]byte("def"), parent).GetMetadata().IsResolvable())
+	})
+
+	t.Run("bool", func(t *testing.T) {
+		val := null.AsBoolValueOrDefault(true, parent)
+		assert.True(t, val.Value())
+		assert.True(t, val.GetMetadata().IsDefault())
+		assert.False(t, unknown.AsBoolValueOrDefault(true, parent).GetMetadata().IsResolvable())
+	})
+
+	t.Run("int", func(t *testing.T) {
+		val := null.AsIntValueOrDefault(7, parent)
+		assert.Equal(t, 7, val.Value())
+		assert.True(t, val.GetMetadata().IsDefault())
+		assert.False(t, unknown.AsIntValueOrDefault(7, parent).GetMetadata().IsResolvable())
+	})
+
+	t.Run("strings", func(t *testing.T) {
+		values := null.AsStringValuesOrDefault(parent, "a", "b")
+		require.Len(t, values, 2)
+		assert.Equal(t, "a", values[0].Value())
+		assert.Equal(t, "b", values[1].Value())
+		assert.True(t, values[0].GetMetadata().IsDefault())
+
+		values = unknown.AsStringValuesOrDefault(parent, "a", "b")
+		require.Len(t, values, 1)
+		assert.False(t, values[0].GetMetadata().IsResolvable())
+	})
+}
+
 func Test_Attribute_AccessorsIgnoreMarks(t *testing.T) {
 	newAttr := func(t *testing.T, val cty.Value) *Attribute {
 		t.Helper()

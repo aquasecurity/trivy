@@ -117,7 +117,7 @@ func (a *Attribute) GetRawValue() any {
 }
 
 func (a *Attribute) AsBytesValueOrDefault(defaultValue []byte, parent *Block) iacTypes.BytesValue {
-	if a.IsNil() {
+	if a.isUnset() {
 		return iacTypes.BytesDefault(defaultValue, parent.GetMetadata())
 	}
 	if !a.IsResolvable() || !a.IsString() {
@@ -130,7 +130,7 @@ func (a *Attribute) AsBytesValueOrDefault(defaultValue []byte, parent *Block) ia
 }
 
 func (a *Attribute) AsStringValueOrDefault(defaultValue string, parent *Block) iacTypes.StringValue {
-	if a.IsNil() {
+	if a.isUnset() {
 		return iacTypes.StringDefault(defaultValue, parent.GetMetadata())
 	}
 	if !a.IsResolvable() || !a.IsString() {
@@ -150,7 +150,7 @@ func (a *Attribute) AsStringValueSliceOrEmpty() (stringValues []iacTypes.StringV
 }
 
 func (a *Attribute) AsStringValuesOrDefault(parent *Block, defaults ...string) []iacTypes.StringValue {
-	if a.IsNil() {
+	if a.isUnset() {
 		res := make(iacTypes.StringValueList, 0, len(defaults))
 		for _, def := range defaults {
 			res = append(res, iacTypes.StringDefault(def, parent.GetMetadata()))
@@ -161,7 +161,7 @@ func (a *Attribute) AsStringValuesOrDefault(parent *Block, defaults ...string) [
 }
 
 func (a *Attribute) AsBoolValueOrDefault(defaultValue bool, parent *Block) iacTypes.BoolValue {
-	if a.IsNil() {
+	if a.isUnset() {
 		return iacTypes.BoolDefault(defaultValue, parent.GetMetadata())
 	}
 	if !a.IsResolvable() || !a.IsBool() {
@@ -174,7 +174,7 @@ func (a *Attribute) AsBoolValueOrDefault(defaultValue bool, parent *Block) iacTy
 }
 
 func (a *Attribute) AsIntValueOrDefault(defaultValue int, parent *Block) iacTypes.IntValue {
-	if a.IsNil() {
+	if a.isUnset() {
 		return iacTypes.IntDefault(defaultValue, parent.GetMetadata())
 	}
 	if !a.IsResolvable() || !a.IsNumber() {
@@ -821,6 +821,18 @@ func (a *Attribute) IsNil() bool {
 
 func (a *Attribute) IsNotNil() bool {
 	return !a.IsNil()
+}
+
+// isUnset reports whether the attribute is omitted or set to null.
+// Terraform treats both cases the same way.
+// See https://developer.hashicorp.com/terraform/language/expressions/types#null
+func (a *Attribute) isUnset() bool {
+	if a.IsNil() {
+		return true
+	}
+	val := a.NullableValue()
+	// NilVal means that the evaluation failed, but its IsNull returns true.
+	return val.IsNull() && val != cty.NilVal
 }
 
 func (a *Attribute) AsNumber() float64 {
