@@ -12,6 +12,10 @@ import (
 func getSecurityGroups(ctx parser.FileContext) []ec2.SecurityGroup {
 	mGroups := make(map[string]ec2.SecurityGroup)
 
+	// Rules whose security group is not defined in the template, e.g. when
+	// GroupId is a parameter or a literal ID.
+	var orphanIngress, orphanEgress []ec2.SecurityGroupRule
+
 	for _, r := range ctx.GetResourcesByType("AWS::EC2::SecurityGroup") {
 		group := ec2.SecurityGroup{
 			Metadata:     r.Metadata(),
@@ -31,6 +35,8 @@ func getSecurityGroups(ctx parser.FileContext) []ec2.SecurityGroup {
 		if group, ok := mGroups[groupID]; ok {
 			group.IngressRules = append(group.IngressRules, adaptRule(r))
 			mGroups[groupID] = group
+		} else {
+			orphanIngress = append(orphanIngress, adaptRule(r))
 		}
 	}
 
@@ -40,13 +46,27 @@ func getSecurityGroups(ctx parser.FileContext) []ec2.SecurityGroup {
 		if group, ok := mGroups[groupID]; ok {
 			group.EgressRules = append(group.EgressRules, adaptRule(r))
 			mGroups[groupID] = group
+		} else {
+			orphanEgress = append(orphanEgress, adaptRule(r))
 		}
 	}
 
+	var groups []ec2.SecurityGroup
 	if len(mGroups) > 0 {
-		return lo.Values(mGroups)
+		groups = lo.Values(mGroups)
 	}
-	return nil
+
+	if len(orphanIngress) > 0 || len(orphanEgress) > 0 {
+		groups = append(groups, ec2.SecurityGroup{
+			Metadata:     types.NewUnmanagedMetadata(),
+			Description:  types.StringDefault("", types.NewUnmanagedMetadata()),
+			IngressRules: orphanIngress,
+			EgressRules:  orphanEgress,
+			IsDefault:    types.BoolUnresolvable(types.NewUnmanagedMetadata()),
+			VPCID:        types.StringUnresolvable(types.NewUnmanagedMetadata()),
+		})
+	}
+	return groups
 }
 
 func getIngressRules(r *parser.Resource) (sgRules []ec2.SecurityGroupRule) {
