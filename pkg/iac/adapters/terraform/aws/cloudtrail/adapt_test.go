@@ -51,6 +51,132 @@ func Test_adaptTrail(t *testing.T) {
 				IsLogging: iacTypes.BoolTest(true),
 			},
 		},
+		{
+			name: "event selectors",
+			terraform: `
+			resource "aws_cloudtrail" "example" {
+				event_selector {
+					data_resource {
+						type   = "AWS::S3::Object"
+						values = ["arn:aws:s3:::my-bucket/"]
+					}
+				}
+				event_selector {
+					read_write_type = "WriteOnly"
+					data_resource {
+						type   = "AWS::Lambda::Function"
+						values = ["arn:aws:lambda"]
+					}
+				}
+			}
+`,
+			expected: cloudtrail.Trail{
+				IsLogging: iacTypes.BoolTest(true),
+				EventSelectors: []cloudtrail.EventSelector{
+					{
+						ReadWriteType: iacTypes.StringTest("All"),
+						DataResources: []cloudtrail.DataResource{
+							{
+								Type: iacTypes.StringTest("AWS::S3::Object"),
+								Values: []iacTypes.StringValue{
+									iacTypes.StringTest("arn:aws:s3:::my-bucket/"),
+								},
+							},
+						},
+					},
+					{
+						ReadWriteType: iacTypes.StringTest("WriteOnly"),
+						DataResources: []cloudtrail.DataResource{
+							{
+								Type: iacTypes.StringTest("AWS::Lambda::Function"),
+								Values: []iacTypes.StringValue{
+									iacTypes.StringTest("arn:aws:lambda"),
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name: "advanced event selectors",
+			terraform: `
+			resource "aws_cloudtrail" "example" {
+				advanced_event_selector {
+					name = "Log S3 object events"
+
+					field_selector {
+						field  = "eventCategory"
+						equals = ["Data"]
+					}
+
+					field_selector {
+						field          = "resources.type"
+						equals         = ["AWS::S3::Object"]
+						not_equals     = ["AWS::Lambda::Function"]
+						starts_with    = ["arn:aws:s3:::my-bucket/"]
+						not_starts_with = ["arn:aws:s3:::my-bucket/tmp/"]
+						ends_with      = [".log"]
+						not_ends_with  = [".tmp"]
+					}
+				}
+
+				advanced_event_selector {
+					field_selector {
+						field  = "readOnly"
+						equals = ["false"]
+					}
+				}
+			}
+`,
+			expected: cloudtrail.Trail{
+				IsLogging: iacTypes.BoolTest(true),
+				AdvancedEventSelectors: []cloudtrail.AdvancedEventSelector{
+					{
+						Name: iacTypes.StringTest("Log S3 object events"),
+						FieldSelectors: []cloudtrail.AdvancedFieldSelector{
+							{
+								Field: iacTypes.StringTest("eventCategory"),
+								Equals: []iacTypes.StringValue{
+									iacTypes.StringTest("Data"),
+								},
+							},
+							{
+								Field: iacTypes.StringTest("resources.type"),
+								Equals: []iacTypes.StringValue{
+									iacTypes.StringTest("AWS::S3::Object"),
+								},
+								NotEquals: []iacTypes.StringValue{
+									iacTypes.StringTest("AWS::Lambda::Function"),
+								},
+								StartsWith: []iacTypes.StringValue{
+									iacTypes.StringTest("arn:aws:s3:::my-bucket/"),
+								},
+								NotStartsWith: []iacTypes.StringValue{
+									iacTypes.StringTest("arn:aws:s3:::my-bucket/tmp/"),
+								},
+								EndsWith: []iacTypes.StringValue{
+									iacTypes.StringTest(".log"),
+								},
+								NotEndsWith: []iacTypes.StringValue{
+									iacTypes.StringTest(".tmp"),
+								},
+							},
+						},
+					},
+					{
+						FieldSelectors: []cloudtrail.AdvancedFieldSelector{
+							{
+								Field: iacTypes.StringTest("readOnly"),
+								Equals: []iacTypes.StringValue{
+									iacTypes.StringTest("false"),
+								},
+							},
+						},
+					},
+				},
+			},
+		},
 	}
 
 	for _, test := range tests {
