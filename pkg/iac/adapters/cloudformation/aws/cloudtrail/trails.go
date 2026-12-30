@@ -15,7 +15,7 @@ func getCloudTrails(ctx parser.FileContext) (trails []cloudtrail.Trail) {
 			Name:                      r.GetStringProperty("TrailName"),
 			EnableLogFileValidation:   r.GetBoolProperty("EnableLogFileValidation"),
 			IsMultiRegion:             r.GetBoolProperty("IsMultiRegionTrail"),
-			KMSKeyID:                  r.GetStringProperty("KmsKeyId"),
+			KMSKeyID:                  r.GetStringProperty("KMSKeyId"),
 			CloudWatchLogsLogGroupArn: r.GetStringProperty("CloudWatchLogsLogGroupArn"),
 			IsLogging:                 r.GetBoolProperty("IsLogging"),
 			BucketName:                r.GetStringProperty("S3BucketName"),
