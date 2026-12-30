@@ -1,0 +1,8 @@
+[project]
+name = "pep508-operators"
+dependencies = [
+    "urllib3~=2.2.2",
+    "idna!=3.5",
+    "six; python_version >= '3.8'",
+    "requests@ https://example.com/requests.whl",
+]
