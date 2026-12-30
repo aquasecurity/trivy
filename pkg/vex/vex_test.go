@@ -641,6 +641,24 @@ repositories:
 			}),
 		},
 		{
+			name: "self-dependent OS package, product mismatch",
+			args: args{
+				report: imageReport([]types.Result{
+					selfDependentOSResult(types.Result{
+						Vulnerabilities: []types.DetectedVulnerability{vuln3},
+					}),
+				}),
+				opts: vex.Options{
+					Sources: []vex.Source{{Type: vex.TypeFile, FilePath: "testdata/openvex-oci-mismatch.json"}},
+				},
+			},
+			want: imageReport([]types.Result{
+				selfDependentOSResult(types.Result{
+					Vulnerabilities: []types.DetectedVulnerability{vuln3},
+				}),
+			}),
+		},
+		{
 			name: "isolated cycle for OS packages, product mismatch",
 			args: args{
 				report: imageReport([]types.Result{
@@ -965,6 +983,12 @@ func infinityLoopLangPackagesResult(result types.Result) types.Result {
 	result = infinityLoopOSPackagesResult(result)
 	result.Type = ftypes.Jar
 	result.Class = types.ClassLangPkg
+	return result
+}
+
+func selfDependentOSResult(result types.Result) types.Result {
+	result = bashResult(result)
+	result.Packages[0].DependsOn = []string{result.Packages[0].ID}
 	return result
 }
 

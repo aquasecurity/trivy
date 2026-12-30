@@ -216,18 +216,15 @@ func reachRoot(start, leaf *core.Component, components map[uuid.UUID]*core.Compo
 			return false
 		case c.Root:
 			return true
-		case set.New[uuid.UUID](parents[c.ID()]...).Difference(visited).Size() == 0:
-			// Should never go here, since all components except the root must have at least one parent and be related to the root component.
-			// If it does, it means the component tree is not connected due to a bug in the SBOM generation.
-			// In this case, so as not to filter out all the vulnerabilities accidentally, return true for fail-safe.
-			return true
 		}
 
 		visited.Append(c.ID())
+		hasUnvisitedParent := false
 		for _, parent := range parents[c.ID()] {
 			if visited.Contains(parent) {
 				continue
 			}
+			hasUnvisitedParent = true
 
 			// Each DFS path needs its own visited set,
 			// to avoid false positives in other paths
@@ -236,7 +233,11 @@ func reachRoot(start, leaf *core.Component, components map[uuid.UUID]*core.Compo
 				return true
 			}
 		}
-		return false
+
+		// A disconnected component or a cycle (including a self-dependency) can leave us
+		// without an unvisited parent. Keep the finding in that case to avoid suppressing
+		// it without a matching VEX statement.
+		return !hasUnvisitedParent
 	}
 
 	return dfs(start, set.New[uuid.UUID]())
