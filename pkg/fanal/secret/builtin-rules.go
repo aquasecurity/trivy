@@ -80,7 +80,7 @@ var (
 const (
 	quote     = `["']?`
 	connect   = `\s*(:|=>|=)?\s*`
-	endSecret = `[.,]?(\s+|$)`
+	endSecret = `([^0-9a-zA-Z\/\+=]|$)`
 	startWord = "([^0-9a-zA-Z_]|^)"
 	endWord   = "([^0-9a-zA-Z_]|$)"
 
@@ -125,7 +125,7 @@ var builtinRules = []Rule{
 		Category:        CategoryAWS,
 		Severity:        "CRITICAL",
 		Title:           "AWS Secret Access Key",
-		Regex:           MustCompile(fmt.Sprintf(`(?i)%s%s(sec(ret)?)?_?(access)?_?key%s%s%s(?P<secret>[A-Za-z0-9\/\+=]{40})%s%s`, quote, aws, quote, connect, quote, quote, endSecret)),
+		Regex:           MustCompile(fmt.Sprintf(`(?i)%s%s(sec(ret)?)?_?(access)?_?key%s%s%s(?P<secret>[A-Za-z0-9\/\+=]{40})%s`, quote, aws, quote, connect, quote, endSecret)),
 		SecretGroupName: "secret",
 		Keywords:        []string{"key"},
 	},
