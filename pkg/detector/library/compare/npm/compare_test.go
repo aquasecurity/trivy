@@ -124,6 +124,28 @@ func TestNpmComparer_IsVulnerable(t *testing.T) {
 			want: false,
 		},
 		{
+			name: "leading v",
+			args: args{
+				currentVersion: "v1.2.3",
+				advisory: dbTypes.Advisory{
+					VulnerableVersions: []string{"<1.2.4"},
+					PatchedVersions:    []string{"1.2.4"},
+				},
+			},
+			want: true,
+		},
+		{
+			name: "leading v, patched version",
+			args: args{
+				currentVersion: "v1.2.4",
+				advisory: dbTypes.Advisory{
+					VulnerableVersions: []string{"<1.2.4"},
+					PatchedVersions:    []string{"1.2.4"},
+				},
+			},
+			want: false,
+		},
+		{
 			name: "invalid version",
 			args: args{
 				currentVersion: "1.2..4",
