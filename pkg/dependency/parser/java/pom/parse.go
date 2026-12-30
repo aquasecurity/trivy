@@ -744,9 +744,9 @@ func excludeDep(exclusions set.Set[string], art artifact) bool {
 	}
 	// Maven can use "*" in GroupID and ArtifactID fields to exclude dependencies
 	// https://maven.apache.org/pom.html#exclusions
-	for exlusion := range exclusions.Iter() {
+	for exclusion := range exclusions.Iter() {
 		// exclusion format - "<groupID>:<artifactID>"
-		e := strings.Split(exlusion, ":")
+		e := strings.Split(exclusion, ":")
 		if (e[0] == art.GroupID || e[0] == "*") && (e[1] == art.ArtifactID || e[1] == "*") {
 			return true
 		}

@@ -142,7 +142,7 @@ func TestK8s(t *testing.T) {
 		// Has components
 		assert.True(t, len(*got.Components) > 0)
 
-		// Has dependecies
+		// Has dependencies
 		assert.True(t, lo.SomeBy(*got.Dependencies, func(r cdx.Dependency) bool {
 			return len(*r.Dependencies) > 0
 		}))
