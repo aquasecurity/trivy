@@ -135,6 +135,29 @@ func Test_Attribute_AsStringValues(t *testing.T) {
 	}
 }
 
+func Test_Attribute_AsStringValues_NullAndUnknown(t *testing.T) {
+	vars := map[string]cty.Value{
+		"null":    cty.NullVal(cty.List(cty.String)),
+		"unknown": cty.UnknownVal(cty.List(cty.String)),
+	}
+
+	for _, expr := range []string{`null`, `val.null`, `true ? val.null : []`} {
+		t.Run(expr, func(t *testing.T) {
+			attr := newTestAttribute(t, expr, map[string]cty.Value{"val": cty.ObjectVal(vars)})
+			assert.Empty(t, attr.AsStringValues())
+		})
+	}
+
+	for _, expr := range []string{`val.unknown`, `[val.null]`} {
+		t.Run(expr, func(t *testing.T) {
+			attr := newTestAttribute(t, expr, map[string]cty.Value{"val": cty.ObjectVal(vars)})
+			values := attr.AsStringValues()
+			require.Len(t, values, 1)
+			assert.False(t, values[0].GetMetadata().IsResolvable())
+		})
+	}
+}
+
 func Test_Attribute_Marks(t *testing.T) {
 	val := cty.StringVal("secret").Mark("sensitive")
 	attr := newTestAttribute(t, "val", map[string]cty.Value{"val": val})

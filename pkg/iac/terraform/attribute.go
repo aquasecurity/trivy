@@ -411,7 +411,13 @@ func (a *Attribute) valueToStrings(value cty.Value) (results []iacTypes.StringVa
 	// so the marks are still in place.
 	value, _ = value.UnmarkDeep()
 
-	if value.IsNull() || !value.IsKnown() {
+	// Null is the same as an omitted argument.
+	// See https://developer.hashicorp.com/terraform/language/expressions/types#null
+	if value.IsNull() {
+		return nil
+	}
+
+	if !value.IsKnown() {
 		return []iacTypes.StringValue{iacTypes.StringUnresolvable(a.metadata)}
 	}
 
