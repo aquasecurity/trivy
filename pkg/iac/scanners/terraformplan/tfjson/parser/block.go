@@ -187,7 +187,37 @@ func parseStringPrimitive(input string) string {
 	if strings.Contains(input, "\n") {
 		return fmt.Sprintf("<<EOF\n%s\nEOF", input)
 	}
-	return fmt.Sprintf("%q", input)
+	return quoteString(input)
+}
+
+// quoteString quotes s as an HCL string literal. Unlike %q, it uses only
+// escape sequences HCL supports: \x.., \a, \b, \f and \v are invalid in HCL.
+func quoteString(s string) string {
+	var sb strings.Builder
+	sb.Grow(len(s) + 2)
+	sb.WriteByte('"')
+	for _, r := range s {
+		switch r {
+		case '"':
+			sb.WriteString(`\"`)
+		case '\\':
+			sb.WriteString(`\\`)
+		case '\n':
+			sb.WriteString(`\n`)
+		case '\r':
+			sb.WriteString(`\r`)
+		case '\t':
+			sb.WriteString(`\t`)
+		default:
+			if r < 0x20 || r == 0x7f {
+				fmt.Fprintf(&sb, `\u%04x`, r)
+				continue
+			}
+			sb.WriteRune(r)
+		}
+	}
+	sb.WriteByte('"')
+	return sb.String()
 }
 
 func escapeSpecialSequences(input string) string {

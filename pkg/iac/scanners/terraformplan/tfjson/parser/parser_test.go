@@ -6,9 +6,12 @@ import (
 	"os"
 	"testing"
 
+	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/hclparse"
+	"github.com/hashicorp/hcl/v2/hclsyntax"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/zclconf/go-cty/cty"
 
 	"github.com/aquasecurity/trivy/pkg/iac/scanners/terraformplan/tfjson/parser"
 )
@@ -115,4 +118,39 @@ resource "aws_security_group" "sg" {
 			}
 		})
 	}
+}
+
+func TestPlanFile_ToFS_InvalidIdentifierKeys(t *testing.T) {
+	plan := parser.PlanFile{
+		PlannedValues: parser.PlannedValues{RootModule: parser.Module{Resources: []parser.Resource{
+			{Address: "foo.bar", Mode: "managed", Type: "foo", Name: "bar"},
+		}}},
+		ResourceChanges: []parser.ResourceChange{{
+			Resource: parser.Resource{Address: "foo.bar", Mode: "managed", Type: "foo", Name: "bar"},
+			Change: parser.Change{After: map[string]any{
+				"valid":   []any{map[string]any{"key": "value"}},
+				"invalid": []any{map[string]any{"-x": "a", "9a": "b", "a.b": "c"}},
+			}},
+		}},
+	}
+
+	fsys, err := plan.ToFS()
+	require.NoError(t, err)
+	content, err := fs.ReadFile(fsys, parser.TerraformMainFile)
+	require.NoError(t, err)
+
+	file, diags := hclsyntax.ParseConfig(content, parser.TerraformMainFile, hcl.InitialPos)
+	require.False(t, diags.HasErrors(), diags.Error())
+
+	body, ok := file.Body.(*hclsyntax.Body)
+	require.True(t, ok)
+	require.Len(t, body.Blocks, 1)
+	resource := body.Blocks[0].Body
+	require.Len(t, resource.Blocks, 1, "a list of maps with valid keys is rendered as a block")
+	assert.Equal(t, "valid", resource.Blocks[0].Type)
+	require.Contains(t, resource.Attributes, "invalid", "a list of maps with invalid keys stays an attribute")
+
+	val, diags := resource.Attributes["invalid"].Expr.Value(nil)
+	require.False(t, diags.HasErrors(), diags.Error())
+	assert.Equal(t, "a", val.Index(cty.NumberIntVal(0)).GetAttr("-x").AsString())
 }
