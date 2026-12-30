@@ -43,7 +43,7 @@ For details on Seal's naming and versioning, see the Seal documentation:
 
 ### Renamed packages
 
-Renamed packages carry an ecosystem-specific name prefix and, except for Maven, also carry the `spN` version suffix. NuGet, Composer, and Cargo packages are not renamed; they are only shipped as [no-prefix packages](#no-prefix-packages). See the [Seal documentation](https://docs.sealsecurity.io/reference/naming-and-versioning/renamed-packages) for the full naming and versioning details.
+Renamed packages carry an ecosystem-specific name prefix and, except for Maven, also carry the `spN` version suffix. NuGet and Composer packages are not renamed; they are only shipped as [no-prefix packages](#no-prefix-packages). See the [Seal documentation](https://docs.sealsecurity.io/reference/naming-and-versioning/renamed-packages) for the full naming and versioning details.
 
 | Ecosystem | Package Pattern | Example |
 |-----------|----------------|---------|
@@ -52,6 +52,7 @@ Renamed packages carry an ecosystem-specific name prefix and, except for Maven, 
 | Go | `sealsecurity.io/*` | `sealsecurity.io/github.com/Masterminds/goutils` `1.1.1-sp1` |
 | Java (Maven) | `seal.sp*` | `seal.sp1.org.eclipse.jetty:jetty-http` |
 | Ruby (RubyGems) | `seal-*` | `seal-rack` `2.0.7.0.1.sp1` |
+| Rust (Cargo) | `seal-*` | `seal-regex` `1.4.2-sp1` |
 
 ### No-prefix packages
 
