@@ -450,6 +450,45 @@ metadata:
 			},
 		},
 		{
+			name: "kubernetes, YAML list without metadata",
+			path: "k8s.yaml",
+			r: strings.NewReader(`apiVersion: v1
+kind: List
+items:
+  - apiVersion: v1
+    kind: Pod
+`),
+			expected: []FileType{
+				FileTypeKubernetes,
+				FileTypeYAML,
+				FileTypeHelm,
+				FileTypeAnsible,
+			},
+		},
+		{
+			name: "kubernetes, JSON list without metadata",
+			path: "k8s.json",
+			r:    strings.NewReader(`{"apiVersion": "v1", "kind": "PodList", "items": []}`),
+			expected: []FileType{
+				FileTypeKubernetes,
+				FileTypeJSON,
+				FileTypeAnsible,
+			},
+		},
+		{
+			name: "not kubernetes, items without a list kind",
+			path: "file.yaml",
+			r: strings.NewReader(`apiVersion: v1
+kind: Config
+items: []
+`),
+			expected: []FileType{
+				FileTypeYAML,
+				FileTypeHelm,
+				FileTypeAnsible,
+			},
+		},
+		{
 			name: "Azure ARM template with resources",
 			path: "test.json",
 			r: strings.NewReader(`
