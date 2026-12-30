@@ -24,6 +24,8 @@ type artifact struct {
 	GroupID    string
 	ArtifactID string
 	Version    version
+	Type       string
+	Classifier string
 	Licenses   []string
 
 	Exclusions set.Set[string]
@@ -96,6 +98,20 @@ func (a artifact) Inherit(parent artifact) artifact {
 
 func (a artifact) Name() string {
 	return fmt.Sprintf("%s:%s", a.GroupID, a.ArtifactID)
+}
+
+func (a artifact) key() string {
+	return depKey(a.GroupID, a.ArtifactID, a.Type, a.Classifier)
+}
+
+func depKey(groupID, artifactID, depType, classifier string) string {
+	if depType == "" {
+		depType = "jar"
+	}
+	if classifier == "" {
+		return fmt.Sprintf("%s:%s:%s", groupID, artifactID, depType)
+	}
+	return fmt.Sprintf("%s:%s:%s:%s", groupID, artifactID, depType, classifier)
 }
 
 func (a artifact) String() string {
