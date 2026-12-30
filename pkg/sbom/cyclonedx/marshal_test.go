@@ -2482,3 +2482,25 @@ func TestMarshaler_Licenses(t *testing.T) {
 		})
 	}
 }
+
+func TestMarshalVulnerabilityRecommendationWithoutLeadingSemicolon(t *testing.T) {
+	// Repeat to cover Go map iteration orders where the empty FixedVersion is visited first.
+	for range 50 {
+		bom := core.NewBOM(core.Options{GenerateBOMRef: true})
+		c1 := &core.Component{Type: core.TypeLibrary, Name: "pkg-a", Version: "1.0.0"}
+		c2 := &core.Component{Type: core.TypeLibrary, Name: "pkg-b", Version: "1.0.0"}
+		bom.AddVulnerabilities(c1, []core.Vulnerability{
+			{ID: "CVE-2024-0001", PkgName: "pkg-a", InstalledVersion: "1.0.0", FixedVersion: ""},
+		})
+		bom.AddVulnerabilities(c2, []core.Vulnerability{
+			{ID: "CVE-2024-0001", PkgName: "pkg-b", InstalledVersion: "1.0.0", FixedVersion: "1.2.3"},
+		})
+
+		m := cyclonedx.NewMarshaler("dev")
+		got, err := m.Marshal(t.Context(), bom)
+		require.NoError(t, err)
+		require.NotNil(t, got.Vulnerabilities)
+		require.Len(t, *got.Vulnerabilities, 1)
+		assert.Equal(t, "Upgrade pkg-b to version 1.2.3", (*got.Vulnerabilities)[0].Recommendation)
+	}
+}

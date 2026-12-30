@@ -217,12 +217,16 @@ func (m *Marshaler) marshalVulnerabilities() *[]cdx.Vulnerability {
 				if v.FixedVersion != "" {
 					// new recommendation
 					rec := fmt.Sprintf("Upgrade %s to version %s", v.PkgName, v.FixedVersion)
-					// previous recommendations
-					recs := strings.Split(vuln.Recommendation, "; ")
-					if !slices.Contains(recs, rec) {
-						recs = append(recs, rec)
-						slices.Sort(recs)
-						vuln.Recommendation = strings.Join(recs, "; ")
+					if vuln.Recommendation == "" {
+						vuln.Recommendation = rec
+					} else {
+						// previous recommendations
+						recs := strings.Split(vuln.Recommendation, "; ")
+						if !slices.Contains(recs, rec) {
+							recs = append(recs, rec)
+							slices.Sort(recs)
+							vuln.Recommendation = strings.Join(recs, "; ")
+						}
 					}
 				}
 			} else {
