@@ -73,6 +73,11 @@ func Test_SetKey(t *testing.T) {
 			key:  cty.UnknownVal(cty.String),
 			want: cty.Value{},
 		},
+		{
+			name: "marked key",
+			key:  cty.StringVal("str").Mark("sensitive"),
+			want: cty.StringVal("str"),
+		},
 	}
 
 	for _, tt := range tests {

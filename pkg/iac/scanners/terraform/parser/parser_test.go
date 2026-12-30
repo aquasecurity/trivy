@@ -3196,6 +3196,39 @@ resource "foo" "bar" {
 			require.Len(t, modules, 1)
 		})
 	}
+
+	t.Run("marked bucket name", func(t *testing.T) {
+		resources := parse(t, map[string]string{
+			"main.tf": `resource "aws_s3_bucket" "test" {
+  bucket = sensitive("secret-name")
+}`,
+		}).GetResourcesByType("aws_s3_bucket")
+		require.Len(t, resources, 1)
+
+		arn := resources[0].Values().GetAttr("arn")
+		assert.True(t, arn.IsMarked())
+
+		unmarked, _ := arn.Unmark()
+		assert.Equal(t, "arn:aws:s3:::secret-name", unmarked.AsString())
+	})
+
+	t.Run("marked reference key", func(t *testing.T) {
+		modules := parse(t, map[string]string{
+			"main.tf": `resource "foo" "bar" {
+  for_each = toset(["a", "b"])
+}
+
+resource "baz" "test" {
+  foo_id = foo.bar[sensitive("b")].id
+}`,
+		})
+		resources := modules.GetResourcesByType("baz")
+		require.Len(t, resources, 1)
+
+		block, err := modules.GetReferencedBlock(resources[0].GetAttribute("foo_id"), resources[0])
+		require.NoError(t, err)
+		assert.Equal(t, `foo.bar["b"]`, block.FullName())
+	})
 }
 
 // Test_DeterministicEvaluation checks that repeated evaluation of the same files
