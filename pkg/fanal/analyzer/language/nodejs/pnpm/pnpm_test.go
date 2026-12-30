@@ -4,6 +4,7 @@ import (
 	"os"
 	"sort"
 	"testing"
+	"testing/fstest"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -142,6 +143,18 @@ func Test_pnpmPkgLibraryAnalyzer_Analyze(t *testing.T) {
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func TestPnpmAnalyzerUnsupportedLockfileVersion(t *testing.T) {
+	a, err := newPnpmAnalyzer(analyzer.AnalyzerOptions{})
+	require.NoError(t, err)
+
+	_, err = a.PostAnalyze(t.Context(), analyzer.PostAnalysisInput{
+		FS: fstest.MapFS{
+			"pnpm-lock.yaml": &fstest.MapFile{Data: []byte("lockfileVersion: '13.0'\nprojects:\n  .:\n    dependencies:\n      debug: 4.3.4\n")},
+		},
+	})
+	require.ErrorContains(t, err, "unsupported pnpm lockfile version 13.0")
 }
 
 func Test_pnpmPkgLibraryAnalyzer_Required(t *testing.T) {

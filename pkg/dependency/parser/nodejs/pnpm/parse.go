@@ -25,6 +25,9 @@ type Parser struct {
 	logger *log.Logger
 }
 
+// ErrUnsupportedLockfileVersion indicates a pnpm lockfile format this parser cannot scan.
+var ErrUnsupportedLockfileVersion = errors.New("unsupported pnpm lockfile version")
+
 func NewParser() *Parser {
 	return &Parser{
 		logger: log.WithPrefix("pnpm"),
@@ -57,6 +60,9 @@ func (p *Parser) parseLockFile(lockFile LockFile) ([]ftypes.Package, []ftypes.De
 	lockVer := p.parseLockfileVersion(lockFile)
 	if lockVer < 0 {
 		return nil, nil, nil
+	}
+	if lockVer >= 10 {
+		return nil, nil, fmt.Errorf("%w %v", ErrUnsupportedLockfileVersion, lockFile.LockfileVersion)
 	}
 
 	var pkgs []ftypes.Package

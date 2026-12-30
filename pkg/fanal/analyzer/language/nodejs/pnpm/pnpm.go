@@ -2,6 +2,7 @@ package pnpm
 
 import (
 	"context"
+	"errors"
 	"io"
 	"io/fs"
 	"os"
@@ -43,6 +44,8 @@ func newPnpmAnalyzer(opt analyzer.AnalyzerOptions) (analyzer.PostAnalyzer, error
 
 func (a pnpmAnalyzer) PostAnalyze(ctx context.Context, input analyzer.PostAnalysisInput) (*analyzer.AnalysisResult, error) {
 	var apps []types.Application
+	// WalkDir logs callback errors without returning them. Keep unsupported formats fatal.
+	var unsupportedErr error
 
 	required := func(path string, _ fs.DirEntry) bool {
 		return filepath.Base(path) == types.PnpmLock || input.FilePatterns.Match(path)
@@ -59,6 +62,9 @@ func (a pnpmAnalyzer) PostAnalyze(ctx context.Context, input analyzer.PostAnalys
 		// Parse pnpm-lock.yaml
 		app, err := language.Parse(ctx, types.Pnpm, filePath, r, a.lockParser)
 		if err != nil {
+			if errors.Is(err, pnpm.ErrUnsupportedLockfileVersion) {
+				unsupportedErr = err
+			}
 			return xerrors.Errorf("parse error: %w", err)
 		} else if app == nil {
 			return nil
@@ -80,6 +86,9 @@ func (a pnpmAnalyzer) PostAnalyze(ctx context.Context, input analyzer.PostAnalys
 	})
 	if err != nil {
 		return nil, xerrors.Errorf("pnpm walk error: %w", err)
+	}
+	if unsupportedErr != nil {
+		return nil, unsupportedErr
 	}
 
 	return &analyzer.AnalysisResult{

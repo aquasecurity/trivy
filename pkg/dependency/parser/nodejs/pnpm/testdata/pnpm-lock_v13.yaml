@@ -1,0 +1,18 @@
+{
+  "lockfileVersion": "13.0",
+  "projects": {
+    ".": {
+      "dependencies": {
+        "debug": "4.3.4",
+      },
+    },
+  },
+  "packages": {
+    "debug@4.3.4": {
+      "integrity": "sha512-example",
+      "dependencies": {
+        "ms": "2.1.2",
+      },
+    },
+  },
+}

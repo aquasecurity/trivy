@@ -70,9 +70,10 @@ If the `license` field in `package.json` references an external file (e.g. `SEE 
 
 ### pnpm
 Trivy parses `pnpm-lock.yaml`, then finds production dependencies and builds a [tree][dependency-graph] of dependencies with vulnerabilities.
+It supports lockfile versions through v9. Version 10 or later returns an unsupported-version error instead of an incomplete scan.
 
 #### lock file v9 version
-Trivy supports `Dev` field for `pnpm-lock.yaml` v9 or later. Use the `--include-dev-deps` flag to include the developer's dependencies in the result.
+Trivy supports the `Dev` field for `pnpm-lock.yaml` v9. Use the `--include-dev-deps` flag to include the developer's dependencies in the result.
 
 #### Licenses
 To identify licenses, you need to install dependencies to `node_modules` beforehand. Trivy analyzes the `node_modules` directory located next to the `pnpm-lock.yaml` file to detect licenses.
