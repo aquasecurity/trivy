@@ -42,3 +42,9 @@ This project is a web application that allows to load a Trivy report in json for
 This project is a web application designed to help you visualize Trivy image scan reports. It enriches the data with additional exploitability metrics from EPSS, Metasploit, and Exploit-DB, updated daily.
 
 👉 Get it at: <https://plopsec.com> | <https://github.com/pl0psec/plopsec.com>
+
+## vens (Community)
+
+vens reads a Trivy JSON report and rates each CVE with OWASP Risk Rating, from the deployment context you declare (exposure, data sensitivity, business criticality). An LLM answers a few closed questions per CVE and the score is computed in code. It writes a CycloneDX VEX that Dependency-Track or DefectDojo can import, or adds the rating to the Trivy report. Also available as a Trivy plugin (`trivy plugin install vens`).
+
+👉 Get it at: <https://github.com/venslabs/vens>
