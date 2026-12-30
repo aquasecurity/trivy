@@ -156,7 +156,7 @@ func adaptInstance(resource *terraform.Block, modules terraform.Modules) rds.Ins
 		IAMAuthEnabled:                   resource.GetAttribute("iam_database_authentication_enabled").AsBoolValueOrDefault(false, resource),
 		DeletionProtection:               resource.GetAttribute("deletion_protection").AsBoolValueOrDefault(false, resource),
 		DBInstanceArn:                    resource.GetAttribute("arn").AsStringValueOrDefault("", resource),
-		StorageEncrypted:                 resource.GetAttribute("storage_encrypted").AsBoolValueOrDefault(true, resource),
+		StorageEncrypted:                 resource.GetAttribute("storage_encrypted").AsBoolValueOrDefault(false, resource),
 		DBInstanceIdentifier:             resource.GetAttribute("identifier").AsStringValueOrDefault("", resource),
 		EngineVersion:                    resource.GetAttribute("engine_version").AsStringValueOrDefault("", resource),
 		AutoMinorVersionUpgrade:          resource.GetAttribute("auto_minor_version_upgrade").AsBoolValueOrDefault(false, resource),
@@ -249,7 +249,10 @@ func adaptPerformanceInsights(resource *terraform.Block) rds.PerformanceInsights
 
 func adaptEncryption(resource *terraform.Block) rds.Encryption {
 	return rds.Encryption{
-		Metadata:       resource.GetMetadata(),
+		Metadata: resource.GetMetadata(),
+		// Aurora Serverless v1 clusters (engine_mode = "serverless") are encrypted by default.
+		// This is not handled, because v1 is replaced by v2, which is not encrypted by default.
+		// See https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/rds_cluster
 		EncryptStorage: resource.GetAttribute("storage_encrypted").AsBoolValueOrDefault(false, resource),
 		KMSKeyID:       resource.GetAttribute("kms_key_id").AsStringValueOrDefault("", resource),
 	}

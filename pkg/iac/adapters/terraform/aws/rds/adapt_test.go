@@ -140,7 +140,7 @@ func Test_adaptInstance(t *testing.T) {
 				PerformanceInsights: rds.PerformanceInsights{},
 				Encryption:          rds.Encryption{},
 				Engine:              iacTypes.StringTest(rds.EngineAurora),
-				StorageEncrypted:    iacTypes.BoolTest(true),
+				StorageEncrypted:    iacTypes.BoolTest(false),
 			},
 		},
 	}
