@@ -18,7 +18,7 @@ func init() {
 	analyzer.RegisterAnalyzer(&pomAnalyzer{})
 }
 
-const version = 2
+const version = 3
 
 // pomAnalyzer analyzes pom.xml
 type pomAnalyzer struct{}

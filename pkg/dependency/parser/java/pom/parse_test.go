@@ -189,6 +189,92 @@ func TestPom_Parse(t *testing.T) {
 			},
 		},
 		{
+			name:      "test-jar before a managed jar",
+			inputFile: filepath.Join("testdata", "test-jar", "pom.xml"),
+			local:     true,
+			offline:   true,
+			want: []ftypes.Package{
+				{
+					ID:           "com.example:demo:1.0::b5b19e83",
+					Name:         "com.example:demo",
+					Version:      "1.0",
+					Relationship: ftypes.RelationshipRoot,
+				},
+				{
+					ID:           "org.example:example-dependency:1.2.3::a00c8da0",
+					Name:         "org.example:example-dependency",
+					Version:      "1.2.3",
+					Relationship: ftypes.RelationshipDirect,
+					Locations:    ftypes.Locations{{StartLine: 31, EndLine: 34}},
+				},
+				{
+					ID:           "org.example:example-api:2.0.0::1ef68c32",
+					Name:         "org.example:example-api",
+					Version:      "2.0.0",
+					Licenses:     []string{"The Apache Software License, Version 2.0"},
+					Relationship: ftypes.RelationshipIndirect,
+				},
+			},
+			wantDeps: []ftypes.Dependency{
+				{ID: "com.example:demo:1.0::b5b19e83", DependsOn: []string{"org.example:example-dependency:1.2.3::a00c8da0"}},
+				{ID: "org.example:example-dependency:1.2.3::a00c8da0", DependsOn: []string{"org.example:example-api:2.0.0::1ef68c32"}},
+			},
+		},
+		{
+			name:      "dependency variants have independent versions and exclusions",
+			inputFile: filepath.Join("testdata", "dependency-variants", "pom.xml"),
+			local:     true,
+			offline:   true,
+			want: []ftypes.Package{
+				{
+					ID:           "com.example:demo:1.0::8506c8b5",
+					Name:         "com.example:demo",
+					Version:      "1.0",
+					Relationship: ftypes.RelationshipRoot,
+				},
+				{
+					ID:           "org.example:example-dependency:1.2.3::8d4e5757",
+					Name:         "org.example:example-dependency",
+					Version:      "1.2.3",
+					Relationship: ftypes.RelationshipDirect,
+					Locations:    ftypes.Locations{{StartLine: 29, EndLine: 33}},
+				},
+				{
+					ID:           "org.example:example-dependency:jar:linux:1.2.3::1b58c98c",
+					Name:         "org.example:example-dependency",
+					Version:      "1.2.3",
+					Relationship: ftypes.RelationshipDirect,
+					Locations:    ftypes.Locations{{StartLine: 17, EndLine: 28}},
+				},
+				{
+					ID:           "org.example:example-dependency:test-jar:1.2.4::7ee865a6",
+					Name:         "org.example:example-dependency",
+					Version:      "1.2.4",
+					Relationship: ftypes.RelationshipDirect,
+					Locations:    ftypes.Locations{{StartLine: 11, EndLine: 16}},
+				},
+				{
+					ID:           "org.example:example-api:2.0.0::fd48d363",
+					Name:         "org.example:example-api",
+					Version:      "2.0.0",
+					Licenses:     []string{"The Apache Software License, Version 2.0"},
+					Relationship: ftypes.RelationshipIndirect,
+				},
+			},
+			wantDeps: []ftypes.Dependency{
+				{
+					ID: "com.example:demo:1.0::8506c8b5",
+					DependsOn: []string{
+						"org.example:example-dependency:1.2.3::8d4e5757",
+						"org.example:example-dependency:jar:linux:1.2.3::1b58c98c",
+						"org.example:example-dependency:test-jar:1.2.4::7ee865a6",
+					},
+				},
+				{ID: "org.example:example-dependency:1.2.3::8d4e5757", DependsOn: []string{"org.example:example-api:2.0.0::fd48d363"}},
+				{ID: "org.example:example-dependency:test-jar:1.2.4::7ee865a6", DependsOn: []string{"org.example:example-api:2.0.0::fd48d363"}},
+			},
+		},
+		{
 			name:      "remote release repository",
 			inputFile: filepath.Join("testdata", "happy", "pom.xml"),
 			local:     false,

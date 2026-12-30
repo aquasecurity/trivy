@@ -193,9 +193,8 @@ type pomDependencies struct {
 }
 
 type pomDependency struct {
+	artifactCoordinates
 	Text       string        `xml:",chardata"`
-	GroupID    string        `xml:"groupId"`
-	ArtifactID string        `xml:"artifactId"`
 	Version    string        `xml:"version"`
 	Scope      string        `xml:"scope"`
 	Optional   bool          `xml:"optional"`
@@ -215,24 +214,16 @@ type pomExclusion struct {
 	ArtifactID string `xml:"artifactId"`
 }
 
-func (d pomDependency) Name() string {
-	return fmt.Sprintf("%s:%s", d.GroupID, d.ArtifactID)
-}
-
-// Resolve evaluates variables in the dependency and inherit some fields from dependencyManagement to the dependency.
-func (d pomDependency) Resolve(props map[string]string, depManagement, rootDepManagement []pomDependency) pomDependency {
+// Resolve evaluates dependency properties and applies dependencyManagement.
+func (dep pomDependency) Resolve(props map[string]string, depManagement, rootDepManagement []pomDependency) pomDependency {
 	// Evaluate variables
-	dep := pomDependency{
-		Text:       d.Text,
-		GroupID:    evaluateVariable(d.GroupID, props, nil),
-		ArtifactID: evaluateVariable(d.ArtifactID, props, nil),
-		Version:    evaluateVariable(d.Version, props, nil),
-		Scope:      evaluateVariable(d.Scope, props, nil),
-		Optional:   d.Optional,
-		Exclusions: d.Exclusions,
-		StartLine:  d.StartLine,
-		EndLine:    d.EndLine,
-	}
+	dep.GroupID = evaluateVariable(dep.GroupID, props, nil)
+	dep.ArtifactID = evaluateVariable(dep.ArtifactID, props, nil)
+	dep.Type = evaluateVariable(dep.Type, props, nil)
+	dep.Classifier = evaluateVariable(dep.Classifier, props, nil)
+	dep.Version = evaluateVariable(dep.Version, props, nil)
+	dep.Scope = evaluateVariable(dep.Scope, props, nil)
+	key := dep.Key()
 
 	// Field resolution order:
 	// 1. Fill empty fields with values from dependencyManagement.
@@ -244,7 +235,7 @@ func (d pomDependency) Resolve(props map[string]string, depManagement, rootDepMa
 	// See the test "don't overwrite test scope from upper depManagement" for details.
 
 	// Inherit version, scope and optional from dependencyManagement if empty
-	if managed, found := findDep(dep.Name(), depManagement); found { // dependencyManagement from parent
+	if managed, found := findDep(key, depManagement); found { // dependencyManagement from parent
 		if dep.Version == "" {
 			dep.Version = evaluateVariable(managed.Version, props, nil)
 		}
@@ -261,7 +252,7 @@ func (d pomDependency) Resolve(props map[string]string, depManagement, rootDepMa
 
 	// If this dependency is managed in the root POM,
 	// we need to overwrite fields according to the managed dependency.
-	if managed, found := findDep(dep.Name(), rootDepManagement); found { // dependencyManagement from the root POM
+	if managed, found := findDep(key, rootDepManagement); found { // dependencyManagement from the root POM
 		if managed.Version != "" {
 			dep.Version = evaluateVariable(managed.Version, props, nil)
 		}
@@ -306,14 +297,13 @@ func (d pomDependency) ToArtifact(opts analysisOptions) artifact {
 	}
 
 	return artifact{
-		GroupID:      d.GroupID,
-		ArtifactID:   d.ArtifactID,
-		Version:      newVersion(d.Version),
-		Exclusions:   exclusions,
-		Locations:    locations,
-		Relationship: ftypes.RelationshipIndirect, // default
-		RootFilePath: opts.rootFilePath,
-		Repositories: slices.Clone(opts.repositories), // avoid sharing
+		artifactCoordinates: d.artifactCoordinates,
+		Version:             newVersion(d.Version),
+		Exclusions:          exclusions,
+		Locations:           locations,
+		Relationship:        ftypes.RelationshipIndirect, // default
+		RootFilePath:        opts.rootFilePath,
+		Repositories:        slices.Clone(opts.repositories), // avoid sharing
 	}
 }
 
@@ -371,9 +361,9 @@ func (deps *pomDependencies) UnmarshalXML(d *xml.Decoder, _ xml.StartElement) er
 	return nil
 }
 
-func findDep(name string, depManagement []pomDependency) (pomDependency, bool) {
+func findDep(key string, depManagement []pomDependency) (pomDependency, bool) {
 	return lo.Find(depManagement, func(item pomDependency) bool {
-		return item.Name() == name
+		return item.Key() == key
 	})
 }
 

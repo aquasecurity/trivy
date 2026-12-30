@@ -1,7 +1,5 @@
 package pom
 
-import "fmt"
-
 type pomCache map[string]*analysisResult
 
 func newPOMCache() pomCache {
@@ -17,5 +15,5 @@ func (c pomCache) get(art artifact) *analysisResult {
 }
 
 func (c pomCache) key(art artifact) string {
-	return fmt.Sprintf("%s:%s:%s", art.Name(), art.Version, art.RootFilePath)
+	return art.String() + ":" + art.RootFilePath
 }
