@@ -351,8 +351,8 @@ func (r *runner) initDB(ctx context.Context, opts flag.Options) error {
 }
 
 func (r *runner) initJavaDB(opts flag.Options) error {
-	// When running as server mode, it doesn't need to download the Java database.
-	if opts.Listen != "" {
+	// When running as server or client/server mode, it doesn't need to download the Java database.
+	if opts.Listen != "" || opts.ServerAddr != "" {
 		return nil
 	}
 

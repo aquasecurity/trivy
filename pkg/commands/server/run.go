@@ -9,6 +9,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/commands/operation"
 	"github.com/aquasecurity/trivy/pkg/db"
 	"github.com/aquasecurity/trivy/pkg/flag"
+	"github.com/aquasecurity/trivy/pkg/javadb"
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/module"
 	rpcServer "github.com/aquasecurity/trivy/pkg/rpc/server"
@@ -43,6 +44,16 @@ func Run(ctx context.Context, opts flag.Options) (err error) {
 		return nil
 	}
 
+	if opts.DownloadJavaDBOnly {
+		if err := javadb.Init(opts.CacheDir, opts.JavaDBRepositories, opts.SkipJavaDBUpdate, opts.Quiet||opts.NoProgress, opts.RegistryOpts()); err != nil {
+			return xerrors.Errorf("Java DB initialization error: %w", err)
+		}
+		if err := javadb.Update(); err != nil {
+			return xerrors.Errorf("Java DB update error: %w", err)
+		}
+		return nil
+	}
+
 	if err = db.Init(db.Dir(opts.CacheDir)); err != nil {
 		return xerrors.Errorf("error in vulnerability DB initialization: %w", err)
 	}
@@ -58,6 +69,6 @@ func Run(ctx context.Context, opts flag.Options) (err error) {
 	m.Register()
 
 	server := rpcServer.NewServer(opts.AppVersion, opts.Listen, opts.CacheDir, opts.Token, opts.TokenHeader,
-		opts.PathPrefix, opts.DBRepositories, opts.RegistryOpts())
+		opts.PathPrefix, opts.DBRepositories, opts.JavaDBRepositories, opts.RegistryOpts())
 	return server.ListenAndServe(ctx, cacheClient, opts.SkipDBUpdate)
 }

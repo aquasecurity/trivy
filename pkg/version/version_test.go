@@ -40,7 +40,7 @@ func TestNewVersionInfo(t *testing.T) {
 			},
 		},
 		{
-			name: "server mode excludes JavaDB and CheckBundle",
+			name: "server mode excludes CheckBundle only",
 			opts: []VersionOption{Server()},
 			want: types.VersionInfo{
 				Version: "dev",
@@ -50,7 +50,12 @@ func TestNewVersionInfo(t *testing.T) {
 					UpdatedAt:    time.Date(2023, 7, 20, 12, 11, 37, 696263932, time.UTC),
 					DownloadedAt: time.Date(2023, 7, 25, 7, 1, 41, 239158000, time.UTC),
 				},
-				JavaDB:      nil,
+				JavaDB: &metadata.Metadata{
+					Version:      1,
+					NextUpdate:   time.Date(2023, 7, 28, 1, 3, 52, 169192565, time.UTC),
+					UpdatedAt:    time.Date(2023, 7, 25, 1, 3, 52, 169192765, time.UTC),
+					DownloadedAt: time.Date(2023, 7, 25, 9, 37, 48, 906152000, time.UTC),
+				},
 				CheckBundle: nil,
 			},
 		},

@@ -36,30 +36,35 @@ var (
 
 var updater *Updater
 
+// Updater manages the Java DB download and update
 type Updater struct {
-	repos          []name.Reference
-	dbDir          string
-	skip           bool
-	quiet          bool
-	registryOption ftypes.RegistryOptions
+	Repos          []name.Reference
+	DBDir          string
+	Skip           bool
+	Quiet          bool
+	RegistryOption ftypes.RegistryOptions
 	once           sync.Once // we need to update java-db once per run
 }
 
 func (u *Updater) Update() error {
-	ctx := log.WithContextPrefix(context.Background(), log.PrefixJavaDB)
-	metac := db.NewMetadata(u.dbDir)
+	return u.UpdateWithContext(context.Background())
+}
+
+func (u *Updater) UpdateWithContext(ctx context.Context) error {
+	ctx = log.WithContextPrefix(ctx, log.PrefixJavaDB)
+	metac := db.NewMetadata(u.DBDir)
 
 	meta, err := metac.Get()
 	if err != nil {
 		if !errors.Is(err, os.ErrNotExist) {
 			return xerrors.Errorf("Java DB metadata error: %w", err)
-		} else if u.skip {
+		} else if u.Skip {
 			log.ErrorContext(ctx, "The first run cannot skip downloading Java DB")
 			return xerrors.New("'--skip-java-db-update' cannot be specified on the first run")
 		}
 	}
 
-	if (meta.Version != SchemaVersion || !u.isNewDB(ctx, meta)) && !u.skip {
+	if (meta.Version != SchemaVersion || !u.isNewDB(ctx, meta)) && !u.Skip {
 		// Download DB
 		// TODO: support remote options
 		if err := u.downloadDB(ctx); err != nil {
@@ -101,12 +106,12 @@ func (u *Updater) isNewDB(ctx context.Context, meta db.Metadata) bool {
 func (u *Updater) downloadDB(ctx context.Context) error {
 	log.InfoContext(ctx, "Downloading Java DB...")
 
-	artifacts := oci.NewArtifacts(u.repos, u.registryOption)
+	artifacts := oci.NewArtifacts(u.Repos, u.RegistryOption)
 	downloadOpt := oci.DownloadOption{
 		MediaType: mediaType,
-		Quiet:     u.quiet,
+		Quiet:     u.Quiet,
 	}
-	if err := artifacts.Download(ctx, u.dbDir, downloadOpt); err != nil {
+	if err := artifacts.Download(ctx, u.DBDir, downloadOpt); err != nil {
 		return xerrors.Errorf("failed to download Java DB: %w", err)
 	}
 
@@ -115,11 +120,11 @@ func (u *Updater) downloadDB(ctx context.Context) error {
 
 func Init(cacheDir string, javaDBRepositories []name.Reference, skip, quiet bool, registryOption ftypes.RegistryOptions) {
 	updater = &Updater{
-		repos:          javaDBRepositories,
-		dbDir:          dbDir(cacheDir),
-		skip:           skip,
-		quiet:          quiet,
-		registryOption: registryOption,
+		Repos:          javaDBRepositories,
+		DBDir:          dbDir(cacheDir),
+		Skip:           skip,
+		Quiet:          quiet,
+		RegistryOption: registryOption,
 	}
 }
 
@@ -148,12 +153,28 @@ type DB struct {
 }
 
 func NewClient() (*DB, error) {
+	// If the updater is not initialized (e.g., in client/server mode where
+	// the Java DB is managed by the server), return a nil client so callers
+	// can gracefully skip JAR analysis.
+	if updater == nil {
+		return nil, nil
+	}
+
 	if err := Update(); err != nil {
+		// If the DB doesn't exist and we couldn't download it, return nil client
+		// so callers can gracefully skip JAR analysis.
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, nil
+		}
 		return nil, xerrors.Errorf("Java DB update failed: %s", err)
 	}
 
-	dbc, err := db.New(updater.dbDir)
+	dbc, err := db.New(updater.DBDir)
 	if err != nil {
+		// If the DB file doesn't exist, return nil client
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, nil
+		}
 		return nil, xerrors.Errorf("Java DB open error: %w", err)
 	}
 
