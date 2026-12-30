@@ -1123,4 +1123,59 @@ var (
 		},
 	}
 	pnpmV9MultiVersionDeps = []ftypes.Dependency{}
+
+	// pnpmV9OptionalPeer tests that a production package does not make its optional peer a
+	// production dependency. app-lib is a production dependency that names test-runner as an
+	// optional peer and ui-kit as a required one; the project installs both as dev dependencies,
+	// and pnpm writes test-runner under app-lib's optionalDependencies. test-runner and what it
+	// depends on stay dev; ui-kit, a required peer, and native-addon, an optional dependency that
+	// is not a peer, become production.
+	pnpmV9OptionalPeer = []ftypes.Package{
+		{
+			ID:           "app-lib@1.0.0(test-runner@2.0.0)(ui-kit@4.0.0)",
+			Name:         "app-lib",
+			Version:      "1.0.0",
+			Relationship: ftypes.RelationshipDirect,
+		},
+		{
+			ID:           "native-addon@1.0.0",
+			Name:         "native-addon",
+			Version:      "1.0.0",
+			Relationship: ftypes.RelationshipIndirect,
+		},
+		{
+			ID:           "test-helper@3.0.0",
+			Name:         "test-helper",
+			Version:      "3.0.0",
+			Relationship: ftypes.RelationshipIndirect,
+			Dev:          true,
+		},
+		{
+			ID:           "test-runner@2.0.0",
+			Name:         "test-runner",
+			Version:      "2.0.0",
+			Relationship: ftypes.RelationshipDirect,
+			Dev:          true,
+		},
+		{
+			ID:           "ui-kit@4.0.0",
+			Name:         "ui-kit",
+			Version:      "4.0.0",
+			Relationship: ftypes.RelationshipDirect,
+		},
+	}
+	pnpmV9OptionalPeerDeps = []ftypes.Dependency{
+		{
+			ID: "app-lib@1.0.0(test-runner@2.0.0)(ui-kit@4.0.0)",
+			DependsOn: []string{
+				"native-addon@1.0.0",
+				"test-runner@2.0.0",
+				"ui-kit@4.0.0",
+			},
+		},
+		{
+			ID:        "test-runner@2.0.0",
+			DependsOn: []string{"test-helper@3.0.0"},
+		},
+	}
 )

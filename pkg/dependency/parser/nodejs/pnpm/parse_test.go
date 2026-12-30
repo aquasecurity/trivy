@@ -83,6 +83,12 @@ func TestParse(t *testing.T) {
 			want:     pnpmV9MultiVersion,
 			wantDeps: pnpmV9MultiVersionDeps,
 		},
+		{
+			name:     "v9 with a dev dependency that a production package names as an optional peer",
+			file:     "testdata/pnpm-lock_v9_optional_peer.yaml",
+			want:     pnpmV9OptionalPeer,
+			wantDeps: pnpmV9OptionalPeerDeps,
+		},
 	}
 
 	for _, tt := range tests {

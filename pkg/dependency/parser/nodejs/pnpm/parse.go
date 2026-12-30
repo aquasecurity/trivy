@@ -128,6 +128,11 @@ func (p *Parser) parseV9(lockFile LockFile) ([]ftypes.Package, []ftypes.Dependen
 	lockVer := 9.0
 	resolvedPkgs := make(map[SnapshotKey]ftypes.Package)
 	resolvedDeps := make(map[SnapshotKey]ftypes.Dependency)
+	// prodEdges holds, for each snapshot, the dependencies that inherit its production status.
+	// It leaves out an optional peer that an importer lists as a dev dependency: pnpm writes the
+	// peer under the snapshot's optionalDependencies, but the package only names it as optional,
+	// and the importer has said the project needs it for development only.
+	prodEdges := make(map[SnapshotKey][]string)
 
 	// Step 1: Extract direct dependencies from the "importers" section.
 	// The "importers" section contains the dependencies defined in package.json files.
@@ -198,12 +203,19 @@ func (p *Parser) parseV9(lockFile LockFile) ([]ftypes.Package, []ftypes.Dependen
 
 		// Step 4: Build the dependency graph by recording what this package depends on.
 		var dependsOn []string // List of snapshot keys this package depends on
+		optionalPeers := lockFile.Packages[pkgKey].PeerDependenciesMeta
 		for depName, depVer := range lo.Assign(snapshot.OptionalDependencies, snapshot.Dependencies) {
 			normalizedDepVer := p.trimPeerDeps(depVer, lockVer)
 			// Only include dependencies that are actually installed (exist in "packages" section).
 			if _, ok := lockFile.Packages[PackageKey(packageID(depName, normalizedDepVer))]; ok {
 				// Use the original name/version string (with peer deps) to build the snapshot key correctly.
-				dependsOn = append(dependsOn, packageID(depName, depVer))
+				depID := packageID(depName, depVer)
+				dependsOn = append(dependsOn, depID)
+				_, isDep := snapshot.Dependencies[depName]
+				devPeer := !isDep && optionalPeers[depName].Optional && directDevDeps.Contains(packageID(depName, normalizedDepVer))
+				if !devPeer {
+					prodEdges[snapshotKey] = append(prodEdges[snapshotKey], depID)
+				}
 			}
 		}
 		if len(dependsOn) > 0 {
@@ -223,7 +235,7 @@ func (p *Parser) parseV9(lockFile LockFile) ([]ftypes.Package, []ftypes.Dependen
 	for _, pkg := range resolvedPkgs {
 		if !pkg.Dev { // If this is a production dependency
 			// Recursively mark this package and all its dependencies as production
-			p.markRootPkgs(SnapshotKey(pkg.ID), resolvedPkgs, resolvedDeps, visited)
+			p.markRootPkgs(SnapshotKey(pkg.ID), resolvedPkgs, prodEdges, visited)
 		}
 	}
 
@@ -234,7 +246,8 @@ func (p *Parser) parseV9(lockFile LockFile) ([]ftypes.Package, []ftypes.Dependen
 // This is used to propagate the production status from direct production dependencies
 // to all their transitive dependencies, ensuring that any package required for production
 // is correctly identified, even if it's also listed as a dev dependency elsewhere.
-func (p *Parser) markRootPkgs(id SnapshotKey, pkgs map[SnapshotKey]ftypes.Package, deps map[SnapshotKey]ftypes.Dependency, visited set.Set[SnapshotKey]) {
+// It follows edges, which leaves out an optional peer installed as a dev dependency (see prodEdges in parseV9).
+func (p *Parser) markRootPkgs(id SnapshotKey, pkgs map[SnapshotKey]ftypes.Package, edges map[SnapshotKey][]string, visited set.Set[SnapshotKey]) {
 	// Avoid infinite recursion in case of circular dependencies
 	if visited.Contains(id) {
 		return
@@ -251,8 +264,8 @@ func (p *Parser) markRootPkgs(id SnapshotKey, pkgs map[SnapshotKey]ftypes.Packag
 	visited.Append(id) // Track that we've processed this package
 
 	// Recursively process all dependencies of this package
-	for _, depID := range deps[id].DependsOn {
-		p.markRootPkgs(SnapshotKey(depID), pkgs, deps, visited)
+	for _, depID := range edges[id] {
+		p.markRootPkgs(SnapshotKey(depID), pkgs, edges, visited)
 	}
 }
 
