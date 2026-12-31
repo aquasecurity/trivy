@@ -1333,6 +1333,36 @@ func TestSecretScanner(t *testing.T) {
 	wantFindingOpenAILegacyAPIKey := openAIFinding("openai-legacy-api-key", "OpenAI Legacy User API Key", "HIGH", 51)
 	wantFindingOpenAIServiceAPIKey := openAIFinding("openai-service-api-key", "OpenAI Service API Key", "HIGH", 68)
 	wantFindingOpenAIRealtimeClientSecret := openAIFinding("openai-realtime-client-secret", "OpenAI Realtime Client Secret", "MEDIUM", 35)
+	tailscaleFinding := func(ruleID, title string, length int) types.SecretFinding {
+		masked := strings.Repeat("*", length)
+		return types.SecretFinding{
+			RuleID:    ruleID,
+			Category:  secret.CategoryTailscale,
+			Title:     title,
+			Severity:  "CRITICAL",
+			StartLine: 1,
+			EndLine:   1,
+			Match:     masked,
+			Code: types.Code{
+				Lines: []types.Line{
+					{
+						Number:      1,
+						Content:     masked,
+						Highlighted: masked,
+						IsCause:     true,
+						FirstCause:  true,
+						LastCause:   true,
+					},
+				},
+			},
+			Offset: 0,
+		}
+	}
+	wantFindingTailscaleAPIKey := tailscaleFinding("tailscale-api-key", "Tailscale API Access Token", 41)
+	wantFindingTailscaleAuthKey := tailscaleFinding("tailscale-auth-key", "Tailscale Auth Key", 59)
+	wantFindingTailscaleOAuthClientKey := tailscaleFinding("tailscale-oauth-client-key", "Tailscale OAuth Client Key", 44)
+	wantFindingTailscaleSCIMKey := tailscaleFinding("tailscale-scim-key", "Tailscale SCIM Key", 42)
+	wantFindingTailscaleWebhookKey := tailscaleFinding("tailscale-webhook-key", "Tailscale Webhook Key", 45)
 
 	wantFindingMavenSettingsPassword := types.SecretFinding{
 		RuleID:    "maven-settings-password",
@@ -2310,6 +2340,60 @@ func TestSecretScanner(t *testing.T) {
 			name:          "invalid OpenAI tokens",
 			configPath:    filepath.Join("testdata", "skip-test.yaml"),
 			inputFilePath: filepath.Join("testdata", "openai-invalid.txt"),
+			want:          types.Secret{},
+		},
+		{
+			name:          "find Tailscale API access token",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "tailscale-api-key.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "tailscale-api-key.txt"),
+				Findings: []types.SecretFinding{wantFindingTailscaleAPIKey},
+			},
+		},
+		{
+			name:          "find Tailscale auth key",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "tailscale-auth-key.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "tailscale-auth-key.txt"),
+				Findings: []types.SecretFinding{wantFindingTailscaleAuthKey},
+			},
+		},
+		{
+			name:          "find Tailscale OAuth client key",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "tailscale-oauth-client-key.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "tailscale-oauth-client-key.txt"),
+				Findings: []types.SecretFinding{wantFindingTailscaleOAuthClientKey},
+			},
+		},
+		{
+			name:          "find Tailscale SCIM key",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "tailscale-scim-key.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "tailscale-scim-key.txt"),
+				Findings: []types.SecretFinding{wantFindingTailscaleSCIMKey},
+			},
+		},
+		{
+			name:          "find Tailscale webhook key",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "tailscale-webhook-key.txt"),
+			want: types.Secret{
+				FilePath: filepath.Join("testdata", "tailscale-webhook-key.txt"),
+				Findings: []types.SecretFinding{wantFindingTailscaleWebhookKey},
+			},
+		},
+		{
+			// Bare prefixes, a missing or misplaced CNTRL marker, the wrong case,
+			// a legacy untyped tskey, and segments outside the length bounds must
+			// all be ignored. The prefixes are case-sensitive.
+			name:          "invalid Tailscale tokens",
+			configPath:    filepath.Join("testdata", "skip-test.yaml"),
+			inputFilePath: filepath.Join("testdata", "tailscale-invalid.txt"),
 			want:          types.Secret{},
 		},
 		{
