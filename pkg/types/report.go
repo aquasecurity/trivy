@@ -21,7 +21,8 @@ type Report struct {
 	SchemaVersion int       `json:",omitempty"`
 	Trivy         TrivyInfo `json:",omitzero"`
 	ReportID      string    `json:",omitempty"` // Unique identifier for this scan report
-	CreatedAt     time.Time `json:",omitzero"`
+	StartedAt     time.Time `json:",omitzero"`  // When the scan started
+	CreatedAt     time.Time `json:",omitzero"`  // When the scan finished and the report was created
 
 	// ArtifactID uniquely identifies the scanned artifact.
 	// For container images: hash(ImageID + Registry + Repository) - ensures same image in different repos have different IDs

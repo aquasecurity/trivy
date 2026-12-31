@@ -74,6 +74,35 @@ type location struct {
 	endLine   int
 }
 
+// addSarifInvocation records when the scan ran as the SARIF invocation
+// startTimeUtc and endTimeUtc, so consumers can tell how current a report
+// is. The invocation is only added when the report carries a timestamp:
+// reports built without one (for example in tests or by library callers)
+// keep their previous output.
+func addSarifInvocation(run *sarif.Run, report types.Report) {
+	start := report.StartedAt
+	if start.IsZero() {
+		start = report.CreatedAt
+	}
+	end := report.CreatedAt
+	if end.IsZero() {
+		end = start
+	}
+	if start.IsZero() && end.IsZero() {
+		return
+	}
+
+	invocation := run.AddInvocation(true)
+	if !start.IsZero() {
+		startUTC := start.UTC()
+		invocation.StartTimeUTC = &startUTC
+	}
+	if !end.IsZero() {
+		endUTC := end.UTC()
+		invocation.EndTimeUTC = &endUTC
+	}
+}
+
 func (sw *SarifWriter) addSarifRule(data *sarifData) {
 	r := sw.run.AddRule(data.vulnerabilityId).
 		WithName(toSarifRuleName(data.resourceClass)).
@@ -133,6 +162,7 @@ func (sw *SarifWriter) Write(_ context.Context, report types.Report) error {
 	sw.run = sarif.NewRunWithInformationURI("Trivy", "https://github.com/aquasecurity/trivy")
 	sw.run.Tool.Driver.WithVersion(sw.Version)
 	sw.run.Tool.Driver.WithFullName("Trivy Vulnerability Scanner")
+	addSarifInvocation(sw.run, report)
 	sw.locationCache = make(map[string][]location)
 	if report.ArtifactType == ftypes.TypeContainerImage {
 		sw.run.Properties = sarif.Properties{
