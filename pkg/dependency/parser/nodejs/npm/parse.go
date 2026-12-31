@@ -332,10 +332,11 @@ func (p *Parser) parseV1(dependencies map[string]Dependency, versions map[string
 			}
 		}
 
+		name, version := resolveAlias(pkgName, dep.Version)
 		pkg := ftypes.Package{
-			ID:                 packageID(pkgName, dep.Version),
-			Name:               pkgName,
-			Version:            dep.Version,
+			ID:                 packageID(name, version),
+			Name:               name,
+			Version:            version,
 			Dev:                dep.Dev,
 			Relationship:       ftypes.RelationshipUnknown, // lockfile v1 schema doesn't have information about direct dependencies
 			ExternalReferences: refs,
@@ -347,14 +348,14 @@ func (p *Parser) parseV1(dependencies map[string]Dependency, versions map[string
 		for pName, requiredVer := range dep.Requires {
 			// Try to resolve the version with nested dependencies first
 			if resolvedDep, ok := dep.Dependencies[pName]; ok {
-				pkgID := packageID(pName, resolvedDep.Version)
+				pkgID := packageID(resolveAlias(pName, resolvedDep.Version))
 				dependsOn = append(dependsOn, pkgID)
 				continue
 			}
 
 			// Try to resolve the version with the higher level dependencies
 			if ver, ok := versions[pName]; ok {
-				dependsOn = append(dependsOn, packageID(pName, ver))
+				dependsOn = append(dependsOn, packageID(resolveAlias(pName, ver)))
 				continue
 			}
 
@@ -379,6 +380,22 @@ func (p *Parser) parseV1(dependencies map[string]Dependency, versions map[string
 	}
 
 	return pkgs, deps
+}
+
+// resolveAlias returns the real package name and version for aliased packages in lockfile v1,
+// where the alias is the key and the real package is in the version field.
+// e.g. "string-width-cjs", "npm:string-width@4.2.3" -> "string-width", "4.2.3"
+func resolveAlias(name, version string) (string, string) {
+	target, ok := strings.CutPrefix(version, "npm:")
+	if !ok {
+		return name, version
+	}
+	// The name can be scoped, so split at the last "@".
+	idx := strings.LastIndex(target, "@")
+	if idx <= 0 {
+		return name, version
+	}
+	return target[:idx], target[idx+1:]
 }
 
 func (p *Parser) pkgNameFromPath(pkgPath string) string {

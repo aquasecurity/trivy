@@ -749,6 +749,427 @@ var (
 		},
 	}
 
+	npmV1WithAliasesPkgs = []ftypes.Package{
+		{
+			ID:           "@babel/helper-string-parser@7.22.5",
+			Name:         "@babel/helper-string-parser",
+			Version:      "7.22.5",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.22.5.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 58,
+					EndLine:   62,
+				},
+			},
+		},
+		{
+			ID:           "@isaacs/cliui@8.0.2",
+			Name:         "@isaacs/cliui",
+			Version:      "8.0.2",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/@isaacs/cliui/-/cliui-8.0.2.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 7,
+					EndLine:   19,
+				},
+			},
+		},
+		{
+			ID:           "ansi-regex@5.0.1",
+			Name:         "ansi-regex",
+			Version:      "5.0.1",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 83,
+					EndLine:   87,
+				},
+				{
+					StartLine: 119,
+					EndLine:   123,
+				},
+				{
+					StartLine: 146,
+					EndLine:   150,
+				},
+			},
+		},
+		{
+			ID:           "ansi-regex@6.6.0",
+			Name:         "ansi-regex",
+			Version:      "6.6.0",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/ansi-regex/-/ansi-regex-6.6.0.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 20,
+					EndLine:   24,
+				},
+			},
+		},
+		{
+			ID:           "ansi-styles@4.3.0",
+			Name:         "ansi-styles",
+			Version:      "4.3.0",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 151,
+					EndLine:   158,
+				},
+			},
+		},
+		{
+			ID:           "ansi-styles@6.2.3",
+			Name:         "ansi-styles",
+			Version:      "6.2.3",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/ansi-styles/-/ansi-styles-6.2.3.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 25,
+					EndLine:   29,
+				},
+			},
+		},
+		{
+			ID:           "color-convert@2.0.1",
+			Name:         "color-convert",
+			Version:      "2.0.1",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 30,
+					EndLine:   37,
+				},
+			},
+		},
+		{
+			ID:           "color-name@1.1.4",
+			Name:         "color-name",
+			Version:      "1.1.4",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 38,
+					EndLine:   42,
+				},
+			},
+		},
+		{
+			ID:           "eastasianwidth@0.2.0",
+			Name:         "eastasianwidth",
+			Version:      "0.2.0",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/eastasianwidth/-/eastasianwidth-0.2.0.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 43,
+					EndLine:   47,
+				},
+			},
+		},
+		{
+			ID:           "emoji-regex@8.0.0",
+			Name:         "emoji-regex",
+			Version:      "8.0.0",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 88,
+					EndLine:   92,
+				},
+				{
+					StartLine: 159,
+					EndLine:   163,
+				},
+			},
+		},
+		{
+			ID:           "emoji-regex@9.2.2",
+			Name:         "emoji-regex",
+			Version:      "9.2.2",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/emoji-regex/-/emoji-regex-9.2.2.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 48,
+					EndLine:   52,
+				},
+			},
+		},
+		{
+			ID:           "is-fullwidth-code-point@3.0.0",
+			Name:         "is-fullwidth-code-point",
+			Version:      "3.0.0",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 53,
+					EndLine:   57,
+				},
+			},
+		},
+		{
+			ID:           "string-width@4.2.3",
+			Name:         "string-width",
+			Version:      "4.2.3",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 73,
+					EndLine:   102,
+				},
+				{
+					StartLine: 164,
+					EndLine:   173,
+				},
+			},
+		},
+		{
+			ID:           "string-width@5.1.2",
+			Name:         "string-width",
+			Version:      "5.1.2",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/string-width/-/string-width-5.1.2.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 63,
+					EndLine:   72,
+				},
+			},
+		},
+		{
+			ID:           "strip-ansi@6.0.1",
+			Name:         "strip-ansi",
+			Version:      "6.0.1",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 93,
+					EndLine:   100,
+				},
+				{
+					StartLine: 111,
+					EndLine:   125,
+				},
+				{
+					StartLine: 174,
+					EndLine:   181,
+				},
+			},
+		},
+		{
+			ID:           "strip-ansi@7.2.0",
+			Name:         "strip-ansi",
+			Version:      "7.2.0",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/strip-ansi/-/strip-ansi-7.2.0.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 103,
+					EndLine:   110,
+				},
+			},
+		},
+		{
+			ID:           "wrap-ansi@7.0.0",
+			Name:         "wrap-ansi",
+			Version:      "7.0.0",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 136,
+					EndLine:   183,
+				},
+			},
+		},
+		{
+			ID:           "wrap-ansi@8.1.0",
+			Name:         "wrap-ansi",
+			Version:      "8.1.0",
+			Relationship: ftypes.RelationshipUnknown,
+			ExternalReferences: []ftypes.ExternalRef{
+				{
+					Type: ftypes.RefOther,
+					URL:  "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-8.1.0.tgz",
+				},
+			},
+			Locations: []ftypes.Location{
+				{
+					StartLine: 126,
+					EndLine:   135,
+				},
+			},
+		},
+	}
+
+	npmV1WithAliasesDeps = []ftypes.Dependency{
+		{
+			ID: "@isaacs/cliui@8.0.2",
+			DependsOn: []string{
+				"string-width@4.2.3",
+				"string-width@5.1.2",
+				"strip-ansi@6.0.1",
+				"strip-ansi@7.2.0",
+				"wrap-ansi@7.0.0",
+				"wrap-ansi@8.1.0",
+			},
+		},
+		{
+			ID: "ansi-styles@4.3.0",
+			DependsOn: []string{
+				"color-convert@2.0.1",
+			},
+		},
+		{
+			ID: "color-convert@2.0.1",
+			DependsOn: []string{
+				"color-name@1.1.4",
+			},
+		},
+		{
+			ID: "string-width@4.2.3",
+			DependsOn: []string{
+				"emoji-regex@8.0.0",
+				"is-fullwidth-code-point@3.0.0",
+				"strip-ansi@6.0.1",
+			},
+		},
+		{
+			ID: "string-width@5.1.2",
+			DependsOn: []string{
+				"eastasianwidth@0.2.0",
+				"emoji-regex@9.2.2",
+				"strip-ansi@7.2.0",
+			},
+		},
+		{
+			ID: "strip-ansi@6.0.1",
+			DependsOn: []string{
+				"ansi-regex@5.0.1",
+			},
+		},
+		{
+			ID: "strip-ansi@7.2.0",
+			DependsOn: []string{
+				"ansi-regex@6.6.0",
+			},
+		},
+		{
+			ID: "wrap-ansi@7.0.0",
+			DependsOn: []string{
+				"ansi-styles@4.3.0",
+				"string-width@4.2.3",
+				"strip-ansi@6.0.1",
+			},
+		},
+		{
+			ID: "wrap-ansi@8.1.0",
+			DependsOn: []string{
+				"ansi-styles@6.2.3",
+				"string-width@5.1.2",
+				"strip-ansi@7.2.0",
+			},
+		},
+	}
+
 	// ... and
 	// npm i --lockfile-version 2
 	// same as npmV1Pkgs but change `Indirect` field to false for `body-parser@1.18.3`, `finalhandler@1.1.1`, `@babel/helper-string-parser@7.19.4`, `promise@8.3.0` and `ms@1.0.0`  packages.

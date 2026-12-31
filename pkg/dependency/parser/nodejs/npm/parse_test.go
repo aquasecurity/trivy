@@ -30,6 +30,12 @@ func TestParse(t *testing.T) {
 			wantDeps: npmV1WithBundledDepsDeps,
 		},
 		{
+			name:     "lock version v1 with aliases",
+			file:     "testdata/package-lock_v1_with_aliases.json",
+			want:     npmV1WithAliasesPkgs,
+			wantDeps: npmV1WithAliasesDeps,
+		},
+		{
 			name:     "lock version v2",
 			file:     "testdata/package-lock_v2.json",
 			want:     npmV2Pkgs,
