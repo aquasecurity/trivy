@@ -125,6 +125,13 @@ func Test_mirror_matches(t *testing.T) {
 			want:     false,
 		},
 		{
+			name:     "external:http does not match uppercase localhost",
+			patterns: []string{"external:http:*"},
+			repoID:   "my-local",
+			repoURL:  mustParseURL(t, "http://LOCALHOST/repo"),
+			want:     false,
+		},
+		{
 			name:     "empty patterns do not match",
 			patterns: nil,
 			repoID:   "central",

@@ -3,6 +3,7 @@ package pkgjl
 import (
 	"os"
 	"testing"
+	"testing/fstest"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -10,6 +11,39 @@ import (
 	"github.com/aquasecurity/trivy/pkg/fanal/analyzer"
 	"github.com/aquasecurity/trivy/pkg/fanal/types"
 )
+
+func TestJuliaAnalyzerMixedCaseDependencyUUIDs(t *testing.T) {
+	files := fstest.MapFS{
+		"Project.toml": {Data: []byte(`[deps]
+Direct = "aBCDEFAB-1234-1234-1234-ABCDEFABCDEF"
+`)},
+		"Manifest.toml": {Data: []byte(`julia_version = "1.9.0"
+manifest_format = "2.0"
+
+[[deps.Direct]]
+uuid = "abcdefab-1234-1234-1234-abcdefabcdef"
+version = "1.0.0"
+[deps.Direct.deps]
+Transitive = "FEDCBAFE-1234-1234-1234-FEDCBAFEDCBA"
+
+[[deps.Transitive]]
+uuid = "Fedcbafe-1234-1234-1234-fedcbafedcba"
+version = "2.0.0"
+`)},
+	}
+	a, err := newJuliaAnalyzer(analyzer.AnalyzerOptions{})
+	require.NoError(t, err)
+	result, err := a.PostAnalyze(t.Context(), analyzer.PostAnalysisInput{FS: files})
+	require.NoError(t, err)
+	require.Len(t, result.Applications, 1)
+	packages := result.Applications[0].Packages
+	require.Len(t, packages, 2)
+	assert.Equal(t, "abcdefab-1234-1234-1234-abcdefabcdef", packages[0].ID)
+	assert.Equal(t, types.RelationshipDirect, packages[0].Relationship)
+	assert.Equal(t, []string{"fedcbafe-1234-1234-1234-fedcbafedcba"}, packages[0].DependsOn)
+	assert.Equal(t, "fedcbafe-1234-1234-1234-fedcbafedcba", packages[1].ID)
+	assert.Equal(t, types.RelationshipIndirect, packages[1].Relationship)
+}
 
 func Test_juliaAnalyzer_Analyze(t *testing.T) {
 	tests := []struct {
