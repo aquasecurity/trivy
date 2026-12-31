@@ -284,6 +284,16 @@ func TestScanner_IsSupportedVersion(t *testing.T) {
 			want:    true,
 			wantLog: "This OS version is not on the EOL list\tfamily=\"ubuntu\" version=\"99.04\"",
 		},
+		{
+			name: "ubuntu partial ESM suffix is not trimmed",
+			now:  time.Date(2022, 4, 30, 23, 59, 59, 0, time.UTC),
+			args: args{
+				osFamily: "ubuntu",
+				osVer:    "20.04-SM",
+			},
+			want:    true,
+			wantLog: "This OS version is not on the EOL list\tfamily=\"ubuntu\" version=\"20.04-SM\"",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
