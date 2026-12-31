@@ -1,0 +1,9 @@
+# This is a Gradle generated file for dependency locking.
+# Manual edits can break the build and are not advised.
+# This file is expected to be part of source control.
+androidx.core:core:1.13.1=freeDebugCompileClasspath,freeDebugRuntimeClasspath,freeReleaseCompileClasspath,freeReleaseRuntimeClasspath
+junit:junit:4.13.2=freeDebugAndroidTestCompileClasspath,freeDebugAndroidTestLintChecksClasspath,freeDebugAndroidTestRuntimeClasspath,freeDebugUnitTestCompileClasspath,freeDebugUnitTestLintChecksClasspath,freeDebugUnitTestRuntimeClasspath,freeReleaseUnitTestCompileClasspath,freeReleaseUnitTestLintChecksClasspath,freeReleaseUnitTestRuntimeClasspath
+androidx.test.espresso:espresso-core:3.6.1=freeDebugAndroidTestAnnotationProcessorClasspath,freeDebugAndroidTestCompileClasspath,freeDebugAndroidTestLintChecksClasspath,freeDebugAndroidTestRuntimeClasspath
+org.apache.commons:commons-text:1.9=freeQaUnitTestCompileClasspath,freeQaUnitTestRuntimeClasspath,paidQaUnitTestCompileClasspath,paidQaUnitTestRuntimeClasspath
+org.mockito:mockito-core:5.11.0=freeDebugUnitTestRuntimeClasspath,freeReleaseRuntimeClasspath
+empty=
