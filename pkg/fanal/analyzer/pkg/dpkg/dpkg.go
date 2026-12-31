@@ -92,6 +92,7 @@ var (
 
 		// Networking & VPN
 		"info@tailscale.com", // Tailscale
+		"@fastnetmon.com",    // FastNetMon Advanced
 
 		// Robotics
 		"@openrobotics.org",  // ROS (Robot Operating System)
