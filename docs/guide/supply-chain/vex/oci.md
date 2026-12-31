@@ -135,6 +135,8 @@ $ trivy image --vex oci --show-suppressed <IMAGE>
 
 The `<IMAGE>` specified in these commands must be the same as the one to which you attached the VEX attestation.
 
+The attestation is fetched with the same registry options as the image, so `--username`/`--password` (or `TRIVY_USERNAME`/`TRIVY_PASSWORD`), `--registry-token`, `--insecure` and the CA certificates also apply to it.
+
 !!! warning "Signatures are not verified"
     Trivy does not verify the signature of the discovered VEX attestation.
     Anyone able to push to the image's repository can attach a VEX attestation that suppresses findings, so use `--vex oci` only with registries you trust.

@@ -14,6 +14,7 @@ import (
 	"golang.org/x/xerrors"
 
 	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
+	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/vex"
 	xslices "github.com/aquasecurity/trivy/pkg/x/slices"
@@ -33,6 +34,7 @@ type FilterOptions struct {
 	IgnoreLicenses     []string
 	CacheDir           string
 	VEXSources         []vex.Source
+	RegistryOptions    ftypes.RegistryOptions
 }
 
 // Filter filters out the report
@@ -50,8 +52,9 @@ func Filter(ctx context.Context, report types.Report, opts FilterOptions) error 
 
 	// Filter out vulnerabilities based on the given VEX document.
 	if err = vex.Filter(ctx, &report, vex.Options{
-		CacheDir: opts.CacheDir,
-		Sources:  opts.VEXSources,
+		CacheDir:        opts.CacheDir,
+		Sources:         opts.VEXSources,
+		RegistryOptions: opts.RegistryOptions,
 	}); err != nil {
 		return xerrors.Errorf("VEX error: %w", err)
 	}

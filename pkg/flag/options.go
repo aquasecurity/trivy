@@ -566,6 +566,7 @@ func (o *Options) FilterOpts() result.FilterOptions {
 		IgnoreLicenses:     o.IgnoredLicenses,
 		CacheDir:           o.CacheDir,
 		VEXSources:         o.VEXSources,
+		RegistryOptions:    o.RegistryOpts(),
 	}
 }
 

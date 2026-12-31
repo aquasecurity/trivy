@@ -21,8 +21,10 @@ type OpenVEX struct {
 
 // NewOCI discovers and loads the OpenVEX document attached to the scanned OCI
 // image. It returns nil when the report is not an OCI image or no VEX
-// attestation is found.
-func NewOCI(ctx context.Context, report *types.Report) (*OpenVEX, error) {
+// attestation is found. The registry options are the ones the image was
+// scanned with, so credentials, --insecure and TLS settings also apply to the
+// attestation fetch.
+func NewOCI(ctx context.Context, report *types.Report, registryOptions ftypes.RegistryOptions) (*OpenVEX, error) {
 	if report.ArtifactType != ftypes.TypeContainerImage || len(report.Metadata.RepoDigests) == 0 {
 		return nil, xerrors.New("'--vex oci' can be used only when scanning OCI artifacts stored in registries")
 	}
@@ -33,10 +35,7 @@ func NewOCI(ctx context.Context, report *types.Report) (*OpenVEX, error) {
 		return nil, xerrors.Errorf("failed to create a package URL: %w", err)
 	}
 
-	// TODO(#8916): thread the caller's RegistryOptions through so registry
-	// credentials, --insecure and TLS settings reach the attestation fetch
-	// instead of using an empty config.
-	doc, err := oci.Discover(ctx, p, ftypes.RegistryOptions{})
+	doc, err := oci.Discover(ctx, p, registryOptions)
 	if err != nil {
 		return nil, xerrors.Errorf("failed to retrieve VEX attestation: %w", err)
 	}
