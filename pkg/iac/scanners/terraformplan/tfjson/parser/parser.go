@@ -125,11 +125,14 @@ func normalizeToSlice(v any) []any {
 
 func appendBlockOrAttribute(block *PlanBlock, name string, value any) {
 	if s, ok := value.([]any); ok && len(s) > 0 {
-		if m, ok := s[0].(map[string]any); ok {
-			block.Blocks = append(block.Blocks, &PlanBlock{
-				BlockType:  name,
-				Attributes: m,
-			})
+		if _, ok := s[0].(map[string]any); ok {
+			for _, el := range s {
+				if m, ok := el.(map[string]any); ok {
+					nested := decodeBlock(nil, m)
+					nested.BlockType = name
+					block.Blocks = append(block.Blocks, nested)
+				}
+			}
 			return
 		}
 	}
