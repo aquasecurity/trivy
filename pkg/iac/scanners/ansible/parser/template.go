@@ -28,8 +28,18 @@ func init() {
 	gonjaConfig = gonja.DefaultConfig.Inherit()
 	gonjaConfig.StrictUndefined = true
 
-	gonjaEnv = gonja.DefaultEnvironment
-	gonjaEnv.Filters.Register("dirname", dirnameFilter)
+	filters := exec.NewFilterSet(map[string]exec.FilterFunction{
+		"dirname": dirnameFilter,
+	})
+
+	defaultEnv := gonja.DefaultEnvironment
+	gonjaEnv = &exec.Environment{
+		Context:           defaultEnv.Context,
+		Filters:           filters.Update(defaultEnv.Filters),
+		Tests:             defaultEnv.Tests,
+		ControlStructures: defaultEnv.ControlStructures,
+		Methods:           defaultEnv.Methods,
+	}
 }
 
 // TODO: add support for a subset of popular Ansible lookup plugins.
