@@ -23,6 +23,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/misconf"
 	xio "github.com/aquasecurity/trivy/pkg/x/io"
 
+	_ "github.com/aquasecurity/trivy/pkg/fanal/analyzer/config/dockerfile"
 	_ "github.com/aquasecurity/trivy/pkg/fanal/analyzer/os/alpine"
 	_ "github.com/aquasecurity/trivy/pkg/fanal/analyzer/pkg/apk"
 )
@@ -117,16 +118,16 @@ func TestArtifact_Inspect(t *testing.T) {
 			rootDir: "testdata/alpine",
 			wantBlobs: []cachetest.WantBlob{
 				{
-					ID:       "sha256:4e3660e57de14f05f4a8a36396b0a3f77952238b115d40a2d291f7c4b2783b73",
+					ID:       "sha256:d7960ad808d0573c08ea425ddf439a7e47bb1890028c818429effea34b8e0e11",
 					BlobInfo: expectedBlobInfo,
 				},
 			},
 			want: artifact.Reference{
 				Name: "rawdata.img",
 				Type: types.TypeVM,
-				ID:   "sha256:4e3660e57de14f05f4a8a36396b0a3f77952238b115d40a2d291f7c4b2783b73",
+				ID:   "sha256:d7960ad808d0573c08ea425ddf439a7e47bb1890028c818429effea34b8e0e11",
 				BlobIDs: []string{
-					"sha256:4e3660e57de14f05f4a8a36396b0a3f77952238b115d40a2d291f7c4b2783b73",
+					"sha256:d7960ad808d0573c08ea425ddf439a7e47bb1890028c818429effea34b8e0e11",
 				},
 			},
 		},
@@ -136,16 +137,66 @@ func TestArtifact_Inspect(t *testing.T) {
 			rootDir: "testdata/alpine",
 			wantBlobs: []cachetest.WantBlob{
 				{
-					ID:       "sha256:60d51bcb3f9ac0186673b899640c3ae92cf94d36fdcbff2a7c5ccb9c7a708260",
+					ID:       "sha256:8f704092f9faf1d8c756c9fc85fb44251cd8a0688cac0f8bfea16b3f59298083",
 					BlobInfo: expectedBlobInfo,
 				},
 			},
 			want: artifact.Reference{
 				Name: "ebs-012345",
 				Type: types.TypeVM,
-				ID:   "sha256:60d51bcb3f9ac0186673b899640c3ae92cf94d36fdcbff2a7c5ccb9c7a708260",
+				ID:   "sha256:8f704092f9faf1d8c756c9fc85fb44251cd8a0688cac0f8bfea16b3f59298083",
 				BlobIDs: []string{
-					"sha256:60d51bcb3f9ac0186673b899640c3ae92cf94d36fdcbff2a7c5ccb9c7a708260",
+					"sha256:8f704092f9faf1d8c756c9fc85fb44251cd8a0688cac0f8bfea16b3f59298083",
+				},
+			},
+		},
+		{
+			name:    "misconfiguration",
+			target:  "testdata/mock.img",
+			rootDir: "testdata/misconfig/src",
+			artifactOpt: artifact.Option{
+				MisconfScannerOption: misconf.ScannerOption{
+					Namespaces:               []string{"user"},
+					PolicyPaths:              []string{"testdata/misconfig/rego"},
+					DisableEmbeddedPolicies:  true,
+					DisableEmbeddedLibraries: true,
+				},
+			},
+			wantBlobs: []cachetest.WantBlob{
+				{
+					ID: "sha256:6a10c37f23e22d686bf757c27dc1a784166e34619a96231f57a75479b7fa2b99",
+					BlobInfo: types.BlobInfo{
+						SchemaVersion: types.BlobJSONSchemaVersion,
+						Misconfigurations: []types.Misconfiguration{
+							{
+								FileType: "dockerfile",
+								FilePath: "Dockerfile",
+								Failures: types.MisconfResults{
+									{
+										Namespace: "user.test001",
+										Query:     "data.user.test001.deny",
+										Message:   "Always fails",
+										PolicyMetadata: types.PolicyMetadata{
+											ID:       "TEST001",
+											Type:     "Dockerfile Security Check",
+											Severity: "LOW",
+										},
+										CauseMetadata: types.CauseMetadata{
+											Provider: "Dockerfile",
+											Service:  "general",
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			want: artifact.Reference{
+				Type: types.TypeVM,
+				ID:   "sha256:6a10c37f23e22d686bf757c27dc1a784166e34619a96231f57a75479b7fa2b99",
+				BlobIDs: []string{
+					"sha256:6a10c37f23e22d686bf757c27dc1a784166e34619a96231f57a75479b7fa2b99",
 				},
 			},
 		},
