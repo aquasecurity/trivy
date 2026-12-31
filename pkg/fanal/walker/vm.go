@@ -24,13 +24,15 @@ import (
 )
 
 var requiredDiskName = []string{
-	"Linux",    // AmazonLinux image name
-	"p.lxroot", // SLES image name
-	"primary",  // Common image name
-	"0",        // Common image name
-	"1",        // Common image name
-	"2",        // Common image name
-	"3",        // Common image name
+	"Linux",           // AmazonLinux image name
+	"p.lxroot",        // SLES image name
+	"primary",         // Common image name
+	"cloudimg-rootfs", // Ubuntu 26.04 and later cloud images
+	"root",            // AlmaLinux and Rocky GenericCloud images
+	"0",               // Common image name
+	"1",               // Common image name
+	"2",               // Common image name
+	"3",               // Common image name
 }
 
 var checkFsFuncs = []diskFs.CheckFsFunc{
@@ -78,6 +80,9 @@ func (w *VM) Walk(vreader *io.SectionReader, root string, opt Option, fn WalkFun
 
 		// skip boot partition
 		if shouldSkip(partition) {
+			// Name it here: a skipped root partition otherwise leaves an empty
+			// result with nothing to say a partition was dropped.
+			w.logger.Debug("Skipping partition", log.String("name", partition.Name()))
 			continue
 		}
 
