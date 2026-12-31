@@ -1,0 +1,11 @@
+[project]
+name = "sample"
+dependencies = [
+    "urllib3~=2.2.2",
+    "idna!=3.5",
+    "six; python_version >= '3.8'",
+    "requests@ https://example.com/requests-2.32.0-py3-none-any.whl",
+    "flask[async]==3.0.0",
+    "numpy >= 1.26",
+    "django",
+]

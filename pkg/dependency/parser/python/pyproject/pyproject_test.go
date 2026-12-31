@@ -23,6 +23,11 @@ func TestPyProject_MainDeps(t *testing.T) {
 			file: "testdata/happy_with_optional_only.toml",
 			want: set.New[string]("pytest", "ruff"),
 		},
+		{
+			name: "operators touching the name",
+			file: "testdata/pep508_operators.toml",
+			want: set.New[string]("urllib3", "idna", "six", "requests", "flask", "numpy", "django"),
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
