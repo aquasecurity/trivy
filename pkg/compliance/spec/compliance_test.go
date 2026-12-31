@@ -1,6 +1,7 @@
 package spec_test
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -287,5 +288,67 @@ func TestComplianceSpec_LoadFromDiskBundle(t *testing.T) {
 	t.Run("load spec yaml unmarshal failure", func(t *testing.T) {
 		_, err := spec.GetComplianceSpec("invalid", filepath.Join("testdata", "testcache"))
 		require.ErrorContains(t, err, "spec yaml decode error")
+	})
+}
+
+func TestComplianceSpec_Reload(t *testing.T) {
+	t.Run("built-in spec reloads updated bundle from disk", func(t *testing.T) {
+		cacheDir := t.TempDir()
+		policyDir := filepath.Join(cacheDir, "policy")
+		specDir := filepath.Join(policyDir, "content", "specs", "compliance")
+		require.NoError(t, os.MkdirAll(specDir, 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(policyDir, "metadata.json"), []byte(`{}`), 0o600))
+
+		specFile := filepath.Join(specDir, "test-spec.yaml")
+		initialYAML := `spec:
+  id: test-spec
+  title: Initial Spec
+  version: "1.0"
+`
+		require.NoError(t, os.WriteFile(specFile, []byte(initialYAML), 0o600))
+
+		cs, err := spec.GetComplianceSpec("test-spec", cacheDir)
+		require.NoError(t, err)
+		assert.Equal(t, "Initial Spec", cs.Spec.Title)
+
+		updatedYAML := `spec:
+  id: test-spec
+  title: Updated Spec
+  version: "2.0"
+`
+		require.NoError(t, os.WriteFile(specFile, []byte(updatedYAML), 0o600))
+
+		require.NoError(t, cs.Reload(cacheDir))
+		assert.Equal(t, "Updated Spec", cs.Spec.Title)
+		assert.Equal(t, "2.0", cs.Spec.Version)
+	})
+
+	t.Run("custom @ spec is not reloaded", func(t *testing.T) {
+		cacheDir := t.TempDir()
+		customFile := filepath.Join(t.TempDir(), "custom.yaml")
+		initialYAML := `spec:
+  id: custom-spec
+  title: Custom Spec
+`
+		require.NoError(t, os.WriteFile(customFile, []byte(initialYAML), 0o600))
+
+		cs, err := spec.GetComplianceSpec("@"+customFile, cacheDir)
+		require.NoError(t, err)
+		assert.Equal(t, "Custom Spec", cs.Spec.Title)
+
+		modifiedYAML := `spec:
+  id: custom-spec
+  title: Modified Spec
+`
+		require.NoError(t, os.WriteFile(customFile, []byte(modifiedYAML), 0o600))
+
+		require.NoError(t, cs.Reload(cacheDir))
+		assert.Equal(t, "Custom Spec", cs.Spec.Title)
+	})
+
+	t.Run("empty spec is a no-op", func(t *testing.T) {
+		var cs spec.ComplianceSpec
+		require.NoError(t, cs.Reload(t.TempDir()))
+		assert.Equal(t, spec.ComplianceSpec{}, cs)
 	})
 }
