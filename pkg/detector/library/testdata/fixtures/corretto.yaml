@@ -1,0 +1,38 @@
+- bucket: data-source
+  pairs:
+    - key: "amazon linux 2023"
+      value:
+        ID: "amazon"
+        Name: "Amazon Linux Security Center"
+        URL: "https://alas.aws.amazon.com/"
+    - key: "amazon linux 2"
+      value:
+        ID: "amazon"
+        Name: "Amazon Linux Security Center"
+        URL: "https://alas.aws.amazon.com/"
+- bucket: "amazon linux 2023"
+  pairs:
+    - bucket: java-1.8.0-amazon-corretto
+      pairs:
+        - key: CVE-2025-21587
+          value:
+            FixedVersion: "1:1.8.0_452.b09-2.amzn2023"
+    - bucket: java-17-amazon-corretto
+      pairs:
+        - key: CVE-2026-114938
+          value:
+            FixedVersion: "1:17.0.21.1.2-1.amzn2023.1"
+        - key: CVE-2026-91415
+          value:
+            FixedVersion: "1:17.0.21.0.10-1.amzn2023.1"
+- bucket: vulnerability
+  pairs:
+    - key: CVE-2025-21587
+      value:
+        Description: "Vulnerability in Oracle Java SE (component: JSSE)."
+    - key: CVE-2026-114938
+      value:
+        Description: "Vulnerability in Oracle Java SE (component: Hotspot)."
+    - key: CVE-2026-91415
+      value:
+        Description: "Vulnerability in Oracle Java SE (component: 2D)."

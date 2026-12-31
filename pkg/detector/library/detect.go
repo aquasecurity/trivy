@@ -17,7 +17,7 @@ func Detect(ctx context.Context, libType ftypes.LangType, pkgs []ftypes.Package)
 		return nil, nil
 	}
 
-	vulns, err := detect(ctx, driver, pkgs)
+	vulns, err := detect(ctx, libType, driver, pkgs)
 	if err != nil {
 		return nil, xerrors.Errorf("failed to scan %s vulnerabilities: %w", driver.Type(), err)
 	}
@@ -25,7 +25,7 @@ func Detect(ctx context.Context, libType ftypes.LangType, pkgs []ftypes.Package)
 	return vulns, nil
 }
 
-func detect(ctx context.Context, driver Driver, pkgs []ftypes.Package) ([]types.DetectedVulnerability, error) {
+func detect(ctx context.Context, libType ftypes.LangType, driver Driver, pkgs []ftypes.Package) ([]types.DetectedVulnerability, error) {
 	var vulnerabilities []types.DetectedVulnerability
 	for _, pkg := range pkgs {
 		if pkg.Version == "" {
@@ -33,7 +33,15 @@ func detect(ctx context.Context, driver Driver, pkgs []ftypes.Package) ([]types.
 				log.String("name", pkg.Name))
 			continue
 		}
-		vulns, err := driver.DetectVulnerabilities(pkg.ID, pkg.Name, pkg.Version)
+		var (
+			vulns []types.DetectedVulnerability
+			err   error
+		)
+		if libType == ftypes.JDK {
+			vulns, err = driver.detectJDKVulnerabilities(pkg)
+		} else {
+			vulns, err = driver.DetectVulnerabilities(pkg.ID, pkg.Name, pkg.Version)
+		}
 		if err != nil {
 			return nil, xerrors.Errorf("failed to detect %s vulnerabilities: %w", driver.Type(), err)
 		}
