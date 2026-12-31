@@ -3,6 +3,7 @@ package yarn
 import (
 	"os"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -327,4 +328,42 @@ func TestParse(t *testing.T) {
 			}
 		})
 	}
+}
+
+// The blocks of a lock file share one line buffer. A line longer than that
+// buffer makes the scanner grow its own, and the blocks after it must still parse.
+func TestParseLongLine(t *testing.T) {
+	lock := "# yarn lockfile v1\n\n" +
+		"long@^1.0.0:\n" +
+		"  version \"1.0.0\"\n" +
+		"  integrity sha512-" + strings.Repeat("A", 8192) + "==\n" +
+		"  dependencies:\n" +
+		"    short \"^2.0.0\"\n" +
+		"\n" +
+		"short@^2.0.0:\n" +
+		"  version \"2.0.0\"\n"
+
+	got, deps, _, err := NewParser().Parse(t.Context(), strings.NewReader(lock))
+	require.NoError(t, err)
+
+	assert.Equal(t, []ftypes.Package{
+		{
+			ID:        "long@1.0.0",
+			Name:      "long",
+			Version:   "1.0.0",
+			Locations: []ftypes.Location{{StartLine: 3, EndLine: 7}},
+		},
+		{
+			ID:        "short@2.0.0",
+			Name:      "short",
+			Version:   "2.0.0",
+			Locations: []ftypes.Location{{StartLine: 9, EndLine: 10}},
+		},
+	}, got)
+	assert.Equal(t, []ftypes.Dependency{
+		{
+			ID:        "long@1.0.0",
+			DependsOn: []string{"short@2.0.0"},
+		},
+	}, deps)
 }
