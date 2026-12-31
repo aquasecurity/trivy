@@ -130,6 +130,20 @@ spec:
               name: ssl-cert-dir
               readOnly: true
           {{- end }}
+          {{- if and .Values.trivy.cache.redis.enabled .Values.trivy.cache.redis.tlsSecret.name }}
+          {{- if .Values.trivy.cache.redis.tlsSecret.certKey }}
+            - mountPath: {{ include "trivy.redisTLSMountPath" . }}
+              name: redis-tls
+              readOnly: true
+          {{- else }}
+            - mountPath: {{ include "trivy.redisTLSCADir" . }}
+              name: redis-tls
+              readOnly: true
+          {{- end }}
+          {{- end }}
+          {{- with .Values.extraVolumeMounts }}
+          {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- if .Values.resources }}
           resources:
 {{ toYaml .Values.resources | indent 12 }}
@@ -145,4 +159,17 @@ spec:
         - name: ssl-cert-dir
           hostPath:
             path: {{ . }}
+        {{- end }}
+        {{- if and .Values.trivy.cache.redis.enabled .Values.trivy.cache.redis.tlsSecret.name }}
+        - name: redis-tls
+          secret:
+            secretName: {{ .Values.trivy.cache.redis.tlsSecret.name }}
+            {{- if not .Values.trivy.cache.redis.tlsSecret.certKey }}
+            items:
+              - key: {{ .Values.trivy.cache.redis.tlsSecret.caKey }}
+                path: {{ .Values.trivy.cache.redis.tlsSecret.caKey }}
+            {{- end }}
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
         {{- end }}

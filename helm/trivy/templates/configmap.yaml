@@ -8,9 +8,22 @@ data:
   TRIVY_LISTEN: "0.0.0.0:{{ .Values.service.port }}"
   TRIVY_CACHE_DIR: "/home/scanner/.cache/trivy"
 {{- if .Values.trivy.cache.redis.enabled }}
-  TRIVY_CACHE_BACKEND: {{ .Values.trivy.cache.redis.url | quote }}
-  TRIVY_CACHE_TTL: {{ .Values.trivy.cache.redis.ttl | quote }}
-  TRIVY_REDIS_TLS: {{ .Values.trivy.cache.redis.tls | quote }}
+  {{- $redis := .Values.trivy.cache.redis }}
+  {{- $tlsSecret := $redis.tlsSecret }}
+  {{- if and (or $tlsSecret.certKey $tlsSecret.keyKey) (not (and $tlsSecret.certKey $tlsSecret.keyKey)) }}
+  {{- fail "trivy.cache.redis.tlsSecret.certKey and trivy.cache.redis.tlsSecret.keyKey must be set together" }}
+  {{- end }}
+  {{- if and $tlsSecret.name (not $tlsSecret.caKey) }}
+  {{- fail "trivy.cache.redis.tlsSecret.caKey is required when tlsSecret.name is set" }}
+  {{- end }}
+  TRIVY_CACHE_BACKEND: {{ $redis.url | quote }}
+  TRIVY_CACHE_TTL: {{ $redis.ttl | quote }}
+  TRIVY_REDIS_TLS: {{ or $redis.tls (ne $tlsSecret.name "") | quote }}
+  {{- if and $tlsSecret.name $tlsSecret.certKey }}
+  TRIVY_REDIS_CA: {{ printf "%s/%s" (include "trivy.redisTLSMountPath" .) $tlsSecret.caKey | quote }}
+  TRIVY_REDIS_CERT: {{ printf "%s/%s" (include "trivy.redisTLSMountPath" .) $tlsSecret.certKey | quote }}
+  TRIVY_REDIS_KEY: {{ printf "%s/%s" (include "trivy.redisTLSMountPath" .) $tlsSecret.keyKey | quote }}
+  {{- end }}
 {{- end }}
   TRIVY_DEBUG: {{ .Values.trivy.debugMode | quote }}
   TRIVY_SKIP_DB_UPDATE: {{ .Values.trivy.skipDBUpdate | quote }}
@@ -27,6 +40,13 @@ data:
 {{- with .Values.trivy.extraEnvVars }}
   {{- . | toYaml | nindent 2 }}
 {{- end }}
+{{- $redisCAOnly := and .Values.trivy.cache.redis.enabled .Values.trivy.cache.redis.tlsSecret.name (not .Values.trivy.cache.redis.tlsSecret.certKey) }}
 {{- if .Values.trivy.sslCertDir }}
+{{- if $redisCAOnly }}
+  SSL_CERT_DIR: {{ printf "%s:%s" .Values.trivy.sslCertDir (include "trivy.redisTLSCADir" .) | quote }}
+{{- else }}
   SSL_CERT_DIR: {{ .Values.trivy.sslCertDir | quote }}
+{{- end }}
+{{- else if $redisCAOnly }}
+  SSL_CERT_DIR: {{ printf "/etc/ssl/certs:%s" (include "trivy.redisTLSCADir" .) | quote }}
 {{- end }}

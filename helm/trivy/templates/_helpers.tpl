@@ -53,3 +53,17 @@ Return the proper imageRef as used by the container template spec.
 {{- $tag := .Values.image.tag | default .Chart.AppVersion | toString -}}
 {{- printf "%s/%s:%s" $registryName $repositoryName $tag -}}
 {{- end -}}
+
+{{/*
+Mount path for the Redis TLS certificates Secret.
+*/}}
+{{- define "trivy.redisTLSMountPath" -}}
+/etc/trivy/redis-tls
+{{- end -}}
+
+{{/*
+Mount directory for the Redis CA certificate when using server-authenticated TLS.
+*/}}
+{{- define "trivy.redisTLSCADir" -}}
+/etc/ssl/redis
+{{- end -}}

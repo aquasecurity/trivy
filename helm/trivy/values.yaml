@@ -56,6 +56,12 @@ tolerations: []
 ## Ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 podAnnotations: {}
 
+## Additional volumes to add to the Trivy pod
+extraVolumes: []
+
+## Additional volumeMounts to add to the Trivy container
+extraVolumeMounts: []
+
 trivy:
   # debugMode the flag to enable Trivy debug mode
   debugMode: false
@@ -115,7 +121,24 @@ trivy:
       enabled: false
       url: ""  # e.g. redis://redis.redis.svc:6379
       ttl: ""  # e.g 3600s, 24h
+      # Enable Redis TLS with public certificates. Also enabled automatically
+      # when tlsSecret.name is set.
       tls: false
+      # Mount an existing Secret containing Redis TLS certificates. Setting
+      # name enables Redis TLS automatically.
+      tlsSecret:
+        # Name of an existing Secret. Leave empty to disable.
+        name: ""
+        # Secret key containing the CA certificate used to verify the Redis
+        # server (e.g. GCP MemoryStore server CA). Required when name is set.
+        # Without certKey/keyKey the Secret is mounted at /etc/ssl/redis and
+        # SSL_CERT_DIR includes /etc/ssl/certs:/etc/ssl/redis.
+        caKey: ca.crt
+        # Optional Secret keys containing a client certificate and key for
+        # mutual TLS. Set them together; the Secret is then mounted at
+        # /etc/trivy/redis-tls and TRIVY_REDIS_CA/CERT/KEY are configured.
+        certKey: ""
+        keyKey: ""
   serviceAccount:
     annotations: {}
       # eks.amazonaws.com/role-arn: arn:aws:iam::ACCOUNT_ID:role/IAM_ROLE_NAME

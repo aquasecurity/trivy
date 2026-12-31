@@ -73,12 +73,18 @@ The following table lists the configurable parameters of the Trivy chart and the
 | `trivy.cache.redis.enabled`           | Enable Redis as caching backend                                         | `false` |
 | `trivy.cache.redis.url`               | Specify redis connection url, e.g. redis://redis.redis.svc:6379         | `` |
 | `trivy.cache.redis.ttl`               | Specify redis TTL, e.g. 3600s or 24h                                    | `` |
-| `trivy.cache.redis.tls`               | Enable Redis TLS with public certificates                               | `` |
+| `trivy.cache.redis.tls`               | Enable Redis TLS with public certificates. Also enabled when `trivy.cache.redis.tlsSecret.name` is set | `false` |
+| `trivy.cache.redis.tlsSecret.name`    | Name of an existing Secret containing Redis TLS certificates. Enables Redis TLS | `` |
+| `trivy.cache.redis.tlsSecret.caKey`   | Secret key containing the CA certificate used to verify the Redis server | `ca.crt` |
+| `trivy.cache.redis.tlsSecret.certKey` | Optional Secret key containing the client certificate for mTLS (`TRIVY_REDIS_CERT`) | `` |
+| `trivy.cache.redis.tlsSecret.keyKey`  | Optional Secret key containing the client private key for mTLS (`TRIVY_REDIS_KEY`) | `` |
 | `trivy.serverToken`                   | The token to authenticate Trivy client with Trivy server                | `` |
 | `trivy.existingSecret`                | existingSecret if an existing secret has been created outside the chart. Overrides gitHubToken, registryUsername, registryPassword, serverToken | `` |
 | `trivy.podAnnotations`                | Annotations for pods created by statefulset                             | `{}` |
 | `trivy.extraEnvVars`                  | extraEnvVars to be set on the container                                 | `{}` |
 | `trivy.sslCertDir`                    | Can be used to override the system default locations for SSL certificate files directory, example: `/ssl/certs` | `` |
+| `extraVolumes`                        | Additional volumes to add to the Trivy pod                              | `[]` |
+| `extraVolumeMounts`                   | Additional volumeMounts to add to the Trivy container                   | `[]` |
 | `service.name`                        | If specified, the name used for the Trivy service                       |     |
 | `service.type`                        | Kubernetes service type                                                 | `ClusterIP` |
 | `service.port`                        | Kubernetes service port                                                 | `4954`      |
@@ -110,3 +116,29 @@ This chart uses a PersistentVolumeClaim to reduce the number of database downloa
 
 You can specify a Redis server as cache backend. This Redis server has to be already present. You can use the [bitnami chart](https://bitnami.com/stack/redis/helm).
 More Information about the caching backends can be found [here](https://trivy.dev/docs/latest/configuration/cache/#scan-cache-backend).
+
+### Redis with TLS
+
+If your Redis server uses TLS with a private CA, such as [GCP MemoryStore for Redis](https://cloud.google.com/memorystore/docs/redis/in-transit-encryption), create a Secret containing the server CA certificate and reference it with `trivy.cache.redis.tlsSecret`:
+
+```bash
+kubectl create secret generic trivy-redis-tls --from-file=ca.crt=server_ca.pem
+```
+
+```yaml
+trivy:
+  cache:
+    redis:
+      enabled: true
+      url: "redis://:PASSWORD@10.0.0.3:6378"
+      ttl: 24h
+      tlsSecret:
+        name: trivy-redis-tls
+        caKey: ca.crt
+```
+
+Setting `tlsSecret.name` enables Redis TLS automatically. With only `caKey` set, the Secret is mounted read-only at `/etc/ssl/redis` and `SSL_CERT_DIR` is set to `/etc/ssl/certs:/etc/ssl/redis` so Trivy trusts the private CA alongside the system CAs; this supports server-authenticated TLS such as GCP MemoryStore.
+
+For mutual TLS, add `tls.crt` and `tls.key` to the Secret and set `certKey` and `keyKey` as well. The Secret is then mounted read-only at `/etc/trivy/redis-tls`, and `TRIVY_REDIS_CA`, `TRIVY_REDIS_CERT`, and `TRIVY_REDIS_KEY` are configured accordingly.
+
+For any other custom files or credentials, mount them with `extraVolumes` and `extraVolumeMounts` and reference them using `trivy.extraEnvVars` (for example `TRIVY_REDIS_CA`, `TRIVY_REDIS_CERT`, or `TRIVY_REDIS_KEY`).
