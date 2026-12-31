@@ -37,6 +37,7 @@ trivy [global flags] command [flags] target
       --generate-default-config[=true|false]   write the default config to trivy-default.yaml
   -h, --help[=true|false]                      help for trivy
       --insecure[=true|false]                  allow insecure server connections
+      --log-format string                      log output format (allowed values: text,json) (default "text")
   -q, --quiet[=true|false]                     suppress progress bar and log output
       --timeout duration                       timeout (default 5m0s)
   -v, --version[=true|false]                   show version
