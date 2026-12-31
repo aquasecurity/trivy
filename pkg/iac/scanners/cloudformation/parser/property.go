@@ -189,13 +189,17 @@ func (p *Property) Metadata() iacTypes.Metadata {
 }
 
 func (p *Property) isFunction() bool {
-	if p == nil {
+	if p == nil || p.Type != cftypes.Map {
 		return false
 	}
-	if p.Type == cftypes.Map {
-		for n := range p.AsMap() {
-			return IsIntrinsic(n)
-		}
+	m := p.AsMap()
+	// A function call always has exactly one key. A map with more keys is not a call,
+	// even if one of them is named like a function, e.g. Condition in a policy statement.
+	if len(m) != 1 {
+		return false
+	}
+	for n := range m {
+		return IsIntrinsic(n)
 	}
 	return false
 }
@@ -390,12 +394,25 @@ func (p *Property) GetJsonBytes(squashList ...bool) []byte {
 	if p.IsNil() {
 		return []byte{}
 	}
+	// A property of the JSON type, such as a policy document,
+	// can also be written as a string that holds the JSON document.
+	// Encoding the string would quote it, so it is used as is.
+	if s, ok := p.stringValue(); ok {
+		return []byte(s)
+	}
+	if p.ctx.SourceFormat == JsonSourceFormat {
+		// The source lines of a property in a JSON template can also hold
+		// its key or the comma after it, so they are not a valid JSON document.
+		// Encode the parsed value instead.
+		b, err := json.Marshal(p.jsonValue(), json.Deterministic(true))
+		if err != nil {
+			return nil
+		}
+		return b
+	}
 	lines, err := p.AsRawStrings()
 	if err != nil {
 		return nil
-	}
-	if p.ctx.SourceFormat == JsonSourceFormat {
-		return []byte(strings.Join(lines, " "))
 	}
 
 	if len(squashList) > 0 {
@@ -419,6 +436,73 @@ func (p *Property) GetJsonBytes(squashList ...bool) []byte {
 
 func (p *Property) GetJsonBytesAsString(squashList ...bool) string {
 	return string(p.GetJsonBytes(squashList...))
+}
+
+// stringValue returns the value of the property if it is a string
+// or an intrinsic function that resolves to a string.
+func (p *Property) stringValue() (string, bool) {
+	prop := p
+	if p.isFunction() {
+		resolved, ok := p.resolveValue()
+		if !ok {
+			return "", false
+		}
+		prop = resolved
+	}
+	if !prop.IsString() {
+		return "", false
+	}
+	return prop.AsString(), true
+}
+
+// jsonValue returns the value of the property as a value that can be encoded to JSON.
+// Intrinsic functions are resolved where possible.
+func (p *Property) jsonValue() any {
+	if p.IsNil() {
+		return nil
+	}
+	if p.isFunction() {
+		if resolved, ok := p.resolveValue(); ok && resolved != p {
+			return resolved.jsonValue()
+		}
+		return p.unresolvedFunctionValue()
+	}
+
+	switch v := p.Value.(type) {
+	case map[string]*Property:
+		values := make(map[string]any, len(v))
+		for key, prop := range v {
+			values[key] = prop.jsonValue()
+		}
+		return values
+	case []*Property:
+		values := make([]any, 0, len(v))
+		for _, prop := range v {
+			values = append(values, prop.jsonValue())
+		}
+		return values
+	default:
+		return v
+	}
+}
+
+// unresolvedFunctionValue returns a function that can't be resolved as a string.
+// A policy document expects a string in fields such as Resource,
+// and iamgo rejects the whole document if it finds an object there.
+// The argument of the function is used if it is a string,
+// otherwise the function is encoded to JSON.
+func (p *Property) unresolvedFunctionValue() string {
+	for name, arg := range p.AsMap() {
+		if arg.IsString() {
+			return arg.AsString()
+		}
+		b, err := json.Marshal(map[string]any{name: arg.jsonValue()}, json.Deterministic(true))
+		if err != nil {
+			return ""
+		}
+		return string(b)
+	}
+	return ""
 }
 
 func removeLeftMargin(lines []string) []string {
