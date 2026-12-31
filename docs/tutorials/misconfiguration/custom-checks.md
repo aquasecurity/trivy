@@ -53,12 +53,12 @@ The first keyword of the package, in this case `custom`, will be reused in the `
 
 ## Allowed data
 
-The check that we are setting up compares the container images used in the Dockerfile with a list of white-listed container images. Thus, we need to add the images that are allowed to be used in the Dockerfile to our check. In our case, we will store them in an array of arrays:
+The check that we are setting up compares the container images used in the Dockerfile with an allowlist of image references. Store the references in a set so the same image can be used with any stage alias:
 
 ```
-allowed_images :=  {
-    ["node:21-alpine3.19", "as", "build-deps"],
-    ["nginx:1.2"]
+allowed_images := {
+    "node:21-alpine3.19",
+    "nginx:1.2",
 }
 ```
 
@@ -69,9 +69,9 @@ Next, we need to iterate over the different commands in our Dockerfile and ident
 ```
 deny[msg] {
     input.Stages[m].Commands[l].Cmd == "from"
-    val := input.Stages[m].Commands[l].Value
-    not val in allowed_images
-    msg := sprintf("The container image '%s' used in the Dockerfile is not allowed", val)
+    image := input.Stages[m].Commands[l].Value[0]
+    not image in allowed_images
+    msg := sprintf("The container image '%s' used in the Dockerfile is not allowed", [image])
 }
 ```
 
@@ -79,9 +79,9 @@ Let's look at the check line by line:
 
 1. The rule should always be `deny` in the Trivy Rego checks
 2. `input.Stages[m].Commands[l].Cmd` `input` allows us to access the different commands in the Dockerfile. We need to access the commands that use "FROM". Every command will be converted to lowercase.
-3. `val := input.Stages[m].Commands[l].Value` accesses the value of the `FROM` command and stores it in `val`
-4. `not val in allowed_images` checks whether val is not part of our allowed images list; this part of the check relies on the import statement
-5. In case our check fails, the `msg` will be printed with the image name used in `val` 
+3. `Value[0]` is the image reference. The later tokens contain the optional `AS` stage alias.
+4. `not image in allowed_images` checks the image reference against the allowlist.
+5. A finding message includes the image reference.
 
 Note that Rego
 
