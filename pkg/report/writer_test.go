@@ -232,6 +232,18 @@ func TestWrite_Sarif(t *testing.T) {
 			wantRootPath: tmpFooRootPath,
 		},
 		{
+			name:         "TypeFilesystem escapes special characters in ROOTPATH",
+			artifactType: ftypes.TypeFilesystem,
+			target:       "/tmp/build #1/100%",
+			wantRootPath: regexp.MustCompile(`^file:///([A-Z]:/)?tmp/build%20%231/100%25/$`),
+		},
+		{
+			name:         "TypeFilesystem keeps a single trailing slash at the filesystem root",
+			artifactType: ftypes.TypeFilesystem,
+			target:       "/",
+			wantRootPath: regexp.MustCompile(`^file:///([A-Z]:/)?$`),
+		},
+		{
 			name:         "TypeRepository sets ROOTPATH to target path",
 			artifactType: ftypes.TypeRepository,
 			target:       "/tmp/foo",

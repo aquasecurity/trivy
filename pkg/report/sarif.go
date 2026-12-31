@@ -122,7 +122,8 @@ func pathToFileURI(path string) string {
 	if !strings.HasPrefix(slashPath, "/") {
 		slashPath = "/" + slashPath
 	}
-	return fmt.Sprintf("file://%s/", slashPath)
+	u := url.URL{Scheme: "file", Path: strings.TrimSuffix(slashPath, "/") + "/"}
+	return u.String()
 }
 
 func (sw *SarifWriter) Write(_ context.Context, report types.Report) error {
