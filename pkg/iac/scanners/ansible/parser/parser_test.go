@@ -552,6 +552,131 @@ name: mycol
 			expectedTasks: []string{"Test task"},
 		},
 		{
+			name: "roles include each other",
+			files: map[string]string{
+				"playbook.yaml": `---
+- hosts: localhost
+  tasks:
+    - include_role:
+        name: a
+    - include_role:
+        name: a
+`,
+				"roles/a/tasks/main.yaml": `---
+- name: A task
+  debug:
+    msg: A
+- include_role:
+    name: b
+`,
+				"roles/b/tasks/main.yaml": `---
+- name: B task
+  debug:
+    msg: B
+- include_role:
+    name: a
+    tasks_from: main.yaml
+`,
+			},
+			expectedTasks: []string{"A task", "B task", "A task", "B task"},
+		},
+		{
+			name: "play role and included role include each other",
+			files: map[string]string{
+				"playbook.yaml": `---
+- hosts: localhost
+  roles:
+    - a
+`,
+				"roles/a/tasks/main.yaml": `---
+- name: A task
+  debug:
+    msg: A
+- include_role:
+    name: b
+`,
+				"roles/b/tasks/main.yaml": `---
+- name: B task
+  debug:
+    msg: B
+- include_role:
+    name: a
+`,
+			},
+			expectedTasks: []string{"A task", "B task"},
+		},
+		{
+			name: "tasks file includes itself",
+			files: map[string]string{
+				"playbook.yaml": `---
+- hosts: localhost
+  tasks:
+    - include_tasks: tasks.yaml
+`,
+				"tasks.yaml": `---
+- name: Task
+  debug:
+    msg: Task
+- include_tasks: tasks.yaml
+`,
+			},
+			expectedTasks: []string{"Task"},
+		},
+		{
+			name: "playbooks import each other",
+			files: map[string]string{
+				"main.yaml": `---
+- import_playbook: a.yaml
+`,
+				"a.yaml": `---
+- hosts: localhost
+  tasks:
+    - name: A task
+      debug:
+        msg: A
+- import_playbook: b.yaml
+`,
+				"b.yaml": `---
+- hosts: localhost
+  tasks:
+    - name: B task
+      debug:
+        msg: B
+- import_playbook: a.yaml
+`,
+			},
+			expectedTasks: []string{"A task", "B task"},
+		},
+		{
+			name: "roles depend on each other",
+			files: map[string]string{
+				"playbook.yaml": `---
+- hosts: localhost
+  roles:
+    - a
+`,
+				"roles/a/tasks/main.yaml": `---
+- name: A task
+  debug:
+    msg: A
+`,
+				"roles/a/meta/main.yaml": `---
+dependencies:
+  - role: b
+`,
+				"roles/b/tasks/main.yaml": `---
+- name: B task
+  debug:
+    msg: B
+`,
+				"roles/b/meta/main.yaml": `---
+dependencies:
+  - role: a
+`,
+			},
+			expectedTasks: []string{"B task", "A task"},
+		},
+		{
 			name: "with invalid play",
 			files: map[string]string{
 				"playbook.yaml": `---
