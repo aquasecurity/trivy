@@ -2,8 +2,10 @@ package report_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/owenrumney/go-sarif/v2/sarif"
 	"github.com/stretchr/testify/assert"
@@ -975,4 +977,30 @@ func TestMakePropertiesMarshal(t *testing.T) {
 			assert.JSONEq(t, expectedJSON.String(), string(actualJSON))
 		})
 	}
+}
+
+func TestSarifWriter_InvocationTimes(t *testing.T) {
+	startedAt := time.Date(2026, 1, 1, 10, 0, 0, 0, time.UTC)
+	createdAt := time.Date(2026, 1, 1, 10, 2, 30, 0, time.UTC)
+
+	var buf bytes.Buffer
+	writer := report.SarifWriter{Output: &buf, Version: "0.0.0"}
+	err := writer.Write(context.Background(), types.Report{
+		StartedAt: startedAt,
+		CreatedAt: createdAt,
+	})
+	require.NoError(t, err)
+
+	var got sarif.Report
+	require.NoError(t, json.Unmarshal(buf.Bytes(), &got))
+	require.Len(t, got.Runs, 1)
+	require.Len(t, got.Runs[0].Invocations, 1)
+
+	invocation := got.Runs[0].Invocations[0]
+	require.NotNil(t, invocation.ExecutionSuccessful)
+	assert.True(t, *invocation.ExecutionSuccessful)
+	require.NotNil(t, invocation.StartTimeUTC)
+	assert.True(t, invocation.StartTimeUTC.Equal(startedAt))
+	require.NotNil(t, invocation.EndTimeUTC)
+	assert.True(t, invocation.EndTimeUTC.Equal(createdAt))
 }
