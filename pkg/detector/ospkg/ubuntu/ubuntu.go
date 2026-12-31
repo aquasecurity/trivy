@@ -174,7 +174,7 @@ func (s *Scanner) versionFromEolDates(ctx context.Context, osVer string) string 
 	// e.g. Ubuntu doesn't have vulnerabilities for `18.04-ESM`, because `18.04` is not outdated
 	// then we need to get vulnerabilities for `18.04`
 	// if `18.04` is outdated - we need to use `18.04-ESM` (we will return error until we add `18.04-ESM` to eolDates)
-	ver := strings.TrimRight(osVer, "-ESM")
+	ver := strings.TrimSuffix(osVer, "-ESM")
 	if eol, ok := s.eolDates[ver]; ok && clock.Now(ctx).Before(eol) {
 		return ver
 	}
