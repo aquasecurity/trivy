@@ -183,7 +183,7 @@ The plugin used by both tools is developed [here](https://github.com/zufardhiyau
 
 
 === "asdf"
-    A basic global installation is shown below, for specific version or/and local version to a directory see "asdf" documentation.
+    This example uses asdf 0.16 or later. To choose a version for a specific project, run `asdf set trivy <version>` in the project directory.
 
     ```shell
     # Install plugin
@@ -192,8 +192,8 @@ The plugin used by both tools is developed [here](https://github.com/zufardhiyau
     # Install latest version
     asdf install trivy latest
 
-    # Set a version globally (on your ~/.tool-versions file)
-    asdf global trivy latest
+    # Set the default version in ~/.tool-versions
+    asdf set -u trivy latest
 
     # Now trivy commands are available
     trivy --version
