@@ -25,6 +25,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/iac/terraform"
 	tfcontext "github.com/aquasecurity/trivy/pkg/iac/terraform/context"
 	"github.com/aquasecurity/trivy/pkg/log"
+	"github.com/aquasecurity/trivy/pkg/set"
 )
 
 type sourceFile struct {
@@ -191,9 +192,15 @@ func (p *Parser) ParseFS(ctx context.Context, dir string) error {
 		paths = append(paths, realPath)
 	}
 	sort.Strings(paths)
-	for _, path := range paths {
+	shadowed := shadowedTerraformFiles(paths)
+	for _, filePath := range paths {
+		if shadowed.Contains(filePath) {
+			p.logger.Debug("Skipping shadowed file", log.FilePath(filePath))
+			continue
+		}
+
 		var err error
-		if err = p.ParseFile(ctx, path); err == nil {
+		if err = p.ParseFile(ctx, filePath); err == nil {
 			continue
 		}
 
@@ -201,17 +208,34 @@ func (p *Parser) ParseFS(ctx context.Context, dir string) error {
 			return err
 		}
 		if diags, ok := errors.AsType[hcl.Diagnostics](err); ok {
-			errc := p.showParseErrors(p.moduleFS, path, diags)
+			errc := p.showParseErrors(p.moduleFS, filePath, diags)
 			if errc == nil {
 				continue
 			}
 			p.logger.Error("Failed to get the causes of the parsing error", log.Err(errc))
 		}
-		p.logger.Error("Error parsing file", log.FilePath(path), log.Err(err))
+		p.logger.Error("Error parsing file", log.FilePath(filePath), log.Err(err))
 		continue
 	}
 
 	return nil
+}
+
+// shadowedTerraformFiles returns the Terraform file paths overridden by an
+// OpenTofu file with the same base name in the same directory. OpenTofu loads
+// main.tofu instead of main.tf and main.tofu.json instead of main.tf.json.
+// The two formats never shadow each other across extensions.
+func shadowedTerraformFiles(paths []string) set.Set[string] {
+	shadowed := set.New[string]()
+	for _, filePath := range paths {
+		switch {
+		case strings.HasSuffix(filePath, ".tofu"):
+			shadowed.Append(strings.TrimSuffix(filePath, ".tofu") + ".tf")
+		case strings.HasSuffix(filePath, ".tofu.json"):
+			shadowed.Append(strings.TrimSuffix(filePath, ".tofu.json") + ".tf.json")
+		}
+	}
+	return shadowed
 }
 
 func (p *Parser) showParseErrors(fsys fs.FS, filePath string, diags hcl.Diagnostics) error {

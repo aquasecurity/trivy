@@ -186,6 +186,79 @@ language {
 	require.NoError(t, err)
 }
 
+// Regression test for https://github.com/aquasecurity/trivy/issues/11192
+func Test_OpenTofuShadowsTerraformFiles(t *testing.T) {
+	tests := []struct {
+		name     string
+		files    map[string]string
+		skip     []string
+		expected []string
+	}{
+		{
+			name: "HCL file shadows the Terraform file with the same name",
+			files: map[string]string{
+				"main.tf":   `resource "aws_s3_bucket" "tf" {}`,
+				"main.tofu": `resource "aws_s3_bucket" "tofu" {}`,
+			},
+			expected: []string{"main.tofu"},
+		},
+		{
+			name: "JSON file shadows the Terraform JSON file with the same name",
+			files: map[string]string{
+				"main.tf.json":   `{"resource": {"aws_s3_bucket": {"tf": {}}}}`,
+				"main.tofu.json": `{"resource": {"aws_s3_bucket": {"tofu": {}}}}`,
+			},
+			expected: []string{"main.tofu.json"},
+		},
+		{
+			name: "HCL and JSON formats do not shadow each other",
+			files: map[string]string{
+				"main.tf.json": `{"resource": {"aws_s3_bucket": {"tf": {}}}}`,
+				"main.tofu":    `resource "aws_s3_bucket" "tofu" {}`,
+			},
+			expected: []string{"main.tf.json", "main.tofu"},
+		},
+		{
+			name: "OpenTofu JSON does not shadow Terraform HCL",
+			files: map[string]string{
+				"main.tf":        `resource "aws_s3_bucket" "tf" {}`,
+				"main.tofu.json": `{"resource": {"aws_s3_bucket": {"tofu": {}}}}`,
+			},
+			expected: []string{"main.tf", "main.tofu.json"},
+		},
+		{
+			name: "unpaired Terraform files are still parsed",
+			files: map[string]string{
+				"main.tf":   `resource "aws_s3_bucket" "tf" {}`,
+				"main.tofu": `resource "aws_s3_bucket" "tofu" {}`,
+				"other.tf":  `resource "aws_s3_bucket" "other" {}`,
+			},
+			expected: []string{"main.tofu", "other.tf"},
+		},
+		{
+			name: "skipped OpenTofu file does not shadow the Terraform file",
+			files: map[string]string{
+				"main.tf":   `resource "aws_s3_bucket" "tf" {}`,
+				"main.tofu": `resource "aws_s3_bucket" "tofu" {}`,
+			},
+			skip:     []string{"main.tofu"},
+			expected: []string{"main.tf"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fsys := testutil.CreateFS(tt.files)
+			p := New(fsys, "", OptionStopOnHCLError(true), OptionWithSkipFiles(tt.skip))
+			require.NoError(t, p.ParseFS(t.Context(), "."))
+
+			got := slices.Collect(maps.Keys(p.Files()))
+			slices.Sort(got)
+			assert.Equal(t, tt.expected, got)
+		})
+	}
+}
+
 func Test_Modules(t *testing.T) {
 
 	fs := testutil.CreateFS(map[string]string{
