@@ -387,3 +387,58 @@ deny {
 		})
 	}
 }
+
+func TestLoadPolicies_WarnSkippedNamespaces(t *testing.T) {
+	tests := []struct {
+		name       string
+		check      string
+		namespaces []string
+		wantWarn   bool
+	}{
+		{
+			name: "check in namespace that is not listed",
+			check: `package custom.test
+deny {
+	input.evil
+}`,
+			wantWarn: true,
+		},
+		{
+			name: "check in listed namespace",
+			check: `package custom.test
+deny {
+	input.evil
+}`,
+			namespaces: []string{"custom"},
+		},
+		{
+			name: "library in namespace that is not listed",
+			check: `package custom.lib
+is_evil {
+	input.evil
+}`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			slog.SetDefault(log.New(log.NewHandler(&buf, nil)))
+
+			scanner := rego.NewScanner(
+				rego.WithEmbeddedLibraries(false),
+				rego.WithEmbeddedPolicies(false),
+				rego.WithPolicyReader(strings.NewReader(tt.check)),
+				rego.WithPolicyNamespaces(tt.namespaces...),
+			)
+			require.NoError(t, scanner.LoadPolicies(fstest.MapFS{}))
+
+			const msg = `Checks are skipped because their namespace is not listed in the check namespaces. Add it to run them	namespace="custom"`
+			if tt.wantWarn {
+				assert.Contains(t, buf.String(), msg)
+			} else {
+				assert.NotContains(t, buf.String(), msg)
+			}
+		})
+	}
+}

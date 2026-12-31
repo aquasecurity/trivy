@@ -206,11 +206,10 @@ func (s *Scanner) ScanInput(ctx context.Context, sourceType types.Source, inputs
 		default:
 		}
 
-		namespace := getModuleNamespace(module)
-		topLevel, _, _ := strings.Cut(namespace, ".")
-		if !s.ruleNamespaces.Contains(topLevel) {
+		if !s.ruleNamespaces.Contains(topLevelNamespace(module)) {
 			continue
 		}
+		namespace := getModuleNamespace(module)
 
 		staticMeta, err := s.metadataForModule(ctx, path, module, inputs)
 		if err != nil {
@@ -386,7 +385,7 @@ func (s *Scanner) applyRule(ctx context.Context, namespace, rule string, inputs 
 	return results, nil
 }
 
-// severity is now set with metadata, so deny/warn/violation now behave the same way
+// isEnforcedRule reports whether the rule is named "deny" or starts with "deny_".
 func isEnforcedRule(name string) bool {
 	switch {
 	case name == "deny", strings.HasPrefix(name, "deny_"):
