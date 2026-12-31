@@ -1149,3 +1149,41 @@ func Test_ScanTofuFiles(t *testing.T) {
 	assert.Len(t, results, 1)
 	assert.Len(t, results.GetFailed(), 1)
 }
+
+func Test_ScanTofuFilesShadowTerraformFiles(t *testing.T) {
+	tests := []struct {
+		name  string
+		files map[string]string
+	}{
+		{
+			name: "HCL",
+			files: map[string]string{
+				"code/main.tf":     `resource "aws_s3_bucket" "shadowed" {}`,
+				"code/main.tofu":   `resource "terraform_data" "example" {}`,
+				"rules/check.rego": emptyBucketCheck,
+			},
+		},
+		{
+			name: "JSON",
+			files: map[string]string{
+				"code/main.tf.json":   `{"resource": {"aws_s3_bucket": {"shadowed": {}}}}`,
+				"code/main.tofu.json": `{"resource": {"terraform_data": {"example": {}}}}`,
+				"rules/check.rego":    emptyBucketCheck,
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fsys := testutil.CreateFS(tt.files)
+
+			results := scanFS(t, fsys, "code",
+				rego.WithPolicyNamespaces("user"),
+				rego.WithPolicyDirs("rules"),
+				rego.WithPolicyFilesystem(fsys),
+			)
+
+			assert.Empty(t, results.GetFailed())
+		})
+	}
+}
