@@ -83,6 +83,7 @@ nav:
               - CoreOS: guide/coverage/os/coreos.md
               - Debian: guide/coverage/os/debian.md
               - Echo: guide/coverage/os/echo.md
+              - Hummingbird OS: guide/coverage/os/hummingbird.md
               - MinimOS: guide/coverage/os/minimos.md
               - Oracle Linux: guide/coverage/os/oracle.md
               - Photon OS: guide/coverage/os/photon.md

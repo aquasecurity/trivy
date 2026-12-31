@@ -17,6 +17,7 @@ Trivy supports operating systems for
 | [MinimOS](minimos.md)                          | (n/a)                               | apk              |
 | [Red Hat Enterprise Linux](rhel.md)            | 6, 7, 8, 9                          | dnf/yum/rpm      |
 | [Red Hat Enterprise Linux](rhel.md)            | 10 (SBOM only)                      | dnf/yum/rpm      |
+| [Hummingbird OS](hummingbird.md)               | All versions (SBOM only)            | rpm              |
 | [CentOS](centos.md)[^1]                        | 6, 7, 8                             | dnf/yum/rpm      |
 | [AlmaLinux](alma.md)                           | 8, 9, 10                            | dnf/yum/rpm      |
 | [Rocky Linux](rocky.md)                        | 8, 9, 10                            | dnf/yum/rpm      |

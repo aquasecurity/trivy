@@ -81,6 +81,11 @@ func Test_contentManifestAnalyzer_Required(t *testing.T) {
 			want:     true,
 		},
 		{
+			name:     "happy path usr dir for Hummingbird",
+			filePath: "usr/share/buildinfo/content_manifests/content-sets.json",
+			want:     true,
+		},
+		{
 			name:     "sad path wrong dir",
 			filePath: "foo/bar/nodejs-12-container-1-66.json",
 			want:     false,

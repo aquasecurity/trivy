@@ -250,6 +250,16 @@ func Test_osReleaseAnalyzer_Analyze(t *testing.T) {
 			},
 		},
 		{
+			name:      "Hummingbird",
+			inputFile: "testdata/hummingbird",
+			want: &analyzer.AnalysisResult{
+				OS: types.OS{
+					Family: types.Hummingbird,
+					Name:   "20251124",
+				},
+			},
+		},
+		{
 			name:      "MinimOS",
 			inputFile: "testdata/minimos",
 			want: &analyzer.AnalysisResult{

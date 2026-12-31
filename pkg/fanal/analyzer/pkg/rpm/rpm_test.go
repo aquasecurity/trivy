@@ -317,6 +317,8 @@ func Test_packageProvidedByVendor(t *testing.T) {
 		{name: "Koji", vendor: "Koji", release: "10.amzn2.0.1", want: true},
 		{name: "third-party vendor", vendor: "Docker", release: "1.el9", want: false},
 		{name: "third-party vendor, built for Amazon Linux", vendor: "Docker", release: "1.amzn2", want: true},
+		{name: "no vendor, built for Hummingbird", release: "2.hum1", want: true},
+		{name: "third-party vendor, built for Hummingbird", vendor: "Docker", release: "1.hum1", want: false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

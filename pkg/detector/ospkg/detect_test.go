@@ -143,6 +143,20 @@ func TestNewDetector(t *testing.T) {
 			target:  types.ScanTarget{OS: ftypes.OS{Family: "unknown-os"}},
 			wantErr: "unsupported os",
 		},
+		{
+			name:    "Hummingbird returns unsupported OS error",
+			target:  types.ScanTarget{OS: ftypes.OS{Family: ftypes.Hummingbird, Name: "20251124"}},
+			wantErr: "unsupported os",
+		},
+		{
+			name: "registered driver is used for Hummingbird",
+			target: types.ScanTarget{
+				OS:       ftypes.OS{Family: ftypes.Hummingbird, Name: "20251124"},
+				Packages: []ftypes.Package{{Name: "vim"}},
+			},
+			drivers:    map[ftypes.OSType]string{ftypes.Hummingbird: "driver"},
+			wantCalled: "driver",
+		},
 	}
 
 	for _, tt := range tests {

@@ -9,6 +9,8 @@ Trivy supports the following scanners for OS packages.
 
 Please see [here](index.md#supported-os) for supported versions.
 
+For Red Hat Hardened Images, see [Hummingbird OS](hummingbird.md).
+
 The table below outlines the features offered by Trivy.
 
 |               Feature                | Supported |
