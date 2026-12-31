@@ -25,6 +25,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/iac/terraform"
 	tfcontext "github.com/aquasecurity/trivy/pkg/iac/terraform/context"
 	"github.com/aquasecurity/trivy/pkg/log"
+	"github.com/aquasecurity/trivy/pkg/set"
 )
 
 type sourceFile struct {
@@ -193,7 +194,7 @@ func (p *Parser) ParseFS(ctx context.Context, dir string) error {
 	sort.Strings(paths)
 	shadowed := shadowedTerraformFiles(paths)
 	for _, filePath := range paths {
-		if _, ok := shadowed[filePath]; ok {
+		if shadowed.Contains(filePath) {
 			p.logger.Debug("Skipping shadowed file", log.FilePath(filePath))
 			continue
 		}
@@ -224,14 +225,14 @@ func (p *Parser) ParseFS(ctx context.Context, dir string) error {
 // OpenTofu file with the same base name in the same directory. OpenTofu loads
 // main.tofu instead of main.tf and main.tofu.json instead of main.tf.json.
 // The two formats never shadow each other across extensions.
-func shadowedTerraformFiles(paths []string) map[string]struct{} {
-	shadowed := make(map[string]struct{})
+func shadowedTerraformFiles(paths []string) set.Set[string] {
+	shadowed := set.New[string]()
 	for _, filePath := range paths {
 		switch {
 		case strings.HasSuffix(filePath, ".tofu"):
-			shadowed[strings.TrimSuffix(filePath, ".tofu")+".tf"] = struct{}{}
+			shadowed.Append(strings.TrimSuffix(filePath, ".tofu") + ".tf")
 		case strings.HasSuffix(filePath, ".tofu.json"):
-			shadowed[strings.TrimSuffix(filePath, ".tofu.json")+".tf.json"] = struct{}{}
+			shadowed.Append(strings.TrimSuffix(filePath, ".tofu.json") + ".tf.json")
 		}
 	}
 	return shadowed
