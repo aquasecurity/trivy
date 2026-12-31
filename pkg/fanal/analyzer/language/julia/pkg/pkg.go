@@ -154,8 +154,8 @@ func walkDependencies(directDeps map[string]string, allPackages types.Packages, 
 	// Identify direct dependencies
 	// Everything in `directDeps` is assumed to be direct
 	visited := make(map[string]types.Package)
-	for _, id := range directDeps {
-		if pkg, ok := pkgsByID[strings.ToLower(id)]; ok {
+	for _, uuid := range directDeps {
+		if pkg, ok := pkgsByID[strings.ToLower(uuid)]; ok {
 			pkg.Relationship = types.RelationshipDirect
 			pkg.Indirect = false
 			pkg.Dev = dev
