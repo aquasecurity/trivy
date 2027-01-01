@@ -138,7 +138,8 @@ func parseDirectDeps(scanner *bufio.Scanner) []string {
 		if len(ss) == 0 {
 			continue
 		}
-		deps = append(deps, ss[0])
+		// Bundler appends "!" to gems with an explicit source (git, path, etc.), e.g. "faker!"
+		deps = append(deps, strings.TrimSuffix(ss[0], "!"))
 	}
 	return deps
 }

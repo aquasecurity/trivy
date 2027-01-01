@@ -258,6 +258,54 @@ var (
 			DependsOn: []string{"concurrent-ruby@1.1.5"},
 		},
 	}
+	PinnedSourcePkgs = []ftypes.Package{
+		{
+			ID:           "faker@2.21.0",
+			Name:         "faker",
+			Version:      "2.21.0",
+			Relationship: ftypes.RelationshipDirect,
+			Locations: []ftypes.Location{
+				{
+					StartLine: 5,
+					EndLine:   5,
+				},
+			},
+		},
+		{
+			ID:           "concurrent-ruby@1.1.10",
+			Name:         "concurrent-ruby",
+			Version:      "1.1.10",
+			Relationship: ftypes.RelationshipIndirect,
+			Locations: []ftypes.Location{
+				{
+					StartLine: 11,
+					EndLine:   11,
+				},
+			},
+		},
+		{
+			ID:           "i18n@1.10.0",
+			Name:         "i18n",
+			Version:      "1.10.0",
+			Relationship: ftypes.RelationshipIndirect,
+			Locations: []ftypes.Location{
+				{
+					StartLine: 12,
+					EndLine:   12,
+				},
+			},
+		},
+	}
+	PinnedSourceDeps = []ftypes.Dependency{
+		{
+			ID:        "faker@2.21.0",
+			DependsOn: []string{"i18n@1.10.0"},
+		},
+		{
+			ID:        "i18n@1.10.0",
+			DependsOn: []string{"concurrent-ruby@1.1.10"},
+		},
+	}
 	Bundler2Deps = []ftypes.Dependency{
 		{
 			ID:        "faker@2.21.0",
@@ -312,6 +360,14 @@ func TestParser_Parse(t *testing.T) {
 			file:     "testdata/Gemfile_blank_dep_line.lock",
 			wantPkgs: BlankDepLinePkgs,
 			wantDeps: BlankDepLineDeps,
+			wantErr:  assert.NoError,
+		},
+		{
+			// Bundler marks gems with an explicit source with "!" in DEPENDENCIES.
+			name:     "direct dependency pinned to a git source",
+			file:     "testdata/Gemfile_pinned_source.lock",
+			wantPkgs: PinnedSourcePkgs,
+			wantDeps: PinnedSourceDeps,
 			wantErr:  assert.NoError,
 		},
 	}
