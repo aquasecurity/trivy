@@ -106,6 +106,13 @@ func TestParseDependency(t *testing.T) {
 			want: "test@5.0.0",
 		},
 		{
+			name:         "non-string version in table",
+			packageName:  "test",
+			versionRange: map[string]any{"version": 123},
+			pkgsVersions: map[string][]string{"test": {"5.0.0"}},
+			want:         "test@5.0.0",
+		},
+		{
 			name:         "pkgsVersions doesn't contain required version",
 			packageName:  "test",
 			versionRange: ">=1.0.0",
