@@ -1,0 +1,22 @@
+GIT
+  remote: https://github.com/faker-ruby/faker.git
+  revision: 8a4bb1c1bd7f4bb3b2b1b4b9a1e6d3a0c9f5e7d2
+  specs:
+    faker (2.21.0)
+      i18n (>= 1.8.11, < 2)
+
+GEM
+  remote: https://rubygems.org/
+  specs:
+    concurrent-ruby (1.1.10)
+    i18n (1.10.0)
+      concurrent-ruby (~> 1.0)
+
+PLATFORMS
+  ruby
+
+DEPENDENCIES
+  faker!
+
+BUNDLED WITH
+   2.3.15
