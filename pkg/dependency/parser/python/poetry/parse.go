@@ -121,7 +121,7 @@ func (p *Parser) parseDependency(name string, versRange any, pkgVersions map[str
 		case map[string]any:
 			for k, v := range r {
 				if k == "version" {
-					vRange = v.(string)
+					vRange, _ = v.(string)
 				}
 			}
 		}
