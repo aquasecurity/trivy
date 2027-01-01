@@ -65,9 +65,12 @@ func postProcessValues(b *Block, input map[string]cty.Value) map[string]cty.Valu
 	if b.TypeLabel() == "aws_s3_bucket" {
 		var bucketName string
 		if bucket := input["bucket"]; bucket.Type().Equals(cty.String) && bucket.IsKnown() {
-			bucketName = bucket.AsString()
+			// go-cty panics when a marked value is traversed, so unmark first
+			// to read the bucket name, then set the mark back on the ARN.
+			unmarked, marks := bucket.Unmark()
+			bucketName = unmarked.AsString()
+			input["arn"] = cty.StringVal(fmt.Sprintf("arn:aws:s3:::%s", bucketName)).WithMarks(marks)
 		}
-		input["arn"] = cty.StringVal(fmt.Sprintf("arn:aws:s3:::%s", bucketName))
 	}
 
 	return input
