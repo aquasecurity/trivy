@@ -89,6 +89,21 @@ func Test_SetKey(t *testing.T) {
 	}
 }
 
+func Test_SetKey_MarkedKey(t *testing.T) {
+	// Regression test for https://github.com/aquasecurity/trivy/issues/12072:
+	// SetKey stored a marked key (e.g. sensitive(...)), and reading it via Key()
+	// later panicked because go-cty panics when a marked value is traversed.
+	ref, err := newReference([]string{"resource", "test"}, "")
+	require.NoError(t, err)
+
+	ref.SetKey(cty.StringVal("a").Mark("sensitive"))
+
+	// The mark must be dropped; the index is only used to find the referenced block.
+	assert.False(t, ref.RawKey().IsMarked(), "expected the stored key to be unmarked")
+	assert.Equal(t, "a", ref.Key(), "expected Key() to read the unmarked index without panicking")
+	assert.Equal(t, "[\"a\"]", ref.KeyBracketed())
+}
+
 func Test_Key(t *testing.T) {
 
 	tests := []struct {

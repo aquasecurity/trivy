@@ -136,7 +136,10 @@ func (r *Reference) SetKey(key cty.Value) {
 	if key.IsNull() || !key.IsKnown() {
 		return
 	}
-	r.key = key
+	// go-cty panics when a marked value is traversed, so drop the mark.
+	// The index is only used to find the referenced block, so the mark is not needed.
+	unmarked, _ := key.Unmark()
+	r.key = unmarked
 }
 
 func (r Reference) KeyBracketed() string {
