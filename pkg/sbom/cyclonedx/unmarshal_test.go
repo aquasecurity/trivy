@@ -979,6 +979,35 @@ func TestUnmarshaler_Unmarshal(t *testing.T) {
 	}
 }
 
+func TestUnmarshaler_NestedComponents(t *testing.T) {
+	f, err := os.Open("testdata/happy/nested-components-bom.json")
+	require.NoError(t, err)
+	defer f.Close()
+
+	var bom cyclonedx.BOM
+	require.NoError(t, json.NewDecoder(f).Decode(&bom))
+
+	var got types.SBOM
+	require.NoError(t, sbomio.NewDecoder(bom.BOM).Decode(t.Context(), &got))
+
+	require.Len(t, got.Applications, 1)
+	assert.Equal(t, ftypes.NodePkg, got.Applications[0].Type)
+
+	var ids []string
+	for _, pkg := range got.Applications[0].Packages {
+		ids = append(ids, pkg.ID)
+		if pkg.ID == "nested-lib@2.0.0" {
+			assert.Equal(t, []string{"deep-lib@3.0.0"}, pkg.DependsOn)
+		}
+	}
+	assert.Equal(t, []string{
+		"deep-lib@3.0.0",
+		"nested-lib@2.0.0",
+		"root-lib@1.0.0",
+		"top-lib@1.0.0",
+	}, ids)
+}
+
 // Trivy writes cryptographic assets into a CycloneDX document and drops them when reading
 // one back.
 func TestUnmarshaler_CryptographicAssets(t *testing.T) {

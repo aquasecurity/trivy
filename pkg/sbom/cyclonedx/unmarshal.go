@@ -71,6 +71,7 @@ func (b *BOM) parseBOM(bom *cdx.BOM) error {
 		return xerrors.Errorf("failed to parse root component: %w", err)
 	} else if mComponent != nil {
 		components[mComponent.PkgIdentifier.BOMRef] = mComponent
+		b.addComponents(lo.FromPtr(bom.Metadata.Component.Components), components)
 	}
 
 	// Parse dependencies and build relationships
@@ -151,26 +152,28 @@ func (b *BOM) unmarshalReferenceType(t cdx.ExternalReferenceType) (core.External
 
 func (b *BOM) parseComponents(cdxComponents *[]cdx.Component) map[string]*core.Component {
 	components := make(map[string]*core.Component)
-	for _, component := range lo.FromPtr(cdxComponents) {
-		// Trivy writes cryptographic assets but does not read them back yet.
-		if component.Type == cdx.ComponentTypeCryptographicAsset {
-			continue
-		}
-
-		c, err := b.parseComponent(component)
-		if errors.Is(err, ErrUnsupportedType) {
-			log.Info("Skipping the component with the unsupported type",
-				log.String("bom-ref", component.BOMRef), log.String("type", string(component.Type)))
-			continue
-		} else if err != nil {
-			log.Warn("Failed to parse component", log.Err(err))
-			continue
-		}
-
-		b.BOM.AddComponent(c)
-		components[component.BOMRef] = c
-	}
+	b.addComponents(lo.FromPtr(cdxComponents), components)
 	return components
+}
+
+func (b *BOM) addComponents(cdxComponents []cdx.Component, components map[string]*core.Component) {
+	for _, component := range cdxComponents {
+		// Trivy writes cryptographic assets but does not read them back yet.
+		if component.Type != cdx.ComponentTypeCryptographicAsset {
+			c, err := b.parseComponent(component)
+			if errors.Is(err, ErrUnsupportedType) {
+				log.Info("Skipping the component with the unsupported type",
+					log.String("bom-ref", component.BOMRef), log.String("type", string(component.Type)))
+			} else if err != nil {
+				log.Warn("Failed to parse component", log.Err(err))
+			} else {
+				b.BOM.AddComponent(c)
+				components[component.BOMRef] = c
+			}
+		}
+
+		b.addComponents(lo.FromPtr(component.Components), components)
+	}
 }
 
 func (b *BOM) parseComponent(c cdx.Component) (*core.Component, error) {

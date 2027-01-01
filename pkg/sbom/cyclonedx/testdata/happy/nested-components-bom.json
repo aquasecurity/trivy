@@ -1,0 +1,68 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:4a2f8a0e-5b1e-4f8e-9c3a-0e5f6b7c8d9e",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "aquasecurity",
+          "name": "trivy",
+          "version": "dev"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "root-app",
+      "type": "application",
+      "name": "my-app",
+      "version": "1.0.0",
+      "components": [
+        {
+          "bom-ref": "pkg:npm/root-lib@1.0.0",
+          "type": "library",
+          "name": "root-lib",
+          "version": "1.0.0",
+          "purl": "pkg:npm/root-lib@1.0.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:npm/top-lib@1.0.0",
+      "type": "library",
+      "name": "top-lib",
+      "version": "1.0.0",
+      "purl": "pkg:npm/top-lib@1.0.0",
+      "components": [
+        {
+          "bom-ref": "pkg:npm/nested-lib@2.0.0",
+          "type": "library",
+          "name": "nested-lib",
+          "version": "2.0.0",
+          "purl": "pkg:npm/nested-lib@2.0.0",
+          "components": [
+            {
+              "bom-ref": "pkg:npm/deep-lib@3.0.0",
+              "type": "library",
+              "name": "deep-lib",
+              "version": "3.0.0",
+              "purl": "pkg:npm/deep-lib@3.0.0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:npm/nested-lib@2.0.0",
+      "dependsOn": [
+        "pkg:npm/deep-lib@3.0.0"
+      ]
+    }
+  ]
+}
