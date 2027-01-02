@@ -186,6 +186,7 @@ func TestParser_Parse(t *testing.T) {
 								"string",
 								createMetadata(fsys, filename, 10, 10, "resources[0].location", &resourceMetadata),
 							),
+							Scope: azure.NewValue(nil, resourceMetadata),
 							Properties: azure.NewValue(
 								map[string]azure.Value{
 									"allowSharedKeyAccess": azure.NewValue(false, createMetadata(fsys, filename, 28, 28, "resources[0].properties.allowSharedKeyAccess", &propertiesMetadata)),
@@ -216,6 +217,52 @@ func TestParser_Parse(t *testing.T) {
 							),
 						},
 					},
+				}
+			},
+		},
+		{
+			name: "diagnostic setting with a scope",
+			input: `{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "resources": [
+    {
+      "type": "Microsoft.Insights/diagnosticSettings",
+      "apiVersion": "2021-05-01-preview",
+      "name": "blob-logs",
+      "scope": "Microsoft.Storage/storageAccounts/sa/blobServices/default"
+    }
+  ]
+}`,
+			want: func(fsys fs.FS) azure.Deployment {
+				root := createMetadata(fsys, filename, 0, 0, "", nil)
+				file := createMetadata(fsys, filename, 1, 12, "", &root)
+				resource := createMetadata(fsys, filename, 5, 10, "resources[0]", &file)
+				return azure.Deployment{
+					Metadata:    file,
+					TargetScope: azure.ScopeResourceGroup,
+					Resources: []azure.Resource{{
+						Metadata: resource,
+						Type: azure.NewValue(
+							"Microsoft.Insights/diagnosticSettings",
+							createMetadata(fsys, filename, 6, 6, "resources[0].type", &resource),
+						),
+						APIVersion: azure.NewValue(
+							"2021-05-01-preview",
+							createMetadata(fsys, filename, 7, 7, "resources[0].apiVersion", &resource),
+						),
+						Name: azure.NewValue(
+							"blob-logs",
+							createMetadata(fsys, filename, 8, 8, "resources[0].name", &resource),
+						),
+						Scope: azure.NewValue(
+							"Microsoft.Storage/storageAccounts/sa/blobServices/default",
+							createMetadata(fsys, filename, 9, 9, "resources[0].scope", &resource),
+						),
+						Kind:       azure.NewValue(nil, resource),
+						Location:   azure.NewValue(nil, resource),
+						Properties: azure.NewValue(nil, resource),
+					}},
 				}
 			},
 		},
@@ -265,6 +312,7 @@ func TestParser_Parse(t *testing.T) {
 								"location",
 								createMetadata(fsys, filename, 10, 10, "resources.myacc.location", &resourceMetadata),
 							),
+							Scope:      azure.NewValue(nil, resourceMetadata),
 							Properties: azure.NewValue(nil, resourceMetadata),
 						},
 					},

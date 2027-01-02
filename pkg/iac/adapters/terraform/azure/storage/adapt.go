@@ -32,13 +32,7 @@ func Adapt(modules terraform.Modules) storage.Storage {
 		},
 		AccountReplicationType:          iacTypes.StringDefault("", iacTypes.NewUnmanagedMetadata()),
 		InfrastructureEncryptionEnabled: iacTypes.BoolDefault(false, iacTypes.NewUnmanagedMetadata()),
-		DiagnosticLogging: storage.DiagnosticLogging{
-			Metadata: iacTypes.NewUnmanagedMetadata(),
-			Blob:     iacTypes.BoolDefault(false, iacTypes.NewUnmanagedMetadata()),
-			File:     iacTypes.BoolDefault(false, iacTypes.NewUnmanagedMetadata()),
-			Queue:    iacTypes.BoolDefault(false, iacTypes.NewUnmanagedMetadata()),
-			Table:    iacTypes.BoolDefault(false, iacTypes.NewUnmanagedMetadata()),
-		},
+		DiagnosticLogging:               adaptDiagnosticLogging(nil, iacTypes.NewUnmanagedMetadata()),
 		CustomerManagedKey: storage.CustomerManagedKey{
 			Metadata:               iacTypes.NewUnmanagedMetadata(),
 			KeyVaultKeyId:          iacTypes.StringDefault("", iacTypes.NewUnmanagedMetadata()),
@@ -260,8 +254,6 @@ func adaptAccount(resource *terraform.Block, diagnosticSettings terraform.Blocks
 	return account
 }
 
-// adaptDiagnosticLogging returns, per storage service, whether request logging
-// is enabled through one of the given diagnostic settings.
 func adaptDiagnosticLogging(settings terraform.Blocks, metadata iacTypes.Metadata) storage.DiagnosticLogging {
 	logging := storage.DiagnosticLogging{
 		Metadata: metadata,
@@ -274,35 +266,21 @@ func adaptDiagnosticLogging(settings terraform.Blocks, metadata iacTypes.Metadat
 		if !diagnosticSettingLogsRequests(setting) {
 			continue
 		}
-		if field := diagnosticSettingField(setting, &logging); field != nil {
-			*field = iacTypes.Bool(true, setting.GetMetadata())
+		target := strings.ToLower(strings.TrimRight(
+			setting.GetAttribute("target_resource_id").AsStringValueOrDefault("", setting).Value(), "/"))
+		enabled := iacTypes.Bool(true, setting.GetMetadata())
+		switch {
+		case strings.HasSuffix(target, "/blobservices/default"):
+			logging.Blob = enabled
+		case strings.HasSuffix(target, "/fileservices/default"):
+			logging.File = enabled
+		case strings.HasSuffix(target, "/queueservices/default"):
+			logging.Queue = enabled
+		case strings.HasSuffix(target, "/tableservices/default"):
+			logging.Table = enabled
 		}
 	}
 	return logging
-}
-
-// diagnosticSettingField returns the DiagnosticLogging field a diagnostic
-// setting logs requests for, or nil when the setting does not target a
-// storage service. A setting targeting the account itself can only carry
-// metrics, so it is ignored.
-func diagnosticSettingField(setting *terraform.Block, logging *storage.DiagnosticLogging) *iacTypes.BoolValue {
-	target := setting.GetAttribute("target_resource_id").AsStringValueOrDefault("", setting).Value()
-	if target == "" {
-		return nil
-	}
-	target = strings.ToLower(strings.TrimRight(target, "/"))
-	switch {
-	case strings.HasSuffix(target, "/blobservices/default"):
-		return &logging.Blob
-	case strings.HasSuffix(target, "/fileservices/default"):
-		return &logging.File
-	case strings.HasSuffix(target, "/queueservices/default"):
-		return &logging.Queue
-	case strings.HasSuffix(target, "/tableservices/default"):
-		return &logging.Table
-	default:
-		return nil
-	}
 }
 
 // diagnosticSettingsForAccount returns the diagnostic settings targeting the
@@ -324,8 +302,6 @@ func diagnosticSettingsForAccount(module *terraform.Module, accountResource *ter
 		add(setting)
 	}
 
-	// A setting may target the account with a literal resource ID instead of
-	// referencing the account block.
 	if name := accountResource.GetAttribute("name").AsStringValueOrDefault("", accountResource).Value(); name != "" {
 		accountID := "/storageaccounts/" + strings.ToLower(name)
 		for _, setting := range module.GetResourcesByType("azurerm_monitor_diagnostic_setting") {
@@ -339,9 +315,6 @@ func diagnosticSettingsForAccount(module *terraform.Module, accountResource *ter
 	return settings
 }
 
-// diagnosticSettingLogsRequests reports whether a diagnostic setting enables
-// request logging for a storage service. Metric blocks and other log
-// categories do not count.
 func diagnosticSettingLogsRequests(setting *terraform.Block) bool {
 	for _, logBlock := range setting.GetBlocks("enabled_log") {
 		if category := logBlock.GetAttribute("category"); category.IsNotNil() {

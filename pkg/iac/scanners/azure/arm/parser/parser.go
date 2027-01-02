@@ -117,21 +117,17 @@ func (p *Parser) convertResource(input Resource) azure.Resource {
 	}
 
 	metadata := lo.FromPtr(input.Metadata)
-	resource := azure.Resource{
+	return azure.Resource{
 		Metadata:   metadata,
 		APIVersion: valueOrNull(input.APIVersion, metadata),
 		Type:       valueOrNull(input.Type, metadata),
 		Kind:       valueOrNull(input.Kind, metadata),
 		Name:       valueOrNull(input.Name, metadata),
 		Location:   valueOrNull(input.Location, metadata),
+		Scope:      valueOrNull(input.Scope, metadata),
 		Properties: valueOrNull(input.Properties, metadata),
 		Resources:  children,
 	}
-	// The scope is recorded separately so diagnostic settings, which target
-	// resources through it, can be matched to the resources they apply to.
-	resource.Scope = input.Scope
-
-	return resource
 }
 
 // valueOrNull returns a null value with the given metadata if v is absent

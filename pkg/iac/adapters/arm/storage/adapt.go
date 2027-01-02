@@ -32,12 +32,13 @@ func adaptAccounts(deployment azure.Deployment) []storage.Account {
 			Containers:   adaptContainers(deployment.GetChildResources(resource, containerType)),
 			QueueProperties: storage.QueueProperties{
 				Metadata:      resource.Properties.GetMetadata(),
-				EnableLogging: types.BoolUnresolvable(resource.Properties.GetMetadata()),
+				EnableLogging: types.BoolDefault(false, resource.Properties.GetMetadata()),
 			},
 			// The default interpretation is TLS 1.0 for this property.
 			MinimumTLSVersion: resource.Properties.GetMapValue("minimumTlsVersion").
 				AsStringValue("TLS1_0", resource.Properties.GetMetadata()),
-			Queues: adaptQueues(deployment.GetChildResources(resource, queueType)),
+			DiagnosticLogging: adaptDiagnosticLogging(diagnosticSettingsForAccount(deployment, resource), resource.Metadata),
+			Queues:            adaptQueues(deployment.GetChildResources(resource, queueType)),
 			BlobProperties: storage.BlobProperties{
 				Metadata: resource.Properties.GetMetadata(),
 				DeleteRetentionPolicy: storage.DeleteRetentionPolicy{
@@ -75,7 +76,6 @@ func adaptAccounts(deployment azure.Deployment) []storage.Account {
 			publicNetworkAccess.AsStringValue("Enabled", publicNetworkAccess.GetMetadata()).EqualTo("Enabled"),
 			publicNetworkAccess.GetMetadata(),
 		)
-		account.DiagnosticLogging = adaptDiagnosticLogging(deployment, resource)
 		accounts = append(accounts, account)
 	}
 
@@ -98,6 +98,7 @@ func orphanage(containers []storage.Container, queues []storage.Queue) storage.A
 			Metadata:      metadata,
 			EnableLogging: types.BoolUnresolvable(metadata),
 		},
+		DiagnosticLogging:   adaptDiagnosticLogging(nil, metadata),
 		MinimumTLSVersion:   types.StringDefault("", metadata),
 		Queues:              queues,
 		PublicNetworkAccess: types.BoolDefault(false, metadata),
@@ -199,196 +200,80 @@ func adaptNetworkRules(resource azure.Resource) []storage.NetworkRule {
 
 const diagnosticSettingType = "Microsoft.Insights/diagnosticSettings"
 
-// diagnosticSetting pairs a diagnostic setting resource with the storage
-// service it logs requests for.
 type diagnosticSetting struct {
 	resource azure.Resource
 	service  string
 }
 
-// adaptDiagnosticLogging returns, per storage service, whether request logging
-// is enabled through an Azure Monitor diagnostic setting targeting the
-// account or one of its services.
-func adaptDiagnosticLogging(deployment azure.Deployment, account azure.Resource) storage.DiagnosticLogging {
+func adaptDiagnosticLogging(settings []diagnosticSetting, metadata types.Metadata) storage.DiagnosticLogging {
 	logging := storage.DiagnosticLogging{
-		Metadata: account.Metadata,
-		Blob:     types.BoolDefault(false, account.Metadata),
-		File:     types.BoolDefault(false, account.Metadata),
-		Queue:    types.BoolDefault(false, account.Metadata),
-		Table:    types.BoolDefault(false, account.Metadata),
+		Metadata: metadata,
+		Blob:     types.BoolDefault(false, metadata),
+		File:     types.BoolDefault(false, metadata),
+		Queue:    types.BoolDefault(false, metadata),
+		Table:    types.BoolDefault(false, metadata),
 	}
-	for _, setting := range diagnosticSettingsForAccount(deployment, account) {
+	for _, setting := range settings {
 		if !diagnosticSettingLogsRequests(setting.resource) {
 			continue
 		}
-		if field := diagnosticSettingField(setting.service, &logging); field != nil {
-			*field = types.Bool(true, setting.resource.Metadata)
+		enabled := types.Bool(true, setting.resource.Metadata)
+		switch setting.service {
+		case "blob":
+			logging.Blob = enabled
+		case "file":
+			logging.File = enabled
+		case "queue":
+			logging.Queue = enabled
+		case "table":
+			logging.Table = enabled
 		}
 	}
 	return logging
 }
 
-// diagnosticSettingField returns the DiagnosticLogging field for a storage
-// service, or nil when the service is not one of the storage services.
-func diagnosticSettingField(service string, logging *storage.DiagnosticLogging) *types.BoolValue {
-	switch service {
-	case "blob":
-		return &logging.Blob
-	case "file":
-		return &logging.File
-	case "queue":
-		return &logging.Queue
-	case "table":
-		return &logging.Table
-	default:
-		return nil
-	}
-}
-
-// diagnosticSettingsForAccount returns the diagnostic settings targeting the
-// given storage account, each with the storage service it logs for. Settings
-// are found by their scope, when declared at the top level, or by nesting
-// under one of the account's service resources. A setting targeting the
-// account itself is ignored: it can only carry metrics, not request logs.
+// A diagnostic setting can be nested under a service or target it by a
+// literal scope. ARM expressions cannot be resolved by the parser.
 func diagnosticSettingsForAccount(deployment azure.Deployment, account azure.Resource) []diagnosticSetting {
 	var settings []diagnosticSetting
-	for _, setting := range deployment.GetResourcesByType(diagnosticSettingType) {
-		if service := diagnosticSettingService(setting, account); service != "" {
-			settings = append(settings, diagnosticSetting{resource: setting, service: service})
+	for _, service := range []string{"blob", "file", "queue", "table"} {
+		for _, child := range deployment.GetChildResources(account, service+"Services") {
+			for _, setting := range child.GetResourcesByType(diagnosticSettingType) {
+				settings = append(settings, diagnosticSetting{resource: setting, service: service})
+			}
 		}
 	}
-	for _, service := range []struct {
-		resourceType string
-		name         string
-	}{
-		{"blobServices", "blob"},
-		{"fileServices", "file"},
-		{"queueServices", "queue"},
-		{"tableServices", "table"},
-	} {
-		for _, serviceResource := range serviceResourcesForAccount(deployment, account, service.resourceType) {
-			for _, setting := range serviceResource.GetResourcesByType(diagnosticSettingType) {
-				settings = append(settings, diagnosticSetting{resource: setting, service: service.name})
-			}
+
+	name := strings.ToLower(account.Name.AsString())
+	if name == "" {
+		return settings
+	}
+	for _, setting := range deployment.GetResourcesByType(diagnosticSettingType) {
+		scope := strings.ToLower(strings.TrimRight(setting.Scope.AsString(), "/"))
+		_, target, ok := strings.Cut(scope, "/storageaccounts/"+name+"/")
+		if !ok {
+			continue
+		}
+		if service, ok := strings.CutSuffix(target, "services/default"); ok {
+			settings = append(settings, diagnosticSetting{resource: setting, service: service})
 		}
 	}
 	return settings
 }
 
-// serviceResourcesForAccount returns the storage service resources belonging
-// to the given account, whether nested under it or declared at the top level
-// with the account name as a prefix.
-func serviceResourcesForAccount(deployment azure.Deployment, account azure.Resource, serviceType string) []azure.Resource {
-	fullType := "Microsoft.Storage/storageAccounts/" + serviceType
-	matches := func(t string) bool { return t == serviceType || t == fullType }
-	var resources []azure.Resource
-	for _, child := range account.Resources {
-		if matches(child.Type.AsString()) {
-			resources = append(resources, child)
-		}
-	}
-	if name := valueString(account.Name); name != "" {
-		for _, resource := range deployment.GetResourcesByType(fullType) {
-			if strings.HasPrefix(valueString(resource.Name), name+"/") {
-				resources = append(resources, resource)
-			}
-		}
-	}
-	return resources
-}
-
-// diagnosticSettingService returns which storage service a top-level
-// diagnostic setting targets, based on its scope, or "" when the setting
-// does not target this account or targets the account itself.
-func diagnosticSettingService(setting azure.Resource, account azure.Resource) string {
-	scope := strings.ToLower(valueString(setting.Scope))
-	if scope == "" || !scopeTargetsAccount(scope, account) {
-		return ""
-	}
-	switch {
-	case scopeHasService(scope, "blobservices"):
-		return "blob"
-	case scopeHasService(scope, "fileservices"):
-		return "file"
-	case scopeHasService(scope, "queueservices"):
-		return "queue"
-	case scopeHasService(scope, "tableservices"):
-		return "table"
-	default:
-		return ""
-	}
-}
-
-// scopeHasService reports whether a scope names the given storage service,
-// either as a path segment of a literal resource ID or as an argument of an
-// ARM expression such as resourceId('.../blobServices', ...).
-func scopeHasService(scope, service string) bool {
-	i := strings.Index(scope, "/"+service)
-	if i < 0 {
-		return false
-	}
-	rest := scope[i+len(service)+1:]
-	return rest == "" || strings.HasPrefix(rest, "/") || strings.HasPrefix(rest, "'") ||
-		strings.HasPrefix(rest, `"`) || strings.HasPrefix(rest, ",") || strings.HasPrefix(rest, ")")
-}
-
-// valueString returns the string content of a value, whether it is a literal
-// string or an ARM expression.
-func valueString(v azure.Value) string {
-	if s, ok := v.Raw().(string); ok {
-		return s
-	}
-	return ""
-}
-
-// scopeTargetsAccount reports whether a diagnostic setting scope names the
-// given storage account, either as a literal resource ID or as an ARM
-// expression such as resourceId('...', 'name', ...) naming the account.
-func scopeTargetsAccount(scope string, account azure.Resource) bool {
-	name := strings.ToLower(valueString(account.Name))
-	if name == "" {
-		return false
-	}
-	if i := strings.Index(scope, "/storageaccounts/"); i >= 0 {
-		rest := scope[i+len("/storageaccounts/"):]
-		if j := strings.Index(rest, "/"); j >= 0 {
-			rest = rest[:j]
-		}
-		// A literal resource ID names the account in this segment; an
-		// expression scope has the service or a placeholder here instead,
-		// so fall through to the expression checks below.
-		if !strings.ContainsAny(rest, "'\"({") {
-			return rest == name
-		}
-	}
-	// The scope is an ARM expression: the account name appears as a quoted
-	// argument, or the account name is itself an expression used in it.
-	if strings.Contains(scope, "'"+name+"'") || strings.Contains(scope, `"`+name+`"`) {
-		return true
-	}
-	if strings.Contains(name, "(") {
-		return strings.Contains(scope, name)
-	}
-	return false
-}
-
-// diagnosticSettingLogsRequests reports whether a diagnostic setting enables
-// request logging for a storage service. Disabled log entries, metric entries
-// and other log categories do not count.
 func diagnosticSettingLogsRequests(setting azure.Resource) bool {
-	for _, logEntry := range setting.Properties.GetMapValue("logs").AsList() {
-		if !logEntry.GetMapValue("enabled").AsBoolValue(true, logEntry.GetMetadata()).IsTrue() {
+	for _, entry := range setting.Properties.GetMapValue("logs").AsList() {
+		if !entry.GetMapValue("enabled").AsBool() {
 			continue
 		}
-		if category := logEntry.GetMapValue("category"); !category.IsNull() {
-			for _, want := range storage.DiagnosticLogCategories {
-				if category.EqualTo(want) {
-					return true
-				}
-			}
-		}
-		if group := logEntry.GetMapValue("categoryGroup"); !group.IsNull() && group.EqualTo("allLogs") {
+		if entry.GetMapValue("categoryGroup").EqualTo("allLogs") {
 			return true
+		}
+		category := entry.GetMapValue("category")
+		for _, want := range storage.DiagnosticLogCategories {
+			if category.EqualTo(want) {
+				return true
+			}
 		}
 	}
 	return false
