@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/aquasecurity/trivy-db/pkg/db"
 	"github.com/aquasecurity/trivy-db/pkg/ecosystem"
+	dbTypes "github.com/aquasecurity/trivy-db/pkg/types"
 	"github.com/aquasecurity/trivy/pkg/detector/library/compare"
 )
 
@@ -28,11 +30,10 @@ const (
 // Supplier represents a third-party security supplier that provides patched packages
 // with their own vulnerability advisories. These suppliers (e.g., Seal Security)
 // offer patched versions of open source packages and maintain separate advisory
-// databases that should be used instead of the standard ecosystem advisories.
+// databases that can replace or augment the standard ecosystem advisories.
 //
-// When a package is identified as coming from a supplier, Trivy queries the
-// supplier-specific advisory bucket (e.g., "seal pip::") rather than the
-// standard ecosystem bucket (e.g., "pip::").
+// Each supplier decides which advisory sources to query and what precedence
+// rules to apply.
 type Supplier interface {
 	// Name returns the supplier identifier used in the advisory bucket prefix.
 	// For example, "seal" results in advisory queries to "seal pip::", "seal npm::", etc.
@@ -43,9 +44,10 @@ type Supplier interface {
 	// (see vulnerability.NormalizePkgName), and version to make the determination.
 	Match(eco ecosystem.Type, pkgName, pkgVer string) MatchResult
 
-	// BucketPrefix returns the advisory bucket prefix for the given ecosystem.
-	// For example, "seal pip::" for Seal Security pip packages.
-	BucketPrefix(eco ecosystem.Type) string
+	// Advisories returns the advisories to evaluate for the matched package.
+	// pkgName is the normalized package name used for database lookups.
+	// A Candidate must return an empty list if supplier ownership cannot be confirmed.
+	Advisories(dbc db.Config, eco ecosystem.Type, pkgName string) ([]dbTypes.Advisory, error)
 
 	// Comparer returns a version comparer for the given ecosystem.
 	// The defaultComparer is provided so the supplier can return it unchanged

@@ -449,6 +449,9 @@ type Options struct {
 	usedFlags []Flagger
 }
 
+// cryptoFormats are the formats that show cryptographic assets or their findings.
+var cryptoFormats = slices.Concat([]types.Format{types.FormatCycloneDX}, types.CryptoFindingsFormats)
+
 // Align takes consistency of options
 func (o *Options) Align(f *Flags) error {
 	if scanFlagGroup, ok := findFlagGroup[*ScanFlagGroup](f); ok && scanFlagGroup.Scanners != nil {
@@ -488,9 +491,8 @@ func (o *Options) Align(f *Flags) error {
 		}
 	}
 
-	// Cryptographic assets are reported only as CycloneDX components
-	if o.Scanners.Enabled(types.CryptoScanner) && o.Format != types.FormatCycloneDX {
-		return xerrors.Errorf("'--scanners crypto' can only be used with '--format cyclonedx'")
+	if o.Scanners.Enabled(types.CryptoScanner) && !slices.Contains(cryptoFormats, o.Format) {
+		return xerrors.Errorf("'--scanners crypto' can only be used with '--format cyclonedx', '--format json' or '--format table'")
 	}
 
 	// A remote SBOM replaces layer analysis, so cryptographic assets would not be collected
@@ -512,8 +514,8 @@ func (o *Options) enableSBOM() {
 		o.Scanners.Enable(types.SBOMScanner)
 	}
 
-	if o.Format == types.FormatCycloneDX || o.Format == types.FormatSPDX || o.Format == types.FormatSPDXJSON {
-		// Vulnerability scanning is disabled by default for CycloneDX.
+	if o.Format == types.FormatCycloneDX || slices.Contains(types.SPDXFormats, o.Format) {
+		// Vulnerability scanning is disabled by default for CycloneDX and SPDX.
 		if !viper.IsSet(ScannersFlag.ConfigName) {
 			log.Info(fmt.Sprintf(`"--format %[1]s" disables security scanning. Specify "--scanners vuln" explicitly if you want to include vulnerabilities in the "%[1]s" report.`, o.Format))
 			o.Scanners = nil
@@ -532,6 +534,7 @@ func (o *Options) ScanOpts() types.ScanOptions {
 		ScanRemovedPackages: o.ScanRemovedPkgs,     // this is valid only for 'image' subcommand
 		LicenseCategories:   o.LicenseCategories,
 		LicenseFull:         o.LicenseFull,
+		CryptoChecks:        slices.Contains(types.CryptoFindingsFormats, o.Format),
 		FilePatterns:        o.FilePatterns,
 		IncludeDevDeps:      o.IncludeDevDeps,
 		Distro:              o.Distro,
@@ -704,7 +707,8 @@ func (f *Flags) Usages(cmd *cobra.Command) string {
 		}
 
 		fmt.Fprintf(&usages, "%s Flags\n", group.Name())
-		usages.WriteString(flags.FlagUsages() + "\n")
+		usages.WriteString(flags.FlagUsages())
+		usages.WriteByte('\n')
 	}
 	return strings.TrimSpace(usages.String())
 }

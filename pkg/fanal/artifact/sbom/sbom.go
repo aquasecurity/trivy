@@ -20,7 +20,7 @@ import (
 	"github.com/aquasecurity/trivy/pkg/sbom"
 )
 
-const artifactVersion = 0
+const artifactVersion = 1
 
 type Artifact struct {
 	filePath       string
@@ -80,7 +80,8 @@ func (a Artifact) Inspect(ctx context.Context) (artifact.Reference, error) {
 	case sbom.FormatCycloneDXJSON, sbom.FormatCycloneDXXML, sbom.FormatAttestCycloneDXJSON,
 		sbom.FormatLegacyCosignAttestCycloneDXJSON, sbom.FormatSigstoreBundleCycloneDXJSON:
 		artifactType = types.TypeCycloneDX
-	case sbom.FormatSPDXTV, sbom.FormatSPDXJSON, sbom.FormatAttestSPDXJSON, sbom.FormatSigstoreBundleSPDXJSON:
+	case sbom.FormatSPDXTV, sbom.FormatSPDXJSON, sbom.FormatSPDX3JSON, sbom.FormatAttestSPDXJSON, sbom.FormatAttestSPDX3JSON,
+		sbom.FormatSigstoreBundleSPDXJSON, sbom.FormatSigstoreBundleSPDX3JSON:
 		artifactType = types.TypeSPDX
 	}
 

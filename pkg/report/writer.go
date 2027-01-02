@@ -95,7 +95,7 @@ func initWriter(output io.Writer, report types.Report, option flag.Options) (Wri
 	case types.FormatCycloneDX:
 		// TODO: support xml format option with cyclonedx writer
 		return cyclonedx.NewWriter(output, option.AppVersion), nil
-	case types.FormatSPDX, types.FormatSPDXJSON:
+	case types.FormatSPDX, types.FormatSPDXJSON, types.FormatSPDX3JSON:
 		return spdx.NewWriter(output, option.AppVersion, option.Format), nil
 	case types.FormatTemplate:
 		// We keep `sarif.tpl` template working for backward compatibility for a while.

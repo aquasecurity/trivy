@@ -62,6 +62,18 @@ func TestCryptoDescriptorString(t *testing.T) {
 			want: "algorithm:oid:1.2.840.113549.1.1.1:key-size%3D2048",
 		},
 		{
+			name: "algorithm key size and subgroup size",
+			desc: types.CryptoDescriptor{
+				Kind: types.CryptoKindAlgorithm,
+				Identity: types.CryptoIdentity{
+					Method:     types.CryptoMethodOID,
+					Value:      "1.2.840.10040.4.1",
+					Parameters: "key-size=2048,subgroup-size=256",
+				},
+			},
+			want: "algorithm:oid:1.2.840.10040.4.1:key-size%3D2048%2Csubgroup-size%3D256",
+		},
+		{
 			name: "algorithm parameters are escaped",
 			desc: types.CryptoDescriptor{
 				Kind: types.CryptoKindAlgorithm,
@@ -84,6 +96,18 @@ func TestCryptoDescriptorString(t *testing.T) {
 				},
 			},
 			want: "algorithm:oid:1.2.840.10045.2.1:curve%3DP+256",
+		},
+		{
+			name: "algorithm RSASSA-PSS parameters",
+			desc: types.CryptoDescriptor{
+				Kind: types.CryptoKindAlgorithm,
+				Identity: types.CryptoIdentity{
+					Method:     types.CryptoMethodOID,
+					Value:      "1.2.840.113549.1.1.10",
+					Parameters: "hash=SHA-512/256,mgf1-hash=SHA-512/256,salt-length=32",
+				},
+			},
+			want: "algorithm:oid:1.2.840.113549.1.1.10:hash%3DSHA-512%2F256%2Cmgf1-hash%3DSHA-512%2F256%2Csalt-length%3D32",
 		},
 	}
 
@@ -251,7 +275,134 @@ func TestCryptoDescriptorValidate(t *testing.T) {
 		{
 			name:    "unknown parameter form",
 			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "mode=GCM"}},
-			wantErr: `unknown algorithm parameters "mode=GCM"`,
+			wantErr: `unknown algorithm parameter "mode=GCM"`,
+		},
+		{
+			name: "key size and subgroup size parameters",
+			desc: types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=2048,subgroup-size=256"}},
+		},
+		{
+			name:    "zero subgroup size parameter",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=2048,subgroup-size=0"}},
+			wantErr: "subgroup size parameter must be a canonical positive decimal",
+		},
+		{
+			name:    "subgroup size without key size",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "subgroup-size=256"}},
+			wantErr: "subgroup size parameter requires a key size",
+		},
+		{
+			name:    "curve combined with key size",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=256,curve=P-256"}},
+			wantErr: "curve parameter must not be combined with sizes",
+		},
+		{
+			name:    "parameters out of order",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "subgroup-size=256,key-size=2048"}},
+			wantErr: `algorithm parameters "subgroup-size=256,key-size=2048" are not canonical`,
+		},
+		{
+			name:    "repeated parameter",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=2048,key-size=2048"}},
+			wantErr: `algorithm parameters "key-size=2048,key-size=2048" are not canonical`,
+		},
+		{
+			name:    "key size larger than an int",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=99999999999999999999"}},
+			wantErr: "key size parameter must be a canonical positive decimal",
+		},
+		{
+			name:    "subgroup size combined with curve",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "subgroup-size=256,curve=P-256"}},
+			wantErr: "subgroup size parameter requires a key size",
+		},
+		{
+			name:    "all parameters",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=2048,subgroup-size=256,curve=P-256"}},
+			wantErr: "curve parameter must not be combined with sizes",
+		},
+		{
+			name:    "repeated curve",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "curve=P-256,curve=P-256"}},
+			wantErr: `algorithm parameters "curve=P-256,curve=P-256" are not canonical`,
+		},
+		{
+			name: "RSASSA-PSS parameters",
+			desc: types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "hash=SHA-512/224,mgf1-hash=SHA-1,salt-length=0"}},
+		},
+		{
+			name: "key size and RSASSA-PSS parameters",
+			desc: types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=2048,hash=SHA-256,mgf1-hash=SHA-256,salt-length=32"}},
+		},
+		{
+			name:    "RSASSA-PSS parameters without salt length",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "hash=SHA-256,mgf1-hash=SHA-256"}},
+			wantErr: `algorithm parameters "hash=SHA-256,mgf1-hash=SHA-256" are not canonical`,
+		},
+		{
+			name:    "salt length alone",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "salt-length=32"}},
+			wantErr: `algorithm parameters "salt-length=32" are not canonical`,
+		},
+		{
+			name:    "empty hash parameter",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "hash=,mgf1-hash=SHA-256,salt-length=32"}},
+			wantErr: "hash parameter must not be empty",
+		},
+		{
+			name:    "empty MGF1 hash parameter",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "hash=SHA-256,mgf1-hash=,salt-length=32"}},
+			wantErr: "MGF1 hash parameter must not be empty",
+		},
+		{
+			name:    "non-canonical salt length",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "hash=SHA-256,mgf1-hash=SHA-256,salt-length=032"}},
+			wantErr: "salt length parameter must be a canonical decimal",
+		},
+		{
+			name:    "negative salt length",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "hash=SHA-256,mgf1-hash=SHA-256,salt-length=-1"}},
+			wantErr: "salt length parameter must be a canonical decimal",
+		},
+		{
+			name:    "RSASSA-PSS parameters out of order",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "salt-length=32,hash=SHA-256,mgf1-hash=SHA-256"}},
+			wantErr: `algorithm parameters "salt-length=32,hash=SHA-256,mgf1-hash=SHA-256" are not canonical`,
+		},
+		{
+			name:    "RSASSA-PSS parameters before key size",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "hash=SHA-256,mgf1-hash=SHA-256,salt-length=32,key-size=2048"}},
+			wantErr: `algorithm parameters "hash=SHA-256,mgf1-hash=SHA-256,salt-length=32,key-size=2048" are not canonical`,
+		},
+		{
+			name:    "RSASSA-PSS parameters combined with curve",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "curve=P-256,hash=SHA-256,mgf1-hash=SHA-256,salt-length=32"}},
+			wantErr: "RSASSA-PSS parameters must not be combined with a subgroup size or a curve",
+		},
+		{
+			name:    "RSASSA-PSS parameters combined with subgroup size",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=2048,subgroup-size=256,hash=SHA-256,mgf1-hash=SHA-256,salt-length=32"}},
+			wantErr: "RSASSA-PSS parameters must not be combined with a subgroup size or a curve",
+		},
+		{
+			name:    "parameter without name",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "=2048"}},
+			wantErr: `unknown algorithm parameter "=2048"`,
+		},
+		{
+			name:    "leading comma",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: ",key-size=2048"}},
+			wantErr: `unknown algorithm parameter ""`,
+		},
+		{
+			name:    "double comma",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=2048,,subgroup-size=256"}},
+			wantErr: `unknown algorithm parameter ""`,
+		},
+		{
+			name:    "empty parameter in list",
+			desc:    types.CryptoDescriptor{Kind: types.CryptoKindAlgorithm, Identity: types.CryptoIdentity{Method: types.CryptoMethodOID, Value: "1.2.3", Parameters: "key-size=2048,"}},
+			wantErr: `unknown algorithm parameter ""`,
 		},
 	}
 
@@ -335,6 +486,30 @@ func TestCryptoDescriptorUnmarshalJSON(t *testing.T) {
 					Method:     types.CryptoMethodOID,
 					Value:      "1.2.3",
 					Parameters: "key-size=2048",
+				},
+			},
+		},
+		{
+			name: "several parameters",
+			in:   `"algorithm:oid:1.2.840.10040.4.1:key-size%3D2048%2Csubgroup-size%3D256"`,
+			want: types.CryptoDescriptor{
+				Kind: types.CryptoKindAlgorithm,
+				Identity: types.CryptoIdentity{
+					Method:     types.CryptoMethodOID,
+					Value:      "1.2.840.10040.4.1",
+					Parameters: "key-size=2048,subgroup-size=256",
+				},
+			},
+		},
+		{
+			name: "RSASSA-PSS parameters",
+			in:   `"algorithm:oid:1.2.840.113549.1.1.10:key-size%3D2048%2Chash%3DSHA-512%2F256%2Cmgf1-hash%3DSHA-1%2Csalt-length%3D0"`,
+			want: types.CryptoDescriptor{
+				Kind: types.CryptoKindAlgorithm,
+				Identity: types.CryptoIdentity{
+					Method:     types.CryptoMethodOID,
+					Value:      "1.2.840.113549.1.1.10",
+					Parameters: "key-size=2048,hash=SHA-512/256,mgf1-hash=SHA-1,salt-length=0",
 				},
 			},
 		},

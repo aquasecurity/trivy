@@ -9,7 +9,7 @@ Currently, Trivy supports the following formats:
 
 - [CycloneDX](https://cyclonedx.org/capabilities/vex/)
 - [OpenVEX](https://github.com/openvex/spec)
-- [CSAF](https://oasis-open.github.io/csaf-documentation/specification.html)
+- [CSAF](https://docs.oasis-open.org/csaf/csaf/v2.0/csaf-v2.0.html)
 
 ## CycloneDX
 |     Target      | Supported |
@@ -572,7 +572,7 @@ In the absence of a VEX, the default assumption is that it is affected.
 Taking all of this into account, Trivy determines that `Module Root Z` is affected by this vulnerability.
 
 
-[csaf]: https://oasis-open.github.io/csaf-documentation/specification.html
+[csaf]: https://docs.oasis-open.org/csaf/csaf/v2.0/csaf-v2.0.html
 [openvex]: https://github.com/openvex/spec
 [purl]: https://github.com/package-url/purl-spec
 [purl-matching]: https://github.com/openvex/spec/issues/27

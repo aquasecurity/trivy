@@ -19,6 +19,18 @@
             VulnerableVersions:
               - ">= 4.2.8+sp1, < 4.2.8+sp999"
 
+# A definitive Seal match must not include advisories from this bucket.
+- bucket: "pip::GitHub Security Advisory Pip"
+  pairs:
+    - bucket: "django"
+      pairs:
+        - key: "CVE-2026-99999"
+          value:
+            PatchedVersions:
+              - "5.0.0"
+            VulnerableVersions:
+              - "<5.0.0"
+
 - bucket: "seal npm::Seal Security Database"
   pairs:
     # Renamed package: @seal-security/$name
@@ -75,3 +87,79 @@
               - "2.13.3+sp999"
             VulnerableVersions:
               - ">= 2.13.3, < 2.13.3+sp999"
+
+- bucket: "seal nuget::Seal Security Database"
+  pairs:
+    # No-prefix package: "-spN" candidate confirmed against this bucket
+    - bucket: "log4net"
+      pairs:
+        - key: "CVE-2026-40021"
+          value:
+            PatchedVersions:
+              - "2.0.5-sp999"
+            VulnerableVersions:
+              - ">= 2.0.5-sp1, < 2.0.5-sp999"
+
+- bucket: "seal composer::Seal Security Database"
+  pairs:
+    # No-prefix package: detected by the "+spN" version suffix
+    - bucket: "phpseclib/phpseclib"
+      pairs:
+        - key: "CVE-2024-27354"
+          value:
+            PatchedVersions:
+              - "3.0.23+sp999"
+            VulnerableVersions:
+              - ">= 3.0.23+sp1, < 3.0.23+sp999"
+
+# A definitive Seal match must not include advisories from this bucket.
+- bucket: "composer::GitLab Advisory Database Community"
+  pairs:
+    - bucket: "phpseclib/phpseclib"
+      pairs:
+        - key: "CVE-2026-99998"
+          value:
+            PatchedVersions:
+              - "3.0.36"
+            VulnerableVersions:
+              - "<3.0.36"
+
+- bucket: "seal cargo::Seal Security Database"
+  pairs:
+    - bucket: "jsonwebtoken"
+      pairs:
+        - key: "CVE-2026-25537"
+          value:
+            PatchedVersions:
+              - "9.3.0-sp999"
+              - "9.3.1-sp1"
+            VulnerableVersions:
+              - ">= 9.3.0-sp0, < 9.3.0-sp999"
+              - ">= 9.3.1-sp0, < 9.3.1-sp1"
+    - bucket: "openssl-src"
+      pairs:
+        - key: "CVE-2023-2650"
+          value:
+            PatchedVersions:
+              - "300.1.1-sp2+3.1.1"
+            VulnerableVersions:
+              - ">= 300.1.1-sp0+3.1.1, < 300.1.1-sp2+3.1.1"
+
+- bucket: "cargo::GitHub Security Advisory Rust"
+  pairs:
+    - bucket: "jsonwebtoken"
+      pairs:
+        - key: "CVE-2026-25537"
+          value:
+            PatchedVersions:
+              - "10.3.0"
+            VulnerableVersions:
+              - "< 10.3.0"
+    - bucket: "time"
+      pairs:
+        - key: "CVE-2020-26235"
+          value:
+            PatchedVersions:
+              - "0.2.23"
+            VulnerableVersions:
+              - ">= 0.2.7, < 0.2.23"

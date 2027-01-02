@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/aquasecurity/trivy/pkg/digest"
 	"github.com/aquasecurity/trivy/pkg/fanal/analyzer"
 	"github.com/aquasecurity/trivy/pkg/fanal/types"
 )
@@ -143,6 +144,7 @@ func Test_rpmPkgAnalyzer_listPkgs(t *testing.T) {
 							"rpc",
 							"libm-2.27.so",
 						},
+						SigMD5: "e35b7bd7c7a54c73d4b7f7e18f4a1e4f",
 						Vendor: "Red Hat",
 					},
 				},
@@ -159,6 +161,13 @@ func Test_rpmPkgAnalyzer_listPkgs(t *testing.T) {
 					SrcRelease: "317.el7",
 					Maintainer: "Red Hat",
 					Repository: types.PackageRepository{Class: types.RepositoryClassOfficial},
+					Digest:     "md5:e35b7bd7c7a54c73d4b7f7e18f4a1e4f",
+					Digests: []digest.SourcedDigest{
+						{
+							Digest: "md5:e35b7bd7c7a54c73d4b7f7e18f4a1e4f",
+							Source: digest.SourceRPMSigMD5,
+						},
+					},
 					InstalledFiles: []string{
 						"/etc/ld.so.conf",
 						"/etc/rpc",
@@ -236,15 +245,18 @@ func Test_rpmPkgAnalyzer_listPkgs(t *testing.T) {
 			},
 		},
 		{
-			name: "invalid source rpm",
+			name: "third-party package with invalid source rpm",
 			mock: mock{
 				packages: []*rpmdb.PackageInfo{
 					{
-						Name:      "glibc",
-						Version:   "2.17",
-						Release:   "307.el7.1",
-						Arch:      "x86_64",
-						SourceRpm: "invalid",
+						Name:       "glibc",
+						Version:    "2.17",
+						Release:    "307.el7.1",
+						Arch:       "x86_64",
+						SourceRpm:  "invalid",
+						DirNames:   []string{"/usr/lib64/"},
+						DirIndexes: []int32{0},
+						BaseNames:  []string{"libc.so.6"},
 					},
 				},
 			},
@@ -282,6 +294,34 @@ func Test_rpmPkgAnalyzer_listPkgs(t *testing.T) {
 			}
 			assert.Equal(t, tt.wantPkgs, gotPkgs)
 			assert.Equal(t, tt.wantFiles, gotFiles)
+		})
+	}
+}
+
+func Test_packageProvidedByVendor(t *testing.T) {
+	tests := []struct {
+		name    string
+		vendor  string
+		release string
+		want    bool
+	}{
+		{name: "Red Hat", vendor: "Red Hat, Inc.", release: "1.el9", want: true},
+		{name: "Amazon Linux", vendor: "Amazon Linux", release: "1.amzn2023.0.1", want: true},
+		{name: "Amazon Linux without amzn in release", vendor: "Amazon Linux", release: "1", want: true},
+		{name: "no vendor, built for Amazon Linux", release: "1.amzn2023.0.2", want: true},
+		{name: "no vendor", release: "1.el9", want: false},
+		{name: "Amazon Corretto built for Amazon Linux", vendor: "Amazon", release: "1.amzn2023.1", want: true},
+		{name: "generic Amazon Corretto rpm", vendor: "Amazon", release: "1", want: false},
+		{name: "Amazon Web Services, Inc", vendor: "Amazon Web Services, Inc", release: "1.amzn2023.0.1", want: true},
+		{name: "Amazon AWS", vendor: "Amazon AWS", release: "0.amzn2", want: true},
+		{name: "Koji", vendor: "Koji", release: "10.amzn2.0.1", want: true},
+		{name: "third-party vendor", vendor: "Docker", release: "1.el9", want: false},
+		{name: "third-party vendor, built for Amazon Linux", vendor: "Docker", release: "1.amzn2", want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := packageProvidedByVendor(&rpmdb.PackageInfo{Vendor: tt.vendor, Release: tt.release})
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }

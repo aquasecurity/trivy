@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"strings"
 
 	cdx "github.com/CycloneDX/cyclonedx-go"
 	"github.com/package-url/packageurl-go"
@@ -263,8 +262,8 @@ func (b *BOM) unmarshalLicenses(l *cdx.Licenses) []string {
 	return licenses
 }
 
-func (b *BOM) unmarshalHashes(hashes *[]cdx.Hash) []digest.Digest {
-	var digests []digest.Digest
+func (b *BOM) unmarshalHashes(hashes *[]cdx.Hash) []digest.SourcedDigest {
+	var digests []digest.SourcedDigest
 	for _, h := range lo.FromPtr(hashes) {
 		var alg digest.Algorithm
 		switch h.Algorithm {
@@ -280,7 +279,10 @@ func (b *BOM) unmarshalHashes(hashes *[]cdx.Hash) []digest.Digest {
 			log.Warn("Unsupported hash algorithm", log.String("algorithm", string(h.Algorithm)))
 			continue
 		}
-		digests = append(digests, digest.NewDigestFromString(alg, h.Value))
+		digests = append(digests, digest.SourcedDigest{
+			Digest: digest.NewDigestFromString(alg, h.Value),
+			Source: digest.SourceSBOM,
+		})
 	}
 	return digests
 }
@@ -295,21 +297,7 @@ func (b *BOM) unmarshalSupplier(supplier *cdx.OrganizationalEntity) string {
 func (b *BOM) unmarshalProperties(properties *[]cdx.Property) []core.Property {
 	var props []core.Property
 	for _, p := range lo.FromPtr(properties) {
-		prop := core.Property{
-			Value: p.Value,
-		}
-
-		// If the property has the Trivy namespace prefix, it's a Trivy property
-		if name, found := strings.CutPrefix(p.Name, Namespace); found {
-			prop.Name = name
-			prop.External = false // Trivy property (default)
-		} else {
-			// External property - preserve the original name and mark as external
-			prop.Name = p.Name
-			prop.External = true
-		}
-
-		props = append(props, prop)
+		props = append(props, core.ParseProperty(p.Name, p.Value))
 	}
 	return props
 }

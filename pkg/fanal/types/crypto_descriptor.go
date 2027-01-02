@@ -1,10 +1,13 @@
 package types
 
 import (
+	"cmp"
 	"encoding/json"
 	"net/url"
+	"strconv"
 	"strings"
 
+	"github.com/samber/lo"
 	"golang.org/x/xerrors"
 )
 
@@ -26,11 +29,22 @@ func (d CryptoDescriptor) String() string {
 	// descriptor's colon delimiter, and represents spaces as '+'.
 	segments = append(segments, string(d.Identity.Method), url.QueryEscape(d.Identity.Value))
 	// Parameters distinguish algorithm assets that share an OID but use different
-	// key sizes or curves.
+	// key sizes, subgroup sizes or curves.
 	if d.Identity.Parameters != "" {
 		segments = append(segments, url.QueryEscape(d.Identity.Parameters))
 	}
 	return strings.Join(segments, ":")
+}
+
+// Compare orders descriptors by kind, key type and identity.
+func (d CryptoDescriptor) Compare(other CryptoDescriptor) int {
+	return cmp.Or(
+		cmp.Compare(d.Kind, other.Kind),
+		cmp.Compare(d.KeyType, other.KeyType),
+		cmp.Compare(d.Identity.Method, other.Identity.Method),
+		cmp.Compare(d.Identity.Value, other.Identity.Value),
+		cmp.Compare(d.Identity.Parameters, other.Identity.Parameters),
+	)
 }
 
 // MarshalJSON validates and encodes the descriptor as its canonical string.
@@ -132,7 +146,8 @@ func (d CryptoDescriptor) validateParameters() error {
 	if d.Kind != CryptoKindAlgorithm || d.Identity.Method != CryptoMethodOID {
 		return xerrors.Errorf("parameters are only valid for OID algorithm descriptors")
 	}
-	if err := d.Identity.validateAlgorithmParameter(); err != nil {
+	// Validate the algorithm parameters.
+	if _, err := d.Identity.AlgorithmParameters(); err != nil {
 		return xerrors.Errorf("validate algorithm parameters: %w", err)
 	}
 	return nil
@@ -196,51 +211,176 @@ func parseDescriptor(s string) (CryptoDescriptor, error) {
 	return descriptor, nil
 }
 
-// CryptoAlgorithmParameter names the property that distinguishes algorithm assets
-// sharing one OID. It is empty for an algorithm whose OID identifies it completely.
-type CryptoAlgorithmParameter string
+// CryptoAlgorithmParameterName names a property that distinguishes algorithm assets sharing
+// one OID.
+type CryptoAlgorithmParameterName string
 
 const (
-	// CryptoParameterKeySize distinguishes algorithm assets by key size in bits.
-	CryptoParameterKeySize CryptoAlgorithmParameter = "key-size"
+	// CryptoParameterKeySize distinguishes algorithm assets by key size in bits. For DSA it
+	// is L, the bit length of the prime p.
+	CryptoParameterKeySize CryptoAlgorithmParameterName = "key-size"
+	// CryptoParameterSubgroupSize distinguishes DSA algorithm assets by N, the bit length of
+	// the prime q, which FIPS 186 pairs with L to name a parameter set.
+	CryptoParameterSubgroupSize CryptoAlgorithmParameterName = "subgroup-size"
 	// CryptoParameterCurve distinguishes algorithm assets by curve name.
-	CryptoParameterCurve CryptoAlgorithmParameter = "curve"
+	CryptoParameterCurve CryptoAlgorithmParameterName = "curve"
+	// CryptoParameterHash distinguishes RSASSA-PSS algorithm assets by the hash of the message.
+	CryptoParameterHash CryptoAlgorithmParameterName = "hash"
+	// CryptoParameterMGF1Hash distinguishes RSASSA-PSS algorithm assets by the hash of MGF1.
+	CryptoParameterMGF1Hash CryptoAlgorithmParameterName = "mgf1-hash"
+	// CryptoParameterSaltLength distinguishes RSASSA-PSS algorithm assets by the salt length
+	// in bytes.
+	CryptoParameterSaltLength CryptoAlgorithmParameterName = "salt-length"
 )
 
-// AlgorithmParameter returns the parameter that distinguishes algorithm assets sharing an
-// OID. It reports false when the identity carries none.
-func (i CryptoIdentity) AlgorithmParameter() (CryptoAlgorithmParameter, string, bool) {
-	name, value, found := strings.Cut(i.Parameters, "=")
-	if !found {
-		return "", "", false
-	}
-	return CryptoAlgorithmParameter(name), value, true
+// CryptoAlgorithmParameters are the properties that distinguish algorithm assets sharing
+// one OID. A zero field is not stated.
+type CryptoAlgorithmParameters struct {
+	KeySize      int
+	SubgroupSize int
+	Curve        string
+	PSS          *CryptoPSSParameters
 }
 
-// validateAlgorithmParameter accepts only empty parameters, key-size=<canonical positive
-// decimal>, and curve=<non-empty name>.
-func (i CryptoIdentity) validateAlgorithmParameter() error {
-	if i.Parameters == "" {
-		return nil
+// CryptoPSSParameters are the RSASSA-PSS parameters of RFC 4055 section 3.1. A key with them
+// signs only with these hashes and a salt of at least SaltLength bytes.
+// See https://www.rfc-editor.org/rfc/rfc4055#section-3.1
+type CryptoPSSParameters struct {
+	// Hash names the hash of the message, such as SHA-256.
+	Hash string
+	// MGF1Hash names the hash of MGF1, the mask generation function.
+	MGF1Hash string
+	// SaltLength is the length of the salt in bytes.
+	SaltLength int
+}
+
+// String encodes the parameters in their canonical form: comma-separated name=value pairs
+// in the order key-size, subgroup-size, curve, hash, mgf1-hash, salt-length, with unstated
+// parameters left out. The RSASSA-PSS parameters are stated together.
+func (p CryptoAlgorithmParameters) String() string {
+	var pairs []string
+	if p.KeySize > 0 {
+		pairs = append(pairs, string(CryptoParameterKeySize)+"="+strconv.Itoa(p.KeySize))
 	}
-	name, value, found := i.AlgorithmParameter()
-	if !found {
-		return xerrors.Errorf("unknown algorithm parameters %q", i.Parameters)
+	if p.SubgroupSize > 0 {
+		pairs = append(pairs, string(CryptoParameterSubgroupSize)+"="+strconv.Itoa(p.SubgroupSize))
+	}
+	if p.Curve != "" {
+		pairs = append(pairs, string(CryptoParameterCurve)+"="+p.Curve)
+	}
+	if p.PSS != nil {
+		pairs = append(pairs,
+			string(CryptoParameterHash)+"="+p.PSS.Hash,
+			string(CryptoParameterMGF1Hash)+"="+p.PSS.MGF1Hash,
+			string(CryptoParameterSaltLength)+"="+strconv.Itoa(p.PSS.SaltLength),
+		)
+	}
+	return strings.Join(pairs, ",")
+}
+
+// AlgorithmParameters decodes the parameters of an algorithm identity. It accepts only the
+// canonical form [CryptoAlgorithmParameters.String] produces, and only for parameters in
+// which a subgroup size comes with a key size, a curve stands alone, and the RSASSA-PSS
+// parameters come together and with no subgroup size or curve.
+func (i CryptoIdentity) AlgorithmParameters() (CryptoAlgorithmParameters, error) {
+	var params CryptoAlgorithmParameters
+	if i.Parameters == "" {
+		return params, nil
 	}
 
-	switch name {
-	case CryptoParameterKeySize:
-		if !isCanonicalPositiveDecimal(value) {
-			return xerrors.Errorf("key size parameter must be a canonical positive decimal")
+	var pss CryptoPSSParameters
+	for pair := range strings.SplitSeq(i.Parameters, ",") {
+		name, value, found := strings.Cut(pair, "=")
+		if !found {
+			return CryptoAlgorithmParameters{}, xerrors.Errorf("unknown algorithm parameter %q", pair)
 		}
-	case CryptoParameterCurve:
-		if value == "" {
-			return xerrors.Errorf("curve parameter must not be empty")
+
+		switch CryptoAlgorithmParameterName(name) {
+		case CryptoParameterKeySize:
+			size, ok := parseBitLength(value)
+			if !ok {
+				return CryptoAlgorithmParameters{}, xerrors.Errorf("key size parameter must be a canonical positive decimal")
+			}
+			params.KeySize = size
+		case CryptoParameterSubgroupSize:
+			size, ok := parseBitLength(value)
+			if !ok {
+				return CryptoAlgorithmParameters{}, xerrors.Errorf("subgroup size parameter must be a canonical positive decimal")
+			}
+			params.SubgroupSize = size
+		case CryptoParameterCurve:
+			if value == "" {
+				return CryptoAlgorithmParameters{}, xerrors.Errorf("curve parameter must not be empty")
+			}
+			params.Curve = value
+		case CryptoParameterHash:
+			if value == "" {
+				return CryptoAlgorithmParameters{}, xerrors.Errorf("hash parameter must not be empty")
+			}
+			pss.Hash = value
+		case CryptoParameterMGF1Hash:
+			if value == "" {
+				return CryptoAlgorithmParameters{}, xerrors.Errorf("MGF1 hash parameter must not be empty")
+			}
+			pss.MGF1Hash = value
+		case CryptoParameterSaltLength:
+			length, ok := parseByteLength(value)
+			if !ok {
+				return CryptoAlgorithmParameters{}, xerrors.Errorf("salt length parameter must be a canonical decimal")
+			}
+			pss.SaltLength = length
+		default:
+			return CryptoAlgorithmParameters{}, xerrors.Errorf("unknown algorithm parameter %q", pair)
 		}
-	default:
-		return xerrors.Errorf("unknown algorithm parameters %q", i.Parameters)
+	}
+	if lo.IsNotEmpty(pss) {
+		params.PSS = &pss
+	}
+
+	if err := params.validate(); err != nil {
+		return CryptoAlgorithmParameters{}, err
+	}
+	// Re-encoding rejects repeated parameters, RSASSA-PSS parameters that do not come
+	// together, and any order other than the canonical one.
+	if params.String() != i.Parameters {
+		return CryptoAlgorithmParameters{}, xerrors.Errorf("algorithm parameters %q are not canonical", i.Parameters)
+	}
+	return params, nil
+}
+
+// validate checks that a subgroup size comes with a key size, a curve stands alone, and the
+// RSASSA-PSS parameters come with no subgroup size or curve.
+func (p CryptoAlgorithmParameters) validate() error {
+	if p.SubgroupSize > 0 && p.KeySize == 0 {
+		return xerrors.Errorf("subgroup size parameter requires a key size")
+	}
+	if p.Curve != "" && p.KeySize > 0 {
+		return xerrors.Errorf("curve parameter must not be combined with sizes")
+	}
+	if p.PSS != nil && (p.SubgroupSize > 0 || p.Curve != "") {
+		return xerrors.Errorf("RSASSA-PSS parameters must not be combined with a subgroup size or a curve")
 	}
 	return nil
+}
+
+// parseBitLength decodes a bit length written as a canonical positive decimal that fits
+// an int.
+func parseBitLength(value string) (int, bool) {
+	if !isCanonicalPositiveDecimal(value) {
+		return 0, false
+	}
+	size, err := strconv.Atoi(value)
+	return size, err == nil
+}
+
+// parseByteLength decodes a length in bytes written as a canonical decimal, zero included,
+// that fits an int.
+func parseByteLength(value string) (int, bool) {
+	if !isCanonicalDecimal(value) {
+		return 0, false
+	}
+	length, err := strconv.Atoi(value)
+	return length, err == nil
 }
 
 func isLowerSHA256(value string) bool {

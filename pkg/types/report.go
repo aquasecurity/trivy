@@ -98,6 +98,7 @@ const (
 	FormatCycloneDX  Format = "cyclonedx"
 	FormatSPDX       Format = "spdx"
 	FormatSPDXJSON   Format = "spdx-json"
+	FormatSPDX3JSON  Format = "spdx3-json"
 	FormatGitHub     Format = "github"
 	FormatCosignVuln Format = "cosign-vuln"
 )
@@ -120,6 +121,7 @@ var (
 		FormatCycloneDX,
 		FormatSPDX,
 		FormatSPDXJSON,
+		FormatSPDX3JSON,
 		FormatGitHub,
 		FormatCosignVuln,
 	}
@@ -127,7 +129,18 @@ var (
 		FormatCycloneDX,
 		FormatSPDX,
 		FormatSPDXJSON,
+		FormatSPDX3JSON,
 		FormatGitHub,
+	}
+	// SPDXFormats are the formats of all SPDX versions.
+	SPDXFormats = []Format{
+		FormatSPDX,
+		FormatSPDXJSON,
+		FormatSPDX3JSON,
+	}
+	CryptoFindingsFormats = []Format{
+		FormatJSON,
+		FormatTable,
 	}
 	SupportedCompliances = []string{
 		ComplianceK8sNsa10,
@@ -166,6 +179,7 @@ type Result struct {
 	Secrets           []DetectedSecret           `json:"Secrets,omitempty"`
 	Licenses          []DetectedLicense          `json:"Licenses,omitempty"`
 	CryptoAssets      []ftypes.CryptoAsset       `json:"CryptoAssets,omitempty"`
+	CryptoFindings    []CryptoFinding            `json:"CryptoFindings,omitempty"`
 	CustomResources   []ftypes.CustomResource    `json:"CustomResources,omitempty"`
 
 	// ModifiedFindings holds a list of findings that have been modified from their original state.
@@ -177,7 +191,7 @@ type Result struct {
 func (r *Result) IsEmpty() bool {
 	return len(r.Packages) == 0 && len(r.Vulnerabilities) == 0 && len(r.Misconfigurations) == 0 &&
 		len(r.Secrets) == 0 && len(r.Licenses) == 0 && len(r.CryptoAssets) == 0 &&
-		len(r.CustomResources) == 0 && len(r.ModifiedFindings) == 0
+		len(r.CryptoFindings) == 0 && len(r.CustomResources) == 0 && len(r.ModifiedFindings) == 0
 }
 
 type MisconfSummary struct {
@@ -206,6 +220,17 @@ func (results Results) Failed() bool {
 		if len(r.Licenses) > 0 {
 			return true
 		}
+		if len(r.CryptoFindings) > 0 {
+			return true
+		}
 	}
 	return false
+}
+
+// DropCryptoFindings removes the findings of the built-in crypto checks and keeps the
+// cryptographic assets.
+func (results Results) DropCryptoFindings() {
+	for i := range results {
+		results[i].CryptoFindings = nil
+	}
 }

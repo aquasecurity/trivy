@@ -15,6 +15,7 @@ import (
 	"golang.org/x/xerrors"
 
 	"github.com/aquasecurity/trivy/pkg/dependency"
+	"github.com/aquasecurity/trivy/pkg/digest"
 	ftypes "github.com/aquasecurity/trivy/pkg/fanal/types"
 	"github.com/aquasecurity/trivy/pkg/log"
 	"github.com/aquasecurity/trivy/pkg/set"
@@ -103,12 +104,19 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 		}
 
 		version := p.checkVersion(mod.Path, mod.Version)
-		pkgs = append(pkgs, ftypes.Package{
+
+		pkg := ftypes.Package{
 			ID:           dependency.ID(ftypes.GoBinary, mod.Path, version),
 			Name:         mod.Path,
 			Version:      version,
 			Relationship: ftypes.RelationshipUnknown,
-		})
+		}
+
+		if d, ok := digest.ParseGoModuleH1(mod.Sum); ok {
+			pkg.AddDigests(d)
+		}
+
+		pkgs = append(pkgs, pkg)
 	}
 
 	// There are times when gobinaries don't contain Main information.
@@ -130,6 +138,10 @@ func (p *Parser) Parse(_ context.Context, r xio.ReadSeekerAt) ([]ftypes.Package,
 			Name:         info.Main.Path,
 			Version:      version,
 			Relationship: ftypes.RelationshipRoot,
+		}
+
+		if d, ok := digest.ParseGoModuleH1(info.Main.Sum); ok {
+			root.AddDigests(d)
 		}
 
 		depIDs := xslices.Map(pkgs, func(pkg ftypes.Package) string {
@@ -212,15 +224,41 @@ func (p *Parser) ParseLDFlags(name string, flags []string) string {
 	fset.ParseErrorsAllowlist.UnknownFlags = true
 	// The shorthand name is needed here because setting the full name
 	// to `X` will cause the flag set to look for `--X` instead of `-X`.
-	// The flag can also be set multiple times, so a string slice is needed
-	// to handle that edge case.
-	var x map[string]string
-	fset.StringToStringVarP(&x, "", "X", nil, "")
+	// The flag can also be set multiple times, so a string array is needed
+	// to handle that edge case. Each value is kept as is (no CSV splitting)
+	// and split on the first `=` below, the same way the Go linker does.
+	// cf. https://pkg.go.dev/cmd/link (`-X importpath.name=value`)
+	var xFlags []string
+	fset.StringArrayVarP(&xFlags, "", "X", nil, "")
 	// Init `help` flag to avoid error in flags with `h` (e.g. `-lpthread`)
 	fset.BoolP("help", "h", false, "just to disable the built-in help flag")
 	if err := fset.Parse(flags); err != nil {
 		p.logger.Error("Could not parse -ldflags found in build info", log.Err(err))
 		return ""
+	}
+
+	// The last value wins for a repeated key, as in the Go linker.
+	x := make(map[string]string, len(xFlags))
+	for _, f := range xFlags {
+		key, val, ok := strings.Cut(f, "=")
+		if !ok {
+			continue
+		}
+		// It's valid to set the -X flags with quotes so we trim any that might
+		// have been provided: Ex:
+		//
+		// -X main.version=1.0.0
+		// -X=main.version=1.0.0
+		// -X 'main.version=1.0.0'
+		// -X='main.version=1.0.0'
+		// -X="main.version=1.0.0"
+		// -X "main.version=1.0.0"
+		//
+		// Quotes are trimmed before the assignment so that quoted and unquoted
+		// forms of the same key overwrite each other.
+		key = strings.TrimLeft(key, `'"`)
+		val = strings.TrimRight(val, `'"`)
+		x[key] = val
 	}
 
 	// foundVersions contains discovered versions by type.
@@ -231,17 +269,6 @@ func (p *Parser) ParseLDFlags(name string, flags []string) string {
 	//   [2]: Other versions
 	var foundVersions = make([][]string, 3)
 	for key, val := range x {
-		// It's valid to set the -X flags with quotes so we trim any that might
-		// have been provided: Ex:
-		//
-		// -X main.version=1.0.0
-		// -X=main.version=1.0.0
-		// -X 'main.version=1.0.0'
-		// -X='main.version=1.0.0'
-		// -X="main.version=1.0.0"
-		// -X "main.version=1.0.0"
-		key = strings.TrimLeft(key, `'`)
-		val = strings.TrimRight(val, `'`)
 		if isVersionXKey(key) && isValidSemVer(val) {
 			classifyVersion(foundVersions, key, name, val)
 		}

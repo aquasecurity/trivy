@@ -6,6 +6,7 @@ Trivy can generate the following SBOM formats.
 
 - [CycloneDX](#cyclonedx)
 - [SPDX](#spdx)
+- [SPDX 3.0](#spdx-30)
 
 ### CLI commands
 To generate SBOM, you can use the `--format` option for each subcommand such as `image`, `fs` and `vm`.
@@ -448,6 +449,8 @@ $ trivy image --scanners crypto --format cyclonedx --output result.json alpine:3
 Trivy can generate SBOM in the [SPDX][spdx] format.
 
 You can use the regular subcommands (like `image`, `fs` and `rootfs`) and specify `spdx` or `spdx-json` with the `--format` option.
+Both formats are SPDX 2.3.
+For SPDX 3.0, see [SPDX 3.0](#spdx-30).
 
 ```
 $ trivy image --format spdx --output result.spdx alpine:3.15
@@ -1740,6 +1743,186 @@ $ trivy image --format spdx-json --output result.spdx alpine:3.15
 
 </details>
 
+#### SPDX 3.0
+
+!!! warning "EXPERIMENTAL"
+    This feature might change without preserving backwards compatibility.
+
+Trivy can generate SBOM in the [SPDX 3.0][spdx3] format.
+Specify `spdx3-json` with the `--format` option.
+The `spdx` and `spdx-json` formats remain SPDX 2.3.
+
+```
+$ trivy image --format spdx3-json --output result.spdx3.json alpine:3.15
+```
+
+The output is a JSON-LD document with the SPDX 3.0.1 context and a flat `@graph` of elements.
+It contains the packages, files, relationships, licenses, checksums and package URLs, as the SPDX 2.3 output does.
+The `spdxId` of an element is `http://trivy.dev/<target type>/<target name>-<hash>#<element ID>`, e.g. `http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Package-652652be8b6dd1b9`.
+The hash is calculated from the packages, the relationships, the vulnerabilities detected in the packages and the Trivy version, so scanning the same target with the same content gives the same IDs, and a different content gives different IDs.
+The characters that are not allowed in an IRI, such as spaces, `#` and `?` in the name of the target, are percent-encoded.
+The element IDs of the packages and files are the SPDX 2.3 IDs without the `SPDXRef-` prefix, so the elements of both documents can be matched.
+
+<details>
+<summary>Result (an excerpt)</summary>
+
+```json
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "@id": "_:creationinfo",
+      "created": "2025-02-13T12:22:22Z",
+      "createdBy": [
+        "http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Organization-e95ddbd3c7e9d3fb"
+      ],
+      "createdUsing": [
+        "http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Tool-trivy"
+      ],
+      "specVersion": "3.0.1",
+      "type": "CreationInfo"
+    },
+    {
+      "creationInfo": "_:creationinfo",
+      "extension": [
+        {
+          "extension_cdxProperty": [
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgID",
+              "extension_cdxPropValue": "musl@1.2.2-r7",
+              "type": "extension_CdxPropertyEntry"
+            },
+            {
+              "extension_cdxPropName": "aquasecurity:trivy:PkgType",
+              "extension_cdxPropValue": "alpine",
+              "type": "extension_CdxPropertyEntry"
+            }
+          ],
+          "type": "extension_CdxPropertiesExtension"
+        }
+      ],
+      "name": "musl",
+      "software_packageUrl": "pkg:apk/alpine/musl@1.2.2-r7?arch=x86_64&distro=3.15.0",
+      "software_packageVersion": "1.2.2-r7",
+      "software_primaryPurpose": "library",
+      "software_sourceInfo": "built package from: musl 1.2.2-r7",
+      "spdxId": "http://trivy.dev/container_image/alpine:3.15-6c3e1f0a9b2d4e57#Package-652652be8b6dd1b9",
+      "type": "software_Package"
+    }
+  ]
+}
+```
+
+</details>
+
+The component type is in `software_primaryPurpose`.
+The properties that Trivy adds to the components and that no other SPDX field holds are entries of an `extension_CdxPropertiesExtension` in `extension` of the package, and their names have the `aquasecurity:trivy:` prefix.
+Other properties, e.g. from the scanned SBOM, keep their names.
+When Trivy reads an SPDX 3.0 document, it reads the properties only from these extensions and ignores `Annotation` elements.
+The `@graph` is sorted by `spdxId`, so the output of the same scan is stable.
+
+If you want to include vulnerabilities, you can enable vulnerability scanning via `--scanners vuln`.
+
+```
+$ trivy image --scanners vuln --format spdx3-json --output result.spdx3.json alpine:3.15
+```
+
+Every detected vulnerability is a `security_Vulnerability` element, and the document declares the `security` profile.
+A vulnerability detected in several packages is one element.
+The element has the vulnerability ID in `name` and `externalIdentifier` (`cve` for CVE IDs, `securityOther` for others), the title in `summary`, the description, the published and modified times, and the references in `externalRef`: the primary URL is `securityAdvisory`, the other references are `securityOther`.
+Every package with vulnerabilities has a `hasAssociatedVulnerability` relationship to them.
+The CVSS scores of a vulnerability are `security_CvssV2VulnAssessmentRelationship`, `security_CvssV3VulnAssessmentRelationship` and `security_CvssV4VulnAssessmentRelationship` elements, one per source and CVSS version.
+Each of them is a `hasAssessmentFor` relationship from the vulnerability to the packages where it is detected, and the source of the score is an `Organization` in `suppliedBy`.
+The `severity` of a CVSS v3 or v4 assessment is the qualitative rating of the score, as SPDX 3.0 defines it, so it can differ from the severity of the source.
+CVSS v2 assessments have no severity in SPDX 3.0.
+The severities of all the sources are `aquasecurity:trivy:VendorSeverity:<source>` properties in the extension of the vulnerability, and the value is the severity, e.g. `MEDIUM`.
+The status of a vulnerability in a package is a VEX assessment from the vulnerability to the package, and the source of the vulnerability data is an `Organization` in `suppliedBy`:
+
+- A vulnerability that the vendor is still investigating is a `security_VexUnderInvestigationVulnAssessmentRelationship` with the `underInvestigationFor` relationship type.
+- Any other vulnerability is a `security_VexAffectedVulnAssessmentRelationship` with the `affects` relationship type.
+  Its `actionStatement` tells how to fix the vulnerability: `Upgrade <package> to version <fixed version>` when there is a fixed version, otherwise the status of the vulnerability, e.g. `The vendor will not fix this vulnerability`.
+
+The VEX assessments come from matching the package versions against the vulnerability data, not from an analysis of whether the vulnerability is exploitable.
+
+The following limitations apply:
+
+- The severity that Trivy selects for a vulnerability is not written, only the severities of the sources.
+- Suppressed vulnerabilities are not written yet.
+- The dependencies are written as `dependsOn` relationships without a scope.
+  Dev dependencies are not distinguished, and the completeness of the dependencies is not stated.
+- If the scanned SBOM has no root component, e.g. an SPDX 2.3 document without a `DESCRIBES` relationship, the `software_Sbom` has no `rootElement`.
+  SPDX 3.0.1 requires a `rootElement` in a collection with elements, but Trivy doesn't pick a root that the input doesn't state.
+- The vulnerabilities in an SPDX 3.0 document are not read: when Trivy scans the document, it ignores the elements of the Security profile and detects the vulnerabilities in the packages again.
+
+See [SPDX 3.0 input](../target/sbom.md#spdx-30) for the sources that Trivy reads SPDX 3.0 from, including attestations.
+
+### Package Digests
+Trivy writes the [package digests](package-digests.md) to CycloneDX `hashes` and SPDX `checksums`. These fields cannot hold the source of a digest, so Trivy writes it to the `aquasecurity:trivy:SourcedDigest` property in CycloneDX and SPDX 3.0 and to the `SourcedDigest` annotation in SPDX 2.3. The value has the `<source>:<algorithm>:<value>` form and refers to the hash with the same value. A hash without such a property has no known source.
+
+```json
+"hashes": [
+  {
+    "alg": "SHA-1",
+    "content": "237db0da53131e4548cb1181337fa0f420299e1f"
+  }
+],
+"properties": [
+  {
+    "name": "aquasecurity:trivy:SourcedDigest",
+    "value": "file-content:sha1:237db0da53131e4548cb1181337fa0f420299e1f"
+  }
+]
+```
+
+In SPDX 2.3, if a package was read from its own file, such as a JAR or a metadata file, Trivy puts the digests of the package on the file element that the package contains, for example the `java-archive` and `file-content` digests. The `SourcedDigest` annotations stay on the package. Packages from lock files and binaries, such as `go.mod` or a Go binary, and OS packages have their digests in the package `checksums`. The annotation holds the value in `comment` after the `SourcedDigest: ` prefix.
+
+```json
+"checksums": [
+  {
+    "algorithm": "SHA1",
+    "checksumValue": "b1d943abdafd90a5481993600d7ea690f64c6871"
+  }
+],
+"annotations": [
+  {
+    "annotator": "Tool: trivy-dev",
+    "annotationDate": "2026-11-26T07:33:39Z",
+    "annotationType": "OTHER",
+    "comment": "SourcedDigest: apk-installed-db:sha1:b1d943abdafd90a5481993600d7ea690f64c6871"
+  }
+]
+```
+
+SPDX 3.0 follows the same rules, but the hashes are in `verifiedUsing` of the package or the file element, and the source is the `aquasecurity:trivy:SourcedDigest` property in the extension of the package.
+
+```json
+{
+  "type": "software_Package",
+  "spdxId": "http://trivy.dev/container_image/alpine:3.10-2f8a5d9c1e7b3a64#Package-5d43902b18ed2e2c",
+  "verifiedUsing": [
+    {
+      "type": "Hash",
+      "algorithm": "sha1",
+      "hashValue": "b1d943abdafd90a5481993600d7ea690f64c6871"
+    }
+  ],
+  "extension": [
+    {
+      "type": "extension_CdxPropertiesExtension",
+      "extension_cdxProperty": [
+        {
+          "type": "extension_CdxPropertyEntry",
+          "extension_cdxPropName": "aquasecurity:trivy:SourcedDigest",
+          "extension_cdxPropValue": "apk-installed-db:sha1:b1d943abdafd90a5481993600d7ea690f64c6871"
+        }
+      ]
+    }
+  ]
+}
+```
+
+When Trivy reads an SBOM, it restores the sources from these properties. The restored source is what the SBOM claims, and Trivy does not verify it. A hash without a property gets the `sbom` source.
+
 ## Scanning
 
 ### SBOM as Target
@@ -1751,6 +1934,7 @@ Trivy searches for SBOM files in container images with the following extensions:
 
 - `.spdx`
 - `.spdx.json`
+- `.spdx3.json`
 - `.cdx`
 - `.cdx.json`
 
@@ -1774,6 +1958,7 @@ It is enabled in the following targets.
 When scanning container images, Trivy can discover SBOM for those images. [See here](../target/container_image.md) for more details.
 
 [spdx]: https://spdx.github.io/spdx-spec/v2.2.2/
+[spdx3]: https://spdx.github.io/spdx-spec/v3.0.1/
 
 [cyclonedx]: https://cyclonedx.org/
 [sbom]: https://cyclonedx.org/capabilities/sbom/

@@ -1,7 +1,6 @@
 package cyclonedx
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"net/url"
@@ -33,7 +32,6 @@ const (
 	ToolVendor       = "aquasecurity"
 	ToolName         = "trivy"
 	ToolManufacturer = "Aqua Security Software Ltd."
-	Namespace        = ToolVendor + ":" + ToolName + ":"
 
 	// https://json-schema.org/understanding-json-schema/reference/string.html#dates-and-times
 	timeLayout = "2006-01-02T15:04:05+00:00"
@@ -279,7 +277,7 @@ func (*Marshaler) Supplier(supplier string) *cdx.OrganizationalEntity {
 }
 
 func (m *Marshaler) Hashes(files []core.File) *[]cdx.Hash {
-	digests := lo.FlatMap(files, func(file core.File, _ int) []digest.Digest {
+	digests := lo.FlatMap(files, func(file core.File, _ int) []digest.SourcedDigest {
 		return file.Digests
 	})
 	if len(digests) == 0 {
@@ -305,7 +303,7 @@ func (m *Marshaler) Hashes(files []core.File) *[]cdx.Hash {
 
 		cdxHashes = append(cdxHashes, cdx.Hash{
 			Algorithm: alg,
-			Value:     d.Encoded(),
+			Value:     d.Value(),
 		})
 	}
 	return &cdxHashes
@@ -375,13 +373,8 @@ func (m *Marshaler) normalizeLicense(license string) expression.Expression {
 func (*Marshaler) Properties(properties []core.Property) *[]cdx.Property {
 	cdxProps := make([]cdx.Property, 0, len(properties))
 	for _, property := range properties {
-		namespace := cmp.Or(property.Namespace, Namespace)
-
-		// External property preserves original name, Trivy property gets namespace prefix
-		name := lo.Ternary(property.External, property.Name, namespace+property.Name)
-
 		cdxProps = append(cdxProps, cdx.Property{
-			Name:  name,
+			Name:  property.FullName(),
 			Value: property.Value,
 		})
 	}

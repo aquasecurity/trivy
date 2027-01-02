@@ -9,6 +9,7 @@ Supported values:
 - misconfig
 - secret
 - license
+- crypto[^1]
  
 For example, container image scanning enables vulnerability and secret scanners by default.
 If you don't need secret scanning, it can be disabled.
@@ -24,6 +25,7 @@ $ trivy image --scanners vuln alpine:3.15
 | Misconfiguration |     ✓     |
 |      Secret      |     ✓     |
 |     License      |     ✓     |
+|      Crypto      |   ✓[^1]   |
 
 By default, `Trivy` exits with code 0 even when security issues are detected.
 Use the `--exit-code` option if you want to exit with a non-zero exit code.
@@ -59,6 +61,9 @@ This option is useful for CI/CD. In the following example, the test will fail on
 $ trivy image --exit-code 0 --severity MEDIUM,HIGH ruby:2.4.0
 $ trivy image --exit-code 1 --severity CRITICAL ruby:2.4.0
 ```
+
+The exit code only reflects findings, so it is also 0 when OS packages were not scanned, for example for an image whose OS Trivy does not detect.
+To make sure OS packages were scanned, also check the JSON report for `Metadata.OS` and a result of class `os-pkgs`.
 
 ## Exit on EOL
 |     Scanner      | Supported |
@@ -179,3 +184,5 @@ You can disable telemetry collection using the `--disable-telemetry` flag.
 !!! note
     The [version check](#check-for-updates) and telemetry share a single request to `check.trivy.dev`, so the request is still sent unless the version check is disabled as well.
     See [Check updates service](../advanced/air-gap.md#check-updates-service) for details.
+
+[^1]: Experimental. Available for container image scanning only. See [Cryptographic Asset Scanning](../scanner/crypto.md).

@@ -29,6 +29,7 @@ Resources:
     Properties:
       TransitEncryptionEnabled: true
       AtRestEncryptionEnabled: true
+      SnapshotRetentionLimit: 7
   mySecGroup:
     Type: AWS::ElastiCache::SecurityGroup
     Properties:
@@ -46,6 +47,7 @@ Resources:
 					{
 						TransitEncryptionEnabled: types.BoolTest(true),
 						AtRestEncryptionEnabled:  types.BoolTest(true),
+						SnapshotRetentionLimit:   types.IntTest(7),
 					},
 				},
 				SecurityGroups: []elasticache.SecurityGroup{

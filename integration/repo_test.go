@@ -479,6 +479,15 @@ func TestRepository(t *testing.T) {
 			golden: goldenCondaEnvironmentCycloneDX,
 		},
 		{
+			name: "gomod generating CycloneDX SBOM",
+			args: repoTestArgs{
+				command: "fs",
+				format:  "cyclonedx",
+				input:   "testdata/fixtures/repo/gomod",
+			},
+			golden: goldenGoModCycloneDX,
+		},
+		{
 			name: "pom.xml generating CycloneDX SBOM (with vulnerabilities)",
 			args: repoTestArgs{
 				command: "fs",
@@ -496,6 +505,15 @@ func TestRepository(t *testing.T) {
 				input:   "testdata/fixtures/repo/conda",
 			},
 			golden: goldenCondaSPDX,
+		},
+		{
+			name: "conda generating SPDX 3.0 SBOM",
+			args: repoTestArgs{
+				command: "rootfs",
+				format:  "spdx3-json",
+				input:   "testdata/fixtures/repo/conda",
+			},
+			golden: goldenCondaSPDX3,
 		},
 		{
 			name: "julia generating SPDX SBOM",

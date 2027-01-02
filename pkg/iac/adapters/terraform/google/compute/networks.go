@@ -82,6 +82,7 @@ func adaptNetworks(modules terraform.Modules) (networks []compute.Network) {
 			if nwblock, err := modules.GetReferencedBlock(nwAttr, firewallBlock); err == nil {
 				if network, ok := networkMap[nwblock.ID()]; ok {
 					network.Firewall = &firewall
+					network.Firewalls = append(network.Firewalls, firewall)
 					networkMap[nwblock.ID()] = network
 					continue
 				}
@@ -94,6 +95,7 @@ func adaptNetworks(modules terraform.Modules) (networks []compute.Network) {
 			Subnetworks: nil,
 		}
 		placeholder.Firewall = &firewall
+		placeholder.Firewalls = append(placeholder.Firewalls, firewall)
 		networks = append(networks, placeholder)
 	}
 
@@ -160,7 +162,9 @@ func adaptFirewallRule(firewall *compute.Firewall, firewallBlock, ruleBlock *ter
 		if sourceAttr := firewallBlock.GetAttribute("source_ranges"); sourceAttr.IsNotNil() {
 			sources = append(sources, sourceAttr.AsStringValues()...)
 		}
-		if len(sources) == 0 {
+		hasSourceTags := len(firewallBlock.GetAttribute("source_tags").AsStringValueSliceOrEmpty()) > 0
+		hasSourceServiceAccounts := len(firewallBlock.GetAttribute("source_service_accounts").AsStringValueSliceOrEmpty()) > 0
+		if len(sources) == 0 && !hasSourceTags && !hasSourceServiceAccounts {
 			sources = append(sources, iacTypes.StringDefault("0.0.0.0/0", firewallBlock.GetMetadata()))
 		}
 		firewall.IngressRules = append(firewall.IngressRules, compute.IngressRule{

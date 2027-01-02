@@ -14,6 +14,7 @@ func getReplicationGroups(ctx parser.FileContext) (replicationGroups []elasticac
 			Metadata:                 r.Metadata(),
 			TransitEncryptionEnabled: r.GetBoolProperty("TransitEncryptionEnabled"),
 			AtRestEncryptionEnabled:  r.GetBoolProperty("AtRestEncryptionEnabled"),
+			SnapshotRetentionLimit:   r.GetIntProperty("SnapshotRetentionLimit"),
 		}
 
 		replicationGroups = append(replicationGroups, replicationGroup)
