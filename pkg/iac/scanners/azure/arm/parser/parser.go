@@ -117,18 +117,17 @@ func (p *Parser) convertResource(input Resource) azure.Resource {
 	}
 
 	metadata := lo.FromPtr(input.Metadata)
-	resource := azure.Resource{
+	return azure.Resource{
 		Metadata:   metadata,
 		APIVersion: valueOrNull(input.APIVersion, metadata),
 		Type:       valueOrNull(input.Type, metadata),
 		Kind:       valueOrNull(input.Kind, metadata),
 		Name:       valueOrNull(input.Name, metadata),
 		Location:   valueOrNull(input.Location, metadata),
+		Scope:      valueOrNull(input.Scope, metadata),
 		Properties: valueOrNull(input.Properties, metadata),
 		Resources:  children,
 	}
-
-	return resource
 }
 
 // valueOrNull returns a null value with the given metadata if v is absent

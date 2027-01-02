@@ -32,12 +32,13 @@ func adaptAccounts(deployment azure.Deployment) []storage.Account {
 			Containers:   adaptContainers(deployment.GetChildResources(resource, containerType)),
 			QueueProperties: storage.QueueProperties{
 				Metadata:      resource.Properties.GetMetadata(),
-				EnableLogging: types.BoolUnresolvable(resource.Properties.GetMetadata()),
+				EnableLogging: types.BoolDefault(false, resource.Properties.GetMetadata()),
 			},
 			// The default interpretation is TLS 1.0 for this property.
 			MinimumTLSVersion: resource.Properties.GetMapValue("minimumTlsVersion").
 				AsStringValue("TLS1_0", resource.Properties.GetMetadata()),
-			Queues: adaptQueues(deployment.GetChildResources(resource, queueType)),
+			DiagnosticLogging: adaptDiagnosticLogging(diagnosticSettingsForAccount(deployment, resource), resource.Metadata),
+			Queues:            adaptQueues(deployment.GetChildResources(resource, queueType)),
 			BlobProperties: storage.BlobProperties{
 				Metadata: resource.Properties.GetMetadata(),
 				DeleteRetentionPolicy: storage.DeleteRetentionPolicy{
@@ -97,6 +98,7 @@ func orphanage(containers []storage.Container, queues []storage.Queue) storage.A
 			Metadata:      metadata,
 			EnableLogging: types.BoolUnresolvable(metadata),
 		},
+		DiagnosticLogging:   adaptDiagnosticLogging(nil, metadata),
 		MinimumTLSVersion:   types.StringDefault("", metadata),
 		Queues:              queues,
 		PublicNetworkAccess: types.BoolDefault(false, metadata),
@@ -194,4 +196,85 @@ func adaptNetworkRules(resource azure.Resource) []storage.NetworkRule {
 		Bypass:         bypasses,
 		AllowByDefault: allowByDefault,
 	}}
+}
+
+const diagnosticSettingType = "Microsoft.Insights/diagnosticSettings"
+
+type diagnosticSetting struct {
+	resource azure.Resource
+	service  string
+}
+
+func adaptDiagnosticLogging(settings []diagnosticSetting, metadata types.Metadata) storage.DiagnosticLogging {
+	logging := storage.DiagnosticLogging{
+		Metadata: metadata,
+		Blob:     types.BoolDefault(false, metadata),
+		File:     types.BoolDefault(false, metadata),
+		Queue:    types.BoolDefault(false, metadata),
+		Table:    types.BoolDefault(false, metadata),
+	}
+	for _, setting := range settings {
+		if !diagnosticSettingLogsRequests(setting.resource) {
+			continue
+		}
+		enabled := types.Bool(true, setting.resource.Metadata)
+		switch setting.service {
+		case "blob":
+			logging.Blob = enabled
+		case "file":
+			logging.File = enabled
+		case "queue":
+			logging.Queue = enabled
+		case "table":
+			logging.Table = enabled
+		}
+	}
+	return logging
+}
+
+// A diagnostic setting can be nested under a service or target it by a
+// literal scope. ARM expressions cannot be resolved by the parser.
+func diagnosticSettingsForAccount(deployment azure.Deployment, account azure.Resource) []diagnosticSetting {
+	var settings []diagnosticSetting
+	for _, service := range []string{"blob", "file", "queue", "table"} {
+		for _, child := range deployment.GetChildResources(account, service+"Services") {
+			for _, setting := range child.GetResourcesByType(diagnosticSettingType) {
+				settings = append(settings, diagnosticSetting{resource: setting, service: service})
+			}
+		}
+	}
+
+	name := strings.ToLower(account.Name.AsString())
+	if name == "" {
+		return settings
+	}
+	for _, setting := range deployment.GetResourcesByType(diagnosticSettingType) {
+		scope := strings.ToLower(strings.TrimRight(setting.Scope.AsString(), "/"))
+		_, target, ok := strings.Cut(scope, "/storageaccounts/"+name+"/")
+		if !ok {
+			continue
+		}
+		if service, ok := strings.CutSuffix(target, "services/default"); ok {
+			settings = append(settings, diagnosticSetting{resource: setting, service: service})
+		}
+	}
+	return settings
+}
+
+func diagnosticSettingLogsRequests(setting azure.Resource) bool {
+	for _, entry := range setting.Properties.GetMapValue("logs").AsList() {
+		if !entry.GetMapValue("enabled").AsBool() {
+			continue
+		}
+		if entry.GetMapValue("categoryGroup").EqualTo("allLogs") {
+			return true
+		}
+		category := entry.GetMapValue("category")
+		for _, want := range storage.DiagnosticLogCategories {
+			if category.EqualTo(want) {
+				return true
+			}
+		}
+	}
+	return false
 }
